@@ -149,6 +149,12 @@ namespace Puppeteers.EditorTools
                 if (phase == 1 && now - phaseStarted >= 3.0)
                 {
                     ValidateArena(now - startedAt);
+                    return;
+                }
+
+                if (phase == 2 && now - phaseStarted >= 3.0)
+                {
+                    ValidateFoyer(now - startedAt);
                 }
             }
             catch (System.Exception e)
@@ -241,7 +247,6 @@ namespace Puppeteers.EditorTools
 
         static void ValidateArena(double elapsed)
         {
-            finished = true;
             GameContext ctx = Game.Ctx;
 
             if (ctx == null || ctx.Level == null)
@@ -280,8 +285,69 @@ namespace Puppeteers.EditorTools
                 return;
             }
 
+            phase = 2;
+            phaseStarted = EditorApplication.timeSinceStartup;
+            Debug.Log(Marker + " arena ok, going to foyer");
+            GameBootstrap.GoToLevel("foyer");
+        }
+
+        static void ValidateFoyer(double elapsed)
+        {
+            finished = true;
+            GameContext ctx = Game.Ctx;
+
+            if (ctx == null || ctx.Level == null)
+            {
+                Fail("foyer level was not built");
+                return;
+            }
+
+            if (ctx.Level.Def.Id != "foyer")
+            {
+                Fail("foyer transition failed: current=" + ctx.Level.Def.Id);
+                return;
+            }
+
+            if (ctx.Player == null)
+            {
+                Fail("player missing in foyer");
+                return;
+            }
+
+            if (ctx.Level.Enemies.Count < 5)
+            {
+                Fail("foyer enemies missing: " + ctx.Level.Enemies.Count);
+                return;
+            }
+
+            BossPuppet boss = BossPuppet.Active;
+            if (boss == null)
+            {
+                Fail("boss Administrator was not spawned");
+                return;
+            }
+
+            if (boss.MaxPips <= 0 || boss.Pips != boss.MaxPips)
+            {
+                Fail("boss health wrong: " + boss.Pips + "/" + boss.MaxPips);
+                return;
+            }
+
+            Vector2 pos = ctx.Player.transform.position;
+            if (pos.y < 0.5f)
+            {
+                Fail("player fell out of the foyer (y=" + pos.y.ToString("0.00") + ")");
+                return;
+            }
+
+            if (!NoExceptions("foyer"))
+            {
+                return;
+            }
+
             Debug.Log(Marker + " PASS in " + elapsed.ToString("0.0") + "s | " + tutorialReport +
-                      " | arena size=" + ctx.Level.Width + "x" + ctx.Level.Height +
+                      " | arena ok | foyer boss=" + boss.BossId +
+                      " hp=" + boss.Pips + "/" + boss.MaxPips +
                       " enemies=" + ctx.Level.Enemies.Count +
                       " player=" + pos.x.ToString("0.0") + "," + pos.y.ToString("0.0"));
             Finish(0);

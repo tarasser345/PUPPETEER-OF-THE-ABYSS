@@ -137,3 +137,28 @@ MonoBehaviour:
     scale: 1.22
     souls: 3
     elite: 1
+  bosses:
+  - id: boss.usher
+    nameKey: boss.usher
+    maxPips: 60
+    damage: 8
+    souls: 20
+    moveSpeed: 1.9
+    detectRange: 16
+    attackRange: 2.6
+    windup: 0.9
+    strike: 0.18
+    recover: 0.75
+    cooldown: 1.6
+    knockbackMul: 0.8
+    hitboxOffset: {x: 1.15, y: 1.1}
+    hitboxSize: {x: 2.3, y: 1.8}
+    poiseMax: 60
+    poiseStunDuration: 3
+    poiseDecayDelay: 2.5
+    poiseDecayPerSecond: 4
+    lightPoiseDamage: 7
+    heavyPoiseDamage: 18
+    parryPoiseDamage: 20
+    scale: 1.12
+    tint: {r: 0.72, g: 0.7, b: 0.62, a: 1}

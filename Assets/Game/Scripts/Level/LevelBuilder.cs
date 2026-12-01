@@ -347,6 +347,10 @@ namespace Puppeteers
                             rt.AddEnemy(EnemyFactory.Spawn(EnemyKind.Dummy, entities.transform, floor, rt));
                             break;
 
+                        case 'K':
+                            rt.AddEnemy(BossPuppet.Spawn(entities.transform, floor));
+                            break;
+
                         case 'm':
                             PendulumTrap.Create(entities.transform, floor + new Vector2(0f, 7f));
                             break;

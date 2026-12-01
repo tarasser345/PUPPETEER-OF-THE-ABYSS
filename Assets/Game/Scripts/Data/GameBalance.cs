@@ -12,6 +12,7 @@ namespace Puppeteers
     {
         public PlayerBalance player = new PlayerBalance();
         public List<EnemyBalance> enemies = new List<EnemyBalance>();
+        public List<BossBalance> bosses = new List<BossBalance>();
 
         public EnemyBalance FindEnemy(EnemyKind kind)
         {
@@ -25,6 +26,24 @@ namespace Puppeteers
                 if (enemies[i] != null && enemies[i].kind == kind)
                 {
                     return enemies[i];
+                }
+            }
+
+            return null;
+        }
+
+        public BossBalance FindBoss(string id)
+        {
+            if (bosses == null)
+            {
+                return null;
+            }
+
+            for (int i = 0; i < bosses.Count; i++)
+            {
+                if (bosses[i] != null && bosses[i].id == id)
+                {
+                    return bosses[i];
                 }
             }
 
@@ -63,6 +82,16 @@ namespace Puppeteers
                     hitboxOffset = new Vector2(1.05f, 1.2f), hitboxSize = new Vector2(1.9f, 1.6f),
                     tint = new Color(0.5f, 0.42f, 0.46f), scale = 1.22f, souls = 3, elite = true
                 });
+            }
+
+            if (bosses == null)
+            {
+                bosses = new List<BossBalance>();
+            }
+
+            if (bosses.Count == 0)
+            {
+                bosses.Add(new BossBalance());
             }
         }
     }

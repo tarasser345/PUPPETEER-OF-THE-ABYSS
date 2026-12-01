@@ -48,10 +48,13 @@ namespace Puppeteers
             { "popup.riposte", "РАЗРЫВ НИТЕЙ" },
             { "popup.stagger", "СБИТ РИТМ" },
             { "popup.souls", "ДУШИ ВОЗВРАЩЕНЫ" },
+            { "popup.boss_defeated", "НИТИ ОБРЕЗАНЫ" },
 
             // --- Уровни ---
             { "level.tutorial", "ЗА КУЛИСАМИ" },
             { "level.arena", "ПУСТАЯ СЦЕНА" },
+            { "level.foyer", "ФОЙЕ" },
+            { "boss.usher", "АДМИНИСТРАТОР КРИСТИАН" },
 
             // --- Финал ---
             { "end.title", "АНТРАКТ" },
@@ -100,9 +103,12 @@ namespace Puppeteers
             { "popup.riposte", "STRINGS TORN" },
             { "popup.stagger", "OFF BEAT" },
             { "popup.souls", "SOULS RECOVERED" },
+            { "popup.boss_defeated", "STRINGS CUT" },
 
             { "level.tutorial", "BEHIND THE CURTAIN" },
             { "level.arena", "THE EMPTY STAGE" },
+            { "level.foyer", "THE FOYER" },
+            { "boss.usher", "ADMINISTRATOR CHRISTIAN" },
 
             { "end.title", "INTERMISSION" },
             { "end.body", "You survived the demonstration act.\nBeyond lie the workshop, the puppeteer, and whatever pulls the strings." },
