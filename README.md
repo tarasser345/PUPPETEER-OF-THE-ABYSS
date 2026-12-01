@@ -4,32 +4,36 @@
 обучающий уровень и переход на сцену с врагами. Вся графика — программные плейсхолдеры,
 которые заменяются рисованным артом без правки кода.
 
-**Движок:** Unity 6.3 LTS (6000.3.x) · проверено также на 6.6 · **Платформа:** Windows · **Пайплайн:** Built-in Renderer, 2D
+**Движок:** Unity 6000.3.26f1 LTS · **Платформа:** Windows · **Пайплайн:** URP 2D Renderer, Input System, uGUI + TextMeshPro
+**Репозиторий:** https://github.com/tarasser345/PUPPETEER-OF-THE-ABYSS (git + Git LFS)
 
 Документация: [установка](docs/01_INSTALL.md) · [механики и числа](docs/02_MECHANICS.md) ·
 [арт-пайплайн](docs/03_ART_PIPELINE.md) · [роадмап](docs/04_ROADMAP.md) ·
-[архитектура](docs/05_ARCHITECTURE.md) · [чек-лист приёмки](docs/06_TESTPLAN.md)
+[архитектура](docs/05_ARCHITECTURE.md) · [чек-лист приёмки](docs/06_TESTPLAN.md) ·
+[GDD-механики](docs/07_GDD_MECHANICS.md) · [техстек и миграция](docs/08_TECH.md)
 
 ---
 
 ## Проверено в Unity
 
-Проект прогнан в реальном **Unity 6.3.26f1 LTS** (batchmode, headless):
+Проект закреплён за **Unity 6000.3.26f1 LTS** (`ProjectSettings/ProjectVersion.txt`); скрипты
+проверок сами выбирают эту версию из установленных. Прогон в batchmode (headless):
 
 | Проверка | Результат |
 |---|---|
 | Компиляция всех скриптов | **0 ошибок** |
+| URP 2D | пайплайн `UniversalRP.asset` + `Renderer2D.asset` активен, Linear color space |
+| Input System | Active Input Handling = Input System (New); Action Map в `GameInput` |
+| TextMeshPro | шрифт `UiFontSDF` (кириллица запечена), HUD на uGUI |
 | Автосоздание сцен и build settings | `01_Tutorial`, `02_Arena` |
 | Play mode: загрузка обучения | уровень 108×20, игрок в (4.5, 4.0), стоит на полу |
 | Play mode: здоровье | 20 → 17 после тестового удара (сердца-стежки) |
 | Play mode: переход на арену | уровень 84×22, **3 врага**, игрок на старте |
 
-Та же проверка проходила и на Unity 6.6.6f1 — проект не привязан к одной версии.
-
 Воспроизвести:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File Tools\verify_unity.ps1   # компиляция + сцены
+powershell -ExecutionPolicy Bypass -File Tools\verify_unity.ps1   # компиляция + настройки + сцены
 powershell -ExecutionPolicy Bypass -File Tools\verify_play.ps1    # Play mode + рантайм
 ```
 
@@ -68,22 +72,21 @@ powershell -ExecutionPolicy Bypass -File Tools\verify_play.ps1    # Play mode + 
 Если меняли код, пересоберите и обновите рабочую копию:
 
 ```powershell
-& "C:\Program Files\Unity\Hub\Editor\6000.2.10f1\Editor\Unity.exe" -batchmode -nographics -quit `
-  -projectPath "D:\PUPPETEERS OF THE ABYSS" `
+& "C:\Program Files\Unity\Hub\Editor\6000.3.26f1\Editor\Unity.exe" -batchmode -nographics -quit `
+  -projectPath "E:\PUPPETEERS OF THE ABYSS" `
   -executeMethod Puppeteers.EditorTools.BuildGame.BuildWindows `
-  -logFile "D:\PUPPETEERS OF THE ABYSS\Tools\unity_build.log"
+  -logFile "E:\PUPPETEERS OF THE ABYSS\Tools\unity_build.log"
 
 Remove-Item "$env:LOCALAPPDATA\PuppeteersOfTheAbyss" -Recurse -Force -ErrorAction SilentlyContinue
-Copy-Item "D:\PUPPETEERS OF THE ABYSS\Builds\Windows" "$env:LOCALAPPDATA\PuppeteersOfTheAbyss" -Recurse
+Copy-Item "E:\PUPPETEERS OF THE ABYSS\Builds\Windows" "$env:LOCALAPPDATA\PuppeteersOfTheAbyss" -Recurse
 ```
 
 Примечания:
 
-- `Tools\build_windows.ps1` в этой системе не запускается: AppLocker блокирует `.ps1` вне
+- `Tools\build_windows.ps1` в некоторых системах не запускается: AppLocker блокирует `.ps1` вне
   разрешённых папок. Вызывайте Unity напрямую, как выше.
-- Билд собран в **Unity 6000.2.10f1** (проект объявлен как 6000.3.26f1): эта версия есть на
-  машине. Для 6.2 из `Packages/manifest.json` нужно временно убрать
-  `com.unity.modules.adaptiveperformance` и `com.unity.modules.vectorgraphics` — в 6.2 их нет.
+- Примерка на Unity 6.6: проект закреплён за 6.3, для 6.6 при необходимости обновите
+  `ProjectVersion.txt` и пакеты (URP/Input System) через Package Manager.
 - Если `backdrop.png` не читается (ошибка `IDAT: CRC error`), перегенерируйте фон:
   `python Tools\gen_art_env.py`.
 
@@ -96,9 +99,10 @@ Copy-Item "D:\PUPPETEERS OF THE ABYSS\Builds\Windows" "$env:LOCALAPPDATA\Puppete
 | Идти | `A` / `D` или `←` / `→` |
 | Прыжок (чем дольше держать, тем выше) | `Space` |
 | Спрыгнуть с односторонней платформы | `S` + `Space` |
-| Лёгкий удар / комбо | `J` (или `Z`) |
-| Сильный удар (зажать — зарядить) | `K` (или `X`) |
-| Парирование | `L` (или `C`) |
+| Лёгкая атака / комбо | `ЛКМ` (или `J` / `Z`) |
+| Тяжёлая атака (зажать — зарядить) | `F` (или `K` / `X`) |
+| Дальняя атака (ввод готов, механика в разработке) | `ПКМ` |
+| Парирование | `Q` (или `L` / `C`) |
 | Уклонение | `Shift` (или `V`) |
 | Взаимодействие (дверь, софит) | `E` |
 | Пауза | `Esc` |
@@ -111,6 +115,12 @@ Copy-Item "D:\PUPPETEERS OF THE ABYSS\Builds\Windows" "$env:LOCALAPPDATA\Puppete
 ---
 
 ## Что уже реализовано
+
+**Технологический стек (миграция 02.12.2026 на требования ТЗ)**
+- URP 2D Renderer (`Assets/Game/Settings/URP`), Linear color space; 2D-свет готов к подключению.
+- Input System 1.20: Action Map, заданный в `GameInput`; активен только новый ввод.
+- uGUI + TextMeshPro HUD, шрифт `UiFontSDF` с запечённой кириллицей.
+- Git + Git LFS, репозиторий на GitHub; скрипты проверок выбирают Unity по `ProjectVersion.txt`.
 
 **Движение**
 - Ускорение/торможение по земле и в воздухе, отдельная гравитация падения.
@@ -150,18 +160,21 @@ Assets/Game/
     Combat/    HitInfo, IEnemy, IInteractable
     Enemies/   PuppetEnemy (+фабрика), TrainingDummy, PendulumTrap
     Level/     LevelCatalog, LevelBuilder, Checkpoint, Door, TutorialZone, ParallaxBackdrop
-    UI/        CameraRig, Hud, PauseMenu, ScreenFade
+    UI/        CameraRig, Hud (uGUI + TMP), PauseMenu, ScreenFade
     Fx/        Vfx (пул эффектов)
     Audio/     GameAudio (синтез звука)
-  Editor/      ProjectSetup (слои/сцены/настройки), ArtImporter (импорт спрайтов)
+  Editor/      ProjectSetup, RenderPipelineSetup (URP/Input), TmpSetup (шрифт), ArtImporter, BuildGame
+  Settings/URP UniversalRP.asset + Renderer2D.asset + глобальные настройки
+  UI/Fonts/    UiFontSDF.asset (шрифт интерфейса с кириллицей)
   Resources/
     Art/       плейсхолдер-графика (player/ui/fx/env)
     Levels/    tutorial.txt, arena.txt
 Tools/
   gen_levels.py        генератор ASCII-уровней и превью
   gen_art_characters.py, gen_art_env.py   генераторы арта
-  CompileCheck/        проверка компиляции C# вне Unity (стабы Unity API)
-docs/                  инструкции, механики, арт-пайплайн, роадмап
+  extract_unitypackage.py                 распаковка .unitypackage (TMP Essentials)
+docs/                  инструкции, механики, арт-пайплайн, роадмап, GDD, техстек
+docs/design/           исходные документы проекта (.docx)
 ```
 
 ---
@@ -200,13 +213,11 @@ r  канат               p  колонна
 
 Дальше — [docs/04_ROADMAP.md](docs/04_ROADMAP.md).
 
-## Самопроверки (без Unity)
+## Самопроверки
+
+Компиляция и рантайм проверяются только в Unity (см. раздел «Проверено в Unity»).
 
 ```powershell
-# компиляция всех скриптов против стабов Unity API + 57 исполняемых проверок логики
-# (парсер уровней, сердца, локализация, инварианты прыжка/парирования)
-dotnet run --project Tools\CompileCheck
-
 # все пути спрайтов из кода существуют
 python Tools\check_art_refs.py
 

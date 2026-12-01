@@ -4,6 +4,23 @@
 (раздел 6). Прототип v0.1 собран на Built-in Renderer, старом `Input`, IMGUI-HUD и собственном
 `CameraRig`; ТЗ требует URP 2D + 2D-свет, Input System, Cinemachine, TMP, Timeline, Git LFS.
 
+## Статус миграции (02.12.2026)
+
+| Шаг | Статус |
+|---|---|
+| Пакеты: URP 17.3.0, Input System 1.20.0, Cinemachine 2.10.7, 2D Animation 13.0.6 | готово |
+| URP 2D пайплайн (`Assets/Game/Settings/URP`), Linear color space | готово |
+| Input System: Action Map в `GameInput`, Active Input Handling = New, автотесты Play mode | готово |
+| TMP: Essential Resources (`Tools/extract_unitypackage.py`), `UiFontSDF` с кириллицей, HUD на uGUI | готово |
+| `Tools/CompileCheck` (компиляция на стабах вне Unity) | выведен из проекта: Unity-проверки заменяют его |
+| Cinemachine: камера с границами комнат вместо `CameraRig` | следующий шаг — делать вместе с пересборкой уровней на префабы/тайлмапы (этап 4), туда же тряска и кат-сцены |
+| 2D-свет: Light2D + `Sprite-Lit-Default` на локациях | вместе с первым финальным артом |
+| ScriptableObject-баланс | следующий шаг |
+| Addressables | по необходимости, когда контента станет много |
+
+Проверки: `powershell -ExecutionPolicy Bypass -File Tools\verify_unity.ps1` и `Tools\verify_play.ps1`
+(скрипты сами выбирают версию Unity из `ProjectSettings/ProjectVersion.txt`).
+
 ## Целевые версии (проверено по manifest.json редактора 6000.3.26f1)
 
 | Пакет | Версия | Зачем |
