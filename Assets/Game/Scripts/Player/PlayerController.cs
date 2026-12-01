@@ -150,6 +150,10 @@ namespace Puppeteers
         float invulnTimer;
         float hazardCooldown;
 
+        // Выносливость (ГДД): тратится на уклонение и парирование, регенерируется с задержкой.
+        float stamina;
+        float staminaRegenTimer;
+
         float dodgeTimer;
         float dodgeDir;
         float dodgeCooldown;
@@ -221,6 +225,7 @@ namespace Puppeteers
             col = GetComponent<BoxCollider2D>();
             Rig = PuppetRig.Create(transform, Vector3.zero, Color.white, 1f, true, Sorting.Player);
             GameSession.MaxHearts = MaxHearts;
+            stamina = P.maxStamina;
             if (GameSession.Pips <= 0)
             {
                 GameSession.Pips = GameSession.MaxPips;
@@ -261,6 +266,12 @@ namespace Puppeteers
             hazardCooldown -= dt;
             dodgeCooldown -= dt;
             controlLock -= dt;
+            RegenStamina(dt);
+
+            if (Game.Hud != null)
+            {
+                Game.Hud.SetStamina(Stamina01);
+            }
 
             if (GameInput.JumpPressed)
             {
@@ -582,6 +593,11 @@ namespace Puppeteers
 
         void StartDodge()
         {
+            if (!TrySpendStamina(P.dodgeStaminaCost))
+            {
+                return;
+            }
+
             State = ActionState.Dodge;
             dodgeTimer = 0f;
             dodgeCooldown = DodgeCooldown;
@@ -745,6 +761,11 @@ namespace Puppeteers
         // ------------------------------------------------------------------ Парирование
         void StartParry()
         {
+            if (!TrySpendStamina(P.parryStaminaCost))
+            {
+                return;
+            }
+
             State = ActionState.Parry;
             parryTimer = 0f;
             velocity.x *= 0.25f;
@@ -776,6 +797,43 @@ namespace Puppeteers
         public bool IsInvulnerable
         {
             get { return invulnTimer > 0f || InDodgeIFrames; }
+        }
+
+        public float Stamina01
+        {
+            get { return P.maxStamina > 0f ? Mathf.Clamp01(stamina / P.maxStamina) : 1f; }
+        }
+
+        void RegenStamina(float dt)
+        {
+            if (staminaRegenTimer > 0f)
+            {
+                staminaRegenTimer -= dt;
+                return;
+            }
+
+            if (stamina < P.maxStamina)
+            {
+                stamina = Mathf.Min(P.maxStamina, stamina + P.staminaRegenPerSecond * dt);
+            }
+        }
+
+        /// <summary>Пытается потратить выносливость. false — не хватает, действие не начинается.</summary>
+        bool TrySpendStamina(float cost)
+        {
+            if (cost <= 0f)
+            {
+                return true;
+            }
+
+            if (stamina + 0.001f < cost)
+            {
+                return false;
+            }
+
+            stamina -= cost;
+            staminaRegenTimer = P.staminaRegenDelay;
+            return true;
         }
 
         // ------------------------------------------------------------------ Получение урона
