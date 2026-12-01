@@ -416,6 +416,112 @@ def build_desk():
     render(os.path.join(RAW_DIR, "desk.png"))
 
 
+def build_player_head():
+    """Маска Бездушного: фарфор, жёлтые глаза, золотая трещина у правого глаза."""
+    reset_scene()
+    setup_stage(160, 160, 0.625)
+
+    porcelain = material("Porcelain", rgb("PORCELAIN"), rough=0.35)
+    bone = material("Bone", rgb("BONE"), rough=0.5)
+    gold = material("Gold", rgb("GOLD"), rough=0.3, metallic=0.9)
+    crack = material("Crack", rgb("CANDLE"), rough=0.3, emission=2.4)
+    eye = material("Eye", (1.0, 0.82, 0.25, 1.0), rough=0.2, emission=3.0)
+    ink = material("Ink", rgb("INK"), rough=0.9)
+
+    # маска-лицо (сплюснутая сфера) и подбородок
+    add_sphere(0.19, (0, 0, 0.34), porcelain)
+    bpy.context.active_object.scale = (1.0, 0.42, 1.15)
+    add_sphere(0.12, (0, 0.0, 0.2), porcelain)
+    bpy.context.active_object.scale = (1.0, 0.45, 0.9)
+
+    # шея-крепление к торсу (пивот снизу)
+    add_cylinder(0.05, 0.12, (0, 0, 0.06), ink, verts=14)
+
+    # глазные впадины и светящиеся жёлтые глаза (сферы чуть впереди маски)
+    for sx in (-1, 1):
+        add_sphere(0.045, (sx * 0.07, -0.1, 0.35), ink)
+        add_sphere(0.022, (sx * 0.07, -0.13, 0.35), eye)
+
+    # трещина у правого (для героя) глаза — диагональная ломаная
+    crack_points = [(0.05, -0.115, 0.4), (0.1, -0.11, 0.35), (0.07, -0.105, 0.3),
+                    (0.12, -0.095, 0.25), (0.09, -0.085, 0.2), (0.13, -0.07, 0.14)]
+    for i in range(len(crack_points) - 1):
+        a = crack_points[i]
+        b = crack_points[i + 1]
+        for t in (0.2, 0.5, 0.8):
+            x = a[0] + (b[0] - a[0]) * t
+            y = a[1] + (b[1] - a[1]) * t
+            z = a[2] + (b[2] - a[2]) * t
+            add_cube((0.022, 0.016, 0.03), (x, y, z), crack, rot=(0, math.radians(40), 0))
+
+    fit_to_frame(0.625, align="bottom", margin=0.01)
+    render(os.path.join(RAW_DIR, "head.png"))
+
+
+def build_boss_head():
+    """Голова Администратора Кристиана: швейцарский картуз, пустые глаза, бледное лицо."""
+    reset_scene()
+    setup_stage(160, 160, 0.625)
+
+    porcelain = material("Porcelain", rgb("PORCELAIN"), rough=0.4)
+    hair = material("Hair", rgb("BONE"), rough=0.6)
+    cap = material("Cap", rgb("SLATE"), rough=0.05, metallic=0.2)
+    gold = material("Gold", rgb("GOLD"), rough=0.3, metallic=0.9)
+    ink = material("Ink", rgb("INK"), rough=0.9)
+    empty = material("EmptyEyes", (0.02, 0.02, 0.02, 1.0), rough=0.95)
+
+    # лицо и шея
+    add_sphere(0.17, (0, 0, 0.3), porcelain)
+    bpy.context.active_object.scale = (1.0, 0.42, 1.1)
+    add_cylinder(0.05, 0.12, (0, 0, 0.06), ink, verts=14)
+
+    # светлые волосы по бокам
+    for sx in (-1, 1):
+        add_sphere(0.06, (sx * 0.14, 0.0, 0.38), hair)
+
+    # пустые глаза и тонкие усы-щели
+    for sx in (-1, 1):
+        add_sphere(0.035, (sx * 0.07, -0.07, 0.34), empty)
+    add_cube((0.09, 0.01, 0.012), (0, -0.08, 0.26), ink)
+
+    # картуз швейцара: тулья, околыш, козырёк, золотой кант
+    add_cylinder(0.155, 0.1, (0, 0, 0.5), cap, verts=24)
+    add_cylinder(0.17, 0.045, (0, 0, 0.44), gold, verts=24)
+    add_cube((0.2, 0.14, 0.02), (0, -0.1, 0.43), cap)
+    add_torus(0.155, 0.008, (0, 0, 0.55), gold)
+
+    fit_to_frame(0.625, align="bottom", margin=0.01)
+    render(os.path.join(RAW_DIR, "head_boss.png"))
+
+
+def build_rapier():
+    """Рапира героя: тонкий клинок, золотая гарда-корзина, тёмная рукоять."""
+    reset_scene()
+    setup_stage(64, 256, 1.0)
+
+    steel = material("Steel", (0.86, 0.84, 0.8, 1.0), rough=0.25, metallic=0.85)
+    gold = material("Gold", rgb("GOLD"), rough=0.3, metallic=0.9)
+    grip = material("Grip", rgb("INK"), rough=0.8)
+    wine = material("Wine", rgb("WINE"), rough=0.7)
+
+    # рукоять и навершие
+    add_sphere(0.022, (0, 0, 0.03), gold)
+    add_cylinder(0.018, 0.12, (0, 0, 0.1), grip, verts=12)
+    add_cylinder(0.02, 0.03, (0, 0, 0.17), wine, verts=12)
+    add_cylinder(0.02, 0.03, (0, 0, 0.03), wine, verts=12)
+
+    # гарда-корзина
+    add_cone(0.085, 0.015, 0.07, (0, 0, 0.21), gold, verts=18)
+
+    # клинок с долом и остриём
+    add_cube((0.022, 0.012, 0.62), (0, 0, 0.55), steel)
+    add_cube((0.006, 0.014, 0.5), (0, 0, 0.53), grip)
+    add_cone(0.012, 0.0, 0.1, (0, 0, 0.91), steel, verts=10)
+
+    fit_to_frame(1.0, align="bottom", margin=0.01)
+    render(os.path.join(RAW_DIR, "blade.png"))
+
+
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     os.makedirs(RAW_DIR, exist_ok=True)
@@ -425,6 +531,9 @@ def main():
     build_chandelier()
     build_wardrobe()
     build_desk()
+    build_player_head()
+    build_boss_head()
+    build_rapier()
     print("ALL DONE")
 
 

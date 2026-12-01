@@ -68,7 +68,8 @@ namespace Puppeteers
         float curHeadTilt;
         float curScarf;
 
-        public static PuppetRig Create(Transform parent, Vector3 localPos, Color tint, float scale, bool withWeapon, int sortingBase)
+        public static PuppetRig Create(Transform parent, Vector3 localPos, Color tint, float scale, bool withWeapon,
+            int sortingBase, string headSprite = "player/head")
         {
             var go = new GameObject("PuppetRig");
             go.transform.SetParent(parent, false);
@@ -77,12 +78,12 @@ namespace Puppeteers
 
             var rig = go.AddComponent<PuppetRig>();
             rig.SortingBase = sortingBase;
-            rig.Build(withWeapon);
+            rig.Build(withWeapon, headSprite);
             rig.SetTint(tint);
             return rig;
         }
 
-        void Build(bool withWeapon)
+        void Build(bool withWeapon, string headSprite)
         {
             Pivot = Util.NewChild("Pivot", transform, new Vector3(0f, HipsHeight, 0f)).transform;
 
@@ -97,7 +98,7 @@ namespace Puppeteers
 
             // --- Торс ---
             torso = Part("Torso", Pivot, Vector3.zero, "player/torso", P.Torso, SortingBase);
-            head = Part("Head", torso, new Vector3(0f, NeckY, 0f), "player/head", P.Head, SortingBase + 2);
+            head = Part("Head", torso, new Vector3(0f, NeckY, 0f), headSprite, P.Head, SortingBase + 2);
             HeadTransform = head;
             scarf = Part("Scarf", torso, new Vector3(0.02f, NeckY - 0.12f, 0f), "player/scarf", P.Scarf, SortingBase + 3);
 

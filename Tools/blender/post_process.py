@@ -12,9 +12,20 @@ from PIL import Image, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RAW_DIR = os.path.join(ROOT, "Tools", "blender", "renders")
-ENV_DIR = os.path.join(ROOT, "Assets", "Game", "Resources", "Art", "env")
+ART_DIR = os.path.join(ROOT, "Assets", "Game", "Resources", "Art")
 
-ASSETS = ("lantern", "pillar", "door", "chandelier", "wardrobe", "desk")
+# (папка в Art, имя ассета)
+ASSETS = (
+    ("env", "lantern"),
+    ("env", "pillar"),
+    ("env", "door"),
+    ("env", "chandelier"),
+    ("env", "wardrobe"),
+    ("env", "desk"),
+    ("player", "head"),
+    ("player", "head_boss"),
+    ("player", "blade"),
+)
 INK = (10, 12, 16)
 SEED = 0x50505445
 
@@ -57,7 +68,7 @@ def add_grain(rgba: np.ndarray) -> np.ndarray:
     return rgba
 
 
-def process(name: str) -> None:
+def process(folder: str, name: str) -> None:
     raw_path = os.path.join(RAW_DIR, name + ".png")
     if not os.path.exists(raw_path):
         print("SKIP (no render):", raw_path)
@@ -74,14 +85,16 @@ def process(name: str) -> None:
     arr = add_outline(arr, thickness=2)
     arr = add_grain(arr)
 
-    out_path = os.path.join(ENV_DIR, name + ".png")
+    out_dir = os.path.join(ART_DIR, folder)
+    os.makedirs(out_dir, exist_ok=True)
+    out_path = os.path.join(out_dir, name + ".png")
     Image.fromarray(arr, "RGBA").save(out_path)
     print("SAVED", out_path, arr.shape[1], "x", arr.shape[0])
 
 
 def main() -> None:
-    for name in ASSETS:
-        process(name)
+    for folder, name in ASSETS:
+        process(folder, name)
 
 
 if __name__ == "__main__":

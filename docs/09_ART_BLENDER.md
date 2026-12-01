@@ -27,6 +27,9 @@ powershell -ExecutionPolicy Bypass -File Tools\verify_shots.ps1
 | `env/chandelier.png` | 256×384 | `P.Limb` (верх) | люстры Фойе (символ `z`) |
 | `env/wardrobe.png` | 192×320 | `P.Base` | гардероб (символ `w`) |
 | `env/desk.png` | 320×160 | `P.Base` | стойка регистрации (символ `T`) |
+| `player/head.png` | 160×160 | `P.Head` (низ) | маска Бездушного (фарфор, жёлтые глаза, трещина) |
+| `player/head_boss.png` | 160×160 | `P.Head` | голова Администратора Кристиана (картуз швейцара) — передаётся в `PuppetRig.Create(..., headSprite)` |
+| `player/blade.png` | 64×256 | `P.Blade` | рапира героя |
 
 Требования к новым ассетам:
 
@@ -37,9 +40,11 @@ powershell -ExecutionPolicy Bypass -File Tools\verify_shots.ps1
 ## Важно
 
 `Tools/gen_art_env.py` (старый процедурный генератор плейсхолдеров) перезапишет
-`lantern.png`, `pillar.png` и `door.png`, если его запустить. После появления Blender-арта
-эти три файла считаются «ручными»: либо не запускайте генератор целиком, либо восстанавливайте
-их командой рендера выше (исходники моделей лежат в `Tools/blender/render_env_props.py`).
+`lantern.png`, `pillar.png` и `door.png`, если его запустить. Аналогично
+`Tools/gen_art_characters.py` перезапишет `player/head.png` и `player/blade.png`.
+После появления Blender-арта эти файлы считаются «ручными»: либо не запускайте генераторы
+целиком, либо восстанавливайте их командой рендера выше (исходники моделей лежат в
+`Tools/blender/render_env_props.py`).
 
 Дальше по плану: модели героя (маска, плащ, рапира), Кристиана и крупного реквизита
 (люстры, орган, верстак) — с теми же размерами/пивотами и проверкой через `verify_shots.ps1`.
