@@ -221,6 +221,27 @@ namespace Puppeteers.EditorTools
                 return false;
             }
 
+            Camera cam = ctx.Camera != null ? ctx.Camera.Camera : null;
+            if (cam == null)
+            {
+                Fail("camera missing");
+                return false;
+            }
+
+            Vector3 camPos = cam.transform.position;
+            if (Mathf.Abs(camPos.z + 10f) > 0.75f)
+            {
+                Fail("camera z wrong: " + camPos.z.ToString("0.00"));
+                return false;
+            }
+
+            if (Mathf.Abs(camPos.x - pos.x) > 6f || Mathf.Abs(camPos.y - pos.y) > 5f)
+            {
+                Fail("camera not following player: cam=" + camPos.x.ToString("0.0") + "," + camPos.y.ToString("0.0") +
+                     " player=" + pos.x.ToString("0.0") + "," + pos.y.ToString("0.0"));
+                return false;
+            }
+
             // Сквозной тест урона: 20 -> 17.
             int before = GameSession.Pips;
             HitInfo hit = HitInfo.Make(3, pos, Vector2.right, 3f, HitKind.Enemy);
@@ -337,6 +358,14 @@ namespace Puppeteers.EditorTools
             if (pos.y < 0.5f)
             {
                 Fail("player fell out of the foyer (y=" + pos.y.ToString("0.00") + ")");
+                return;
+            }
+
+            Camera cam = Game.Camera != null ? Game.Camera.Camera : null;
+            if (cam == null || Mathf.Abs(cam.orthographicSize - ctx.Level.Def.CameraSize) > 0.6f)
+            {
+                Fail("camera size wrong in foyer: " + (cam != null ? cam.orthographicSize.ToString("0.00") : "no camera") +
+                     " expected " + ctx.Level.Def.CameraSize.ToString("0.00"));
                 return;
             }
 

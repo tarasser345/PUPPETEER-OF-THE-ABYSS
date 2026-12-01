@@ -13,7 +13,7 @@
 | Input System: Action Map в `GameInput`, Active Input Handling = New, автотесты Play mode | готово |
 | TMP: Essential Resources (`Tools/extract_unitypackage.py`), `UiFontSDF` с кириллицей, HUD на uGUI | готово |
 | `Tools/CompileCheck` (компиляция на стабах вне Unity) | выведен из проекта: Unity-проверки заменяют его |
-| Cinemachine: камера с границами комнат вместо `CameraRig` | следующий шаг — делать вместе с пересборкой уровней на префабы/тайлмапы (этап 4), туда же тряска и кат-сцены |
+| Cinemachine: камера с границами комнат вместо `CameraRig` | готово: `CameraRig` переведён на `CinemachineVirtualCamera` + Transposer + `CinemachineConfiner2D`, тряска поверх Brain; API сохранён |
 | 2D-свет: Light2D + `Sprite-Lit-Default` на локациях | вместе с первым финальным артом |
 | ScriptableObject-баланс | готово (GameBalance.asset: игрок, враги, босс) |
 | Адресные сцены / вертикальный срез «Склад → Фойе → Кристиан» | в работе: уровень Фойе и босс с равновесием готовы |

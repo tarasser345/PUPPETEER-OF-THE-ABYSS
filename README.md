@@ -121,6 +121,8 @@ Copy-Item "E:\PUPPETEERS OF THE ABYSS\Builds\Windows" "$env:LOCALAPPDATA\Puppete
 **Технологический стек (миграция 02.12.2026 на требования ТЗ)**
 - URP 2D Renderer (`Assets/Game/Settings/URP`), Linear color space; 2D-свет готов к подключению.
 - Input System 1.20: Action Map, заданный в `GameInput`; активен только новый ввод.
+- Камера на **Cinemachine**: виртуальная камера с Transposer + Confiner2D по границам комнаты;
+  тряска добавляется поверх Brain, API `CameraRig` сохранён.
 - uGUI + TextMeshPro HUD, шрифт `UiFontSDF` с запечённой кириллицей.
 - Git + Git LFS, репозиторий на GitHub; скрипты проверок выбирают Unity по `ProjectVersion.txt`.
 
