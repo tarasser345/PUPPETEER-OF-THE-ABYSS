@@ -24,6 +24,10 @@ namespace Puppeteers
         float trauma;
         float seed;
 
+        Transform savedTarget;
+        float savedSize;
+        bool inCutsceneFocus;
+
         public Camera Camera
         {
             get { return cam; }
@@ -160,6 +164,44 @@ namespace Puppeteers
         public void Shake(float amount)
         {
             trauma = Mathf.Clamp01(trauma + amount);
+        }
+
+        /// <summary>Кат-сцена: перевести камеру на объект (босс) без смены основного API.</summary>
+        public void FocusOn(Transform focus, float size)
+        {
+            if (vcam == null || focus == null)
+            {
+                return;
+            }
+
+            if (!inCutsceneFocus)
+            {
+                savedTarget = target;
+                savedSize = OrthoSize;
+                inCutsceneFocus = true;
+            }
+
+            vcam.Follow = focus;
+            SetSize(size);
+            vcam.PreviousStateIsValid = false;
+        }
+
+        /// <summary>Вернуть камеру к прежней цели и размеру.</summary>
+        public void EndFocus()
+        {
+            if (!inCutsceneFocus)
+            {
+                return;
+            }
+
+            inCutsceneFocus = false;
+            if (vcam != null)
+            {
+                vcam.Follow = savedTarget;
+                vcam.PreviousStateIsValid = false;
+            }
+
+            SetSize(savedSize);
         }
 
         public void SnapToTarget()

@@ -56,6 +56,7 @@ namespace Puppeteers
         float poiseDelayTimer;
         bool hitApplied;
         bool aggro;
+        bool introPlayed;
         bool dead;
         float facing = -1f;
 
@@ -177,7 +178,7 @@ namespace Puppeteers
 
         void Update()
         {
-            if (TimeFx.Suspended || dead)
+            if (TimeFx.Suspended || dead || CutsceneDirector.IsPlaying)
             {
                 return;
             }
@@ -228,6 +229,19 @@ namespace Puppeteers
             switch (state)
             {
                 case BState.Idle:
+                    if (!introPlayed && dist < 9.5f)
+                    {
+                        introPlayed = true;
+                        if (CutsceneDirector.Instance != null)
+                        {
+                            CutsceneDirector.Instance.PlayBossIntro(this, OnIntroFinished);
+                            return;
+                        }
+
+                        EnterAggro();
+                        return;
+                    }
+
                     if (dist < detectRange)
                     {
                         EnterAggro();
@@ -320,6 +334,11 @@ namespace Puppeteers
                 Game.Hud.ShowBossBar("boss.usher");
                 Game.Hud.SetBossBar(Health01);
             }
+        }
+
+        void OnIntroFinished()
+        {
+            EnterAggro();
         }
 
         void MoveHorizontally(float speed)
@@ -468,7 +487,11 @@ namespace Puppeteers
             {
                 Game.Hud.SetSouls(GameSession.Souls);
                 Game.Hud.HideBossBar();
-                Game.Hud.Popup("popup.boss_defeated");
+            }
+
+            if (CutsceneDirector.Instance != null)
+            {
+                CutsceneDirector.Instance.PlayVictory(this);
             }
 
             if (rig != null)

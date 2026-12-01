@@ -151,6 +151,11 @@ namespace Puppeteers
                 return;
             }
 
+            if (CutsceneDirector.IsPlaying)
+            {
+                return;
+            }
+
             float dt = Time.deltaTime;
             cooldown -= dt;
             timer -= dt;

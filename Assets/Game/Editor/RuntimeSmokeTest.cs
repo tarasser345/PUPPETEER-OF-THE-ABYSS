@@ -20,6 +20,7 @@ namespace Puppeteers.EditorTools
         static double startedAt;
         static int phase;
         static double phaseStarted;
+        static string foyerReport = "";
         static bool finished;
         static string tutorialReport = "";
         static bool subscribed;
@@ -155,6 +156,43 @@ namespace Puppeteers.EditorTools
                 if (phase == 2 && now - phaseStarted >= 3.0)
                 {
                     ValidateFoyer(now - startedAt);
+                    return;
+                }
+
+                if (phase == 3 && now - phaseStarted >= 1.0)
+                {
+                    if (!CutsceneDirector.IsPlaying)
+                    {
+                        Fail("boss intro cutscene did not start");
+                        return;
+                    }
+
+                    phase = 4;
+                    phaseStarted = now;
+                    Debug.Log(Marker + " boss intro cutscene started");
+                    return;
+                }
+
+                if (phase == 4 && now - phaseStarted >= 3.5)
+                {
+                    if (CutsceneDirector.IsPlaying)
+                    {
+                        Fail("boss intro cutscene stuck");
+                        return;
+                    }
+
+                    Camera cam = Game.Camera != null ? Game.Camera.Camera : null;
+                    if (cam == null || Mathf.Abs(cam.orthographicSize - 7.4f) > 0.6f)
+                    {
+                        Fail("camera did not return after cutscene: " +
+                             (cam != null ? cam.orthographicSize.ToString("0.00") : "no camera"));
+                        return;
+                    }
+
+                    finished = true;
+                    Debug.Log(Marker + " PASS in " + (now - startedAt).ToString("0.0") + "s | " + tutorialReport +
+                              " | arena ok | " + foyerReport + " | boss intro cutscene ok");
+                    Finish(0);
                 }
             }
             catch (System.Exception e)
@@ -314,7 +352,6 @@ namespace Puppeteers.EditorTools
 
         static void ValidateFoyer(double elapsed)
         {
-            finished = true;
             GameContext ctx = Game.Ctx;
 
             if (ctx == null || ctx.Level == null)
@@ -374,12 +411,21 @@ namespace Puppeteers.EditorTools
                 return;
             }
 
-            Debug.Log(Marker + " PASS in " + elapsed.ToString("0.0") + "s | " + tutorialReport +
-                      " | arena ok | foyer boss=" + boss.BossId +
-                      " hp=" + boss.Pips + "/" + boss.MaxPips +
-                      " enemies=" + ctx.Level.Enemies.Count +
-                      " player=" + pos.x.ToString("0.0") + "," + pos.y.ToString("0.0"));
-            Finish(0);
+            foyerReport = "foyer boss=" + boss.BossId +
+                          " hp=" + boss.Pips + "/" + boss.MaxPips +
+                          " enemies=" + ctx.Level.Enemies.Count +
+                          " player=" + pos.x.ToString("0.0") + "," + pos.y.ToString("0.0");
+
+            // Подходим к боссу: должна запуститься кат-сцена входа (рамки + фокус камеры).
+            ctx.Player.transform.position = new Vector3(104f, 4.2f, 0f);
+            if (Game.Camera != null)
+            {
+                Game.Camera.SnapToTarget();
+            }
+
+            phase = 3;
+            phaseStarted = EditorApplication.timeSinceStartup;
+            Debug.Log(Marker + " foyer ok, checking boss intro cutscene");
         }
 
         static bool NoExceptions(string where)

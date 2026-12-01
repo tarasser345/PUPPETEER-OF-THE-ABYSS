@@ -86,6 +86,7 @@ namespace Puppeteers
             ctx.Lighting = LightingRig.Create();
             ctx.Hud = Hud.Create(ctx.Camera.Camera);
             ctx.Pause = PauseMenu.Create();
+            CutsceneDirector.Create();
 
             ctx.World = new GameObject("World").transform;
         }

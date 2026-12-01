@@ -294,6 +294,13 @@ namespace Puppeteers
                 return;
             }
 
+            if (CutsceneDirector.IsPlaying)
+            {
+                velocity.x = 0f;
+                FeedRig();
+                return;
+            }
+
             if (State == ActionState.Dead)
             {
                 FeedRig();
