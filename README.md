@@ -151,9 +151,9 @@ Copy-Item "E:\PUPPETEERS OF THE ABYSS\Builds\Windows" "$env:LOCALAPPDATA\Puppete
 - Генератор уровня: `Tools/gen_foyer.py` (пишет ASCII и превью `Tools/level_foyer.png`).
 
 **Арт (Blender 5.3)**
-- Первый оригинальный реквизит: напольный фонарь, колонна и двойная дверь отрендерены в Blender
-  (Cycles, ортокамера, прозрачный фон) и обработаны контуром/зерном — см.
-  [docs/09_ART_BLENDER.md](docs/09_ART_BLENDER.md).
+- Оригинальный реквизит: фонарь, колонна, двойная дверь, люстра, гардероб и стойка регистрации
+  отрендерены в Blender (Cycles, ортокамера, прозрачный фон) и обработаны контуром/зерном — см.
+  [docs/09_ART_BLENDER.md](docs/09_ART_BLENDER.md). Реквизит расставлен в Фойе символами `z/w/T`.
 - Проверка вида без редактора: `Tools\verify_shots.ps1` рендерит сцены в `Tools\shots\*.png`.
 
 **Кат-сцены (ГДД)**

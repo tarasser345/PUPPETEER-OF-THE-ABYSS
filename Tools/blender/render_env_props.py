@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """РћСЂРёРіРёРЅР°Р»СЊРЅС‹Р№ РїР»РµР№СЃС…РѕР»РґРµСЂ-Р°СЂС‚ РґР»СЏ РѕРєСЂСѓР¶РµРЅРёСЏ Puppeteers of the Abyss.
 
 Blender 5.3 (background, Cycles CPU): СЃРѕР±РёСЂР°РµС‚ РїСЂРѕСЃС‚С‹Рµ 3D-РјРѕРґРµР»Рё СЂРµРєРІРёР·РёС‚Р° С‚РµР°С‚СЂР°
@@ -188,6 +188,8 @@ def fit_to_frame(world_height, align="bottom", margin=0.02):
     if align == "center":
         center_z = (zmin + zmax) * 0.5 * scale
         pivot.location = (-center_x, 0.0, world_height * 0.5 - center_z)
+    elif align == "top":
+        pivot.location = (-center_x, 0.0, world_height * (1.0 - margin) - zmax * scale)
     else:
         pivot.location = (-center_x, 0.0, world_height * margin - zmin * scale)
     bpy.context.view_layer.update()
@@ -310,12 +312,119 @@ def build_door():
     render(os.path.join(RAW_DIR, "door.png"))
 
 
+def build_chandelier():
+    """Люстра фойе: золотое кольцо, свечи и цепи, свисающие с потолка (пивот — верх)."""
+    reset_scene()
+    setup_stage(256, 384, 1.5)
+
+    iron = material("Iron", rgb("SLATE"), rough=0.5, metallic=0.7)
+    gold = material("Gold", rgb("GOLD"), rough=0.35, metallic=0.9)
+    candle = material("Candle", rgb("BONE"), rough=0.9)
+    flame = material("Flame", (1.0, 0.75, 0.35, 1.0), rough=0.2, emission=3.0)
+
+    # верхний крюк и цепи
+    add_cylinder(0.02, 0.22, (0, 0, 1.32), iron, verts=10)
+    add_torus(0.035, 0.008, (0, 0, 1.44), gold)
+    for sx in (-1, 1):
+        add_cylinder(0.01, 0.5, (sx * 0.16, 0, 1.02), iron, verts=8)
+    add_cylinder(0.05, 0.08, (0, 0, 0.78), gold, verts=16)
+
+    # центральное тело
+    add_cylinder(0.09, 0.22, (0, 0, 0.62), iron, verts=16)
+    add_torus(0.3, 0.02, (0, 0, 0.5), gold)
+    for i in range(8):
+        a = i / 8.0 * math.tau
+        x = math.cos(a) * 0.3
+        y = math.sin(a) * 0.3
+        add_cylinder(0.012, 0.14, (x, y, 0.6), iron, verts=8)
+        add_cylinder(0.022, 0.09, (x, y, 0.71), candle, verts=10)
+        add_sphere(0.026, (x, y, 0.78), flame)
+        add_cube((0.14, 0.02, 0.02), (x * 1.15, y * 1.15, 0.44), gold)
+
+    # нижний шпиль
+    add_cone(0.09, 0.01, 0.24, (0, 0, 0.28), iron, verts=12)
+    add_sphere(0.035, (0, 0, 0.14), gold)
+
+    fit_to_frame(1.5, align="top", margin=0.02)
+    render(os.path.join(RAW_DIR, "chandelier.png"))
+
+
+def build_wardrobe():
+    """Гардероб: высокий шкаф с распахнутыми створками и забытыми вещами."""
+    reset_scene()
+    setup_stage(192, 320, 1.25)
+
+    wood = material("Wood", (0.30, 0.13, 0.08, 1.0), rough=0.75)
+    dark = material("Dark", (0.10, 0.05, 0.06, 1.0), rough=0.9)
+    wine = material("Wine", rgb("WINE"), rough=0.7)
+    gold = material("Gold", rgb("GOLD"), rough=0.35, metallic=0.9)
+    bone = material("Bone", rgb("BONE"), rough=0.85)
+
+    # корпус
+    add_cube((0.64, 0.3, 1.2), (0, 0, 0.6), wood)
+    add_cube((0.56, 0.02, 1.08), (0, -0.16, 0.6), dark)
+    add_cube((0.68, 0.34, 0.05), (0, 0, 1.22), gold)
+    add_cube((0.68, 0.34, 0.06), (0, 0, 0.05), dark)
+
+    # створки (распахнуты наружу) и вещи внутри
+    add_cube((0.04, 0.3, 1.1), (-0.34, -0.02, 0.6), wood, rot=(0, 0, math.radians(18)))
+    add_cube((0.04, 0.3, 1.1), (0.34, -0.02, 0.6), wood, rot=(0, 0, math.radians(-18)))
+    add_cube((0.4, 0.05, 0.9), (0, 0.02, 0.55), wine)
+    add_cube((0.3, 0.06, 0.55), (-0.05, 0.06, 0.72), bone)
+    add_cube((0.24, 0.05, 0.4), (0.06, 0.05, 0.3), bone)
+    add_sphere(0.025, (-0.33, -0.14, 0.62), gold)
+    add_sphere(0.025, (0.33, -0.14, 0.62), gold)
+
+    # тёплая подсветка изнутри, чтобы створки и вещи читались в тёмном зале
+    inner = bpy.data.lights.new("Inner", type="POINT")
+    inner.energy = 26.0
+    inner.color = (1.0, 0.78, 0.5)
+    inner_obj = bpy.data.objects.new("Inner", inner)
+    inner_obj.location = (0.0, 0.1, 0.7)
+    bpy.context.collection.objects.link(inner_obj)
+
+    fit_to_frame(1.25, align="bottom", margin=0.015)
+    render(os.path.join(RAW_DIR, "wardrobe.png"))
+
+
+def build_desk():
+    """Стойка регистрации фойе: прилавок с бордовой столешницей и золотой отделкой."""
+    reset_scene()
+    setup_stage(320, 160, 0.625)
+
+    wood = material("Wood", (0.18, 0.08, 0.06, 1.0), rough=0.8)
+    wine = material("Wine", rgb("WINE"), rough=0.6)
+    gold = material("Gold", rgb("GOLD"), rough=0.35, metallic=0.9)
+    ink = material("Ink", rgb("INK"), rough=0.9)
+    candle = material("Candle", rgb("CANDLE"), rough=0.8, emission=1.2)
+
+    # основание и столешница
+    add_cube((1.36, 0.34, 0.5), (0, 0, 0.25), wood)
+    add_cube((1.44, 0.4, 0.07), (0, 0, 0.53), wine)
+    add_cube((1.4, 0.06, 0.03), (0, -0.2, 0.49), gold)
+
+    # панели и мелкий декор
+    for i in (-1, 0, 1):
+        add_cube((0.28, 0.02, 0.3), (i * 0.4, -0.18, 0.26), ink)
+        add_cube((0.2, 0.02, 0.2), (i * 0.4, -0.2, 0.26), wine)
+    add_cube((0.34, 0.26, 0.05), (0.38, 0, 0.6), gold)
+    add_cylinder(0.03, 0.1, (0.38, 0, 0.66), candle, verts=12)
+    add_sphere(0.02, (-0.45, 0, 0.6), gold)
+    add_cube((0.16, 0.1, 0.05), (-0.45, 0, 0.58), wine)
+
+    fit_to_frame(0.625, align="bottom", margin=0.02)
+    render(os.path.join(RAW_DIR, "desk.png"))
+
+
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     os.makedirs(RAW_DIR, exist_ok=True)
     build_lantern()
     build_pillar()
     build_door()
+    build_chandelier()
+    build_wardrobe()
+    build_desk()
     print("ALL DONE")
 
 

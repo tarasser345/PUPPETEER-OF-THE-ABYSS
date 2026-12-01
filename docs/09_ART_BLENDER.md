@@ -24,6 +24,9 @@ powershell -ExecutionPolicy Bypass -File Tools\verify_shots.ps1
 | `env/lantern.png` | 128×192 | `P.Low` | софиты-чекпоинты |
 | `env/pillar.png` | 256×1024 | `P.Base` | колонны Фойе (символ `p`) |
 | `env/door.png` | 256×384 | `P.Base` | двери-порталы |
+| `env/chandelier.png` | 256×384 | `P.Limb` (верх) | люстры Фойе (символ `z`) |
+| `env/wardrobe.png` | 192×320 | `P.Base` | гардероб (символ `w`) |
+| `env/desk.png` | 320×160 | `P.Base` | стойка регистрации (символ `T`) |
 
 Требования к новым ассетам:
 

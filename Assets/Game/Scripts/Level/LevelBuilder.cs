@@ -285,6 +285,37 @@ namespace Puppeteers
                             break;
                         }
 
+                        case 'w':
+                        {
+                            var sr = Util.NewRenderer("Wardrobe", decor.transform, Sorting.DecorBack + 1);
+                            sr.transform.position = new Vector3(floor.x, floor.y, 0f);
+                            sr.sprite = Art.Get("env/wardrobe", P.Base);
+                            sr.transform.localScale = new Vector3(1.15f, 1.15f, 1f);
+                            sr.color = new Color(0.92f, 0.88f, 0.9f);
+                            break;
+                        }
+
+                        case 'T':
+                        {
+                            var sr = Util.NewRenderer("Desk", decor.transform, Sorting.LevelBack + 2);
+                            sr.transform.position = new Vector3(floor.x, floor.y, 0f);
+                            sr.sprite = Art.Get("env/desk", P.Base);
+                            sr.color = new Color(0.95f, 0.9f, 0.9f);
+                            break;
+                        }
+
+                        case 'z':
+                        {
+                            var sr = Util.NewRenderer("Chandelier", decor.transform, Sorting.DecorBack + 2);
+                            sr.sprite = Art.Get("env/chandelier", P.Limb);
+                            sr.transform.position = new Vector3(floor.x, floor.y, 0f);
+                            sr.transform.localScale = new Vector3(1.2f, 1.2f, 1f);
+                            sr.color = new Color(1f, 0.95f, 0.85f);
+                            LightingRig.CreatePoint(decor.transform,
+                                new Vector2(floor.x, floor.y - 1.4f), new Color(1f, 0.82f, 0.55f), 10f, 1.5f);
+                            break;
+                        }
+
                         case 'r':
                         {
                             var sr = Art.Tiled("env/rope", decor.transform,

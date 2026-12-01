@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 RAW_DIR = os.path.join(ROOT, "Tools", "blender", "renders")
 ENV_DIR = os.path.join(ROOT, "Assets", "Game", "Resources", "Art", "env")
 
-ASSETS = ("lantern", "pillar", "door")
+ASSETS = ("lantern", "pillar", "door", "chandelier", "wardrobe", "desk")
 INK = (10, 12, 16)
 SEED = 0x50505445
 
