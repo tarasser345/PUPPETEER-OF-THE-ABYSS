@@ -49,7 +49,22 @@ namespace Puppeteers
                 ? LevelCatalog.GuessFromScene(SceneManager.GetActiveScene().name)
                 : levelId;
 
-            LoadLevelInternal(startId, null);
+            SaveData save = SaveManager.Load();
+            if (save != null && save.hasCheckpoint)
+            {
+                SaveManager.Apply(save);
+                if (!string.IsNullOrEmpty(save.checkpointLevel))
+                {
+                    startId = save.checkpointLevel;
+                }
+
+                LoadLevelInternal(startId, new Vector2(save.checkpointX, save.checkpointY));
+            }
+            else
+            {
+                LoadLevelInternal(startId, null);
+            }
+
             StartCoroutine(FadeInRoutine(1.1f));
 
             // Режим съёмки кадров для презентации (только с аргументом -shots).
@@ -210,18 +225,48 @@ namespace Puppeteers
 
             if (string.IsNullOrEmpty(id) || id == "end")
             {
-                GameSession.ResetRun();
-                LoadLevelInternal("tutorial", null);
-                ctx.Hud.ShowTitle("end.title");
-            }
-            else
-            {
-                LoadLevelInternal(id, null);
+                yield return ActEndRoutine();
+                transitioning = false;
+                yield break;
             }
 
+            LoadLevelInternal(id, null);
             yield return new WaitForSecondsRealtime(0.2f);
             yield return ctx.Fade.FadeIn(0.7f);
             transitioning = false;
+        }
+
+        /// <summary>Финал акта: карточка «Антракт», затем возврат в начало (демо-цикл).</summary>
+        IEnumerator ActEndRoutine()
+        {
+            GameSession.BossDefeated = true;
+            SaveManager.Save();
+
+            // Кат-сцена уже вывела игрока в чёрный экран: показываем карточку поверх.
+            if (ctx.Fade != null)
+            {
+                ctx.Fade.SetAlpha(0f);
+            }
+
+            TimeFx.Suspended = true;
+
+            if (CutsceneDirector.Instance != null)
+            {
+                yield return CutsceneDirector.Instance.PlayEndCard();
+            }
+            else
+            {
+                yield return new WaitForSecondsRealtime(2.5f);
+            }
+
+            TimeFx.Suspended = false;
+            yield return ctx.Fade.FadeOut(0.45f);
+
+            SaveManager.Clear();
+            GameSession.ResetRun();
+            LoadLevelInternal("tutorial", null);
+            yield return new WaitForSecondsRealtime(0.2f);
+            yield return ctx.Fade.FadeIn(0.8f);
         }
 
         IEnumerator RestartRoutine()
@@ -238,6 +283,7 @@ namespace Puppeteers
             }
 
             yield return ctx.Fade.FadeOut(0.4f);
+            SaveManager.Clear();
             GameSession.ResetRun();
             LoadLevelInternal("tutorial", null);
             yield return new WaitForSecondsRealtime(0.1f);

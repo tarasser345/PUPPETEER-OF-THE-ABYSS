@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -27,6 +28,9 @@ namespace Puppeteers
         float barValue;
 
         const float BarHeight = 92f;
+
+        CanvasGroup endCard;
+        Canvas canvasRef;
 
         public static CutsceneDirector Create()
         {
@@ -56,8 +60,109 @@ namespace Puppeteers
             bottomImage = CreateBar("BottomBar", canvasGo.transform, false);
             topBar = topImage.rectTransform;
             bottomBar = bottomImage.rectTransform;
+            canvasRef = canvas;
 
+            BuildEndCard(canvasGo.transform);
             ApplyBarHeight();
+        }
+
+        void BuildEndCard(Transform parent)
+        {
+            var panelGo = new GameObject("EndCard", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
+            var panel = panelGo.GetComponent<RectTransform>();
+            panel.SetParent(parent, false);
+            panel.anchorMin = Vector2.zero;
+            panel.anchorMax = Vector2.one;
+            panel.offsetMin = Vector2.zero;
+            panel.offsetMax = Vector2.zero;
+
+            var back = panelGo.GetComponent<Image>();
+            back.color = new Color(0.03f, 0.035f, 0.045f, 0.94f);
+            back.raycastTarget = false;
+
+            endCard = panelGo.GetComponent<CanvasGroup>();
+            endCard.alpha = 0f;
+            endCard.blocksRaycasts = false;
+
+            CreateEndText(panelGo.transform, "Title", 64f, new Color(0.93f, 0.88f, 0.78f),
+                new Vector2(0f, 170f), new Vector2(1500f, 100f), L.T("end.title"));
+            CreateEndText(panelGo.transform, "Body", 28f, new Color(0.82f, 0.78f, 0.72f),
+                new Vector2(0f, 10f), new Vector2(1200f, 220f), L.T("end.body"));
+            CreateEndText(panelGo.transform, "Hint", 22f, new Color(1f, 0.89f, 0.69f),
+                new Vector2(0f, -170f), new Vector2(900f, 60f), L.T("end.any_key"));
+
+            panelGo.SetActive(false);
+        }
+
+        void CreateEndText(Transform parent, string name, float size, Color color, Vector2 position,
+            Vector2 sizeDelta, string text)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = position;
+            rt.sizeDelta = sizeDelta;
+
+            var label = go.AddComponent<TextMeshProUGUI>();
+            label.text = text;
+            label.fontSize = size;
+            label.color = color;
+            label.alignment = TextAlignmentOptions.Center;
+            label.raycastTarget = false;
+            try
+            {
+                label.font = TMP_Settings.defaultFontAsset;
+            }
+            catch (Exception)
+            {
+                // Шрифт по умолчанию TMP — если настроек нет, компонент возьмёт свой.
+            }
+        }
+
+        /// <summary>Карточка финала акта: ждёт нажатия любой клавиши, затем гаснет.</summary>
+        public IEnumerator PlayEndCard()
+        {
+            if (endCard == null)
+            {
+                yield break;
+            }
+
+            endCard.gameObject.SetActive(true);
+
+            float t = 0f;
+            while (t < 0.45f)
+            {
+                t += Time.unscaledDeltaTime;
+                endCard.alpha = Mathf.Clamp01(t / 0.45f);
+                yield return null;
+            }
+
+            while (!GameInput.AnyKey)
+            {
+                if (Application.isBatchMode)
+                {
+                    t += Time.unscaledDeltaTime;
+                    if (t > 3.0f)
+                    {
+                        break;
+                    }
+                }
+
+                yield return null;
+            }
+
+            t = 0f;
+            while (t < 0.3f)
+            {
+                t += Time.unscaledDeltaTime;
+                endCard.alpha = 1f - Mathf.Clamp01(t / 0.3f);
+                yield return null;
+            }
+
+            endCard.gameObject.SetActive(false);
         }
 
         Image CreateBar(string name, Transform parent, bool top)

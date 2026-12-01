@@ -61,6 +61,9 @@ namespace Puppeteers.EditorTools
         {
             SessionState.SetBool(PendingKey, true);
 
+            // Тесты не должны зависеть от сохранения, оставленного игроком.
+            SaveManager.Clear();
+
             const string tutorialScene = "Assets/Game/Scenes/01_Tutorial.unity";
             if (System.IO.File.Exists(tutorialScene))
             {
@@ -189,10 +192,60 @@ namespace Puppeteers.EditorTools
                         return;
                     }
 
+                    BossPuppet boss = BossPuppet.Active;
+                    if (boss == null || !boss.IsAlive)
+                    {
+                        Fail("boss is not alive after intro");
+                        return;
+                    }
+
+                    Debug.Log(Marker + " boss intro ok, killing boss to check victory flow");
+                    boss.TryTakeHit(HitInfo.Make(9999, boss.Position, Vector2.right, 0f, HitKind.Light));
+                    phase = 5;
+                    phaseStarted = now;
+                    return;
+                }
+
+                if (phase == 5 && now - phaseStarted >= 1.0)
+                {
+                    if (!CutsceneDirector.IsPlaying)
+                    {
+                        Fail("victory cutscene did not start after boss death");
+                        return;
+                    }
+
+                    phase = 6;
+                    phaseStarted = now;
+                    Debug.Log(Marker + " victory cutscene started");
+                    return;
+                }
+
+                if (phase == 6 && now - phaseStarted >= 13.0)
+                {
+                    if (CutsceneDirector.IsPlaying)
+                    {
+                        Fail("act end sequence stuck");
+                        return;
+                    }
+
+                    GameContext ctx = Game.Ctx;
+                    if (ctx == null || ctx.Level == null || ctx.Level.Def.Id != "tutorial")
+                    {
+                        Fail("act end did not return to tutorial: " +
+                             (ctx != null && ctx.Level != null ? ctx.Level.Def.Id : "no level"));
+                        return;
+                    }
+
                     finished = true;
                     Debug.Log(Marker + " PASS in " + (now - startedAt).ToString("0.0") + "s | " + tutorialReport +
-                              " | arena ok | " + foyerReport + " | boss intro cutscene ok");
+                              " | arena ok | " + foyerReport +
+                              " | boss intro cutscene ok | victory + act end ok");
                     Finish(0);
+                }
+
+                if (phase >= 5 && elapsed > 40.0)
+                {
+                    Fail("act end timeout (phase " + phase + ")");
                 }
             }
             catch (System.Exception e)
@@ -222,9 +275,21 @@ namespace Puppeteers.EditorTools
                 return false;
             }
 
-            if (ctx.Camera == null || ctx.Hud == null || ctx.Audio == null)
+            if (ctx.Hud == null || ctx.Audio == null)
             {
                 Fail("services missing (camera/hud/audio)");
+                return false;
+            }
+
+            if (ctx.Camera == null || ctx.Camera.Camera == null)
+            {
+                Fail("camera missing");
+                return false;
+            }
+
+            if (!SaveManager.SelfTest())
+            {
+                Fail("save roundtrip failed");
                 return false;
             }
 

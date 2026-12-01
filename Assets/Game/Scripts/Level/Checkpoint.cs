@@ -99,6 +99,8 @@ namespace Puppeteers
             {
                 player.RestoreResources();
             }
+
+            SaveManager.Save();
             Vfx.Glow(new Vector2(transform.position.x, transform.position.y + 2.1f), 4.5f, Palette.Candle, 0.9f);
             Vfx.Ring(new Vector2(transform.position.x, transform.position.y + 0.2f), 3.5f, Palette.Amber);
             GameAudio.Play(Sfx.Lantern, 0.9f);

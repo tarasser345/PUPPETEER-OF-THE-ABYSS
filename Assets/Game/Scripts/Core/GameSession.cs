@@ -22,6 +22,9 @@ namespace Puppeteers
         /// <summary>Души — валюта прокачки (ГДД). При смерти превращаются в сгусток на месте гибели.</summary>
         public static int Souls;
 
+        /// <summary>Побеждён ли Администратор Кристиан (флаг прогресса).</summary>
+        public static bool BossDefeated;
+
         public static int MaxPips
         {
             get { return MaxHearts * PipsPerHeart; }
@@ -38,6 +41,7 @@ namespace Puppeteers
             Pips = MaxPips;
             Deaths = 0;
             Souls = 0;
+            BossDefeated = false;
             CurrentLevel = "tutorial";
             RespawnLevel = "tutorial";
             HasCheckpoint = false;

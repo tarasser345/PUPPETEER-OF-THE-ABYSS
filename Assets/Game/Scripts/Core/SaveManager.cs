@@ -1,0 +1,204 @@
+using System;
+using System.IO;
+using UnityEngine;
+
+namespace Puppeteers
+{
+    /// <summary>Сохранение прогресса (ТЗ: JSON в persistentDataPath).</summary>
+    [Serializable]
+    public class SaveData
+    {
+        public int version = 1;
+        public string levelId = "tutorial";
+        public bool hasCheckpoint;
+        public string checkpointLevel = "tutorial";
+        public float checkpointX;
+        public float checkpointY;
+        public int souls;
+        public int maxHearts = 5;
+        public int deaths;
+        public bool bossDefeated;
+    }
+
+    /// <summary>
+    /// Простое сохранение забега: костёр/точка возрождения, души, сердца, смерти, флаг босса.
+    /// Пишется при отдыхе у софита и при завершении акта; загружается при старте игры.
+    /// </summary>
+    public static class SaveManager
+    {
+        const string FileName = "save.json";
+
+        public static string SavePath
+        {
+            get { return Path.Combine(Application.persistentDataPath, FileName); }
+        }
+
+        public static SaveData Capture()
+        {
+            var data = new SaveData
+            {
+                levelId = GameSession.CurrentLevel,
+                hasCheckpoint = GameSession.HasCheckpoint,
+                checkpointLevel = GameSession.RespawnLevel,
+                checkpointX = GameSession.RespawnPos.x,
+                checkpointY = GameSession.RespawnPos.y,
+                souls = GameSession.Souls,
+                maxHearts = GameSession.MaxHearts,
+                deaths = GameSession.Deaths,
+                bossDefeated = GameSession.BossDefeated
+            };
+            return data;
+        }
+
+        public static void Apply(SaveData data)
+        {
+            if (data == null)
+            {
+                return;
+            }
+
+            GameSession.CurrentLevel = data.levelId;
+            GameSession.HasCheckpoint = data.hasCheckpoint;
+            GameSession.RespawnLevel = data.checkpointLevel;
+            GameSession.RespawnPos = new Vector2(data.checkpointX, data.checkpointY);
+            GameSession.Souls = data.souls;
+            GameSession.MaxHearts = Mathf.Max(1, data.maxHearts);
+            GameSession.Pips = Mathf.Min(GameSession.Pips, GameSession.MaxPips);
+            GameSession.Deaths = data.deaths;
+            GameSession.BossDefeated = data.bossDefeated;
+        }
+
+        public static void Save()
+        {
+            try
+            {
+                SaveTo(SavePath, Capture());
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[Puppeteers] Не удалось сохранить прогресс: " + e.Message);
+            }
+        }
+
+        public static SaveData Load()
+        {
+            try
+            {
+                return LoadFrom(SavePath);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[Puppeteers] Не удалось загрузить сохранение: " + e.Message);
+                return null;
+            }
+        }
+
+        public static bool SaveTo(string path, SaveData data)
+        {
+            if (string.IsNullOrEmpty(path) || data == null)
+            {
+                return false;
+            }
+
+            string directory = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            File.WriteAllText(path, JsonUtility.ToJson(data, true));
+            return true;
+        }
+
+        public static SaveData LoadFrom(string path)
+        {
+            if (string.IsNullOrEmpty(path) || !File.Exists(path))
+            {
+                return null;
+            }
+
+            string json = File.ReadAllText(path);
+            if (string.IsNullOrEmpty(json))
+            {
+                return null;
+            }
+
+            SaveData data = JsonUtility.FromJson<SaveData>(json);
+            if (data == null || data.version <= 0)
+            {
+                return null;
+            }
+
+            return data;
+        }
+
+        public static void Clear()
+        {
+            try
+            {
+                if (File.Exists(SavePath))
+                {
+                    File.Delete(SavePath);
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[Puppeteers] Не удалось удалить сохранение: " + e.Message);
+            }
+        }
+
+        /// <summary>Проверка сериализации без записи в боевой слот (для автотестов).</summary>
+        public static bool SelfTest()
+        {
+            string path = Path.Combine(Path.GetTempPath(), "potb_save_selftest.json");
+            try
+            {
+                var sample = new SaveData
+                {
+                    levelId = "foyer",
+                    hasCheckpoint = true,
+                    checkpointLevel = "foyer",
+                    checkpointX = 12.5f,
+                    checkpointY = 4.25f,
+                    souls = 42,
+                    maxHearts = 6,
+                    deaths = 3,
+                    bossDefeated = true
+                };
+
+                if (!SaveTo(path, sample))
+                {
+                    return false;
+                }
+
+                SaveData loaded = LoadFrom(path);
+                if (loaded == null)
+                {
+                    return false;
+                }
+
+                return loaded.levelId == sample.levelId
+                       && loaded.hasCheckpoint == sample.hasCheckpoint
+                       && loaded.souls == sample.souls
+                       && loaded.maxHearts == sample.maxHearts
+                       && loaded.deaths == sample.deaths
+                       && loaded.bossDefeated == sample.bossDefeated
+                       && Mathf.Abs(loaded.checkpointX - sample.checkpointX) < 0.001f;
+            }
+            finally
+            {
+                try
+                {
+                    if (File.Exists(path))
+                    {
+                        File.Delete(path);
+                    }
+                }
+                catch (Exception)
+                {
+                    // Тестовый файл во временной папке — не критично.
+                }
+            }
+        }
+    }
+}

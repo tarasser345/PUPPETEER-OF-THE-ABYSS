@@ -19,6 +19,7 @@
 | ScriptableObject-баланс | готово (GameBalance.asset: игрок, враги, босс) |
 | Адресные сцены / вертикальный срез «Склад → Фойе → Кристиан» | в работе: уровень Фойе, босс с равновесием, кат-сцена входа и финал акта готовы |
 | Addressables | по необходимости, когда контента станет много |
+| Сохранение прогресса JSON (`SaveManager`) | готово: софит-чекпоинт, души, сердца, смерти, флаг босса; загрузка при старте |
 
 Проверки: `powershell -ExecutionPolicy Bypass -File Tools\verify_unity.ps1` и `Tools\verify_play.ps1`
 (скрипты сами выбирают версию Unity из `ProjectSettings/ProjectVersion.txt`).

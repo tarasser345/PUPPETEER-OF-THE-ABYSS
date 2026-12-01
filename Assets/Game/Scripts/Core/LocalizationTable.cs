@@ -60,6 +60,7 @@ namespace Puppeteers
             { "end.title", "АНТРАКТ" },
             { "end.body", "Вы прошли демонстрационный акт.\nДальше — мастерская, кукловод и то, что двигает нитями." },
             { "end.back", "E — вернуться к началу" },
+            { "end.any_key", "НАЖМИТЕ ЛЮБУЮ КЛАВИШУ" },
 
             // --- Прочее ---
             { "hud.hearts", "Сердца" },
@@ -113,6 +114,7 @@ namespace Puppeteers
             { "end.title", "INTERMISSION" },
             { "end.body", "You survived the demonstration act.\nBeyond lie the workshop, the puppeteer, and whatever pulls the strings." },
             { "end.back", "E — back to the beginning" },
+            { "end.any_key", "PRESS ANY KEY" },
 
             { "hud.hearts", "Hearts" },
             { "debug.on", "Debug ON" },

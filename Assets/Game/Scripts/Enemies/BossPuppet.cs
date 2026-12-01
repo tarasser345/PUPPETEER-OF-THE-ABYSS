@@ -483,6 +483,8 @@ namespace Puppeteers
             Active = null;
 
             GameSession.AddSouls(souls);
+            GameSession.BossDefeated = true;
+            SaveManager.Save();
             if (Game.Hud != null)
             {
                 Game.Hud.SetSouls(GameSession.Souls);
