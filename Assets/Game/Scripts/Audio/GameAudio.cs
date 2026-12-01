@@ -1,0 +1,460 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Puppeteers
+{
+    public enum Sfx
+    {
+        Step,
+        Jump,
+        Land,
+        WallJump,
+        Dodge,
+        Swing,
+        HeavySwing,
+        HitLight,
+        HitHeavy,
+        ParrySwing,
+        Parry,
+        Riposte,
+        Hurt,
+        Death,
+        Heal,
+        Lantern,
+        Door,
+        UiClick,
+        Alert,
+        EnemyWindup
+    }
+
+    /// <summary>
+    /// Процедурный звук: все эффекты синтезируются в рантайме, файлов нет.
+    /// Достаточно для прототипа, позже заменяется на настоящие сэмплы.
+    /// </summary>
+    public class GameAudio : MonoBehaviour
+    {
+        public static GameAudio I { get; private set; }
+
+        const int Rate = 22050;
+
+        readonly Dictionary<Sfx, AudioClip> clips = new Dictionary<Sfx, AudioClip>();
+        AudioSource sfxSource;
+        AudioSource ambienceSource;
+
+        public static GameAudio Create()
+        {
+            var go = new GameObject("~Audio");
+            var audio = go.AddComponent<GameAudio>();
+            return audio;
+        }
+
+        void Awake()
+        {
+            I = this;
+
+            sfxSource = gameObject.AddComponent<AudioSource>();
+            sfxSource.playOnAwake = false;
+            sfxSource.spatialBlend = 0f;
+            sfxSource.volume = 0.85f;
+
+            ambienceSource = gameObject.AddComponent<AudioSource>();
+            ambienceSource.playOnAwake = false;
+            ambienceSource.loop = true;
+            ambienceSource.spatialBlend = 0f;
+            ambienceSource.volume = 0.16f;
+
+            BuildClips();
+
+            AudioClip amb = MakeAmbience();
+            if (amb != null)
+            {
+                ambienceSource.clip = amb;
+                ambienceSource.Play();
+            }
+        }
+
+        void OnDestroy()
+        {
+            if (I == this)
+            {
+                I = null;
+            }
+        }
+
+        public static void Play(Sfx sfx, float volume)
+        {
+            if (I == null)
+            {
+                return;
+            }
+
+            AudioClip clip;
+            if (!I.clips.TryGetValue(sfx, out clip) || clip == null)
+            {
+                return;
+            }
+
+            I.sfxSource.PlayOneShot(clip, Mathf.Clamp01(volume) * 0.75f);
+        }
+
+        public static void Play(Sfx sfx)
+        {
+            Play(sfx, 0.8f);
+        }
+
+        public static void SetAmbience(float volume)
+        {
+            if (I != null && I.ambienceSource != null)
+            {
+                I.ambienceSource.volume = Mathf.Clamp01(volume);
+            }
+        }
+
+        void BuildClips()
+        {
+            clips[Sfx.Step] = Clip("step", Step(), 0.5f);
+            clips[Sfx.Jump] = Clip("jump", Jump(), 0.7f);
+            clips[Sfx.Land] = Clip("land", Land(), 0.8f);
+            clips[Sfx.WallJump] = Clip("walljump", WallJump(), 0.8f);
+            clips[Sfx.Dodge] = Clip("dodge", Whoosh(0.26f, 0.1f, 0.55f), 0.9f);
+            clips[Sfx.Swing] = Clip("swing", Whoosh(0.16f, 0.28f, 0.9f), 0.9f);
+            clips[Sfx.HeavySwing] = Clip("heavyswing", Whoosh(0.34f, 0.12f, 0.7f), 1f);
+            clips[Sfx.ParrySwing] = Clip("parryswing", Whoosh(0.12f, 0.4f, 1f), 0.7f);
+            clips[Sfx.HitLight] = Clip("hitlight", Hit(0.14f, 780f, 0.8f), 1f);
+            clips[Sfx.HitHeavy] = Clip("hitheavy", Hit(0.22f, 240f, 1f), 1f);
+            clips[Sfx.Parry] = Clip("parry", Parry(), 1f);
+            clips[Sfx.Riposte] = Clip("riposte", Riposte(), 1f);
+            clips[Sfx.Hurt] = Clip("hurt", Hurt(), 0.9f);
+            clips[Sfx.Death] = Clip("death", Death(), 1f);
+            clips[Sfx.Heal] = Clip("heal", Chime(392f, 0.9f), 0.8f);
+            clips[Sfx.Lantern] = Clip("lantern", Chime(294f, 1.4f), 0.9f);
+            clips[Sfx.Door] = Clip("door", Door(), 0.9f);
+            clips[Sfx.UiClick] = Clip("click", Click(), 0.6f);
+            clips[Sfx.Alert] = Clip("alert", Alert(), 0.7f);
+            clips[Sfx.EnemyWindup] = Clip("windup", Whoosh(0.3f, 0.08f, 0.45f), 0.8f);
+        }
+
+        AudioClip Clip(string name, float[] data, float gain)
+        {
+            if (data == null || data.Length == 0)
+            {
+                return null;
+            }
+
+            Normalize(data, gain);
+            AudioClip clip = AudioClip.Create(name, data.Length, 1, Rate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        // ------------------------------------------------------------------ DSP
+        static float[] Buffer(float seconds)
+        {
+            return new float[Mathf.Max(16, Mathf.RoundToInt(seconds * Rate))];
+        }
+
+        static void Normalize(float[] data, float peak)
+        {
+            float max = 0.0001f;
+            for (int i = 0; i < data.Length; i++)
+            {
+                float a = Mathf.Abs(data[i]);
+                if (a > max)
+                {
+                    max = a;
+                }
+            }
+
+            float k = peak / max;
+            for (int i = 0; i < data.Length; i++)
+            {
+                data[i] *= k;
+            }
+        }
+
+        static float Noise(ref uint state)
+        {
+            state ^= state << 13;
+            state ^= state >> 17;
+            state ^= state << 5;
+            return (state / 4294967295f) * 2f - 1f;
+        }
+
+        static float[] Step()
+        {
+            var d = Buffer(0.1f);
+            uint s = 12345;
+            float lp = 0f;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)d.Length;
+                float n = Noise(ref s);
+                lp += (n - lp) * 0.16f;
+                d[i] = lp * Mathf.Pow(1f - t, 3.5f) * 0.8f;
+            }
+
+            return d;
+        }
+
+        static float[] Jump()
+        {
+            var d = Buffer(0.2f);
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)d.Length;
+                float f = Mathf.Lerp(180f, 420f, t);
+                d[i] = Mathf.Sin(2f * Mathf.PI * f * i / Rate) * Mathf.Pow(1f - t, 2.2f) * 0.5f;
+            }
+
+            return d;
+        }
+
+        static float[] Land()
+        {
+            var d = Buffer(0.26f);
+            uint s = 999;
+            float lp = 0f;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)d.Length;
+                float f = Mathf.Lerp(120f, 48f, t);
+                float tone = Mathf.Sin(2f * Mathf.PI * f * i / Rate);
+                float n = Noise(ref s);
+                lp += (n - lp) * 0.05f;
+                d[i] = (tone * 0.7f + lp * 0.9f) * Mathf.Pow(1f - t, 3f);
+            }
+
+            return d;
+        }
+
+        static float[] WallJump()
+        {
+            var d = Buffer(0.22f);
+            uint s = 4242;
+            float lp = 0f;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)d.Length;
+                float n = Noise(ref s);
+                lp += (n - lp) * 0.22f;
+                float tone = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(240f, 520f, t) * i / Rate);
+                d[i] = (lp * 0.7f + tone * 0.5f) * Mathf.Pow(1f - t, 2.4f);
+            }
+
+            return d;
+        }
+
+        static float[] Whoosh(float seconds, float cutoff, float brightness)
+        {
+            var d = Buffer(seconds);
+            uint s = 777;
+            float lp = 0f;
+            float lp2 = 0f;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)d.Length;
+                float n = Noise(ref s);
+                lp += (n - lp) * cutoff;
+                lp2 += (lp - lp2) * cutoff;
+                float env = Mathf.Sin(Mathf.PI * Mathf.Pow(t, 0.65f));
+                d[i] = (lp - lp2 * 0.6f) * env * brightness;
+            }
+
+            return d;
+        }
+
+        static float[] Hit(float seconds, float freq, float sharp)
+        {
+            var d = Buffer(seconds);
+            uint s = 31337;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)d.Length;
+                float n = Noise(ref s);
+                float tone = Mathf.Sin(2f * Mathf.PI * freq * i / Rate) * 0.7f
+                             + Mathf.Sin(2f * Mathf.PI * freq * 2.4f * i / Rate) * 0.3f;
+                float env = Mathf.Pow(1f - t, 5f * sharp);
+                d[i] = (tone + n * 0.9f * (1f - t)) * env;
+            }
+
+            return d;
+        }
+
+        static float[] Parry()
+        {
+            var d = Buffer(0.62f);
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)d.Length;
+                float env = Mathf.Pow(1f - t, 4f);
+                float a = 1480f + 12f * Mathf.Sin(i * 0.01f);
+                float b = 2210f;
+                float c = 3170f;
+                float v = Mathf.Sin(2f * Mathf.PI * a * i / Rate) * 0.55f
+                          + Mathf.Sin(2f * Mathf.PI * b * i / Rate) * 0.3f
+                          + Mathf.Sin(2f * Mathf.PI * c * i / Rate) * 0.18f;
+                d[i] = v * env;
+            }
+
+            return d;
+        }
+
+        static float[] Riposte()
+        {
+            float[] ring = Parry();
+            var d = Buffer(0.85f);
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)d.Length;
+                float boom = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(90f, 45f, t) * i / Rate) * Mathf.Pow(1f - t, 2.5f) * 0.9f;
+                float ringSample = i < ring.Length ? ring[i] : 0f;
+                d[i] = boom + ringSample * 0.8f;
+            }
+
+            return d;
+        }
+
+        static float[] Hurt()
+        {
+            var d = Buffer(0.32f);
+            uint s = 6060;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)d.Length;
+                float f = Mathf.Lerp(190f, 120f, t);
+                float saw = Mathf.Repeat(i * f / Rate, 1f) * 2f - 1f;
+                float n = Noise(ref s);
+                d[i] = (saw * 0.7f + n * 0.3f) * Mathf.Pow(1f - t, 2f);
+            }
+
+            return d;
+        }
+
+        static float[] Death()
+        {
+            var d = Buffer(1.4f);
+            uint s = 1212;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)d.Length;
+                float f = Mathf.Lerp(320f, 60f, Mathf.Pow(t, 0.65f));
+                float tone = Mathf.Sin(2f * Mathf.PI * f * i / Rate) * 0.6f;
+                float trem = 0.7f + 0.3f * Mathf.Sin(2f * Mathf.PI * 6f * i / Rate);
+                float n = Noise(ref s) * 0.2f;
+                d[i] = (tone * trem + n) * Mathf.Pow(1f - t, 1.6f);
+            }
+
+            return d;
+        }
+
+        static float[] Chime(float root, float seconds)
+        {
+            var d = Buffer(seconds);
+            float[] partials = { 1f, 2.01f, 2.98f, 4.2f };
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)d.Length;
+                float v = 0f;
+                for (int p = 0; p < partials.Length; p++)
+                {
+                    float env = Mathf.Exp(-t * (3f + p * 2.6f));
+                    v += Mathf.Sin(2f * Mathf.PI * root * partials[p] * i / Rate) * env * (0.55f / (p + 1));
+                }
+
+                d[i] = v * Mathf.Clamp01(t * 60f);
+            }
+
+            return d;
+        }
+
+        static float[] Door()
+        {
+            var d = Buffer(0.8f);
+            uint s = 8484;
+            float lp = 0f;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)d.Length;
+                float n = Noise(ref s);
+                lp += (n - lp) * (0.02f + 0.05f * Mathf.Sin(t * 9f));
+                float creak = lp * (0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * 3f * alt(t)));
+                d[i] = creak * Mathf.Sin(Mathf.PI * t);
+            }
+
+            return d;
+        }
+
+        static float alt(float t)
+        {
+            return t * t;
+        }
+
+        static float[] Click()
+        {
+            var d = Buffer(0.06f);
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)d.Length;
+                d[i] = Mathf.Sin(2f * Mathf.PI * 1200f * i / Rate) * Mathf.Pow(1f - t, 8f);
+            }
+
+            return d;
+        }
+
+        static float[] Alert()
+        {
+            var d = Buffer(0.34f);
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)d.Length;
+                float f = t < 0.5f ? 520f : 390f;
+                float env = Mathf.Sin(Mathf.PI * (t * 2f % 1f));
+                d[i] = Mathf.Sin(2f * Mathf.PI * f * i / Rate) * env * 0.6f;
+            }
+
+            return d;
+        }
+
+        AudioClip MakeAmbience()
+        {
+            float seconds = 8f;
+            var d = Buffer(seconds);
+            uint s = 2024;
+            float lp = 0f;
+            float windLp = 0f;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)d.Length;
+                float drone = Mathf.Sin(2f * Mathf.PI * 55f * i / Rate) * 0.35f
+                              + Mathf.Sin(2f * Mathf.PI * 82.5f * i / Rate) * 0.2f
+                              + Mathf.Sin(2f * Mathf.PI * 110f * i / Rate) * 0.1f;
+                float lfo = 0.7f + 0.3f * Mathf.Sin(2f * Mathf.PI * 0.07f * i / Rate);
+
+                float n = Noise(ref s);
+                windLp += (n - windLp) * 0.01f;
+                lp += (windLp - lp) * 0.004f;
+
+                d[i] = drone * lfo + lp * 2.2f;
+            }
+
+            CrossfadeLoop(d, Rate / 2);
+            return Clip("ambience", d, 0.55f);
+        }
+
+        static void CrossfadeLoop(float[] data, int fadeSamples)
+        {
+            if (data.Length < fadeSamples * 2)
+            {
+                return;
+            }
+
+            for (int i = 0; i < fadeSamples; i++)
+            {
+                float k = i / (float)fadeSamples;
+                int tail = data.Length - fadeSamples + i;
+                float mixed = data[tail] * (1f - k) + data[i] * k;
+                data[tail] = mixed;
+            }
+        }
+    }
+}

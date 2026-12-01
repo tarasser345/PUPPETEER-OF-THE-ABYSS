@@ -1,0 +1,367 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Puppeteers
+{
+    /// <summary>
+    /// Собирает уровень из ASCII-карты: коллайдеры, тайловые спрайты, декор, врагов, двери, подсказки.
+    /// Геометрия — жадное разбиение на прямоугольники (без «швов» между коллайдерами).
+    /// </summary>
+    public static class LevelBuilder
+    {
+        static readonly string[] TutorialKeys =
+        {
+            "tut.move", "tut.jump", "tut.wall", "tut.combo", "tut.heavy",
+            "tut.parry", "tut.dodge", "tut.door", "tut.dummy"
+        };
+
+        public static LevelRuntime Build(GameContext ctx)
+        {
+            LevelDef def = ctx.Def;
+
+            var rootGo = new GameObject("Level_" + def.Id);
+            rootGo.transform.SetParent(ctx.World, false);
+
+            var rt = new LevelRuntime
+            {
+                Def = def,
+                Root = rootGo.transform,
+                Width = def.Width,
+                Height = def.Height
+            };
+
+            rt.Cells = new char[def.Width * def.Height];
+            for (int y = 0; y < def.Height; y++)
+            {
+                string row = y < def.Rows.Length ? def.Rows[y] : string.Empty;
+                for (int x = 0; x < def.Width; x++)
+                {
+                    rt.Cells[y * def.Width + x] = x < row.Length ? row[x] : '.';
+                }
+            }
+
+            rt.Bounds = new Bounds(
+                new Vector3(def.Width * 0.5f, def.Height * 0.5f, 0f),
+                new Vector3(def.Width, def.Height, 1f));
+
+            ParallaxBackdrop.Create(rt);
+
+            BuildSolids(rt);
+            BuildPlatforms(rt);
+            BuildHazards(rt);
+            BuildDecor(rt);
+            BuildEntities(rt, ctx);
+
+            return rt;
+        }
+
+        // ------------------------------------------------------------------ Твёрдые блоки
+        static void BuildSolids(LevelRuntime rt)
+        {
+            int w = rt.Width;
+            int h = rt.Height;
+            var solid = new bool[w, h];
+
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    solid[x, y] = rt.Cell(x, y) == '#';
+                }
+            }
+
+            var colliders = new GameObject("Solids");
+            colliders.layer = Layers.Ground;
+            colliders.transform.SetParent(rt.Root, false);
+
+            var visuals = new GameObject("SolidVisuals");
+            visuals.transform.SetParent(rt.Root, false);
+
+            var used = new bool[w, h];
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    if (!solid[x, y] || used[x, y])
+                    {
+                        continue;
+                    }
+
+                    int runW = 1;
+                    while (x + runW < w && solid[x + runW, y] && !used[x + runW, y])
+                    {
+                        runW++;
+                    }
+
+                    int runH = 1;
+                    while (y + runH < h)
+                    {
+                        bool ok = true;
+                        for (int i = 0; i < runW; i++)
+                        {
+                            if (!solid[x + i, y + runH] || used[x + i, y + runH])
+                            {
+                                ok = false;
+                                break;
+                            }
+                        }
+
+                        if (!ok)
+                        {
+                            break;
+                        }
+
+                        runH++;
+                    }
+
+                    for (int yy = 0; yy < runH; yy++)
+                    {
+                        for (int xx = 0; xx < runW; xx++)
+                        {
+                            used[x + xx, y + yy] = true;
+                        }
+                    }
+
+                    float cx = x + runW * 0.5f;
+                    float cy = h - y - runH * 0.5f;
+
+                    var box = colliders.AddComponent<BoxCollider2D>();
+                    box.size = new Vector2(runW, runH);
+                    box.offset = new Vector2(cx, cy);
+
+                    var sr = Art.Tiled("env/wall", visuals.transform, new Vector2(runW, runH),
+                        new Vector3(cx, cy, 0f), Sorting.Level - 20, new Color(0.48f, 0.50f, 0.56f));
+                    sr.name = "Wall";
+                }
+            }
+
+            // Верхние кромки: доски, на которых стоят персонажи.
+            var tops = new GameObject("Tops");
+            tops.transform.SetParent(rt.Root, false);
+            for (int y = 0; y < h; y++)
+            {
+                int x = 0;
+                while (x < w)
+                {
+                    bool exposed = solid[x, y] && (y == 0 || !solid[x, y - 1]);
+                    if (!exposed)
+                    {
+                        x++;
+                        continue;
+                    }
+
+                    int run = 1;
+                    while (x + run < w && solid[x + run, y] && (y == 0 || !solid[x + run, y - 1]))
+                    {
+                        run++;
+                    }
+
+                    float cx = x + run * 0.5f;
+                    float topY = h - y;
+                    Art.Tiled("env/plank", tops.transform, new Vector2(run, 0.34f),
+                        new Vector3(cx, topY - 0.17f, 0f), Sorting.Level - 10, new Color(0.86f, 0.82f, 0.78f));
+
+                    x += run;
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------ Односторонние платформы
+        static void BuildPlatforms(LevelRuntime rt)
+        {
+            var go = new GameObject("OneWay");
+            go.layer = Layers.OneWay;
+            go.transform.SetParent(rt.Root, false);
+
+            var effector = go.AddComponent<PlatformEffector2D>();
+            effector.useOneWay = true;
+            effector.surfaceArc = 160f;
+            effector.useSideFriction = false;
+            effector.useSideBounce = false;
+
+            var tops = new GameObject("PlatformVisuals");
+            tops.transform.SetParent(rt.Root, false);
+
+            int w = rt.Width;
+            for (int y = 0; y < rt.Height; y++)
+            {
+                int x = 0;
+                while (x < w)
+                {
+                    if (rt.Cell(x, y) != '=')
+                    {
+                        x++;
+                        continue;
+                    }
+
+                    int run = 1;
+                    while (x + run < w && rt.Cell(x + run, y) == '=')
+                    {
+                        run++;
+                    }
+
+                    float cx = x + run * 0.5f;
+                    float topY = rt.Height - y;
+
+                    var box = go.AddComponent<BoxCollider2D>();
+                    box.size = new Vector2(run, 0.26f);
+                    box.offset = new Vector2(cx, topY - 0.13f);
+                    box.usedByEffector = true;
+                    rt.OneWay.Add(box);
+
+                    Art.Tiled("env/plank", tops.transform, new Vector2(run, 0.26f),
+                        new Vector3(cx, topY - 0.13f, 0f), Sorting.Level - 5, Color.white);
+
+                    x += run;
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------ Шипы
+        static void BuildHazards(LevelRuntime rt)
+        {
+            var go = new GameObject("Hazards");
+            go.layer = Layers.Hazard;
+            go.transform.SetParent(rt.Root, false);
+
+            var visuals = new GameObject("HazardVisuals");
+            visuals.transform.SetParent(rt.Root, false);
+
+            for (int y = 0; y < rt.Height; y++)
+            {
+                for (int x = 0; x < rt.Width; x++)
+                {
+                    if (rt.Cell(x, y) != '^')
+                    {
+                        continue;
+                    }
+
+                    Vector2 floor = rt.CellFloor(x, y);
+                    var box = go.AddComponent<BoxCollider2D>();
+                    box.size = new Vector2(0.9f, 0.5f);
+                    box.offset = floor + new Vector2(0f, 0.25f);
+
+                    SpriteRenderer spikes = Art.Place("env/spikes", visuals.transform,
+                        new Vector3(floor.x, floor.y, 0f), Sorting.Level - 4, Color.white);
+                    // Шипы нарисованы на маленьком холсте — берём PPU 64, чтобы клетка была 1 юнит.
+                    spikes.sprite = Art.Get("env/spikes", P.Base, 64f);
+                    spikes.drawMode = SpriteDrawMode.Simple;
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------ Декор
+        static void BuildDecor(LevelRuntime rt)
+        {
+            var decor = new GameObject("Decor");
+            decor.transform.SetParent(rt.Root, false);
+            float top = rt.Height;
+
+            for (int y = 0; y < rt.Height; y++)
+            {
+                for (int x = 0; x < rt.Width; x++)
+                {
+                    char c = rt.Cell(x, y);
+                    Vector2 floor = rt.CellFloor(x, y);
+
+                    switch (c)
+                    {
+                        case 'C':
+                        {
+                            var sr = Art.Tiled("env/curtain", decor.transform,
+                                new Vector2(3.2f, Mathf.Max(6f, top - floor.y)),
+                                new Vector3(floor.x, (top + floor.y) * 0.5f, 0f),
+                                Sorting.BackdropMid, new Color(0.7f, 0.66f, 0.7f, 0.95f));
+                            sr.name = "Curtain";
+                            break;
+                        }
+
+                        case 'p':
+                        {
+                            Art.Place("env/pillar", decor.transform,
+                                new Vector3(floor.x, floor.y, 0f), Sorting.DecorBack, new Color(0.75f, 0.72f, 0.75f));
+                            break;
+                        }
+
+                        case 'r':
+                        {
+                            var sr = Art.Tiled("env/rope", decor.transform,
+                                new Vector2(0.14f, Mathf.Max(3f, top - floor.y)),
+                                new Vector3(floor.x, (top + floor.y) * 0.5f, 0f),
+                                Sorting.DecorBack + 1, new Color(0.6f, 0.55f, 0.5f, 0.9f));
+                            sr.name = "Rope";
+                            break;
+                        }
+
+                        case 'o':
+                        {
+                            var glow = Util.NewRenderer("Spot", decor.transform, Sorting.Lighting);
+                            glow.sprite = Art.Glow;
+                            glow.transform.position = new Vector3(floor.x, floor.y + 0.15f, 0f);
+                            glow.transform.localScale = new Vector3(7.5f, 2.2f, 1f);
+                            glow.color = new Color(1f, 0.78f, 0.45f, 0.16f);
+                            glow.sharedMaterial = Art.AdditiveMaterial();
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------ Сущности
+        static void BuildEntities(LevelRuntime rt, GameContext ctx)
+        {
+            var entities = new GameObject("Entities");
+            entities.transform.SetParent(rt.Root, false);
+
+            for (int y = 0; y < rt.Height; y++)
+            {
+                for (int x = 0; x < rt.Width; x++)
+                {
+                    char c = rt.Cell(x, y);
+                    Vector2 floor = rt.CellFloor(x, y);
+
+                    switch (c)
+                    {
+                        case 'P':
+                            rt.PlayerSpawn = floor + new Vector2(0f, 0.02f);
+                            break;
+
+                        case 'L':
+                            rt.Lanterns.Add(Checkpoint.Create(entities.transform, floor));
+                            break;
+
+                        case 'D':
+                            rt.Door = Door.Create(entities.transform, floor, rt.Def.NextLevel);
+                            break;
+
+                        case 'a':
+                            rt.AddEnemy(EnemyFactory.Spawn(EnemyKind.Grunt, entities.transform, floor, rt));
+                            break;
+
+                        case 'b':
+                            rt.AddEnemy(EnemyFactory.Spawn(EnemyKind.Executioner, entities.transform, floor, rt));
+                            break;
+
+                        case 'd':
+                            rt.AddEnemy(EnemyFactory.Spawn(EnemyKind.Dummy, entities.transform, floor, rt));
+                            break;
+
+                        case 'm':
+                            PendulumTrap.Create(entities.transform, floor + new Vector2(0f, 7f));
+                            break;
+                    }
+
+                    if (c >= '1' && c <= '9')
+                    {
+                        int idx = c - '1';
+                        if (idx < TutorialKeys.Length)
+                        {
+                            rt.Zones.Add(TutorialZone.Create(entities.transform, floor, TutorialKeys[idx]));
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

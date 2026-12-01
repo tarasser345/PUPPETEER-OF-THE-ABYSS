@@ -1,0 +1,523 @@
+using System.Collections;
+using UnityEngine;
+
+namespace Puppeteers
+{
+    public enum EnemyKind
+    {
+        Grunt,
+        Executioner,
+        Dummy
+    }
+
+    /// <summary>
+    /// Кукла-противник. Поведение: заметил → сближается → замах (телеграф) → удар → восстановление.
+    /// Удар можно парировать — тогда кукла теряет ритм и открывается для добивания.
+    /// </summary>
+    [RequireComponent(typeof(Rigidbody2D))]
+    [RequireComponent(typeof(BoxCollider2D))]
+    public class PuppetEnemy : MonoBehaviour, IEnemy
+    {
+        enum EState
+        {
+            Idle,
+            Chase,
+            Windup,
+            Strike,
+            Recover,
+            Stagger,
+            Dead
+        }
+
+        public EnemyKind Kind;
+
+        public int MaxPips = 16;
+        public int Pips = 16;
+        public int Damage = 3;
+        public float MoveSpeed = 2.4f;
+        public float DetectRange = 7f;
+        public float AttackRange = 1.9f;
+        public float WindupTime = 0.48f;
+        public float StrikeTime = 0.14f;
+        public float RecoverTime = 0.6f;
+        public float Cooldown = 1.1f;
+        public float StaggerDuration = 1.7f;
+        public float KnockbackMul = 1f;
+        public Vector2 HitboxOffset = new Vector2(0.75f, 1.05f);
+        public Vector2 HitboxSize = new Vector2(1.3f, 1.2f);
+        public Color Tint = new Color(0.62f, 0.6f, 0.66f);
+        public float Scale = 1f;
+
+        EState state = EState.Idle;
+        float timer;
+        float cooldown;
+        float facing = -1f;
+        float knockbackTimer;
+        bool hitApplied;
+        bool alive = true;
+
+        Rigidbody2D rb;
+        BoxCollider2D body;
+        SpriteRenderer[] renderers;
+        PuppetRig rig;
+
+        public bool IsAlive
+        {
+            get { return alive && Pips > 0; }
+        }
+
+        public bool IsStaggered
+        {
+            get { return state == EState.Stagger; }
+        }
+
+        public Vector2 Position
+        {
+            get { return transform.position; }
+        }
+
+        public void Setup(EnemyKind kind)
+        {
+            Kind = kind;
+            switch (kind)
+            {
+                case EnemyKind.Grunt:
+                    MaxPips = 16;
+                    Damage = 3;
+                    MoveSpeed = 2.5f;
+                    DetectRange = 7f;
+                    AttackRange = 1.9f;
+                    WindupTime = 0.46f;
+                    StrikeTime = 0.14f;
+                    RecoverTime = 0.55f;
+                    Cooldown = 1.0f;
+                    Tint = new Color(0.66f, 0.62f, 0.64f);
+                    Scale = 1f;
+                    break;
+
+                case EnemyKind.Executioner:
+                    MaxPips = 32;
+                    Damage = 6;
+                    MoveSpeed = 1.7f;
+                    DetectRange = 8.5f;
+                    AttackRange = 2.5f;
+                    WindupTime = 0.8f;
+                    StrikeTime = 0.18f;
+                    RecoverTime = 0.9f;
+                    Cooldown = 1.5f;
+                    StaggerDuration = 2.1f;
+                    KnockbackMul = 1.35f;
+                    HitboxOffset = new Vector2(1.05f, 1.2f);
+                    HitboxSize = new Vector2(1.9f, 1.6f);
+                    Tint = new Color(0.5f, 0.42f, 0.46f);
+                    Scale = 1.22f;
+                    break;
+            }
+
+            Pips = MaxPips;
+            BuildVisuals();
+        }
+
+        void Awake()
+        {
+            rb = GetComponent<Rigidbody2D>();
+            body = GetComponent<BoxCollider2D>();
+        }
+
+        void BuildVisuals()
+        {
+            gameObject.layer = Layers.Enemy;
+
+            if (body == null)
+            {
+                body = GetComponent<BoxCollider2D>();
+            }
+
+            body.size = new Vector2(0.62f * Scale, 1.75f * Scale);
+            body.offset = new Vector2(0f, 0.88f * Scale);
+
+            rb.gravityScale = 3.2f;
+            rb.freezeRotation = true;
+            rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+            rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+
+            rig = PuppetRig.Create(transform, Vector3.zero, Tint, Scale, true, Sorting.Enemy);
+            renderers = GetComponentsInChildren<SpriteRenderer>(true);
+
+            // Тень под куклой для читаемости силуэта.
+            var shadow = Util.NewRenderer("Shadow", transform, Sorting.Level - 1);
+            shadow.sprite = Art.Glow;
+            shadow.transform.localPosition = new Vector3(0f, 0.03f, 0f);
+            shadow.transform.localScale = new Vector3(1.5f * Scale, 0.35f, 1f);
+            shadow.color = new Color(0f, 0f, 0f, 0.45f);
+        }
+
+        // ------------------------------------------------------------------ Update
+        void Update()
+        {
+            if (TimeFx.Suspended)
+            {
+                return;
+            }
+
+            float dt = Time.deltaTime;
+            cooldown -= dt;
+            timer -= dt;
+            knockbackTimer -= dt;
+
+            if (alive)
+            {
+                Think(dt);
+            }
+
+            FeedRig();
+        }
+
+        void Think(float dt)
+        {
+            PlayerController player = Game.Player;
+            if (player == null || player.IsDead)
+            {
+                if (state == EState.Chase || state == EState.Windup || state == EState.Strike)
+                {
+                    state = EState.Idle;
+                }
+
+                return;
+            }
+
+            float dx = player.transform.position.x - transform.position.x;
+            float dy = player.transform.position.y - transform.position.y;
+            float dist = Mathf.Sqrt(dx * dx + dy * dy);
+
+            switch (state)
+            {
+                case EState.Idle:
+                    facing = Mathf.Abs(dx) > 0.2f ? Mathf.Sign(dx) : facing;
+                    if (dist < DetectRange && Mathf.Abs(dy) < 3.5f)
+                    {
+                        state = EState.Chase;
+                        GameAudio.Play(Sfx.Alert, 0.5f);
+                    }
+
+                    break;
+
+                case EState.Chase:
+                    if (Mathf.Abs(dx) > 0.05f)
+                    {
+                        facing = Mathf.Sign(dx);
+                    }
+
+                    if (dist > DetectRange * 1.5f)
+                    {
+                        state = EState.Idle;
+                    }
+                    else if (dist < AttackRange && Mathf.Abs(dy) < 2.2f && cooldown <= 0f)
+                    {
+                        state = EState.Windup;
+                        timer = WindupTime;
+                        GameAudio.Play(Sfx.EnemyWindup, 0.55f);
+                    }
+
+                    break;
+
+                case EState.Windup:
+                    facing = Mathf.Sign(dx);
+                    if (timer <= 0f)
+                    {
+                        state = EState.Strike;
+                        timer = StrikeTime;
+                        hitApplied = false;
+                        GameAudio.Play(Sfx.Swing, 0.55f);
+                    }
+
+                    break;
+
+                case EState.Strike:
+                    if (!hitApplied)
+                    {
+                        DoStrike(player);
+                    }
+
+                    if (timer <= 0f)
+                    {
+                        state = EState.Recover;
+                        timer = RecoverTime;
+                    }
+
+                    break;
+
+                case EState.Recover:
+                    if (timer <= 0f)
+                    {
+                        state = EState.Chase;
+                        cooldown = Cooldown;
+                    }
+
+                    break;
+
+                case EState.Stagger:
+                    if (timer <= 0f)
+                    {
+                        state = EState.Chase;
+                        cooldown = Cooldown * 0.6f;
+                    }
+
+                    break;
+            }
+        }
+
+        void DoStrike(PlayerController player)
+        {
+            Vector2 center = (Vector2)transform.position + new Vector2(HitboxOffset.x * facing, HitboxOffset.y);
+            Collider2D hit = Physics2D.OverlapBox(center, HitboxSize, 0f, Layers.PlayerMask);
+            if (hit == null)
+            {
+                return;
+            }
+
+            hitApplied = true;
+            HitInfo info = HitInfo.Make(
+                Damage,
+                hit.bounds.center,
+                new Vector2(facing, 0.18f),
+                6f * KnockbackMul,
+                HitKind.Enemy);
+            info.Parryable = true;
+            player.ReceiveAttack(info, this);
+        }
+
+        void FixedUpdate()
+        {
+            if (rb == null)
+            {
+                return;
+            }
+
+            if (!alive || knockbackTimer > 0f)
+            {
+                Vector2 v = PhysicsCompat.GetVelocity(rb);
+                PhysicsCompat.SetVelocity(rb, new Vector2(v.x * 0.92f, v.y));
+                return;
+            }
+
+            float targetX = 0f;
+            if (state == EState.Chase)
+            {
+                targetX = facing * MoveSpeed;
+                if (!HasGroundAhead(facing))
+                {
+                    targetX = 0f;
+                }
+            }
+
+            Vector2 current = PhysicsCompat.GetVelocity(rb);
+            PhysicsCompat.SetVelocity(rb, new Vector2(Mathf.MoveTowards(current.x, targetX, 26f * Time.fixedDeltaTime), current.y));
+        }
+
+        bool HasGroundAhead(float dir)
+        {
+            Vector2 origin = (Vector2)transform.position + new Vector2(dir * 0.55f * Scale, 0.45f);
+            RaycastHit2D hit = Physics2D.Raycast(origin, Vector2.down, 1.5f, Layers.GroundMask);
+            return hit.collider != null;
+        }
+
+        void FeedRig()
+        {
+            if (rig == null)
+            {
+                return;
+            }
+
+            rig.Facing = facing;
+            rig.Grounded = true;
+            Vector2 v = PhysicsCompat.GetVelocity(rb);
+            rig.Speed01 = Mathf.Clamp01(Mathf.Abs(v.x) / Mathf.Max(0.1f, MoveSpeed));
+            rig.VerticalSpeed = v.y;
+            rig.Dead = !alive;
+
+            switch (state)
+            {
+                case EState.Windup:
+                    rig.Action = RigAction.Charge;
+                    rig.ActionPhase = 1f - Mathf.Clamp01(timer / Mathf.Max(0.01f, WindupTime));
+                    break;
+                case EState.Strike:
+                    rig.Action = RigAction.Heavy;
+                    rig.ActionPhase = 0.15f;
+                    break;
+                case EState.Recover:
+                    rig.Action = RigAction.Heavy;
+                    rig.ActionPhase = 0.75f;
+                    break;
+                case EState.Stagger:
+                    rig.Action = RigAction.Stagger;
+                    rig.ActionPhase = Mathf.Clamp01(timer / Mathf.Max(0.01f, StaggerDuration));
+                    break;
+                case EState.Dead:
+                    rig.Action = RigAction.Dead;
+                    break;
+                default:
+                    rig.Action = RigAction.None;
+                    break;
+            }
+        }
+
+        // ------------------------------------------------------------------ Урон
+        public bool TryTakeHit(HitInfo hit)
+        {
+            if (!alive)
+            {
+                return false;
+            }
+
+            Pips -= hit.Damage;
+
+            if (rig != null)
+            {
+                rig.Flash(hit.Kind == HitKind.Riposte ? Palette.Candle : Palette.Porcelain, 0.09f);
+            }
+
+            if (rb != null)
+            {
+                PhysicsCompat.SetVelocity(rb, new Vector2(hit.Direction.x * hit.Knockback * KnockbackMul, 3.4f));
+                knockbackTimer = 0.22f;
+            }
+
+            if (rig != null)
+            {
+                rig.Squash(0.35f);
+            }
+
+            if (Pips <= 0)
+            {
+                Die(hit);
+                return true;
+            }
+
+            if (hit.Kind == HitKind.Heavy || hit.Kind == HitKind.Riposte)
+            {
+                Stagger(0.5f);
+            }
+
+            return true;
+        }
+
+        public void OnParried(Vector2 point)
+        {
+            if (!alive)
+            {
+                return;
+            }
+
+            Stagger(StaggerDuration);
+            rig.Flash(Palette.Candle, 0.14f);
+            Vfx.Sparks(point, Vector2.up, 16, Palette.Candle);
+            GameAudio.Play(Sfx.Parry, 0.8f);
+        }
+
+        void Stagger(float duration)
+        {
+            state = EState.Stagger;
+            timer = duration;
+            Pips = Mathf.Max(0, Pips);
+            if (rb != null)
+            {
+                PhysicsCompat.SetVelocity(rb, new Vector2(-facing * 3f, 2.4f));
+                knockbackTimer = 0.2f;
+            }
+
+            if (rig != null)
+            {
+                rig.Flash(Palette.Candle, 0.12f);
+            }
+        }
+
+        void Die(HitInfo hit)
+        {
+            alive = false;
+            state = EState.Dead;
+            rig.Dead = true;
+            if (rb != null)
+            {
+                PhysicsCompat.SetVelocity(rb, new Vector2(hit.Direction.x * 4.5f, 5f));
+                rb.freezeRotation = false;
+            }
+
+            if (body != null)
+            {
+                body.enabled = false;
+            }
+
+            Vfx.Sparks(transform.position + Vector3.up * 1.1f, hit.Direction, 20, Palette.Wine);
+            Vfx.Glow(transform.position + Vector3.up * 1f, 2.4f, Palette.Ember, 0.6f);
+            GameAudio.Play(Sfx.HitHeavy, 0.7f);
+            StartCoroutine(FadeOut());
+        }
+
+        IEnumerator FadeOut()
+        {
+            yield return new WaitForSeconds(1.2f);
+
+            float t = 0f;
+            while (t < 0.8f)
+            {
+                t += Time.deltaTime;
+                float k = 1f - t / 0.8f;
+                for (int i = 0; i < renderers.Length; i++)
+                {
+                    if (renderers[i] == null)
+                    {
+                        continue;
+                    }
+
+                    Color c = renderers[i].color;
+                    c.a = k;
+                    renderers[i].color = c;
+                }
+
+                if (rig != null)
+                {
+                    Vector3 p = rig.transform.localPosition;
+                    p.y -= Time.deltaTime * 0.6f;
+                    rig.transform.localPosition = p;
+                }
+
+                yield return null;
+            }
+
+            Destroy(gameObject);
+        }
+
+        void OnDrawGizmosSelected()
+        {
+            Gizmos.color = new Color(1f, 0.3f, 0.2f, 0.5f);
+            Vector2 center = (Vector2)transform.position + new Vector2(HitboxOffset.x * facing, HitboxOffset.y);
+            Gizmos.DrawWireCube(center, HitboxSize);
+        }
+    }
+
+    /// <summary>Фабрика врагов: создаёт объект нужного вида из ASCII-символа.</summary>
+    public static class EnemyFactory
+    {
+        public static PuppetEnemy Spawn(EnemyKind kind, Transform parent, Vector2 feet, LevelRuntime level)
+        {
+            var go = new GameObject("Enemy_" + kind);
+            go.transform.SetParent(parent, false);
+            go.transform.position = new Vector3(feet.x, feet.y, 0f);
+            go.layer = Layers.Enemy;
+
+            var col = go.AddComponent<BoxCollider2D>();
+            col.size = new Vector2(0.62f, 1.75f);
+            col.offset = new Vector2(0f, 0.88f);
+
+            var rb = go.AddComponent<Rigidbody2D>();
+            rb.gravityScale = 3.2f;
+            rb.freezeRotation = true;
+
+            var enemy = go.AddComponent<PuppetEnemy>();
+            enemy.Setup(kind);
+            return enemy;
+        }
+    }
+}

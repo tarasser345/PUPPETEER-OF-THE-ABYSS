@@ -1,0 +1,78 @@
+using UnityEngine;
+
+namespace Puppeteers
+{
+    /// <summary>
+    /// Состояние забега, которое переживает перезагрузку уровня: сердца, чекпоинт, смерти.
+    /// Здоровье — «сердца из стежков»: каждое сердце делится на PipsPerHeart сегментов.
+    /// </summary>
+    public static class GameSession
+    {
+        public const int PipsPerHeart = 4;
+
+        public static int MaxHearts = 5;
+        public static int Pips = MaxHearts * PipsPerHeart;
+        public static int Deaths;
+
+        public static string CurrentLevel = "tutorial";
+        public static string RespawnLevel = "tutorial";
+        public static Vector2 RespawnPos;
+        public static bool HasCheckpoint;
+
+        public static int MaxPips
+        {
+            get { return MaxHearts * PipsPerHeart; }
+        }
+
+        public static bool IsDead
+        {
+            get { return Pips <= 0; }
+        }
+
+        public static void ResetRun()
+        {
+            MaxHearts = 5;
+            Pips = MaxPips;
+            Deaths = 0;
+            CurrentLevel = "tutorial";
+            RespawnLevel = "tutorial";
+            HasCheckpoint = false;
+            RespawnPos = Vector2.zero;
+        }
+
+        public static void HealFull()
+        {
+            Pips = MaxPips;
+        }
+
+        public static void HealPips(int amount)
+        {
+            Pips = Mathf.Clamp(Pips + amount, 0, MaxPips);
+        }
+
+        /// <summary>Наносит урон в стежках. Возвращает true, если кукла «рассыпалась».</summary>
+        public static bool Damage(int pips)
+        {
+            if (pips <= 0)
+            {
+                return IsDead;
+            }
+
+            Pips = Mathf.Max(0, Pips - pips);
+            return Pips <= 0;
+        }
+
+        public static void SetCheckpoint(string levelId, Vector2 position)
+        {
+            RespawnLevel = levelId;
+            RespawnPos = position;
+            HasCheckpoint = true;
+        }
+
+        public static void RegisterDeath()
+        {
+            Deaths++;
+            Pips = MaxPips;
+        }
+    }
+}

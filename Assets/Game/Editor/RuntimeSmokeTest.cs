@@ -1,0 +1,310 @@
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace Puppeteers.EditorTools
+{
+    /// <summary>
+    /// Дымовой тест рантайма: входит в Play mode в batchmode, ждёт сборку мира,
+    /// проверяет игрока/уровень/сердца и наносит тестовый урон. Запускается только
+    /// по флагу из командной строки (Tools/verify_play.ps1), в обычной сессии не мешает.
+    /// </summary>
+    [InitializeOnLoad]
+    public static class RuntimeSmokeTest
+    {
+        const string PendingKey = "potb.smoke.pending";
+        const string Marker = "[PUPPETEERS-SMOKE]";
+
+        static readonly List<string> errors = new List<string>();
+        static double startedAt;
+        static int phase;
+        static double phaseStarted;
+        static bool finished;
+        static string tutorialReport = "";
+        static bool subscribed;
+
+        static RuntimeSmokeTest()
+        {
+            if (!SessionState.GetBool(PendingKey, false))
+            {
+                return;
+            }
+
+            if (!Application.isBatchMode)
+            {
+                // Флаг мог остаться от прерванного прогона — в GUI не вмешиваемся.
+                SessionState.SetBool(PendingKey, false);
+                return;
+            }
+
+            Subscribe();
+        }
+
+        static void Subscribe()
+        {
+            if (subscribed)
+            {
+                return;
+            }
+
+            subscribed = true;
+            startedAt = EditorApplication.timeSinceStartup;
+            Application.logMessageReceived += OnLog;
+            EditorApplication.update += Tick;
+            Debug.Log(Marker + " start (waiting for play mode)");
+        }
+
+        /// <summary>Точка входа для -executeMethod.</summary>
+        public static void RunFromCommandLine()
+        {
+            SessionState.SetBool(PendingKey, true);
+
+            const string tutorialScene = "Assets/Game/Scenes/01_Tutorial.unity";
+            if (System.IO.File.Exists(tutorialScene))
+            {
+                Debug.Log(Marker + " opening " + tutorialScene);
+                EditorSceneManager.OpenScene(tutorialScene);
+            }
+            else
+            {
+                // Запасной путь: собрать сцену на месте.
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                var go = new GameObject("GameBootstrap");
+                go.AddComponent<GameBootstrap>();
+                Debug.Log(Marker + " tutorial scene missing, using generated one");
+            }
+
+            Debug.Log(Marker + " entering play mode");
+            EditorApplication.EnterPlaymode();
+        }
+
+        static void OnLog(string condition, string stackTrace, LogType type)
+        {
+            if (type != LogType.Exception && type != LogType.Error)
+            {
+                return;
+            }
+
+            if (condition != null && condition.StartsWith(Marker))
+            {
+                return;
+            }
+
+            bool fromOurCode = stackTrace != null
+                               && (stackTrace.Contains("Assembly-CSharp") || stackTrace.Contains("Puppeteers"));
+
+            // Исключения самого редактора (например, поисковый индекс в batchmode) — не наша проблема.
+            if (type == LogType.Exception && !fromOurCode)
+            {
+                return;
+            }
+
+            string firstFrame = "";
+            if (!string.IsNullOrEmpty(stackTrace))
+            {
+                int nl = stackTrace.IndexOf('\n');
+                firstFrame = nl > 0 ? stackTrace.Substring(0, nl).Trim() : stackTrace.Trim();
+            }
+
+            errors.Add(type + ": " + condition + " | " + firstFrame);
+        }
+
+        static void Tick()
+        {
+            double now = EditorApplication.timeSinceStartup;
+            double elapsed = now - startedAt;
+
+            if (!EditorApplication.isPlaying)
+            {
+                if (elapsed > 60.0)
+                {
+                    Fail("play mode did not start in 60s");
+                }
+
+                return;
+            }
+
+            if (finished)
+            {
+                return;
+            }
+
+            try
+            {
+                if (phase == 0 && elapsed >= 3.5)
+                {
+                    if (!ValidateTutorial(elapsed))
+                    {
+                        return;
+                    }
+
+                    phase = 1;
+                    phaseStarted = now;
+                    Debug.Log(Marker + " tutorial ok, going to arena");
+                    GameBootstrap.GoToLevel("arena");
+                    return;
+                }
+
+                if (phase == 1 && now - phaseStarted >= 3.0)
+                {
+                    ValidateArena(now - startedAt);
+                }
+            }
+            catch (System.Exception e)
+            {
+                Fail("smoke test threw: " + e.GetType().Name + ": " + e.Message);
+            }
+        }
+
+        static bool ValidateTutorial(double elapsed)
+        {
+            GameContext ctx = Game.Ctx;
+            if (ctx == null)
+            {
+                Fail("Game.Ctx is null — bootstrap did not run");
+                return false;
+            }
+
+            if (ctx.Level == null)
+            {
+                Fail("level was not built");
+                return false;
+            }
+
+            if (ctx.Player == null)
+            {
+                Fail("player was not spawned");
+                return false;
+            }
+
+            if (ctx.Camera == null || ctx.Hud == null || ctx.Audio == null)
+            {
+                Fail("services missing (camera/hud/audio)");
+                return false;
+            }
+
+            if (GameSession.Pips != GameSession.MaxPips || GameSession.MaxPips != 20)
+            {
+                Fail("hearts wrong: " + GameSession.Pips + "/" + GameSession.MaxPips);
+                return false;
+            }
+
+            Vector2 pos = ctx.Player.transform.position;
+            if (pos.y < 0.5f)
+            {
+                Fail("player fell through the floor (y=" + pos.y.ToString("0.00") + ")");
+                return false;
+            }
+
+            // Сквозной тест урона: 20 -> 17.
+            int before = GameSession.Pips;
+            HitInfo hit = HitInfo.Make(3, pos, Vector2.right, 3f, HitKind.Enemy);
+            ctx.Player.ReceiveAttack(hit, null);
+            if (GameSession.Pips != before - 3)
+            {
+                Fail("damage path broken: " + before + " -> " + GameSession.Pips);
+                return false;
+            }
+
+            if (!NoExceptions("tutorial"))
+            {
+                return false;
+            }
+
+            tutorialReport = "level=" + ctx.Level.Def.Id +
+                             " size=" + ctx.Level.Width + "x" + ctx.Level.Height +
+                             " enemies=" + ctx.Level.Enemies.Count +
+                             " player=" + pos.x.ToString("0.0") + "," + pos.y.ToString("0.0") +
+                             " hearts=" + GameSession.Pips +
+                             " boot=" + elapsed.ToString("0.0") + "s";
+            return true;
+        }
+
+        static void ValidateArena(double elapsed)
+        {
+            finished = true;
+            GameContext ctx = Game.Ctx;
+
+            if (ctx == null || ctx.Level == null)
+            {
+                Fail("arena level was not built");
+                return;
+            }
+
+            if (ctx.Level.Def.Id != "arena")
+            {
+                Fail("level transition failed: current=" + ctx.Level.Def.Id);
+                return;
+            }
+
+            if (ctx.Player == null)
+            {
+                Fail("player missing after transition");
+                return;
+            }
+
+            if (ctx.Level.Enemies.Count < 3)
+            {
+                Fail("arena enemies missing: " + ctx.Level.Enemies.Count);
+                return;
+            }
+
+            Vector2 pos = ctx.Player.transform.position;
+            if (pos.y < 0.5f)
+            {
+                Fail("player fell out of the arena (y=" + pos.y.ToString("0.00") + ")");
+                return;
+            }
+
+            if (!NoExceptions("arena"))
+            {
+                return;
+            }
+
+            Debug.Log(Marker + " PASS in " + elapsed.ToString("0.0") + "s | " + tutorialReport +
+                      " | arena size=" + ctx.Level.Width + "x" + ctx.Level.Height +
+                      " enemies=" + ctx.Level.Enemies.Count +
+                      " player=" + pos.x.ToString("0.0") + "," + pos.y.ToString("0.0"));
+            Finish(0);
+        }
+
+        static bool NoExceptions(string where)
+        {
+            int exceptionCount = 0;
+            for (int i = 0; i < errors.Count; i++)
+            {
+                if (errors[i].StartsWith("Exception"))
+                {
+                    exceptionCount++;
+                }
+            }
+
+            if (exceptionCount > 0)
+            {
+                Fail("exceptions during " + where + ": " + errors[0]);
+                return false;
+            }
+
+            return true;
+        }
+
+        static void Fail(string reason)
+        {
+            Debug.LogError(Marker + " FAIL: " + reason);
+            Finish(1);
+        }
+
+        static void Finish(int code)
+        {
+            finished = true;
+            EditorApplication.update -= Tick;
+            Application.logMessageReceived -= OnLog;
+            SessionState.SetBool(PendingKey, false);
+
+            // Даём логу дописаться на диск перед выходом.
+            System.Threading.Thread.Sleep(400);
+            EditorApplication.Exit(code);
+        }
+    }
+}
