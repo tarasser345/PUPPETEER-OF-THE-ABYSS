@@ -83,6 +83,7 @@ namespace Puppeteers
 
             ctx.Audio = GameAudio.Create();
             ctx.Camera = CameraRig.Create();
+            ctx.Lighting = LightingRig.Create();
             ctx.Hud = Hud.Create(ctx.Camera.Camera);
             ctx.Pause = PauseMenu.Create();
 

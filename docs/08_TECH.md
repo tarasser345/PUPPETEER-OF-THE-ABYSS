@@ -14,7 +14,8 @@
 | TMP: Essential Resources (`Tools/extract_unitypackage.py`), `UiFontSDF` с кириллицей, HUD на uGUI | готово |
 | `Tools/CompileCheck` (компиляция на стабах вне Unity) | выведен из проекта: Unity-проверки заменяют его |
 | Cinemachine: камера с границами комнат вместо `CameraRig` | готово: `CameraRig` переведён на `CinemachineVirtualCamera` + Transposer + `CinemachineConfiner2D`, тряска поверх Brain; API сохранён |
-| 2D-свет: Light2D + `Sprite-Lit-Default` на локациях | вместе с первым финальным артом |
+| 2D-свет: Light2D + `Sprite-Lit-Default` на локациях | готово базово: глобальный свет + точечные у софитов/ламп (`LightingRig`), материалы спрайтов переведены; дальше — тонкая настройка вместе с финальным артом |
+| Проверка вида без редактора | готово: `Tools/verify_shots.ps1` + `ShotRunner` рендерят сцены в PNG |
 | ScriptableObject-баланс | готово (GameBalance.asset: игрок, враги, босс) |
 | Адресные сцены / вертикальный срез «Склад → Фойе → Кристиан» | в работе: уровень Фойе и босс с равновесием готовы |
 | Addressables | по необходимости, когда контента станет много |

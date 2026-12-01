@@ -36,7 +36,11 @@
 ```powershell
 powershell -ExecutionPolicy Bypass -File Tools\verify_unity.ps1   # компиляция + настройки + сцены
 powershell -ExecutionPolicy Bypass -File Tools\verify_play.ps1    # Play mode + рантайм
+powershell -ExecutionPolicy Bypass -File Tools\verify_shots.ps1   # скриншоты для визуальной проверки
 ```
+
+`verify_shots.ps1` запускает Unity в batchmode **с графикой**, рендерит сцены в
+`Tools\shots\*.png` (обучение, Фойе, босс) — удобно проверять свет и арт без открытия редактора.
 
 ---
 
@@ -123,6 +127,8 @@ Copy-Item "E:\PUPPETEERS OF THE ABYSS\Builds\Windows" "$env:LOCALAPPDATA\Puppete
 - Input System 1.20: Action Map, заданный в `GameInput`; активен только новый ввод.
 - Камера на **Cinemachine**: виртуальная камера с Transposer + Confiner2D по границам комнаты;
   тряска добавляется поверх Brain, API `CameraRig` сохранён.
+- **2D-свет URP**: глобальный тёплый свет + точечные источники у софитов, ламп и пятен света;
+  спрайты переведены на `Sprite-Lit-Default`, аддитивное свечение осталось без света.
 - uGUI + TextMeshPro HUD, шрифт `UiFontSDF` с запечённой кириллицей.
 - Git + Git LFS, репозиторий на GitHub; скрипты проверок выбирают Unity по `ProjectVersion.txt`.
 

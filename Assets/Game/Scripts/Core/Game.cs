@@ -11,6 +11,7 @@ namespace Puppeteers
         public LevelRuntime Level;
         public PlayerController Player;
         public CameraRig Camera;
+        public LightingRig Lighting;
         public Hud Hud;
         public GameAudio Audio;
         public TimeFx Time;

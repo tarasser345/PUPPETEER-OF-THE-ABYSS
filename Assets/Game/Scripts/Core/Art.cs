@@ -35,6 +35,7 @@ namespace Puppeteers
         static Sprite solidSprite;
         static Sprite glowSprite;
         static Material additiveMaterial;
+        static Material litMaterial;
 
         public static Sprite Get(string path)
         {
@@ -223,6 +224,29 @@ namespace Puppeteers
             sr.sprite = Get(path);
             sr.color = tint;
             return sr;
+        }
+
+        /// <summary>
+        /// Основной материал спрайтов для URP 2D: реагирует на Light2D. Если URP-шейдер
+        /// недоступен (например, проект открыт на Built-in), возвращает null — рендерер
+        /// останется на материале по умолчанию и игра не потемнеет.
+        /// </summary>
+        public static Material LitMaterial()
+        {
+            if (litMaterial != null)
+            {
+                return litMaterial;
+            }
+
+            Shader shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Lit-Default");
+            if (shader == null)
+            {
+                return null;
+            }
+
+            litMaterial = new Material(shader);
+            litMaterial.name = "Puppeteers_SpriteLit";
+            return litMaterial;
         }
 
         /// <summary>Аддитивный материал (для свечения и искр). Не зависит от пайплайна рендера.</summary>

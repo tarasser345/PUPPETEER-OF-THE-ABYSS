@@ -301,6 +301,9 @@ namespace Puppeteers
                             glow.transform.localScale = new Vector3(7.5f, 2.2f, 1f);
                             glow.color = new Color(1f, 0.78f, 0.45f, 0.16f);
                             glow.sharedMaterial = Art.AdditiveMaterial();
+
+                            LightingRig.CreatePoint(decor.transform,
+                                new Vector2(floor.x, floor.y + 2.4f), new Color(1f, 0.8f, 0.5f), 8f, 1.1f);
                             break;
                         }
                     }

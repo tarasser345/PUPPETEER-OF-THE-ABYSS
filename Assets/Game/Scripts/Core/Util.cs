@@ -72,13 +72,19 @@ namespace Puppeteers
             return Color.Lerp(a, b, Mathf.Clamp01(t));
         }
 
-        /// <summary>Создаёт спрайт-рендерер с настройками по умолчанию.</summary>
+        /// <summary>Создаёт спрайт-рендерер с настройками по умолчанию (материал — URP 2D Lite).</summary>
         public static SpriteRenderer NewRenderer(string name, Transform parent, int order)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sortingOrder = order;
+            Material lit = Art.LitMaterial();
+            if (lit != null)
+            {
+                sr.sharedMaterial = lit;
+            }
+
             return sr;
         }
 

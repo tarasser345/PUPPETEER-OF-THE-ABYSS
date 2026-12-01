@@ -58,6 +58,8 @@ namespace Puppeteers
             light.color = new Color(1f, 0.8f, 0.5f, 0f);
             light.sharedMaterial = Art.AdditiveMaterial();
             floorGlow = light;
+
+            LightingRig.CreatePoint(transform, new Vector2(0f, 2.05f), new Color(1f, 0.88f, 0.62f), 6.5f, 1.6f);
         }
 
         SpriteRenderer floorGlow;
