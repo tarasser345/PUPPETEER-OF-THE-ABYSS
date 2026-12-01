@@ -118,7 +118,27 @@ namespace Puppeteers.EditorTools
                     Capture("03_foyer_boss");
                     stage = 5;
                 }
-                else if (stage == 5 && elapsed >= 11.4)
+                else if (stage == 5 && elapsed >= 10.9)
+                {
+                    PlayerController player = Game.Player;
+                    if (player != null)
+                    {
+                        player.transform.position = new Vector3(124f, 4.2f, 0f);
+                    }
+
+                    if (Game.Camera != null)
+                    {
+                        Game.Camera.SnapToTarget();
+                    }
+
+                    stage = 6;
+                }
+                else if (stage == 6 && elapsed >= 12.2)
+                {
+                    Capture("04_foyer_door");
+                    stage = 7;
+                }
+                else if (stage == 7 && elapsed >= 13.0)
                 {
                     Debug.Log(Marker + " PASS");
                     Finish(0);

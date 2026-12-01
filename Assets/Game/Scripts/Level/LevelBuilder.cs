@@ -278,8 +278,10 @@ namespace Puppeteers
 
                         case 'p':
                         {
-                            Art.Place("env/pillar", decor.transform,
-                                new Vector3(floor.x, floor.y, 0f), Sorting.DecorBack, new Color(0.75f, 0.72f, 0.75f));
+                            var sr = Util.NewRenderer("Pillar", decor.transform, Sorting.DecorBack);
+                            sr.transform.position = new Vector3(floor.x, floor.y, 0f);
+                            sr.sprite = Art.Get("env/pillar", P.Base);
+                            sr.color = new Color(0.82f, 0.78f, 0.8f);
                             break;
                         }
 

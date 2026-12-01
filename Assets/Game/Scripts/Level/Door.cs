@@ -41,11 +41,12 @@ namespace Puppeteers
             var frame = Util.NewRenderer("Frame", transform, Sorting.LevelBack + 2);
             frame.sprite = Art.Get("env/door", P.Base);
             frame.transform.localPosition = Vector3.zero;
+            frame.transform.localScale = new Vector3(1.35f, 1.35f, 1f); // дверь выше персонажей
 
             portal = Util.NewRenderer("Portal", transform, Sorting.DecorBack + 8);
             portal.sprite = Art.Glow;
             portal.transform.localPosition = new Vector3(0f, 1.7f, 0f);
-            portal.transform.localScale = new Vector3(1.6f, 2.6f, 1f);
+            portal.transform.localScale = new Vector3(1.9f, 3.0f, 1f);
             portal.color = new Color(1f, 0.78f, 0.45f, 0.25f);
             portal.sharedMaterial = Art.AdditiveMaterial();
         }

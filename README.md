@@ -10,7 +10,8 @@
 Документация: [установка](docs/01_INSTALL.md) · [механики и числа](docs/02_MECHANICS.md) ·
 [арт-пайплайн](docs/03_ART_PIPELINE.md) · [роадмап](docs/04_ROADMAP.md) ·
 [архитектура](docs/05_ARCHITECTURE.md) · [чек-лист приёмки](docs/06_TESTPLAN.md) ·
-[GDD-механики](docs/07_GDD_MECHANICS.md) · [техстек и миграция](docs/08_TECH.md)
+[GDD-механики](docs/07_GDD_MECHANICS.md) · [техстек и миграция](docs/08_TECH.md) ·
+[арт-пайплайн Blender](docs/09_ART_BLENDER.md)
 
 ---
 
@@ -148,6 +149,12 @@ Copy-Item "E:\PUPPETEERS OF THE ABYSS\Builds\Windows" "$env:LOCALAPPDATA\Puppete
   парирование босса не оглушает, а бьёт по равновесию. За победу — души.
 - Тестовая цепочка Смоук-теста: обучение → арена → **Фойе с боссом**.
 - Генератор уровня: `Tools/gen_foyer.py` (пишет ASCII и превью `Tools/level_foyer.png`).
+
+**Арт (Blender 5.3)**
+- Первый оригинальный реквизит: напольный фонарь, колонна и двойная дверь отрендерены в Blender
+  (Cycles, ортокамера, прозрачный фон) и обработаны контуром/зерном — см.
+  [docs/09_ART_BLENDER.md](docs/09_ART_BLENDER.md).
+- Проверка вида без редактора: `Tools\verify_shots.ps1` рендерит сцены в `Tools\shots\*.png`.
 
 **Движение**
 - Ускорение/торможение по земле и в воздухе, отдельная гравитация падения.

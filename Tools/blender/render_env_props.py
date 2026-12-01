@@ -1,0 +1,324 @@
+﻿# -*- coding: utf-8 -*-
+"""РћСЂРёРіРёРЅР°Р»СЊРЅС‹Р№ РїР»РµР№СЃС…РѕР»РґРµСЂ-Р°СЂС‚ РґР»СЏ РѕРєСЂСѓР¶РµРЅРёСЏ Puppeteers of the Abyss.
+
+Blender 5.3 (background, Cycles CPU): СЃРѕР±РёСЂР°РµС‚ РїСЂРѕСЃС‚С‹Рµ 3D-РјРѕРґРµР»Рё СЂРµРєРІРёР·РёС‚Р° С‚РµР°С‚СЂР°
+РІ РїР°Р»РёС‚СЂРµ РїСЂРѕРµРєС‚Р° Рё СЂРµРЅРґРµСЂРёС‚ РёС… РѕСЂС‚РѕРіСЂР°С„РёС‡РµСЃРєРё РЅР° РїСЂРѕР·СЂР°С‡РЅРѕРј С„РѕРЅРµ.
+РџРѕСЃС‚-РѕР±СЂР°Р±РѕС‚РєР° (РєРѕРЅС‚СѓСЂ, Р·РµСЂРЅРѕ) вЂ” Tools/blender/post_process.py.
+
+Р—Р°РїСѓСЃРє:
+    blender.exe -b -P Tools/blender/render_env_props.py
+"""
+import math
+import os
+import sys
+
+import bpy
+from mathutils import Vector
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OUT_DIR = os.path.join(ROOT, "Assets", "Game", "Resources", "Art", "env")
+RAW_DIR = os.path.join(ROOT, "Tools", "blender", "renders")
+
+# РџР°Р»РёС‚СЂР° РїСЂРѕРµРєС‚Р° (sRGB hex -> linear РІ РјР°С‚РµСЂРёР°Р»Р°С…).
+PAL = {
+    "INK": (10, 12, 16),
+    "SLATE": (28, 36, 49),
+    "WINE": (110, 36, 48),
+    "EMBER": (196, 85, 46),
+    "AMBER": (224, 164, 92),
+    "CANDLE": (255, 227, 176),
+    "BONE": (217, 205, 184),
+    "PORCELAIN": (239, 230, 214),
+    "GOLD": (176, 138, 62),
+}
+
+
+def srgb_to_linear(c):
+    c = c / 255.0
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def rgb(name):
+    r, g, b = PAL[name]
+    return (srgb_to_linear(r), srgb_to_linear(g), srgb_to_linear(b), 1.0)
+
+
+def reset_scene():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+def material(name, color, rough=0.85, metallic=0.0, emission=0.0):
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    bsdf.inputs["Base Color"].default_value = color
+    bsdf.inputs["Roughness"].default_value = rough
+    bsdf.inputs["Metallic"].default_value = metallic
+    if emission > 0.0:
+        bsdf.inputs["Emission Color"].default_value = color
+        bsdf.inputs["Emission Strength"].default_value = emission
+    return mat
+
+
+def add_cube(size, loc, mat, rot=(0, 0, 0)):
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=loc, rotation=rot)
+    obj = bpy.context.active_object
+    obj.scale = size
+    obj.data.materials.append(mat)
+    return obj
+
+
+def add_cylinder(radius, depth, loc, mat, verts=16, rot=(0, 0, 0)):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=radius, depth=depth, location=loc, rotation=rot)
+    obj = bpy.context.active_object
+    obj.data.materials.append(mat)
+    return obj
+
+
+def add_cone(radius1, radius2, depth, loc, mat, verts=16):
+    bpy.ops.mesh.primitive_cone_add(vertices=verts, radius1=radius1, radius2=radius2, depth=depth, location=loc)
+    obj = bpy.context.active_object
+    obj.data.materials.append(mat)
+    return obj
+
+
+def add_torus(major, minor, loc, mat, rot=(0, 0, 0)):
+    bpy.ops.mesh.primitive_torus_add(major_radius=major, minor_radius=minor, location=loc, rotation=rot,
+                                     major_segments=24, minor_segments=8)
+    obj = bpy.context.active_object
+    obj.data.materials.append(mat)
+    return obj
+
+
+def add_sphere(radius, loc, mat):
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=radius, location=loc, segments=18, ring_count=12)
+    obj = bpy.context.active_object
+    obj.data.materials.append(mat)
+    return obj
+
+
+def setup_stage(width, height, world_height):
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = 64
+    scene.cycles.use_denoising = False
+    scene.render.film_transparent = True
+    scene.render.resolution_x = width
+    scene.render.resolution_y = height
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGBA"
+
+    # РњСЏРіРєРёР№ С‚С‘РїР»С‹Р№ СЃРІРµС‚: РєР»СЋС‡РµРІРѕР№ СЃРІРµСЂС…Сѓ-СЃР»РµРІР° Рё Р·Р°РїРѕР»РЅСЏСЋС‰РёР№ СЃРїСЂР°РІР°.
+    key_data = bpy.data.lights.new("Key", type="AREA")
+    key_data.energy = 220.0
+    key_data.size = 3.0
+    key_data.color = (1.0, 0.86, 0.68)
+    key = bpy.data.objects.new("Key", key_data)
+    key.location = (-2.0, -3.0, world_height * 1.1)
+    key.rotation_euler = (math.radians(60), 0.0, math.radians(-35))
+    bpy.context.collection.objects.link(key)
+
+    fill_data = bpy.data.lights.new("Fill", type="AREA")
+    fill_data.energy = 80.0
+    fill_data.size = 4.0
+    fill_data.color = (0.7, 0.78, 0.9)
+    fill = bpy.data.objects.new("Fill", fill_data)
+    fill.location = (2.5, -2.0, world_height * 0.6)
+    fill.rotation_euler = (math.radians(75), 0.0, math.radians(40))
+    bpy.context.collection.objects.link(fill)
+
+    world = bpy.data.worlds.new("World")
+    world.use_nodes = True
+    world.node_tree.nodes["Background"].inputs[0].default_value = (0.02, 0.03, 0.05, 1.0)
+    world.node_tree.nodes["Background"].inputs[1].default_value = 0.35
+    scene.world = world
+
+    cam_data = bpy.data.cameras.new("Cam")
+    cam_data.type = "ORTHO"
+    cam_data.ortho_scale = world_height
+    cam = bpy.data.objects.new("Cam", cam_data)
+    cam.location = (0.0, -8.0, world_height * 0.5)
+    cam.rotation_euler = (math.radians(90.0), 0.0, 0.0)
+    bpy.context.collection.objects.link(cam)
+    scene.camera = cam
+
+
+def render(path):
+    bpy.context.scene.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+    print("RENDERED", path)
+
+
+def fit_to_frame(world_height, align="bottom", margin=0.02):
+    """Р’РїРёСЃС‹РІР°РµС‚ РІСЃРµ РјРµС€Рё РІ РєР°РґСЂ РѕСЂС‚РѕРєР°РјРµСЂС‹ Рё РІС‹СЂР°РІРЅРёРІР°РµС‚ РїРѕ РЅРёР·Сѓ/С†РµРЅС‚СЂСѓ.
+
+    РљР°РјРµСЂР° СЃС‚РѕРёС‚ РІ С†РµРЅС‚СЂРµ (world_height/2) СЃ ortho_scale = world_height, РїРѕСЌС‚РѕРјСѓ
+    РєР°РґСЂ РїРѕ РІРµСЂС‚РёРєР°Р»Рё Р·Р°РЅРёРјР°РµС‚ z in [0, world_height]. РњР°СЃС€С‚Р°Р± РїРѕРґР±РёСЂР°РµС‚СЃСЏ С‚Р°Рє,
+    С‡С‚РѕР±С‹ СЃРїСЂР°Р№С‚ Р·Р°РЅРёРјР°Р» 1 - 2*margin РєР°РґСЂР°, Р° РЅРµ РѕР±СЂРµР·Р°Р»СЃСЏ.
+    """
+    aspect = bpy.context.scene.render.resolution_x / float(bpy.context.scene.render.resolution_y)
+    world_width = world_height * aspect
+
+    xs = []
+    zs = []
+    meshes = [o for o in bpy.data.objects if o.type == "MESH"]
+    for obj in meshes:
+        for corner in obj.bound_box:
+            v = obj.matrix_world @ Vector(corner)
+            xs.append(v.x)
+            zs.append(v.z)
+
+    xmin, xmax = min(xs), max(xs)
+    zmin, zmax = min(zs), max(zs)
+    height = max(0.0001, zmax - zmin)
+    width = max(0.0001, xmax - xmin)
+    scale = min(world_height * (1.0 - 2.0 * margin) / height,
+                world_width * (1.0 - 2.0 * margin) / width)
+
+    pivot = bpy.data.objects.new("FitPivot", None)
+    bpy.context.collection.objects.link(pivot)
+    for obj in meshes:
+        obj.parent = pivot
+        obj.matrix_parent_inverse = pivot.matrix_world.inverted()
+
+    pivot.scale = (scale, scale, scale)
+    center_x = (xmin + xmax) * 0.5 * scale
+    if align == "center":
+        center_z = (zmin + zmax) * 0.5 * scale
+        pivot.location = (-center_x, 0.0, world_height * 0.5 - center_z)
+    else:
+        pivot.location = (-center_x, 0.0, world_height * margin - zmin * scale)
+    bpy.context.view_layer.update()
+
+
+# --------------------------------------------------------------------------- Р°СЃСЃРµС‚С‹
+def build_lantern():
+    """РќР°РїРѕР»СЊРЅС‹Р№ С‚РµР°С‚СЂР°Р»СЊРЅС‹Р№ С„РѕРЅР°СЂСЊ: РјРµС‚Р°Р»Р»РёС‡РµСЃРєР°СЏ СЃС‚РѕР№РєР° Рё С‚С‘РїР»С‹Рµ СЃС‚РµРєР»СЏРЅРЅС‹Рµ РіСЂР°РЅРё."""
+    reset_scene()
+    setup_stage(128, 192, 0.78)
+
+    iron = material("Iron", rgb("SLATE"), rough=0.6, metallic=0.6)
+    gold = material("Gold", rgb("GOLD"), rough=0.4, metallic=0.9)
+    glass = material("Glass", (1.0, 0.72, 0.35, 1.0), rough=0.25, emission=1.8)
+    bone = material("Candle", rgb("CANDLE"), rough=0.9)
+
+    # РѕСЃРЅРѕРІР°РЅРёРµ
+    add_cylinder(0.075, 0.045, (0, 0, 0.0225), iron, verts=20)
+    add_cylinder(0.05, 0.03, (0, 0, 0.06), gold, verts=20)
+    # СЃС‚РѕР№РєР°
+    add_cylinder(0.014, 0.44, (0, 0, 0.29), iron, verts=12)
+    add_torus(0.03, 0.006, (0, 0, 0.11), gold)
+    # РєРѕСЂРїСѓСЃ С„РѕРЅР°СЂСЏ
+    add_cube((0.19, 0.19, 0.02), (0, 0, 0.52), iron)
+    add_cube((0.19, 0.19, 0.02), (0, 0, 0.72), iron)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            add_cube((0.018, 0.018, 0.2), (sx * 0.085, sy * 0.085, 0.62), iron)
+    add_cube((0.15, 0.15, 0.17), (0, 0, 0.62), glass)
+    for angle in (0, 90, 180, 270):
+        add_cylinder(0.05, 0.012, (0, 0, 0.735), gold, verts=8,
+                     rot=(0, 0, math.radians(angle)))
+    # РІРµСЂС…СѓС€РєР°
+    add_cone(0.06, 0.01, 0.08, (0, 0, 0.78), iron, verts=12)
+    add_sphere(0.012, (0, 0, 0.825), gold)
+    # СЃРІРµС‡Р° РІРЅСѓС‚СЂРё
+    add_cylinder(0.018, 0.07, (0, 0, 0.60), bone, verts=12)
+
+    fit_to_frame(0.78, align="bottom", margin=0.015)
+    render(os.path.join(RAW_DIR, "lantern.png"))
+
+
+def build_pillar():
+    """РљРѕР»РѕРЅРЅР° С‚РµР°С‚СЂР°Р»СЊРЅРѕРіРѕ С„РѕР№Рµ: РјСЂР°РјРѕСЂРЅС‹Р№ РїР»РёРЅС‚, РєР°РЅРЅРµР»СЋСЂС‹, Р·РѕР»РѕС‚С‹Рµ РєР°РїРёС‚РµР»Рё."""
+    reset_scene()
+    setup_stage(256, 1024, 4.0)
+
+    marble = material("Marble", rgb("SLATE"), rough=0.55)
+    wine = material("Wine", rgb("WINE"), rough=0.75)
+    gold = material("Gold", rgb("GOLD"), rough=0.35, metallic=0.9)
+    bone = material("Bone", rgb("BONE"), rough=0.85)
+
+    # РїР»РёРЅС‚
+    add_cube((0.94, 0.94, 0.18), (0, 0, 0.09), marble)
+    add_cube((0.8, 0.8, 0.1), (0, 0, 0.23), wine)
+    add_cube((0.7, 0.7, 0.12), (0, 0, 0.34), gold)
+
+    # Р±Р°Р·Р° СЃС‚РІРѕР»Р°
+    add_cylinder(0.3, 0.14, (0, 0, 0.47), gold, verts=32)
+    add_cylinder(0.28, 0.1, (0, 0, 0.59), wine, verts=32)
+
+    # СЃС‚РІРѕР» СЃ РєР°РЅРЅРµР»СЋСЂР°РјРё: С†РµРЅС‚СЂР°Р»СЊРЅС‹Р№ С†РёР»РёРЅРґСЂ Рё РІРµСЂС‚РёРєР°Р»СЊРЅС‹Рµ РІР°Р»РёРєРё
+    add_cylinder(0.24, 3.05, (0, 0, 2.16), marble, verts=32)
+    for i in range(12):
+        a = i / 12.0 * math.tau
+        add_cylinder(0.022, 3.0, (math.cos(a) * 0.245, math.sin(a) * 0.245, 2.16), wine, verts=8)
+
+    # РєР°РїРёС‚РµР»СЊ
+    add_cylinder(0.3, 0.12, (0, 0, 3.75), wine, verts=32)
+    add_cylinder(0.34, 0.1, (0, 0, 3.86), gold, verts=32)
+    add_cube((0.82, 0.82, 0.14), (0, 0, 3.98), marble)
+    add_cube((0.9, 0.9, 0.08), (0, 0, 4.06), gold)
+    for sx in (-1, 1):
+        add_cylinder(0.05, 0.5, (sx * 0.32, -0.28, 3.7), bone, verts=10,
+                     rot=(0, 0, 0))
+    add_sphere(0.06, (0.0, 0.0, 4.13), gold)
+
+    fit_to_frame(4.0, align="center", margin=0.01)
+    render(os.path.join(RAW_DIR, "pillar.png"))
+
+
+def build_door():
+    """Р”РІРµСЂСЊ СЂР°СЃРїСЂРµРґРµР»РёС‚РµР»СЊРЅРѕР№ РєРѕРјРЅР°С‚С‹: С‚С‘РјРЅРѕРµ РґРµСЂРµРІРѕ, Р·РѕР»РѕС‚Р°СЏ СЂР°РјР°, РІРёС‚СЂР°Р¶РЅС‹Рµ РІСЃС‚Р°РІРєРё."""
+    reset_scene()
+    setup_stage(256, 384, 1.5)
+
+    wood = material("Wood", (0.12, 0.05, 0.045, 1.0), rough=0.8)
+    dark = material("Dark", rgb("INK"), rough=0.9)
+    gold = material("Gold", rgb("GOLD"), rough=0.35, metallic=0.9)
+    glass = material("Glass", (1.0, 0.72, 0.42, 1.0), rough=0.3, emission=1.3)
+    wine = material("Wine", rgb("WINE"), rough=0.8)
+
+    # РЅР°Р»РёС‡РЅРёРєРё Рё РїРµСЂРµРєР»Р°РґРёРЅР°
+    add_cube((0.12, 0.14, 1.5), (-0.46, 0, 0.75), wood)
+    add_cube((0.12, 0.14, 1.5), (0.46, 0, 0.75), wood)
+    add_cube((1.04, 0.14, 0.12), (0, 0, 1.46), wood)
+    add_cube((0.86, 0.1, 0.05), (0, 0, 1.38), gold)
+
+    # СЃС‚РІРѕСЂРєРё
+    add_cube((0.4, 0.1, 1.34), (-0.2, 0, 0.69), dark)
+    add_cube((0.4, 0.1, 1.34), (0.2, 0, 0.69), dark)
+    add_cube((0.05, 0.12, 1.3), (0, 0, 0.67), wine)
+
+    # СЂР°РјРєРё СЃС‚РІРѕСЂРѕРє Рё Р·РѕР»РѕС‚С‹Рµ РІСЃС‚Р°РІРєРё
+    for sx in (-1, 1):
+        cx = sx * 0.2
+        add_cube((0.3, 0.12, 0.03), (cx, -0.02, 0.32), gold)
+        add_cube((0.3, 0.12, 0.03), (cx, -0.02, 1.14), gold)
+        add_cube((0.3, 0.12, 0.03), (cx, -0.02, 0.73), gold)
+        add_cube((0.03, 0.12, 0.42), (cx - 0.14, -0.02, 0.94), gold)
+        add_cube((0.03, 0.12, 0.42), (cx + 0.14, -0.02, 0.94), gold)
+        add_cube((0.22, 0.04, 0.3), (cx, -0.05, 0.94), glass)
+        add_cube((0.22, 0.04, 0.3), (cx, -0.05, 0.52), wine)
+
+    # СЂСѓС‡РєРё
+    add_sphere(0.022, (-0.045, -0.08, 0.72), gold)
+    add_sphere(0.022, (0.045, -0.08, 0.72), gold)
+
+    fit_to_frame(1.5, align="bottom", margin=0.01)
+    render(os.path.join(RAW_DIR, "door.png"))
+
+
+def main():
+    os.makedirs(OUT_DIR, exist_ok=True)
+    os.makedirs(RAW_DIR, exist_ok=True)
+    build_lantern()
+    build_pillar()
+    build_door()
+    print("ALL DONE")
+
+
+if __name__ == "__main__":
+    main()
+
