@@ -19,6 +19,9 @@ namespace Puppeteers
         public static Vector2 RespawnPos;
         public static bool HasCheckpoint;
 
+        /// <summary>Души — валюта прокачки (ГДД). При смерти превращаются в сгусток на месте гибели.</summary>
+        public static int Souls;
+
         public static int MaxPips
         {
             get { return MaxHearts * PipsPerHeart; }
@@ -34,10 +37,16 @@ namespace Puppeteers
             MaxHearts = 5;
             Pips = MaxPips;
             Deaths = 0;
+            Souls = 0;
             CurrentLevel = "tutorial";
             RespawnLevel = "tutorial";
             HasCheckpoint = false;
             RespawnPos = Vector2.zero;
+        }
+
+        public static void AddSouls(int amount)
+        {
+            Souls = Mathf.Max(0, Souls + amount);
         }
 
         public static void HealFull()

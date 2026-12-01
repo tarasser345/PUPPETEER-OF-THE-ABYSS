@@ -93,6 +93,10 @@ namespace Puppeteers
             Lit = true;
             GameSession.HealFull();
             GameSession.SetCheckpoint(GameSession.CurrentLevel, new Vector2(transform.position.x, transform.position.y + 0.05f));
+            if (player != null)
+            {
+                player.RestoreResources();
+            }
             Vfx.Glow(new Vector2(transform.position.x, transform.position.y + 2.1f), 4.5f, Palette.Candle, 0.9f);
             Vfx.Ring(new Vector2(transform.position.x, transform.position.y + 0.2f), 3.5f, Palette.Amber);
             GameAudio.Play(Sfx.Lantern, 0.9f);

@@ -24,6 +24,11 @@ namespace Puppeteers
         int builtAmmo = -1;
         RectTransform ammoRoot;
 
+        readonly Image[] healIcons = new Image[6];
+        int builtHeals = -1;
+        RectTransform healRoot;
+        int lastSouls = -1;
+
         RectTransform staminaRoot;
         RectTransform staminaFill;
 
@@ -96,6 +101,7 @@ namespace Puppeteers
 
             BuildHearts();
             BuildAmmo();
+            BuildHeals();
             BuildStamina();
             BuildSouls();
             BuildPrompt();
@@ -150,13 +156,41 @@ namespace Puppeteers
             ammoRoot.gameObject.SetActive(false);
         }
 
+        void BuildHeals()
+        {
+            healRoot = NewRect("Heals", root);
+            healRoot.anchorMin = new Vector2(0f, 1f);
+            healRoot.anchorMax = new Vector2(0f, 1f);
+            healRoot.pivot = new Vector2(0f, 1f);
+            healRoot.anchoredPosition = new Vector2(26f, -118f);
+            healRoot.sizeDelta = new Vector2(180f, 20f);
+
+            for (int i = 0; i < healIcons.Length; i++)
+            {
+                Image img = NewImage("Heal" + i, healRoot, Palette.Candle);
+                RectTransform rt = img.rectTransform;
+                rt.anchorMin = new Vector2(0f, 0.5f);
+                rt.anchorMax = new Vector2(0f, 0.5f);
+                rt.pivot = new Vector2(0f, 0.5f);
+                rt.anchoredPosition = new Vector2(i * 26f, 0f);
+                rt.sizeDelta = new Vector2(18f, 18f);
+                img.preserveAspect = true;
+                img.sprite = Art.Get("ui/heart_4");
+                img.raycastTarget = false;
+                img.enabled = false;
+                healIcons[i] = img;
+            }
+
+            healRoot.gameObject.SetActive(false);
+        }
+
         void BuildStamina()
         {
             staminaRoot = NewRect("Stamina", root);
             staminaRoot.anchorMin = new Vector2(0f, 1f);
             staminaRoot.anchorMax = new Vector2(0f, 1f);
             staminaRoot.pivot = new Vector2(0f, 1f);
-            staminaRoot.anchoredPosition = new Vector2(24f, -122f);
+            staminaRoot.anchoredPosition = new Vector2(24f, -148f);
             staminaRoot.sizeDelta = new Vector2(160f, 10f);
 
             Image back = NewImage("StaminaBack", staminaRoot, Palette.Ink.WithAlpha(0.6f));
@@ -503,10 +537,46 @@ namespace Puppeteers
             staminaFill.sizeDelta = size;
         }
 
+        public void SetHeals(int current, int max)
+        {
+            if (healRoot == null)
+            {
+                return;
+            }
+
+            int clampedMax = Mathf.Clamp(max, 0, healIcons.Length);
+            if (builtHeals != clampedMax)
+            {
+                builtHeals = clampedMax;
+                for (int i = 0; i < healIcons.Length; i++)
+                {
+                    if (healIcons[i] != null)
+                    {
+                        healIcons[i].enabled = i < clampedMax;
+                    }
+                }
+            }
+
+            healRoot.gameObject.SetActive(clampedMax > 0);
+            for (int i = 0; i < clampedMax; i++)
+            {
+                if (healIcons[i] != null)
+                {
+                    healIcons[i].color = i < current ? Palette.Candle : Palette.Ink.WithAlpha(0.85f);
+                }
+            }
+        }
+
         public void SetSouls(int amount)
         {
             if (soulsText != null)
             {
+                if (lastSouls == amount)
+                {
+                    return;
+                }
+
+                lastSouls = amount;
                 soulsText.text = amount.ToString();
             }
         }

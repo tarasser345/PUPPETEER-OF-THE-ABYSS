@@ -31,6 +31,7 @@ namespace Puppeteers
 
         public EnemyKind Kind;
         public int Souls = 1;
+        public bool Elite;
 
         public int MaxPips = 16;
         public int Pips = 16;
@@ -101,6 +102,7 @@ namespace Puppeteers
                 Tint = data.tint;
                 Scale = data.scale;
                 Souls = data.souls;
+                Elite = data.elite;
             }
 
             Pips = MaxPips;
@@ -362,6 +364,18 @@ namespace Puppeteers
 
             Pips -= hit.Damage;
 
+            // ГДД: атаки обычных врагов сбиваются слабыми ударами игрока; сильные — нет.
+            if (!Elite && (state == EState.Windup || state == EState.Strike))
+            {
+                state = EState.Recover;
+                timer = 0.22f;
+                hitApplied = false;
+                if (Game.Hud != null)
+                {
+                    Game.Hud.Popup("popup.stagger");
+                }
+            }
+
             if (rig != null)
             {
                 rig.Flash(hit.Kind == HitKind.Riposte ? Palette.Candle : Palette.Porcelain, 0.09f);
@@ -427,6 +441,15 @@ namespace Puppeteers
             alive = false;
             state = EState.Dead;
             rig.Dead = true;
+
+            if (Souls > 0)
+            {
+                GameSession.AddSouls(Souls);
+                if (Game.Hud != null)
+                {
+                    Game.Hud.SetSouls(GameSession.Souls);
+                }
+            }
             if (rb != null)
             {
                 PhysicsCompat.SetVelocity(rb, new Vector2(hit.Direction.x * 4.5f, 5f));

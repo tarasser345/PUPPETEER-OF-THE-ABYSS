@@ -24,6 +24,7 @@ namespace Puppeteers
         public static bool RangedReleased;
         public static bool ParryPressed;
         public static bool DodgePressed;
+        public static bool HealPressed;
         public static bool InteractPressed;
         public static bool PausePressed;
         public static bool LanguagePressed;
@@ -39,6 +40,7 @@ namespace Puppeteers
         static InputAction ranged;
         static InputAction parry;
         static InputAction dodge;
+        static InputAction heal;
         static InputAction interact;
         static InputAction pause;
         static InputAction language;
@@ -119,6 +121,10 @@ namespace Puppeteers
             dodge.AddBinding("<Keyboard>/rightShift");
             dodge.AddBinding("<Keyboard>/v");
 
+            heal = map.AddAction("Heal", InputActionType.Button);
+            heal.AddBinding("<Keyboard>/r");
+            heal.AddBinding("<Keyboard>/h");
+
             interact = map.AddAction("Interact", InputActionType.Button);
             interact.AddBinding("<Keyboard>/e");
 
@@ -161,6 +167,7 @@ namespace Puppeteers
 
             ParryPressed = parry.WasPressedThisFrame();
             DodgePressed = dodge.WasPressedThisFrame();
+            HealPressed = heal.WasPressedThisFrame();
             InteractPressed = interact.WasPressedThisFrame();
             PausePressed = pause.WasPressedThisFrame();
             LanguagePressed = language.WasPressedThisFrame();

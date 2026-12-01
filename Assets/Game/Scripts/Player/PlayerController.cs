@@ -9,6 +9,8 @@ namespace Puppeteers
         Dodge,
         Attack,
         Parry,
+        Ranged,
+        Heal,
         Hurt,
         Dead
     }
@@ -146,6 +148,8 @@ namespace Puppeteers
         float lightBuffer;
         float dodgeBuffer;
         float parryBuffer;
+        float healBuffer;
+        float rangedBuffer;
 
         float invulnTimer;
         float hazardCooldown;
@@ -153,6 +157,15 @@ namespace Puppeteers
         // Выносливость (ГДД): тратится на уклонение и парирование, регенерируется с задержкой.
         float stamina;
         float staminaRegenTimer;
+
+        // Дальняя атака (ГДД): патроны и перезарядка ударами ближнего боя.
+        int ammo;
+        int meleeHitsToAmmo;
+        float rangedTimer;
+
+        // Лечение (ГДД): заряды хилок и каст.
+        int heals;
+        float healTimer;
 
         float dodgeTimer;
         float dodgeDir;
@@ -198,6 +211,26 @@ namespace Puppeteers
             get { return GameSession.MaxPips > 0 ? (float)GameSession.Pips / GameSession.MaxPips : 0f; }
         }
 
+        public int Ammo
+        {
+            get { return ammo; }
+        }
+
+        public int MaxAmmo
+        {
+            get { return P.rangedAmmoMax; }
+        }
+
+        public int Heals
+        {
+            get { return heals; }
+        }
+
+        public int MaxHeals
+        {
+            get { return P.healCharges; }
+        }
+
         // ------------------------------------------------------------------ Инициализация
         public static PlayerController Spawn(Vector2 position)
         {
@@ -226,6 +259,15 @@ namespace Puppeteers
             Rig = PuppetRig.Create(transform, Vector3.zero, Color.white, 1f, true, Sorting.Player);
             GameSession.MaxHearts = MaxHearts;
             stamina = P.maxStamina;
+            ammo = P.rangedAmmoMax;
+            heals = P.healCharges;
+            if (Game.Hud != null)
+            {
+                Game.Hud.SetAmmo(ammo, P.rangedAmmoMax);
+                Game.Hud.SetHeals(heals, P.healCharges);
+                Game.Hud.SetSouls(GameSession.Souls);
+            }
+
             if (GameSession.Pips <= 0)
             {
                 GameSession.Pips = GameSession.MaxPips;
@@ -262,6 +304,8 @@ namespace Puppeteers
             lightBuffer -= dt;
             dodgeBuffer -= dt;
             parryBuffer -= dt;
+            healBuffer -= dt;
+            rangedBuffer -= dt;
             invulnTimer -= dt;
             hazardCooldown -= dt;
             dodgeCooldown -= dt;
@@ -298,6 +342,16 @@ namespace Puppeteers
                 parryBuffer = 0.14f;
             }
 
+            if (GameInput.HealPressed)
+            {
+                healBuffer = 0.14f;
+            }
+
+            if (GameInput.RangedPressed)
+            {
+                rangedBuffer = 0.14f;
+            }
+
             if (GameInput.InteractPressed && currentInteractable != null)
             {
                 currentInteractable.Interact(this);
@@ -332,6 +386,12 @@ namespace Puppeteers
                     break;
                 case ActionState.Parry:
                     ParryMove(dt);
+                    break;
+                case ActionState.Ranged:
+                    RangedMove(dt);
+                    break;
+                case ActionState.Heal:
+                    HealMove(dt);
                     break;
                 case ActionState.Hurt:
                     HurtMove(dt);
@@ -439,6 +499,20 @@ namespace Puppeteers
             {
                 parryBuffer = 0f;
                 StartParry();
+                return;
+            }
+
+            if (healBuffer > 0f)
+            {
+                healBuffer = 0f;
+                StartHeal();
+                return;
+            }
+
+            if (rangedBuffer > 0f)
+            {
+                rangedBuffer = 0f;
+                StartRanged();
                 return;
             }
 
@@ -727,7 +801,11 @@ namespace Puppeteers
                     hit.Knockback *= P.riposteKnockbackMultiplier;
                 }
 
-                enemy.TryTakeHit(hit);
+                if (enemy.TryTakeHit(hit))
+                {
+                    RegisterMeleeHit();
+                }
+
                 OnHitLanded(hit, c.bounds.center);
             }
         }
@@ -781,6 +859,128 @@ namespace Puppeteers
             if (parryTimer >= ParryDuration)
             {
                 State = ActionState.Free;
+            }
+        }
+
+        // ------------------------------------------------------------------ Дальняя атака (ГДД)
+        void StartRanged()
+        {
+            if (ammo <= 0)
+            {
+                return;
+            }
+
+            State = ActionState.Ranged;
+            rangedTimer = 0f;
+            velocity.x *= 0.3f;
+            GameAudio.Play(Sfx.Swing, 0.4f);
+        }
+
+        void RangedMove(float dt)
+        {
+            rangedTimer += dt;
+            velocity.x = Mathf.MoveTowards(velocity.x, 0f, 70f * dt);
+
+            if (rangedTimer >= P.rangedCastTime)
+            {
+                FireRanged();
+                State = ActionState.Free;
+            }
+        }
+
+        void FireRanged()
+        {
+            if (ammo <= 0)
+            {
+                return;
+            }
+
+            ammo--;
+            int lightDamage = LightCombo.Length > 0 ? LightCombo[0].Damage : 4;
+            int damage = Mathf.Max(1, Mathf.RoundToInt(P.rangedDamageMultiplier * lightDamage));
+            Vector2 spawn = (Vector2)transform.position + new Vector2(facing * 0.95f, 1.05f);
+            Projectile.Spawn(spawn, facing, damage);
+
+            if (Game.Hud != null)
+            {
+                Game.Hud.SetAmmo(ammo, P.rangedAmmoMax);
+            }
+
+            if (Game.Camera != null)
+            {
+                Game.Camera.Shake(0.12f);
+            }
+
+            Vfx.Glow(spawn, 0.9f, Palette.Candle, 0.22f);
+        }
+
+        /// <summary>Удар ближнего боя попал по цели: копим удары на восстановление патрона.</summary>
+        void RegisterMeleeHit()
+        {
+            if (ammo >= P.rangedAmmoMax)
+            {
+                meleeHitsToAmmo = 0;
+                return;
+            }
+
+            meleeHitsToAmmo++;
+            if (meleeHitsToAmmo >= Mathf.Max(1, P.rangedRefillHits))
+            {
+                meleeHitsToAmmo = 0;
+                ammo++;
+                if (Game.Hud != null)
+                {
+                    Game.Hud.SetAmmo(ammo, P.rangedAmmoMax);
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------ Лечение (ГДД)
+        void StartHeal()
+        {
+            if (heals <= 0 || GameSession.Pips >= GameSession.MaxPips)
+            {
+                return;
+            }
+
+            State = ActionState.Heal;
+            healTimer = 0f;
+            velocity.x *= 0.2f;
+            GameAudio.Play(Sfx.Swing, 0.35f);
+        }
+
+        void HealMove(float dt)
+        {
+            healTimer += dt;
+            velocity.x = Mathf.MoveTowards(velocity.x, 0f, 90f * dt);
+
+            if (healTimer >= P.healCastTime)
+            {
+                heals--;
+                GameSession.HealPips(GameSession.PipsPerHeart * P.healPerUse);
+                if (Game.Hud != null)
+                {
+                    Game.Hud.SetHeals(heals, P.healCharges);
+                }
+
+                Vfx.Glow((Vector2)transform.position + new Vector2(0f, 1.35f), 2.2f, Palette.Candle, 0.5f);
+                State = ActionState.Free;
+            }
+        }
+
+        /// <summary>Костёр/чекпоинт: восстановить хилки, патроны и выносливость.</summary>
+        public void RestoreResources()
+        {
+            ammo = P.rangedAmmoMax;
+            heals = P.healCharges;
+            stamina = P.maxStamina;
+            staminaRegenTimer = 0f;
+
+            if (Game.Hud != null)
+            {
+                Game.Hud.SetAmmo(ammo, P.rangedAmmoMax);
+                Game.Hud.SetHeals(heals, P.healCharges);
+                Game.Hud.SetStamina(1f);
             }
         }
 
@@ -989,6 +1189,18 @@ namespace Puppeteers
             TimeFx.Slow(0.25f, 1.6f);
             Vfx.Sparks(transform.position + Vector3.up * 1f, Vector2.up, 24, Palette.Wine);
             GameAudio.Play(Sfx.Death, 1f);
+
+            // Души теряются сгустком на месте гибели (ГДД); игрок сможет подобрать.
+            if (GameSession.Souls > 0)
+            {
+                SoulPickup.Spawn(transform.position, GameSession.Souls);
+                GameSession.Souls = 0;
+                if (Game.Hud != null)
+                {
+                    Game.Hud.SetSouls(0);
+                }
+            }
+
             Game.Hud.ShowDeath();
 
             if (Game.Ctx != null && Game.Ctx.Boot != null)
@@ -1065,6 +1277,14 @@ namespace Puppeteers
                 case ActionState.Parry:
                     Rig.Action = RigAction.Parry;
                     Rig.ActionPhase = Mathf.Clamp01(parryTimer / ParryDuration);
+                    break;
+                case ActionState.Ranged:
+                    Rig.Action = RigAction.Light;
+                    Rig.ActionPhase = Mathf.Clamp01(rangedTimer / Mathf.Max(0.01f, P.rangedCastTime));
+                    break;
+                case ActionState.Heal:
+                    Rig.Action = RigAction.Parry;
+                    Rig.ActionPhase = Mathf.Clamp01(healTimer / Mathf.Max(0.01f, P.healCastTime));
                     break;
                 case ActionState.Hurt:
                     Rig.Action = RigAction.Hurt;

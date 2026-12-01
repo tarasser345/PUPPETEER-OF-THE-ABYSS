@@ -190,6 +190,24 @@ namespace Puppeteers.EditorTools
                 return false;
             }
 
+            if (ctx.Player.Ammo != ctx.Player.MaxAmmo)
+            {
+                Fail("ammo not initialised: " + ctx.Player.Ammo + "/" + ctx.Player.MaxAmmo);
+                return false;
+            }
+
+            if (ctx.Player.Heals != ctx.Player.MaxHeals)
+            {
+                Fail("heals not initialised: " + ctx.Player.Heals + "/" + ctx.Player.MaxHeals);
+                return false;
+            }
+
+            if (GameSession.Souls != 0)
+            {
+                Fail("souls should start at 0, got " + GameSession.Souls);
+                return false;
+            }
+
             Vector2 pos = ctx.Player.transform.position;
             if (pos.y < 0.5f)
             {

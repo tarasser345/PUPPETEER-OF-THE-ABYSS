@@ -18,7 +18,7 @@ namespace Puppeteers
             { "ui.paused", "ПАУЗА" },
             { "ui.language", "Язык: RU" },
             { "ui.deaths", "Падений: {0}" },
-            { "ui.controls", "A/D — идти   ·   Space — прыжок   ·   J — удар   ·   K — сильный удар   ·   L — парирование   ·   Shift — уклонение" },
+            { "ui.controls", "A/D — идти   ·   Space — прыжок   ·   ЛКМ — удар   ·   ПКМ — выстрел   ·   F — сильный удар   ·   Q — парирование   ·   Shift — уклонение   ·   R — лечение" },
             { "ui.press_any", "Нажмите любую клавишу" },
             { "ui.hint_plate", "" },
 
@@ -47,6 +47,7 @@ namespace Puppeteers
             { "popup.parried", "ПАРИРОВАНО" },
             { "popup.riposte", "РАЗРЫВ НИТЕЙ" },
             { "popup.stagger", "СБИТ РИТМ" },
+            { "popup.souls", "ДУШИ ВОЗВРАЩЕНЫ" },
 
             // --- Уровни ---
             { "level.tutorial", "ЗА КУЛИСАМИ" },
@@ -73,7 +74,7 @@ namespace Puppeteers
             { "ui.paused", "PAUSED" },
             { "ui.language", "Language: EN" },
             { "ui.deaths", "Falls: {0}" },
-            { "ui.controls", "A/D — move   ·   Space — jump   ·   J — strike   ·   K — heavy   ·   L — parry   ·   Shift — dodge" },
+            { "ui.controls", "A/D — move   ·   Space — jump   ·   LMB — strike   ·   RMB — shot   ·   F — heavy   ·   Q — parry   ·   Shift — dodge   ·   R — heal" },
             { "ui.press_any", "Press any key" },
             { "ui.hint_plate", "" },
 
@@ -98,6 +99,7 @@ namespace Puppeteers
             { "popup.parried", "PARRIED" },
             { "popup.riposte", "STRINGS TORN" },
             { "popup.stagger", "OFF BEAT" },
+            { "popup.souls", "SOULS RECOVERED" },
 
             { "level.tutorial", "BEHIND THE CURTAIN" },
             { "level.arena", "THE EMPTY STAGE" },
