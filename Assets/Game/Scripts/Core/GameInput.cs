@@ -79,7 +79,7 @@ namespace Puppeteers
             ready = true;
             map = new InputActionMap("Game");
 
-            move = map.AddAction("Move", InputActionType.Value, expectedControlType: "Vector2");
+            move = map.AddAction("Move", InputActionType.Value, expectedControlLayout: "Vector2");
             move.AddCompositeBinding("2DVector")
                 .With("Up", "<Keyboard>/w")
                 .With("Down", "<Keyboard>/s")
