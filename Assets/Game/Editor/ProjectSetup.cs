@@ -128,6 +128,7 @@ namespace Puppeteers.EditorTools
                 bool createdScenes = EnsureScenes(force);
                 EnsureBuildSettings();
                 EnsurePlayerSettings();
+                RenderPipelineSetup.EnsureAll();
                 AssetDatabase.SaveAssets();
 
                 // Первый запуск: открываем обучение, чтобы Play сразу запускал игру с начала.

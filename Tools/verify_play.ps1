@@ -10,17 +10,35 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-if (-not $UnityExe) {
+function Find-UnityExe([string]$Root) {
     $roots = @('C:\Program Files\Unity\Hub\Editor', 'C:\Program Files\Unity', 'D:\Unity\Hub\Editor', 'E:\Unity\Hub\Editor')
-    foreach ($root in $roots) {
-        if (-not (Test-Path $root)) { continue }
-        $candidate = Get-ChildItem $root -Directory -ErrorAction SilentlyContinue |
-            Sort-Object Name -Descending |
-            ForEach-Object { Join-Path $_.FullName 'Editor\Unity.exe' } |
-            Where-Object { Test-Path $_ } |
-            Select-Object -First 1
-        if ($candidate) { $UnityExe = $candidate; break }
+
+    $wanted = ''
+    $versionFile = Join-Path $Root 'ProjectSettings\ProjectVersion.txt'
+    if (Test-Path $versionFile) {
+        $m = Select-String -Path $versionFile -Pattern 'm_EditorVersion:\s*(\S+)' | Select-Object -First 1
+        if ($m) { $wanted = $m.Matches[0].Groups[1].Value }
     }
+
+    $all = @()
+    foreach ($base in $roots) {
+        if (-not (Test-Path $base)) { continue }
+        $all += Get-ChildItem $base -Directory -ErrorAction SilentlyContinue |
+            ForEach-Object { Join-Path $_.FullName 'Editor\Unity.exe' }
+    }
+    $all = @($all | Where-Object { Test-Path $_ })
+
+    if ($wanted) {
+        $pattern = '\\' + [regex]::Escape($wanted) + '\\Editor\\Unity\.exe$'
+        $exact = $all | Where-Object { $_ -match $pattern } | Select-Object -First 1
+        if ($exact) { return $exact }
+    }
+
+    return ($all | Sort-Object -Descending | Select-Object -First 1)
+}
+
+if (-not $UnityExe) {
+    $UnityExe = Find-UnityExe $ProjectPath
 }
 
 if (-not $UnityExe -or -not (Test-Path $UnityExe)) {

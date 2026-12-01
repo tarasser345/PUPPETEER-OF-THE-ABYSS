@@ -1,8 +1,13 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Puppeteers
 {
-    /// <summary>Ввод с клавиатуры. Legacy Input Manager: не требует пакета Input System.</summary>
+    /// <summary>
+    /// Ввод через Input System (Action Map, заданный в коде).
+    /// Публичный интерфейс намеренно оставлен прежним: геймплейный код читает поля после Poll().
+    /// Новые поля (Ranged*) появятся в бою по ГДД: ПКМ — дальняя атака.
+    /// </summary>
     public static class GameInput
     {
         public static float MoveX;
@@ -14,6 +19,9 @@ namespace Puppeteers
         public static bool HeavyHeld;
         public static bool HeavyPressed;
         public static bool HeavyReleased;
+        public static bool RangedHeld;
+        public static bool RangedPressed;
+        public static bool RangedReleased;
         public static bool ParryPressed;
         public static bool DodgePressed;
         public static bool InteractPressed;
@@ -22,6 +30,21 @@ namespace Puppeteers
         public static bool DebugPressed;
         public static bool RestartPressed;
         public static bool AnyKey;
+
+        static InputActionMap map;
+        static InputAction move;
+        static InputAction jump;
+        static InputAction light;
+        static InputAction heavy;
+        static InputAction ranged;
+        static InputAction parry;
+        static InputAction dodge;
+        static InputAction interact;
+        static InputAction pause;
+        static InputAction language;
+        static InputAction debug;
+        static InputAction restart;
+        static bool ready;
 
         public static bool Left
         {
@@ -38,50 +61,118 @@ namespace Puppeteers
             get { return MoveY < -0.1f; }
         }
 
+        /// <summary>Сброс статики при входе в Play mode без domain reload.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            ready = false;
+            map = null;
+        }
+
+        static void EnsureReady()
+        {
+            if (ready)
+            {
+                return;
+            }
+
+            ready = true;
+            map = new InputActionMap("Game");
+
+            move = map.AddAction("Move", InputActionType.Value, expectedControlType: "Vector2");
+            move.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/w")
+                .With("Down", "<Keyboard>/s")
+                .With("Left", "<Keyboard>/a")
+                .With("Right", "<Keyboard>/d");
+            move.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/upArrow")
+                .With("Down", "<Keyboard>/downArrow")
+                .With("Left", "<Keyboard>/leftArrow")
+                .With("Right", "<Keyboard>/rightArrow");
+
+            jump = map.AddAction("Jump", InputActionType.Button);
+            jump.AddBinding("<Keyboard>/space");
+
+            // Лёгкая атака: ЛКМ (по ГДД), плюс привычные J/Z как альтернатива.
+            light = map.AddAction("Light", InputActionType.Button);
+            light.AddBinding("<Mouse>/leftButton");
+            light.AddBinding("<Keyboard>/j");
+            light.AddBinding("<Keyboard>/z");
+
+            // Тяжёлая атака: F, плюс старые K/X.
+            heavy = map.AddAction("Heavy", InputActionType.Button);
+            heavy.AddBinding("<Keyboard>/f");
+            heavy.AddBinding("<Keyboard>/k");
+            heavy.AddBinding("<Keyboard>/x");
+
+            ranged = map.AddAction("Ranged", InputActionType.Button);
+            ranged.AddBinding("<Mouse>/rightButton");
+
+            parry = map.AddAction("Parry", InputActionType.Button);
+            parry.AddBinding("<Keyboard>/q");
+            parry.AddBinding("<Keyboard>/l");
+            parry.AddBinding("<Keyboard>/c");
+
+            dodge = map.AddAction("Dodge", InputActionType.Button);
+            dodge.AddBinding("<Keyboard>/leftShift");
+            dodge.AddBinding("<Keyboard>/rightShift");
+            dodge.AddBinding("<Keyboard>/v");
+
+            interact = map.AddAction("Interact", InputActionType.Button);
+            interact.AddBinding("<Keyboard>/e");
+
+            pause = map.AddAction("Pause", InputActionType.Button);
+            pause.AddBinding("<Keyboard>/escape");
+
+            language = map.AddAction("Language", InputActionType.Button);
+            language.AddBinding("<Keyboard>/f1");
+
+            debug = map.AddAction("Debug", InputActionType.Button);
+            debug.AddBinding("<Keyboard>/f3");
+
+            restart = map.AddAction("Restart", InputActionType.Button);
+            restart.AddBinding("<Keyboard>/f5");
+
+            map.Enable();
+        }
+
         public static void Poll()
         {
-            float x = 0f;
-            if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow))
-            {
-                x -= 1f;
-            }
+            EnsureReady();
 
-            if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow))
-            {
-                x += 1f;
-            }
+            Vector2 m = move.ReadValue<Vector2>();
+            MoveX = Mathf.Abs(m.x) < 0.125f ? 0f : Mathf.Clamp(m.x, -1f, 1f);
+            MoveY = Mathf.Abs(m.y) < 0.125f ? 0f : Mathf.Clamp(m.y, -1f, 1f);
 
-            float y = 0f;
-            if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow))
-            {
-                y -= 1f;
-            }
+            JumpHeld = jump.IsPressed();
+            JumpPressed = jump.WasPressedThisFrame();
+            JumpReleased = jump.WasReleasedThisFrame();
 
-            if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow))
-            {
-                y += 1f;
-            }
+            LightPressed = light.WasPressedThisFrame();
 
-            MoveX = x;
-            MoveY = y;
+            HeavyHeld = heavy.IsPressed();
+            HeavyPressed = heavy.WasPressedThisFrame();
+            HeavyReleased = heavy.WasReleasedThisFrame();
 
-            JumpHeld = Input.GetKey(KeyCode.Space);
-            JumpPressed = Input.GetKeyDown(KeyCode.Space);
-            JumpReleased = Input.GetKeyUp(KeyCode.Space);
+            RangedHeld = ranged.IsPressed();
+            RangedPressed = ranged.WasPressedThisFrame();
+            RangedReleased = ranged.WasReleasedThisFrame();
 
-            LightPressed = Input.GetKeyDown(KeyCode.J) || Input.GetKeyDown(KeyCode.Z);
-            HeavyHeld = Input.GetKey(KeyCode.K) || Input.GetKey(KeyCode.X);
-            HeavyPressed = Input.GetKeyDown(KeyCode.K) || Input.GetKeyDown(KeyCode.X);
-            HeavyReleased = Input.GetKeyUp(KeyCode.K) || Input.GetKeyUp(KeyCode.X);
+            ParryPressed = parry.WasPressedThisFrame();
+            DodgePressed = dodge.WasPressedThisFrame();
+            InteractPressed = interact.WasPressedThisFrame();
+            PausePressed = pause.WasPressedThisFrame();
+            LanguagePressed = language.WasPressedThisFrame();
+            DebugPressed = debug.WasPressedThisFrame();
+            RestartPressed = restart.WasPressedThisFrame();
 
-            ParryPressed = Input.GetKeyDown(KeyCode.L) || Input.GetKeyDown(KeyCode.C);
-            DodgePressed = Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift) || Input.GetKeyDown(KeyCode.V);
-            InteractPressed = Input.GetKeyDown(KeyCode.E);
-            PausePressed = Input.GetKeyDown(KeyCode.Escape);
-            LanguagePressed = Input.GetKeyDown(KeyCode.F1);
-            DebugPressed = Input.GetKeyDown(KeyCode.F3);
-            RestartPressed = Input.GetKeyDown(KeyCode.F5);
-            AnyKey = Input.anyKeyDown;
+            Keyboard keyboard = Keyboard.current;
+            Mouse mouse = Mouse.current;
+            AnyKey = (keyboard != null && keyboard.anyKey.wasPressedThisFrame)
+                     || (mouse != null && (mouse.leftButton.wasPressedThisFrame
+                                           || mouse.rightButton.wasPressedThisFrame
+                                           || mouse.middleButton.wasPressedThisFrame));
         }
     }
 }
