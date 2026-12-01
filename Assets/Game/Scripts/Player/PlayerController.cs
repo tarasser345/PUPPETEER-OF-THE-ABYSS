@@ -23,39 +23,45 @@ namespace Puppeteers
     public class PlayerController : MonoBehaviour
     {
         // ------------------------------------------------------------------ Тюнинг
-        public const float RunSpeed = 6.6f;
-        public const float GroundAccel = 95f;
-        public const float GroundDecel = 120f;
-        public const float AirAccel = 58f;
-        public const float AirDecel = 26f;
-        public const float Gravity = 46f;
-        public const float FallGravityMul = 1.32f;
-        public const float MaxFall = 24f;
-        public const float JumpSpeed = 15.2f;
-        public const float JumpCut = 0.42f;
-        public const float CoyoteTime = 0.1f;
-        public const float JumpBufferTime = 0.12f;
-        public const float WallSlideSpeed = 4.2f;
-        public const float WallJumpX = 10.4f;
-        public const float WallJumpY = 14.8f;
-        public const float WallJumpLock = 0.17f;
-        public const float WallCoyote = 0.12f;
+        // Все числа живут в ScriptableObject GameBalance (Resources/Data/GameBalance).
+        // Свойства ниже сохраняют прежние имена, чтобы остальной геймплейный код не менялся.
+        static PlayerBalance P
+        {
+            get { return Balance.Player; }
+        }
 
-        public const float DodgeDuration = 0.36f;
-        public const float DodgeSpeed = 15.5f;
-        public const float DodgeIFrameStart = 0.04f;
-        public const float DodgeIFrameEnd = 0.26f;
-        public const float DodgeCooldown = 0.1f;
+        public static float RunSpeed { get { return P.runSpeed; } }
+        public static float GroundAccel { get { return P.groundAccel; } }
+        public static float GroundDecel { get { return P.groundDecel; } }
+        public static float AirAccel { get { return P.airAccel; } }
+        public static float AirDecel { get { return P.airDecel; } }
+        public static float Gravity { get { return P.gravity; } }
+        public static float FallGravityMul { get { return P.fallGravityMul; } }
+        public static float MaxFall { get { return P.maxFall; } }
+        public static float JumpSpeed { get { return P.jumpSpeed; } }
+        public static float JumpCut { get { return P.jumpCut; } }
+        public static float CoyoteTime { get { return P.coyoteTime; } }
+        public static float JumpBufferTime { get { return P.jumpBufferTime; } }
+        public static float WallSlideSpeed { get { return P.wallSlideSpeed; } }
+        public static float WallJumpX { get { return P.wallJumpX; } }
+        public static float WallJumpY { get { return P.wallJumpY; } }
+        public static float WallJumpLock { get { return P.wallJumpLock; } }
+        public static float WallCoyote { get { return P.wallCoyote; } }
 
-        public const float ParryDuration = 0.44f;
-        public const float ParryWindowStart = 0.02f;
-        public const float ParryWindowEnd = 0.21f;
-        public const float HeavyChargeMax = 0.9f;
+        public static float DodgeDuration { get { return P.dodgeDuration; } }
+        public static float DodgeSpeed { get { return P.dodgeSpeed; } }
+        public static float DodgeIFrameStart { get { return P.dodgeIFrameStart; } }
+        public static float DodgeIFrameEnd { get { return P.dodgeIFrameEnd; } }
+        public static float DodgeCooldown { get { return P.dodgeCooldown; } }
 
-        public const float HurtDuration = 0.3f;
-        public const float InvulnAfterHit = 0.85f;
+        public static float ParryDuration { get { return P.parryDuration; } }
+        public static float ParryWindowStart { get { return P.parryWindowStart; } }
+        public static float ParryWindowEnd { get { return P.parryWindowEnd; } }
+        public static float HeavyChargeMax { get { return P.heavyChargeMax; } }
 
-        public const int MaxHearts = 5;
+        public static float HurtDuration { get { return P.hurtDuration; } }
+        public static float InvulnAfterHit { get { return P.invulnAfterHit; } }
+        public static int MaxHearts { get { return P.maxHearts; } }
 
         // ------------------------------------------------------------------ Данные атак
         struct AttackDef
@@ -76,30 +82,49 @@ namespace Puppeteers
             }
         }
 
-        static readonly AttackDef[] LightCombo =
-        {
-            new AttackDef
-            {
-                Windup = 0.06f, Active = 0.09f, Recovery = 0.17f, Lunge = 5.2f, Damage = 4,
-                Offset = new Vector2(0.72f, 1.02f), Size = new Vector2(1.45f, 1.15f), Knockback = 3.2f
-            },
-            new AttackDef
-            {
-                Windup = 0.07f, Active = 0.09f, Recovery = 0.17f, Lunge = 5.6f, Damage = 4,
-                Offset = new Vector2(0.78f, 1.0f), Size = new Vector2(1.6f, 1.1f), Knockback = 3.4f
-            },
-            new AttackDef
-            {
-                Windup = 0.12f, Active = 0.11f, Recovery = 0.27f, Lunge = 7.0f, Damage = 6,
-                Offset = new Vector2(0.86f, 1.0f), Size = new Vector2(1.9f, 1.35f), Knockback = 5.2f
-            }
-        };
+        static readonly AttackDef[] LightCombo = BuildLightCombo();
+        static readonly AttackDef HeavyAttack = BuildHeavy();
 
-        static readonly AttackDef HeavyAttack = new AttackDef
+        static AttackDef ToDef(AttackBalance source, bool heavy)
         {
-            Windup = 0.24f, Active = 0.12f, Recovery = 0.34f, Lunge = 8.5f, Damage = 9,
-            Offset = new Vector2(0.95f, 1.0f), Size = new Vector2(2.2f, 1.5f), Knockback = 7.5f, Heavy = true
-        };
+            var def = new AttackDef();
+            if (source != null)
+            {
+                def.Windup = source.windup;
+                def.Active = source.active;
+                def.Recovery = source.recovery;
+                def.Lunge = source.lunge;
+                def.Damage = source.damage;
+                def.Offset = source.offset;
+                def.Size = source.size;
+                def.Knockback = source.knockback;
+            }
+
+            def.Heavy = heavy;
+            return def;
+        }
+
+        static AttackDef[] BuildLightCombo()
+        {
+            var source = Balance.Player.lightCombo;
+            if (source == null || source.Length == 0)
+            {
+                return new AttackDef[0];
+            }
+
+            var defs = new AttackDef[source.Length];
+            for (int i = 0; i < source.Length; i++)
+            {
+                defs[i] = ToDef(source[i], false);
+            }
+
+            return defs;
+        }
+
+        static AttackDef BuildHeavy()
+        {
+            return ToDef(Balance.Player.heavy, true);
+        }
 
         // ------------------------------------------------------------------ Компоненты
         Rigidbody2D rb;
@@ -601,8 +626,8 @@ namespace Puppeteers
             attackTime = 0f;
             hitThisSwing.Clear();
             float charge = Mathf.Clamp01(chargeTime / HeavyChargeMax);
-            currentAttack.Damage = HeavyAttack.Damage + Mathf.RoundToInt(charge * 5f);
-            currentAttack.Lunge = HeavyAttack.Lunge + charge * 2f;
+            currentAttack.Damage = HeavyAttack.Damage + Mathf.RoundToInt(charge * P.heavyChargeBonusDamage);
+            currentAttack.Lunge = HeavyAttack.Lunge + charge * P.heavyChargeLungeBonus;
             GameAudio.Play(Sfx.HeavySwing, 0.6f);
         }
 
@@ -681,9 +706,9 @@ namespace Puppeteers
 
                 if (staggered)
                 {
-                    hit.Damage = Mathf.RoundToInt(hit.Damage * 2.2f);
+                    hit.Damage = Mathf.RoundToInt(hit.Damage * P.riposteDamageMultiplier);
                     hit.Kind = HitKind.Riposte;
-                    hit.Knockback *= 1.4f;
+                    hit.Knockback *= P.riposteKnockbackMultiplier;
                 }
 
                 enemy.TryTakeHit(hit);
@@ -873,7 +898,7 @@ namespace Puppeteers
             }
 
             hazardCooldown = 1f;
-            HitInfo hit = HitInfo.Make(4, b.center, new Vector2(-facing, 0.6f), 6f, HitKind.Hazard);
+            HitInfo hit = HitInfo.Make(P.hazardDamage, b.center, new Vector2(-facing, 0.6f), 6f, HitKind.Hazard);
             TakeDamage(hit);
         }
 

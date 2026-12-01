@@ -30,6 +30,7 @@ namespace Puppeteers
         }
 
         public EnemyKind Kind;
+        public int Souls = 1;
 
         public int MaxPips = 16;
         public int Pips = 16;
@@ -79,39 +80,27 @@ namespace Puppeteers
         public void Setup(EnemyKind kind)
         {
             Kind = kind;
-            switch (kind)
-            {
-                case EnemyKind.Grunt:
-                    MaxPips = 16;
-                    Damage = 3;
-                    MoveSpeed = 2.5f;
-                    DetectRange = 7f;
-                    AttackRange = 1.9f;
-                    WindupTime = 0.46f;
-                    StrikeTime = 0.14f;
-                    RecoverTime = 0.55f;
-                    Cooldown = 1.0f;
-                    Tint = new Color(0.66f, 0.62f, 0.64f);
-                    Scale = 1f;
-                    break;
 
-                case EnemyKind.Executioner:
-                    MaxPips = 32;
-                    Damage = 6;
-                    MoveSpeed = 1.7f;
-                    DetectRange = 8.5f;
-                    AttackRange = 2.5f;
-                    WindupTime = 0.8f;
-                    StrikeTime = 0.18f;
-                    RecoverTime = 0.9f;
-                    Cooldown = 1.5f;
-                    StaggerDuration = 2.1f;
-                    KnockbackMul = 1.35f;
-                    HitboxOffset = new Vector2(1.05f, 1.2f);
-                    HitboxSize = new Vector2(1.9f, 1.6f);
-                    Tint = new Color(0.5f, 0.42f, 0.46f);
-                    Scale = 1.22f;
-                    break;
+            // Числа врага — из ScriptableObject-таблицы баланса (Resources/Data/GameBalance).
+            EnemyBalance data = Balance.Current.FindEnemy(kind);
+            if (data != null)
+            {
+                MaxPips = data.maxPips;
+                Damage = data.damage;
+                MoveSpeed = data.moveSpeed;
+                DetectRange = data.detectRange;
+                AttackRange = data.attackRange;
+                WindupTime = data.windup;
+                StrikeTime = data.strike;
+                RecoverTime = data.recover;
+                Cooldown = data.cooldown;
+                StaggerDuration = data.staggerDuration;
+                KnockbackMul = data.knockbackMul;
+                HitboxOffset = data.hitboxOffset;
+                HitboxSize = data.hitboxSize;
+                Tint = data.tint;
+                Scale = data.scale;
+                Souls = data.souls;
             }
 
             Pips = MaxPips;

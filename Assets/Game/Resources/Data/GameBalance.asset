@@ -1,0 +1,139 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f4db0896b6dd6f4995fb7c2acf4095d, type: 3}
+  m_Name: GameBalance
+  m_EditorClassIdentifier: Assembly-CSharp::Puppeteers.GameBalance
+  player:
+    runSpeed: 6.6
+    groundAccel: 95
+    groundDecel: 120
+    airAccel: 58
+    airDecel: 26
+    gravity: 46
+    fallGravityMul: 1.32
+    maxFall: 24
+    jumpSpeed: 15.2
+    jumpCut: 0.42
+    coyoteTime: 0.1
+    jumpBufferTime: 0.12
+    wallSlideSpeed: 4.2
+    wallJumpX: 10.4
+    wallJumpY: 14.8
+    wallJumpLock: 0.17
+    wallCoyote: 0.12
+    dodgeDuration: 0.36
+    dodgeSpeed: 15.5
+    dodgeIFrameStart: 0.04
+    dodgeIFrameEnd: 0.26
+    dodgeCooldown: 0.1
+    parryDuration: 0.44
+    parryWindowStart: 0.02
+    parryWindowEnd: 0.21
+    parryStunDuration: 1.7
+    parryStunDurationElite: 2.1
+    parryFailLockout: 0.23
+    heavyChargeMax: 0.9
+    heavyChargeBonusDamage: 5
+    heavyChargeLungeBonus: 2
+    riposteDamageMultiplier: 2.2
+    riposteKnockbackMultiplier: 1.4
+    maxHearts: 5
+    pipsPerHeart: 4
+    invulnAfterHit: 0.85
+    hurtDuration: 0.3
+    hazardDamage: 4
+    lightCombo:
+    - windup: 0.06
+      active: 0.09
+      recovery: 0.17
+      lunge: 5.2
+      damage: 4
+      offset: {x: 0.72, y: 1.02}
+      size: {x: 1.45, y: 1.15}
+      knockback: 3.2
+    - windup: 0.07
+      active: 0.09
+      recovery: 0.17
+      lunge: 5.6
+      damage: 4
+      offset: {x: 0.78, y: 1}
+      size: {x: 1.6, y: 1.1}
+      knockback: 3.4
+    - windup: 0.12
+      active: 0.11
+      recovery: 0.27
+      lunge: 7
+      damage: 6
+      offset: {x: 0.86, y: 1}
+      size: {x: 1.9, y: 1.35}
+      knockback: 5.2
+    heavy:
+      windup: 0.06
+      active: 0.09
+      recovery: 0.17
+      lunge: 5.2
+      damage: 4
+      offset: {x: 0.72, y: 1.02}
+      size: {x: 1.45, y: 1.15}
+      knockback: 3.2
+    maxStamina: 100
+    staminaRegenPerSecond: 35
+    staminaRegenDelay: 0.45
+    dodgeStaminaCost: 25
+    parryStaminaCost: 15
+    healCharges: 3
+    healCastTime: 0.9
+    healPerUse: 1
+    rangedCastTime: 0.35
+    rangedAmmoMax: 3
+    rangedRefillHits: 3
+    rangedDamageMultiplier: 4
+    soulsGrunt: 1
+    soulsElite: 3
+    soulsBoss: 20
+  enemies:
+  - kind: 0
+    maxPips: 16
+    damage: 3
+    moveSpeed: 2.5
+    detectRange: 7
+    attackRange: 1.9
+    windup: 0.46
+    strike: 0.14
+    recover: 0.55
+    cooldown: 1
+    staggerDuration: 1.7
+    knockbackMul: 1
+    hitboxOffset: {x: 0.75, y: 1.05}
+    hitboxSize: {x: 1.3, y: 1.2}
+    tint: {r: 0.66, g: 0.62, b: 0.64, a: 1}
+    scale: 1
+    souls: 1
+    elite: 0
+  - kind: 1
+    maxPips: 32
+    damage: 6
+    moveSpeed: 1.7
+    detectRange: 8.5
+    attackRange: 2.5
+    windup: 0.8
+    strike: 0.18
+    recover: 0.9
+    cooldown: 1.5
+    staggerDuration: 2.1
+    knockbackMul: 1.35
+    hitboxOffset: {x: 1.05, y: 1.2}
+    hitboxSize: {x: 1.9, y: 1.6}
+    tint: {r: 0.5, g: 0.42, b: 0.46, a: 1}
+    scale: 1.22
+    souls: 3
+    elite: 1

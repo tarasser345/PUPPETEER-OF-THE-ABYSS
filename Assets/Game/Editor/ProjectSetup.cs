@@ -130,6 +130,7 @@ namespace Puppeteers.EditorTools
                 EnsurePlayerSettings();
                 RenderPipelineSetup.EnsureAll();
                 TmpSetup.EnsureAll();
+                BalanceSetup.EnsureAsset();
                 AssetDatabase.SaveAssets();
 
                 // Первый запуск: открываем обучение, чтобы Play сразу запускал игру с начала.
