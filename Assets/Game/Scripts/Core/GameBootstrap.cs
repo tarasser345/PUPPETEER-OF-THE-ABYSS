@@ -102,6 +102,8 @@ namespace Puppeteers
             ctx.Hud = Hud.Create(ctx.Camera.Camera);
             ctx.Pause = PauseMenu.Create();
             CutsceneDirector.Create();
+            var hallVoice = new GameObject("~HallVoice");
+            hallVoice.AddComponent<HallVoiceDriver>();
 
             ctx.World = new GameObject("World").transform;
         }

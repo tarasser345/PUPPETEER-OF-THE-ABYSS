@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Puppeteers
@@ -55,6 +56,19 @@ namespace Puppeteers
         /// <summary>Побеждена ли «Тень за софитами» (секрет при выключенном свете).</summary>
         public static bool ShadowDefeated;
 
+        /// <summary>Локации, в которых герой уже был (для интро-карточек и голоса зала).</summary>
+        public static readonly HashSet<string> VisitedLevels = new HashSet<string>();
+
+        public static bool VisitLevel(string levelId)
+        {
+            if (string.IsNullOrEmpty(levelId))
+            {
+                return false;
+            }
+
+            return VisitedLevels.Add(levelId);
+        }
+
         public static int MaxPips
         {
             get { return MaxHearts * PipsPerHeart; }
@@ -82,6 +96,7 @@ namespace Puppeteers
             Bows = 0;
             Box13Found = false;
             ShadowDefeated = false;
+            VisitedLevels.Clear();
             Progression.Reset();
             CurrentLevel = "tutorial";
             RespawnLevel = "tutorial";

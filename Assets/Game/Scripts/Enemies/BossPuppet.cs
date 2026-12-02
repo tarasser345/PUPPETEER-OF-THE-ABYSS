@@ -65,7 +65,10 @@ namespace Puppeteers
         bool aggro;
         bool introPlayed;
         bool intermissionPlayed;
+        bool lowHpPlayed;
         bool dead;
+        float lastParryLineTime = -100f;
+        int parryLineFlip;
         float facing = -1f;
 
         Rigidbody2D rb;
@@ -232,11 +235,21 @@ namespace Puppeteers
                 hitApplied = true;
                 if (Game.Hud != null)
                 {
-                    Game.Hud.Popup("popup.intermission");
-                    Game.Hud.ShowSubtitle("cutscene." + (BossId == "boss.richter" ? "richter" : BossId == "boss.bonnie" ? "bonnie" : "usher") + ".intermission", 2.4f);
+                    Game.Hud.Popup(BossId == "boss.shadow" ? "popup.shadow_intermission" : "popup.intermission");
+                    Game.Hud.ShowSubtitle("cutscene." + BossPrefix() + ".intermission", 2.4f);
                 }
 
                 GameAudio.Play(Sfx.Alert, 0.8f);
+            }
+
+            // Низкое здоровье: один раз за бой босс говорит реплику.
+            if (!lowHpPlayed && aggro && !dead && Health01 <= 0.25f)
+            {
+                lowHpPlayed = true;
+                if (Game.Hud != null)
+                {
+                    Game.Hud.ShowSubtitle("cutscene." + BossPrefix() + ".lowhp", 2.4f);
+                }
             }
 
             Think();
@@ -421,7 +434,7 @@ namespace Puppeteers
             aggro = true;
             state = BState.Chase;
             GameAudio.Play(Sfx.Alert, 0.8f);
-
+            GameAudio.PlayTheme(GameAudio.ThemeForBoss(BossId), 1.5f);
             if (Game.Hud != null)
             {
                 Game.Hud.ShowBossBar(NameKey);
@@ -533,6 +546,37 @@ namespace Puppeteers
 
             Vfx.Sparks(point, Vector2.up, 18, Palette.Candle);
             GameAudio.Play(Sfx.Parry, 0.85f);
+
+            if (Time.unscaledTime - lastParryLineTime > 13f)
+            {
+                lastParryLineTime = Time.unscaledTime;
+                parryLineFlip++;
+                string line = parryLineFlip % 2 == 0 ? "parry2" : "parry1";
+                if (Game.Hud != null)
+                {
+                    Game.Hud.ShowSubtitle(BossVoiceKey("cutscene." + BossPrefix() + "." + line), 1.6f);
+                }
+            }
+        }
+
+        string BossPrefix()
+        {
+            switch (BossId)
+            {
+                case "boss.richter":
+                    return "richter";
+                case "boss.bonnie":
+                    return "bonnie";
+                case "boss.shadow":
+                    return "shadow";
+                default:
+                    return "usher";
+            }
+        }
+
+        static string BossVoiceKey(string key)
+        {
+            return key;
         }
 
         void AddPoise(float amount)
@@ -613,7 +657,12 @@ namespace Puppeteers
 
             if (BossId != "boss.shadow" && CutsceneDirector.Instance != null)
             {
+                HallVoice.OnBossVictory(BossId);
                 CutsceneDirector.Instance.PlayVictory(this);
+            }
+            else if (BossId == "boss.shadow")
+            {
+                StartCoroutine(ShadowVictoryVoice());
             }
 
             if (rig != null)
@@ -639,6 +688,22 @@ namespace Puppeteers
             TimeFx.Slow(0.35f, 1.2f);
 
             StartCoroutine(FadeOut());
+        }
+
+        /// <summary>Реплики Тени после победы (без кат-сцены).</summary>
+        System.Collections.IEnumerator ShadowVictoryVoice()
+        {
+            yield return new WaitForSecondsRealtime(0.4f);
+            if (Game.Hud != null)
+            {
+                Game.Hud.ShowSubtitle("cutscene.shadow.victory1", 2.2f);
+            }
+
+            yield return new WaitForSecondsRealtime(2.4f);
+            if (Game.Hud != null)
+            {
+                Game.Hud.ShowSubtitle("cutscene.shadow.victory2", 2.6f);
+            }
         }
 
         IEnumerator FadeOut()

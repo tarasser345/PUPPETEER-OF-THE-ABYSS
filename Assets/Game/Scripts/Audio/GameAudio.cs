@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -40,6 +41,48 @@ namespace Puppeteers
         readonly Dictionary<Sfx, AudioClip> clips = new Dictionary<Sfx, AudioClip>();
         AudioSource sfxSource;
         AudioSource ambienceSource;
+        AudioSource musicA;
+        AudioSource musicB;
+        string currentTheme = "";
+        bool musicUsingA = true;
+        Coroutine musicFade;
+
+        public static string ThemeForLevel(string levelId)
+        {
+            switch (levelId)
+            {
+                case "tutorial":
+                case "arena":
+                    return "theme_tutorial";
+                case "foyer":
+                    return "theme_foyer";
+                case "opera":
+                    return "theme_opera";
+                case "circus":
+                    return "theme_circus";
+                case "trial":
+                    return "theme_trial";
+                default:
+                    return "theme_foyer";
+            }
+        }
+
+        public static string ThemeForBoss(string bossId)
+        {
+            switch (bossId)
+            {
+                case "boss.usher":
+                    return "boss_usher";
+                case "boss.richter":
+                    return "boss_richter";
+                case "boss.bonnie":
+                    return "boss_bonnie";
+                case "boss.shadow":
+                    return "theme_shadow";
+                default:
+                    return "boss_usher";
+            }
+        }
 
         public static GameAudio Create()
         {
@@ -62,6 +105,12 @@ namespace Puppeteers
             ambienceSource.loop = true;
             ambienceSource.spatialBlend = 0f;
             ambienceSource.volume = 0.16f;
+
+            // Музыкальные треки (файлы из Resources/Audio/Music, если они есть).
+            musicA = gameObject.AddComponent<AudioSource>();
+            musicB = gameObject.AddComponent<AudioSource>();
+            ConfigureMusicSource(musicA);
+            ConfigureMusicSource(musicB);
 
             BuildClips();
 
@@ -108,6 +157,73 @@ namespace Puppeteers
             {
                 I.ambienceSource.volume = Mathf.Clamp01(volume);
             }
+        }
+
+        void ConfigureMusicSource(AudioSource source)
+        {
+            source.playOnAwake = false;
+            source.loop = true;
+            source.spatialBlend = 0f;
+            source.volume = 0f;
+        }
+
+        /// <summary>Плавно переключает музыкальную тему локации или босса.</summary>
+        public static void PlayTheme(string themeId, float fade = 1.2f)
+        {
+            if (I == null || string.IsNullOrEmpty(themeId) || I.currentTheme == themeId)
+            {
+                return;
+            }
+
+            AudioClip clip = Resources.Load<AudioClip>("Audio/Music/" + themeId);
+            if (clip == null)
+            {
+                // Файла ещё нет — остаётся процедурный эмбиент.
+                return;
+            }
+
+            I.currentTheme = themeId;
+            if (I.musicFade != null)
+            {
+                I.StopCoroutine(I.musicFade);
+            }
+
+            I.musicFade = I.StartCoroutine(I.CrossfadeMusic(clip, Mathf.Max(0.05f, fade)));
+        }
+
+        IEnumerator CrossfadeMusic(AudioClip clip, float duration)
+        {
+            AudioSource from = musicUsingA ? musicA : musicB;
+            AudioSource to = musicUsingA ? musicB : musicA;
+            musicUsingA = !musicUsingA;
+
+            to.clip = clip;
+            to.volume = 0f;
+            to.Play();
+
+            float fromStart = from != null ? from.volume : 0f;
+            float t = 0f;
+            while (t < duration)
+            {
+                t += Time.unscaledDeltaTime;
+                float k = Mathf.Clamp01(t / duration);
+                if (from != null)
+                {
+                    from.volume = Mathf.Lerp(fromStart, 0f, k);
+                }
+
+                to.volume = Mathf.Lerp(0f, 0.55f, k);
+                yield return null;
+            }
+
+            if (from != null)
+            {
+                from.Stop();
+                from.volume = 0f;
+            }
+
+            to.volume = 0.55f;
+            musicFade = null;
         }
 
         void BuildClips()

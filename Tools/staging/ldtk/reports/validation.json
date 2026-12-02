@@ -1,0 +1,326 @@
+{
+  "ok": true,
+  "errors": [],
+  "warnings": [
+    "[ascii:tutorial] chars not in current LevelBuilder legend: ['D']",
+    "[ascii:foyer] chars not in current LevelBuilder legend: ['D']",
+    "[ascii:opera] chars not in current LevelBuilder legend: ['D']",
+    "[ascii:circus] chars not in current LevelBuilder legend: ['D']",
+    "[ascii:trial] chars not in current LevelBuilder legend: ['D']"
+  ],
+  "summary": {
+    "levels": {
+      "tutorial": {
+        "size": [
+          108,
+          20
+        ],
+        "entities": {
+          "player_spawn": 1,
+          "checkpoint": 2,
+          "enemy": 2,
+          "curtain": 1,
+          "spotlight": 2,
+          "poster": 2,
+          "tutorial_zone": 9,
+          "door": 1
+        },
+        "hazards": 3,
+        "reachable_cells": 172,
+        "metadata": {
+          "id": "tutorial",
+          "name": "level.tutorial",
+          "backgroundId": "painted_backstage",
+          "cameraSize": 6.8,
+          "nextLevel": "foyer",
+          "musicId": "music.tutorial",
+          "hub": false
+        }
+      },
+      "foyer": {
+        "size": [
+          140,
+          20
+        ],
+        "entities": {
+          "player_spawn": 1,
+          "poster": 7,
+          "checkpoint": 4,
+          "spotlight": 5,
+          "enemy": 6,
+          "curtain": 1,
+          "playbill": 1,
+          "boss": 1,
+          "trial_gate": 1,
+          "door": 3,
+          "bow_spot": 1
+        },
+        "hazards": 3,
+        "reachable_cells": 198,
+        "metadata": {
+          "id": "foyer",
+          "name": "level.foyer",
+          "backgroundId": "painted_foyer",
+          "cameraSize": 7.4,
+          "nextLevel": "opera",
+          "musicId": "music.hall",
+          "hub": true
+        }
+      },
+      "opera": {
+        "size": [
+          160,
+          22
+        ],
+        "entities": {
+          "player_spawn": 1,
+          "poster": 4,
+          "checkpoint": 3,
+          "spotlight": 4,
+          "enemy": 6,
+          "playbill": 1,
+          "curtain": 4,
+          "boss": 1,
+          "door": 1
+        },
+        "hazards": 3,
+        "reachable_cells": 264,
+        "metadata": {
+          "id": "opera",
+          "name": "level.opera",
+          "backgroundId": "painted_opera",
+          "cameraSize": 7.8,
+          "nextLevel": "foyer",
+          "musicId": "music.opera",
+          "hub": false
+        }
+      },
+      "circus": {
+        "size": [
+          150,
+          20
+        ],
+        "entities": {
+          "player_spawn": 1,
+          "poster": 3,
+          "spotlight": 4,
+          "enemy": 5,
+          "checkpoint": 3,
+          "playbill": 1,
+          "curtain": 3,
+          "trap": 2,
+          "boss": 1,
+          "door": 1
+        },
+        "hazards": 14,
+        "reachable_cells": 243,
+        "metadata": {
+          "id": "circus",
+          "name": "level.circus",
+          "backgroundId": "painted_circus",
+          "cameraSize": 7.6,
+          "nextLevel": "foyer",
+          "musicId": "music.circus",
+          "hub": false
+        }
+      },
+      "trial": {
+        "size": [
+          64,
+          18
+        ],
+        "entities": {
+          "player_spawn": 1,
+          "checkpoint": 2,
+          "poster": 1,
+          "spotlight": 2,
+          "trial_arena": 1,
+          "enemy": 6,
+          "door": 1
+        },
+        "hazards": 4,
+        "reachable_cells": 106,
+        "metadata": {
+          "id": "trial",
+          "name": "level.trial",
+          "backgroundId": "painted_trial",
+          "cameraSize": 7.2,
+          "nextLevel": "foyer",
+          "musicId": "music.trial",
+          "hub": false
+        }
+      }
+    },
+    "pairs": [
+      {
+        "a": "tutorial",
+        "b": "foyer",
+        "similarity": 0.7829
+      },
+      {
+        "a": "tutorial",
+        "b": "opera",
+        "similarity": 0.8671
+      },
+      {
+        "a": "tutorial",
+        "b": "circus",
+        "similarity": 0.82
+      },
+      {
+        "a": "tutorial",
+        "b": "trial",
+        "similarity": 0.7726
+      },
+      {
+        "a": "foyer",
+        "b": "opera",
+        "similarity": 0.7911
+      },
+      {
+        "a": "foyer",
+        "b": "circus",
+        "similarity": 0.8151
+      },
+      {
+        "a": "foyer",
+        "b": "trial",
+        "similarity": 0.8151
+      },
+      {
+        "a": "opera",
+        "b": "circus",
+        "similarity": 0.807
+      },
+      {
+        "a": "opera",
+        "b": "trial",
+        "similarity": 0.7656
+      },
+      {
+        "a": "circus",
+        "b": "trial",
+        "similarity": 0.7248
+      }
+    ],
+    "vs_old_ascii": [
+      {
+        "level": "tutorial",
+        "similarity": 0.7865
+      },
+      {
+        "level": "foyer",
+        "similarity": 0.8433
+      },
+      {
+        "level": "opera",
+        "similarity": 0.8328
+      },
+      {
+        "level": "circus",
+        "similarity": 0.8533
+      },
+      {
+        "level": "trial",
+        "similarity": 0.873
+      }
+    ]
+  },
+  "features": {
+    "tutorial": {
+      "size": [
+        108,
+        20
+      ],
+      "platform": 69,
+      "hazard": 3,
+      "entity_mix": [
+        "checkpoint",
+        "curtain",
+        "door",
+        "enemy",
+        "player_spawn",
+        "poster",
+        "spotlight",
+        "tutorial_zone"
+      ]
+    },
+    "foyer": {
+      "size": [
+        140,
+        20
+      ],
+      "platform": 63,
+      "hazard": 3,
+      "entity_mix": [
+        "boss",
+        "bow_spot",
+        "checkpoint",
+        "curtain",
+        "door",
+        "enemy",
+        "playbill",
+        "player_spawn",
+        "poster",
+        "spotlight",
+        "trial_gate"
+      ]
+    },
+    "opera": {
+      "size": [
+        160,
+        22
+      ],
+      "platform": 117,
+      "hazard": 3,
+      "entity_mix": [
+        "boss",
+        "checkpoint",
+        "curtain",
+        "door",
+        "enemy",
+        "playbill",
+        "player_spawn",
+        "poster",
+        "spotlight"
+      ]
+    },
+    "circus": {
+      "size": [
+        150,
+        20
+      ],
+      "platform": 109,
+      "hazard": 14,
+      "entity_mix": [
+        "boss",
+        "checkpoint",
+        "curtain",
+        "door",
+        "enemy",
+        "playbill",
+        "player_spawn",
+        "poster",
+        "spotlight",
+        "trap"
+      ]
+    },
+    "trial": {
+      "size": [
+        64,
+        18
+      ],
+      "platform": 48,
+      "hazard": 4,
+      "entity_mix": [
+        "checkpoint",
+        "door",
+        "enemy",
+        "player_spawn",
+        "poster",
+        "spotlight",
+        "trial_arena"
+      ]
+    }
+  }
+}

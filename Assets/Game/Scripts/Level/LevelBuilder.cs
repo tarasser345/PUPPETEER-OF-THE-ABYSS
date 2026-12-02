@@ -23,6 +23,7 @@ namespace Puppeteers
             ParallaxBackdrop.Create(rt);
             PosterWall.Create(rt);
             ShadowSecret.BeginLevel();
+            GameAudio.PlayTheme(GameAudio.ThemeForLevel(rt.Def.Id));
 
             if (!TryAttachBaked(rt))
             {
@@ -35,7 +36,34 @@ namespace Puppeteers
 
             BuildEntities(rt, ctx);
 
+            ShowLevelIntro(rt, ctx);
+
             return rt;
+        }
+
+        /// <summary>Первое посещение — титул-карточка и реплика; повторное — голос зала.</summary>
+        static void ShowLevelIntro(LevelRuntime rt, GameContext ctx)
+        {
+            string id = rt.Def.Id;
+            bool hasIntro = id == "tutorial" || id == "foyer" || id == "opera" || id == "circus" || id == "trial";
+            if (!hasIntro)
+            {
+                return;
+            }
+
+            bool first = GameSession.VisitLevel(id);
+            if (first)
+            {
+                if (ctx.Hud != null)
+                {
+                    ctx.Hud.ShowTitle("intro." + id + ".card");
+                    ctx.Hud.ShowSubtitle("intro." + id + ".line", 2.8f);
+                }
+            }
+            else
+            {
+                HallVoice.OnLevelEnter(id);
+            }
         }
 
         /// <summary>Готовит пустой рантайм уровня: сетка, границы, корневой объект.</summary>

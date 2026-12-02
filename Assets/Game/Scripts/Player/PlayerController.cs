@@ -1413,6 +1413,7 @@ namespace Puppeteers
 
             if (transform.position.y < Game.Level.Bounds.min.y - 4f)
             {
+                HallVoice.OnPit();
                 GameSession.Damage(GameSession.MaxPips);
                 Die();
             }

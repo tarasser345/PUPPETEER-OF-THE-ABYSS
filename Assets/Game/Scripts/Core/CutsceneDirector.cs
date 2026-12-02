@@ -224,6 +224,10 @@ namespace Puppeteers
             {
                 id = "bonnie";
             }
+            else if (boss != null && boss.BossId == "boss.shadow")
+            {
+                id = "shadow";
+            }
 
             return "cutscene." + id + "." + part;
         }
@@ -247,6 +251,14 @@ namespace Puppeteers
         {
             playing = true;
             barTarget = BarHeight;
+
+            // Кадр 0: голос зала / реплика босса до фокуса на герое.
+            if (Game.Hud != null)
+            {
+                Game.Hud.ShowSubtitle(BossKey(boss, "stage"), 2.0f);
+            }
+
+            yield return new WaitForSecondsRealtime(1.2f);
 
             // Кадр 1: герой крупным планом.
             if (Game.Camera != null && Game.Player != null)

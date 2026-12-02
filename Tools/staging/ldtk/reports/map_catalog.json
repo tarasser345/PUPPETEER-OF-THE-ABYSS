@@ -1,0 +1,133 @@
+{
+  "gridSize": 16,
+  "levels": [
+    {
+      "width": 108,
+      "height": 20,
+      "solid": 262,
+      "platform": 69,
+      "hazard": 3,
+      "entities": 20,
+      "id": "tutorial",
+      "name": "level.tutorial",
+      "next": "foyer",
+      "ascii": {
+        "path": "tools/export_ascii/tutorial.txt",
+        "unsupported_chars": [
+          "."
+        ],
+        "ldtk_only_entities": [
+          "poster@6,17",
+          "poster@94,17"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "width": 140,
+      "height": 20,
+      "solid": 316,
+      "platform": 63,
+      "hazard": 3,
+      "entities": 31,
+      "id": "foyer",
+      "name": "level.foyer",
+      "next": "opera",
+      "ascii": {
+        "path": "tools/export_ascii/foyer.txt",
+        "unsupported_chars": [
+          "."
+        ],
+        "ldtk_only_entities": [
+          "poster@5,17",
+          "poster@65,17",
+          "poster@72,17",
+          "poster@80,17",
+          "poster@108,17",
+          "poster@113,17",
+          "trial_gate@116,17",
+          "bow_spot@124,17",
+          "door@128,17",
+          "poster@131,17"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "width": 160,
+      "height": 22,
+      "solid": 378,
+      "platform": 117,
+      "hazard": 3,
+      "entities": 25,
+      "id": "opera",
+      "name": "level.opera",
+      "next": "foyer",
+      "ascii": {
+        "path": "tools/export_ascii/opera.txt",
+        "unsupported_chars": [
+          ".",
+          "R"
+        ],
+        "ldtk_only_entities": [
+          "poster@4,19",
+          "poster@96,19",
+          "poster@86,19",
+          "poster@112,18"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "width": 150,
+      "height": 20,
+      "solid": 370,
+      "platform": 109,
+      "hazard": 14,
+      "entities": 24,
+      "id": "circus",
+      "name": "level.circus",
+      "next": "foyer",
+      "ascii": {
+        "path": "tools/export_ascii/circus.txt",
+        "unsupported_chars": [
+          ".",
+          "B"
+        ],
+        "ldtk_only_entities": [
+          "poster@4,17",
+          "poster@96,17",
+          "poster@108,17"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "width": 64,
+      "height": 18,
+      "solid": 160,
+      "platform": 48,
+      "hazard": 4,
+      "entities": 14,
+      "id": "trial",
+      "name": "level.trial",
+      "next": "foyer",
+      "ascii": {
+        "path": "tools/export_ascii/trial.txt",
+        "unsupported_chars": [
+          "."
+        ],
+        "ldtk_only_entities": [
+          "poster@4,15",
+          "enemy@22,15",
+          "enemy@42,15",
+          "enemy@24,15",
+          "enemy@44,15",
+          "enemy@26,15",
+          "enemy@46,15"
+        ],
+        "warnings": []
+      }
+    }
+  ]
+}
