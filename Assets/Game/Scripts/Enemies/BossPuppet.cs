@@ -193,8 +193,9 @@ namespace Puppeteers
             body.size = new Vector2(0.72f * scale, 1.9f * scale);
             body.offset = new Vector2(0f, 0.95f * scale);
 
+            bool withScarf = costumeId == PuppetCostume.Shadow;
             rig = PuppetRig.Create(transform, Vector3.zero, tint, scale, true, Sorting.Enemy,
-                headSprite, 1.15f, false, "player/blade", costumeId);
+                headSprite, 1.15f, withScarf, "player/blade", costumeId);
             renderers = GetComponentsInChildren<SpriteRenderer>(true);
 
             var shadow = Util.NewRenderer("Shadow", transform, Sorting.Level - 1);

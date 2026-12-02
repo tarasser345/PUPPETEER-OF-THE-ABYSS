@@ -10,13 +10,13 @@
 
 - `boss_usher/torso` — 160x208, opaque 57.2%, alpha-delta 0.179 — ok
 - `boss_usher/arm_upper` — 64x128, opaque 53.2%, alpha-delta 0.167 — ok
-- `boss_usher/arm_lower` — 56x112, opaque 49.8%, alpha-delta 0.013 — ok
-- `boss_usher/leg_upper` — 72x144, opaque 49.2%, alpha-delta 0.000 — ok
+- `boss_usher/arm_lower` — 56x112, opaque 52.1%, alpha-delta 0.045 — ok
+- `boss_usher/leg_upper` — 72x144, opaque 47.9%, alpha-delta 0.033 — ok
 - `boss_usher/leg_lower` — 64x128, opaque 72.4%, alpha-delta 0.445 — ok
 - `boss_usher/foot` — 72x40, opaque 73.0%, alpha-delta 0.164 — ok
 - `boss_richter/torso` — 160x208, opaque 63.9%, alpha-delta 0.270 — ok
 - `boss_richter/arm_upper` — 64x128, opaque 50.0%, alpha-delta 0.108 — ok
-- `boss_richter/arm_lower` — 56x112, opaque 49.9%, alpha-delta 0.013 — ok
+- `boss_richter/arm_lower` — 56x112, opaque 50.9%, alpha-delta 0.029 — ok
 - `boss_richter/leg_upper` — 72x144, opaque 47.9%, alpha-delta 0.042 — ok
 - `boss_richter/leg_lower` — 64x128, opaque 73.1%, alpha-delta 0.449 — ok
 - `boss_richter/foot` — 72x40, opaque 51.7%, alpha-delta 0.266 — ok
@@ -32,11 +32,11 @@
 - `shadow/leg_upper` — 72x144, opaque 47.7%, alpha-delta 0.044 — ok
 - `shadow/leg_lower` — 64x128, opaque 41.4%, alpha-delta 0.093 — ok
 - `shadow/foot` — 72x40, opaque 50.7%, alpha-delta 0.240 — ok
-- `shadow/scarf` — 320x112, opaque 42.1%, alpha-delta -1.000 — ok
+- `shadow/scarf` — 320x112, opaque 42.1%, alpha-delta n/a — ok
 - `foyer_usher/torso` — 160x208, opaque 57.4%, alpha-delta 0.179 — ok
 - `foyer_usher/arm_upper` — 64x128, opaque 51.0%, alpha-delta 0.132 — ok
-- `foyer_usher/arm_lower` — 56x112, opaque 49.9%, alpha-delta 0.011 — ok
-- `foyer_usher/leg_upper` — 72x144, opaque 49.2%, alpha-delta 0.000 — ok
+- `foyer_usher/arm_lower` — 56x112, opaque 52.1%, alpha-delta 0.040 — ok
+- `foyer_usher/leg_upper` — 72x144, opaque 48.1%, alpha-delta 0.031 — ok
 - `foyer_usher/leg_lower` — 64x128, opaque 66.7%, alpha-delta 0.388 — ok
 - `foyer_usher/foot` — 72x40, opaque 73.5%, alpha-delta 0.170 — ok
 - `foyer_porter/torso` — 160x208, opaque 51.9%, alpha-delta 0.087 — ok
@@ -53,10 +53,10 @@
 - `foyer_guard/foot` — 72x40, opaque 71.4%, alpha-delta 0.139 — ok
 - `foyer_mirror/torso` — 160x208, opaque 49.4%, alpha-delta 0.086 — ok
 - `foyer_mirror/arm_upper` — 64x128, opaque 45.6%, alpha-delta 0.094 — ok
-- `foyer_mirror/arm_lower` — 56x112, opaque 52.8%, alpha-delta 0.073 — ok
+- `foyer_mirror/arm_lower` — 56x112, opaque 53.1%, alpha-delta 0.079 — ok
 - `foyer_mirror/leg_upper` — 72x144, opaque 49.4%, alpha-delta 0.044 — ok
-- `foyer_mirror/leg_lower` — 64x128, opaque 41.8%, alpha-delta 0.000 — ok
-- `foyer_mirror/foot` — 72x40, opaque 63.3%, alpha-delta 0.001 — ok
+- `foyer_mirror/leg_lower` — 64x128, opaque 43.5%, alpha-delta 0.051 — ok
+- `foyer_mirror/foot` — 72x40, opaque 68.2%, alpha-delta 0.072 — ok
 - `opera_conductor/torso` — 160x208, opaque 48.0%, alpha-delta 0.196 — ok
 - `opera_conductor/arm_upper` — 64x128, opaque 40.7%, alpha-delta 0.122 — ok
 - `opera_conductor/arm_lower` — 56x112, opaque 46.5%, alpha-delta 0.079 — ok
@@ -65,14 +65,14 @@
 - `opera_conductor/foot` — 72x40, opaque 51.7%, alpha-delta 0.266 — ok
 - `opera_violinist/torso` — 160x208, opaque 53.3%, alpha-delta 0.122 — ok
 - `opera_violinist/arm_upper` — 64x128, opaque 47.1%, alpha-delta 0.070 — ok
-- `opera_violinist/arm_lower` — 56x112, opaque 49.9%, alpha-delta 0.021 — ok
+- `opera_violinist/arm_lower` — 56x112, opaque 51.3%, alpha-delta 0.042 — ok
 - `opera_violinist/leg_upper` — 72x144, opaque 49.1%, alpha-delta 0.072 — ok
 - `opera_violinist/leg_lower` — 64x128, opaque 43.7%, alpha-delta 0.092 — ok
 - `opera_violinist/foot` — 72x40, opaque 78.1%, alpha-delta 0.222 — ok
 - `opera_chandelier/torso` — 160x208, opaque 54.4%, alpha-delta 0.123 — ok
 - `opera_chandelier/arm_upper` — 64x128, opaque 50.5%, alpha-delta 0.117 — ok
 - `opera_chandelier/arm_lower` — 56x112, opaque 54.5%, alpha-delta 0.112 — ok
-- `opera_chandelier/leg_upper` — 72x144, opaque 50.1%, alpha-delta 0.016 — ok
+- `opera_chandelier/leg_upper` — 72x144, opaque 51.0%, alpha-delta 0.039 — ok
 - `opera_chandelier/leg_lower` — 64x128, opaque 71.0%, alpha-delta 0.429 — ok
 - `opera_chandelier/foot` — 72x40, opaque 73.5%, alpha-delta 0.164 — ok
 - `circus_juggler/torso` — 160x208, opaque 44.7%, alpha-delta 0.077 — ok
@@ -86,7 +86,7 @@
 - `circus_strongman/arm_lower` — 56x112, opaque 61.0%, alpha-delta 0.198 — ok
 - `circus_strongman/leg_upper` — 72x144, opaque 53.7%, alpha-delta 0.088 — ok
 - `circus_strongman/leg_lower` — 64x128, opaque 48.8%, alpha-delta 0.135 — ok
-- `circus_strongman/foot` — 72x40, opaque 63.8%, alpha-delta 0.007 — ok
+- `circus_strongman/foot` — 72x40, opaque 64.9%, alpha-delta 0.038 — ok
 - `circus_clown/torso` — 160x208, opaque 54.5%, alpha-delta 0.131 — ok
 - `circus_clown/arm_upper` — 64x128, opaque 50.0%, alpha-delta 0.126 — ok
 - `circus_clown/arm_lower` — 56x112, opaque 55.5%, alpha-delta 0.114 — ok
@@ -99,4 +99,4 @@
 - `player/leg_upper` — 72x144, opaque 49.2%, alpha-delta 0.000 — ok
 - `player/leg_lower` — 64x128, opaque 41.8%, alpha-delta 0.000 — ok
 - `player/foot` — 72x40, opaque 63.3%, alpha-delta 0.000 — ok
-- `player/scarf` — 320x112, opaque 59.0%, alpha-delta -1.000 — ok
+- `player/scarf` — 320x112, opaque 59.0%, alpha-delta n/a — ok

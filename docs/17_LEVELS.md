@@ -86,3 +86,17 @@ $py = "C:\Users\xee\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\py
   прогнать `verify_play` и поправить телепорты смоука/шотов.
 - Следующая итерация: скопировать карты и импортёр в `Assets/`, сгенерировать ASCII, запечь
   prefab'ы, поймать регрессии смоука, затем перевести сущности на путь B.
+
+## Статус интеграции (выполнено)
+
+- Карты лежат в `Assets/Game/LevelSources/*.ldtk`; импортёр — `Assets/Game/Editor/LDtkImport/`
+  (меню **Tools/Puppeteers/Import LDtk Levels (ASCII)** или batch
+  `-executeMethod Puppeteers.EditorTools.LdtkEditorImporter.ImportAll`).
+- Импорт выполнен: `Assets/Game/Resources/Levels/{tutorial,foyer,opera,circus,trial}.txt`
+  перегенерированы из LDtk (с декором и NPC), статика перезапечена в
+  `Assets/Game/Resources/Levels/baked/*.prefab`.
+- Проверки: `verify_play` — **PASS 80.4 с** (новые раскладки, tutorial 108×20, foyer 7 врагов,
+  весь маршрут трёх боссов и испытание); `verify_shots` — 21 кадр на новых картах.
+- Скриншоты новых раскладок: `Presentation/shots/v0.14_ldtk_*.png`.
+- Дальше: путь B — читать гейты дверей/волны/афиши прямо из LDtk-сущностей, чтобы не дублировать
+  их в ASCII; и прогон `bake_levels.ps1` в общем пайплайне уже включён в `verify_play/shots`.
