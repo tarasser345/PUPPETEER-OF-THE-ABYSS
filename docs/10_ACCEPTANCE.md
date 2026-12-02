@@ -102,3 +102,18 @@ powershell -ExecutionPolicy Bypass -File Tools\verify_shots.ps1
 
 Итоговые проверки: `verify_unity` — 0 ошибок; `verify_play` — `PASS in 80.4s ... | trial room ok`;
 `verify_shots` — 21 скриншот; `Tools/check_art_refs.py` — 0 отсутствующих ассетов.
+
+## Итерация «музыка, костюмы, LDtk-карты, бестиарий» (03.12.2026)
+
+| Блок | Что сделано | Проверка |
+|---|---|---|
+| Костюмы | агент-костюмер сделал 15 наборов (92 PNG), `PuppetRig` принимает `costumeId`, `PuppetCostume` выбирает по локации/боссу | скриншоты `v0.13_*`, `verify_unity` |
+| Музыка | 10 треков (локации, боссы, Тень, стингер) с PCM-импортом и кроссфейдом | smoke проверяет `theme_tutorial` |
+| LDtk-карты | 5 авторских карт, Unity-импортёр, декор и NPC, перезапечённые Tilemap+Prefab | smoke 80.4 с на новых раскладках, 21 скриншот |
+| Бестиарий P0 | 10 новых `EnemyKind`, снаряды врагов, дистанция боя, волны испытания, костюмы | smoke `LevelHasKind`: швейцар/носильщик, скрипач/дирижёр, жонглёр/силач |
+| HUD | IMGUI полностью убран: затемнение и вспышка на uGUI, текст TMP | `Assets/Game/Scripts` без `OnGUI` |
+| Документы | `docs/14_MUSIC.md`, `15_ENEMIES.md`, `16_DIALOGUES.md`, `17_LEVELS.md`, `18_COSTUMES.md` | README обновлён |
+
+Итог: `verify_unity` — 0 ошибок; `verify_play` — `PASS in 80.4s` (Обучение на LDtk-карте,
+Фойе с 7 врагами, весь маршрут трёх боссов и испытание); `verify_shots` — 21 кадр.
+Коммиты: `5417117` (LDtk-карты), `a1eeed0` (P0-бестиарий), `86cb855`/`6a330a0`/`9fab083` (музыка/костюмы).
