@@ -211,10 +211,42 @@ namespace Puppeteers.EditorTools
                         Game.Ctx.Pause.SetPaused(false);
                     }
 
+                    PlayerController player = Game.Player;
+                    if (player != null)
+                    {
+                        player.transform.position = new Vector3(33f, 4.2f, 0f);
+                    }
+
+                    if (Game.Camera != null)
+                    {
+                        Game.Camera.SnapToTarget();
+                    }
+
+                    stage = 15;
+                }
+                else if (stage == 15 && elapsed >= 22.2)
+                {
+                    Capture("09_curtain");
+                    PlayerController player = Game.Player;
+                    if (player != null)
+                    {
+                        player.transform.position = new Vector3(27f, 4.2f, 0f);
+                    }
+
+                    if (Game.Camera != null)
+                    {
+                        Game.Camera.SnapToTarget();
+                    }
+
+                    stage = 16;
+                }
+                else if (stage == 16 && elapsed >= 23.2)
+                {
+                    Capture("10_spotlight");
                     Debug.Log(Marker + " PASS");
                     Finish(0);
                 }
-                else if (elapsed >= 32.0)
+                else if (elapsed >= 36.0)
                 {
                     Debug.LogError(Marker + " TIMEOUT");
                     Finish(2);

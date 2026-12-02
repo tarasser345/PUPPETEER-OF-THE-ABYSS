@@ -273,6 +273,12 @@ namespace Puppeteers.EditorTools
                     }
 
                     ShopUI.Instance.Close();
+
+                    if (!ValidateDecorations(ctx))
+                    {
+                        return;
+                    }
+
                     phase = 7;
                     phaseStarted = now;
                     Debug.Log(Marker + " hub + trader + shop ok");
@@ -553,6 +559,61 @@ namespace Puppeteers.EditorTools
             phase = 3;
             phaseStarted = EditorApplication.timeSinceStartup;
             Debug.Log(Marker + " foyer ok, checking boss intro cutscene");
+        }
+
+        /// <summary>Проверка интерактивных декораций: срезаемый занавес и переключаемый софит.</summary>
+        static bool ValidateDecorations(GameContext ctx)
+        {
+            CurtainProp curtain = FindFirst<CurtainProp>();
+            if (curtain == null)
+            {
+                Fail("interactive curtain missing in foyer");
+                return false;
+            }
+
+            if (curtain.IsCut)
+            {
+                Fail("curtain is already cut before test");
+                return false;
+            }
+
+            curtain.Interact(ctx.Player);
+            if (!curtain.IsCut || !GameSession.CurtainCut)
+            {
+                Fail("curtain did not get cut by interaction");
+                return false;
+            }
+
+            SpotlightProp spot = FindFirst<SpotlightProp>();
+            if (spot == null)
+            {
+                Fail("interactive spotlight missing in foyer");
+                return false;
+            }
+
+            int stateBefore = spot.State;
+            float intensityBefore = spot.CurrentIntensity;
+            spot.Interact(ctx.Player);
+            if (spot.State == stateBefore)
+            {
+                Fail("spotlight state did not change");
+                return false;
+            }
+
+            if (Mathf.Abs(spot.CurrentIntensity - intensityBefore) < 0.01f)
+            {
+                Fail("spotlight light did not change (intensity " + spot.CurrentIntensity.ToString("0.00") + ")");
+                return false;
+            }
+
+            Debug.Log(Marker + " decorations ok (curtain cut, spotlight switched)");
+            return true;
+        }
+
+        static T FindFirst<T>() where T : Object
+        {
+            T[] all = Object.FindObjectsByType<T>(FindObjectsSortMode.None);
+            return all.Length > 0 ? all[0] : null;
         }
 
         /// <summary>Проверка меню паузы и настроек (громкость/окно) через публичный API.</summary>

@@ -25,6 +25,9 @@ namespace Puppeteers
         /// <summary>Побеждён ли Администратор Кристиан (флаг прогресса).</summary>
         public static bool BossDefeated;
 
+        /// <summary>Срезан ли интерактивный занавес в Фойе (флаг прогресса/секрета).</summary>
+        public static bool CurtainCut;
+
         public static int MaxPips
         {
             get { return MaxHearts * PipsPerHeart; }
@@ -42,6 +45,7 @@ namespace Puppeteers
             Deaths = 0;
             Souls = 0;
             BossDefeated = false;
+            CurtainCut = false;
             Progression.Reset();
             CurrentLevel = "tutorial";
             RespawnLevel = "tutorial";

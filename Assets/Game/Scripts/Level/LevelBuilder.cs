@@ -371,6 +371,18 @@ namespace Puppeteers
                             rt.Door = Door.Create(entities.transform, floor, rt.Def.NextLevel);
                             break;
 
+                        case 'V':
+                            if (!GameSession.CurtainCut)
+                            {
+                                CurtainProp.Create(entities.transform, floor);
+                            }
+
+                            break;
+
+                        case 'S':
+                            SpotlightProp.Create(entities.transform, floor);
+                            break;
+
                         case 'a':
                             if (!GameSession.BossDefeated)
                             {

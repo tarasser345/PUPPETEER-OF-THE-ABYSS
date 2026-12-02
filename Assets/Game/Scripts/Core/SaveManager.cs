@@ -18,6 +18,7 @@ namespace Puppeteers
         public int maxHearts = 5;
         public int deaths;
         public bool bossDefeated;
+        public bool curtainCut;
         public int[] upgrades = new int[0];
     }
 
@@ -47,6 +48,7 @@ namespace Puppeteers
                 maxHearts = GameSession.MaxHearts,
                 deaths = GameSession.Deaths,
                 bossDefeated = GameSession.BossDefeated,
+                curtainCut = GameSession.CurtainCut,
                 upgrades = Progression.Export()
             };
             return data;
@@ -68,6 +70,7 @@ namespace Puppeteers
             GameSession.Pips = Mathf.Min(GameSession.Pips, GameSession.MaxPips);
             GameSession.Deaths = data.deaths;
             GameSession.BossDefeated = data.bossDefeated;
+            GameSession.CurtainCut = data.curtainCut;
             Progression.Import(data.upgrades);
         }
 

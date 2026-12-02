@@ -50,6 +50,8 @@ namespace Puppeteers
             { "interact.door", "E — пройти дальше" },
             { "interact.locked", "Пока рано" },
             { "interact.talk", "E — поговорить с Кристианом" },
+            { "interact.curtain", "E — срезать занавес" },
+            { "interact.spotlight", "E — переключить софит" },
 
             // --- Попапы ---
             { "popup.parried", "ПАРИРОВАНО" },
@@ -57,6 +59,7 @@ namespace Puppeteers
             { "popup.stagger", "СБИТ РИТМ" },
             { "popup.souls", "ДУШИ ВОЗВРАЩЕНЫ" },
             { "popup.boss_defeated", "НИТИ ОБРЕЗАНЫ" },
+            { "popup.curtain_cut", "ЗАНАВЕС СРЕЗАН · ТАЙНИК НАЙДЕН" },
 
             // --- Магазин Кристиана ---
             { "shop.title", "КРИСТИАН · ТОРГОВЕЦ" },
@@ -133,12 +136,15 @@ namespace Puppeteers
             { "interact.door", "E — go on" },
             { "interact.locked", "Not yet" },
             { "interact.talk", "E — talk to Christian" },
+            { "interact.curtain", "E — cut the curtain" },
+            { "interact.spotlight", "E — switch the spotlight" },
 
             { "popup.parried", "PARRIED" },
             { "popup.riposte", "STRINGS TORN" },
             { "popup.stagger", "OFF BEAT" },
             { "popup.souls", "SOULS RECOVERED" },
             { "popup.boss_defeated", "STRINGS CUT" },
+            { "popup.curtain_cut", "CURTAIN CUT · CACHE FOUND" },
 
             { "shop.title", "CHRISTIAN · TRADER" },
             { "shop.greeting", "\"Good to see you whole, my silent friend. The strings no longer pull me — I am my own now. Got souls? Then let's see what we can improve.\"" },
