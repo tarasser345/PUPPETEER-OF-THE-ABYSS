@@ -11,7 +11,26 @@ namespace Puppeteers
 
         public string PromptKey
         {
-            get { return "interact.door"; }
+            get { return IsLocked ? "interact.locked" : "interact.door"; }
+        }
+
+        /// <summary>Дверь в Оперный театр открывается после победы над Кристианом.</summary>
+        bool IsLocked
+        {
+            get
+            {
+                if (NextLevel == "opera")
+                {
+                    return !GameSession.BossDefeated;
+                }
+
+                if (NextLevel == "circus")
+                {
+                    return !GameSession.RelicMonocle;
+                }
+
+                return false;
+            }
         }
 
         public Vector2 Position
@@ -57,13 +76,15 @@ namespace Puppeteers
             if (portal != null)
             {
                 float a = 0.2f + 0.12f * Mathf.Sin(pulse * 2.1f);
-                portal.color = new Color(1f, 0.78f, 0.45f, a);
+                portal.color = IsLocked
+                    ? new Color(0.7f, 0.35f, 0.3f, a * 0.5f)
+                    : new Color(1f, 0.78f, 0.45f, a);
             }
         }
 
         public bool CanInteract(PlayerController player)
         {
-            return true;
+            return !IsLocked;
         }
 
         public void Interact(PlayerController player)

@@ -156,6 +156,7 @@ MonoBehaviour:
     maxPips: 60
     damage: 8
     souls: 20
+    style: 0
     moveSpeed: 1.9
     detectRange: 16
     attackRange: 2.6
@@ -166,6 +167,7 @@ MonoBehaviour:
     knockbackMul: 0.8
     hitboxOffset: {x: 1.15, y: 1.1}
     hitboxSize: {x: 2.3, y: 1.8}
+    headSprite: player/head_boss
     poiseMax: 60
     poiseStunDuration: 3
     poiseDecayDelay: 2.5
@@ -175,3 +177,29 @@ MonoBehaviour:
     parryPoiseDamage: 20
     scale: 1.12
     tint: {r: 0.72, g: 0.7, b: 0.62, a: 1}
+  - id: boss.richter
+    nameKey: boss.richter
+    maxPips: 70
+    damage: 8
+    souls: 30
+    style: 1
+    moveSpeed: 2.6
+    detectRange: 18
+    attackRange: 2.7
+    windup: 0.55
+    strike: 0.15
+    recover: 0.45
+    cooldown: 0.8
+    knockbackMul: 1
+    hitboxOffset: {x: 1.2, y: 1.1}
+    hitboxSize: {x: 2.4, y: 1.9}
+    headSprite: player/head_richter
+    poiseMax: 70
+    poiseStunDuration: 2.6
+    poiseDecayDelay: 2.2
+    poiseDecayPerSecond: 5
+    lightPoiseDamage: 6
+    heavyPoiseDamage: 15
+    parryPoiseDamage: 18
+    scale: 1.06
+    tint: {r: 0.8, g: 0.76, b: 0.66, a: 1}

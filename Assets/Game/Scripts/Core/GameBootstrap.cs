@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -306,6 +306,52 @@ namespace Puppeteers
             {
                 ctx.Hud.ShowTitle("level.foyer_restored");
                 ctx.Hud.SetHint(L.T("hint.talk_christian"));
+            }
+
+            yield return new WaitForSecondsRealtime(0.2f);
+            yield return ctx.Fade.FadeIn(0.8f);
+            transitioning = false;
+        }
+
+        /// <summary>После победы над Рихтером: реликвия-монокль и возврат в Фойе-хаб.</summary>
+        public static void OnRichterDefeated()
+        {
+            if (Instance == null)
+            {
+                return;
+            }
+
+            Instance.StartCoroutine(Instance.AfterRichterRoutine());
+        }
+
+        IEnumerator AfterRichterRoutine()
+        {
+            if (transitioning)
+            {
+                yield break;
+            }
+
+            transitioning = true;
+
+            if (ctx.Pause != null)
+            {
+                ctx.Pause.SetPaused(false);
+            }
+
+            GameSession.RichterDefeated = true;
+            GameSession.RelicMonocle = true;
+            SaveManager.Save();
+
+            yield return ctx.Fade.FadeOut(0.7f);
+
+            LoadLevelInternal("foyer", new Vector2(6f, 4.1f));
+
+            if (ctx.Hud != null)
+            {
+                ctx.Hud.ShowTitle("level.foyer_relic");
+                ctx.Hud.Popup("popup.relic");
+                ctx.Hud.SetHint(L.T("hint.circus_next"));
+                ctx.Hud.SetSouls(GameSession.Souls);
             }
 
             yield return new WaitForSecondsRealtime(0.2f);

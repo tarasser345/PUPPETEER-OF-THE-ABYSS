@@ -31,6 +31,7 @@ powershell -ExecutionPolicy Bypass -File Tools\verify_shots.ps1
 | `player/head_boss.png` | 160×160 | `P.Head` | голова Администратора Кристиана (картуз швейцара) — передаётся в `PuppetRig.Create(..., headSprite)` |
 | `player/blade.png` | 64×256 | `P.Blade` | рапира героя |
 | `player/head_staff.png` | 160×160 | `P.Head` | голова служащего Фойе (усы, фуражка) |
+| `player/head_richter.png` | 160×160 | `P.Head` | голова Рихтера (монокль, длинные волосы, винный платок) |
 | `player/head_brute.png` | 160×160 | `P.Head` | голова силача-грузчика |
 | `player/baton.png` | 64×192 | `P.Blade` | дубинка прислуги (вместо рапиры у врагов) |
 | `npc/christian_sitting.png` | 256×320 | `P.Base` | Кристиан за стойкой регистрации после победы |

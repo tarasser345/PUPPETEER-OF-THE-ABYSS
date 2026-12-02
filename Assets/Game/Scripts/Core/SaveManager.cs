@@ -19,6 +19,8 @@ namespace Puppeteers
         public int deaths;
         public bool bossDefeated;
         public bool curtainCut;
+        public bool richterDefeated;
+        public bool relicMonocle;
         public int[] upgrades = new int[0];
     }
 
@@ -49,6 +51,8 @@ namespace Puppeteers
                 deaths = GameSession.Deaths,
                 bossDefeated = GameSession.BossDefeated,
                 curtainCut = GameSession.CurtainCut,
+                richterDefeated = GameSession.RichterDefeated,
+                relicMonocle = GameSession.RelicMonocle,
                 upgrades = Progression.Export()
             };
             return data;
@@ -71,6 +75,8 @@ namespace Puppeteers
             GameSession.Deaths = data.deaths;
             GameSession.BossDefeated = data.bossDefeated;
             GameSession.CurtainCut = data.curtainCut;
+            GameSession.RichterDefeated = data.richterDefeated;
+            GameSession.RelicMonocle = data.relicMonocle;
             Progression.Import(data.upgrades);
         }
 

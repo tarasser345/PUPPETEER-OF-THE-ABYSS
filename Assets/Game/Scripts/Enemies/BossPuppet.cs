@@ -14,6 +14,7 @@ namespace Puppeteers
         {
             Idle,
             Chase,
+            Dash,
             Windup,
             Strike,
             Recover,
@@ -22,6 +23,8 @@ namespace Puppeteers
         }
 
         public string BossId = "boss.usher";
+        public string NameKey = "boss.usher";
+        public int Style;
 
         public int MaxPips = 60;
         public int Pips = 60;
@@ -48,6 +51,9 @@ namespace Puppeteers
         float lightPoiseDamage = 7f;
         float heavyPoiseDamage = 18f;
         float parryPoiseDamage = 20f;
+
+        string headSprite = "player/head_boss";
+        int comboLeft;
 
         BState state = BState.Idle;
         float timer;
@@ -93,9 +99,9 @@ namespace Puppeteers
             get { return poiseMax > 0f ? Mathf.Clamp01(poise / poiseMax) : 0f; }
         }
 
-        public static BossPuppet Spawn(Transform parent, Vector2 feet)
+        public static BossPuppet Spawn(Transform parent, Vector2 feet, string bossId = "boss.usher")
         {
-            var go = new GameObject("Boss_Administrator");
+            var go = new GameObject("Boss_" + bossId);
             go.transform.SetParent(parent, false);
             go.transform.position = new Vector3(feet.x, feet.y, 0f);
             go.layer = Layers.Enemy;
@@ -111,6 +117,7 @@ namespace Puppeteers
             rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
 
             var boss = go.AddComponent<BossPuppet>();
+            boss.BossId = bossId;
             boss.rb = rb;
             boss.body = col;
             boss.Configure();
@@ -145,6 +152,9 @@ namespace Puppeteers
                 parryPoiseDamage = data.parryPoiseDamage;
                 scale = data.scale;
                 tint = data.tint;
+                Style = data.style;
+                NameKey = string.IsNullOrEmpty(data.nameKey) ? "boss.usher" : data.nameKey;
+                headSprite = string.IsNullOrEmpty(data.headSprite) ? "player/head_boss" : data.headSprite;
             }
 
             Pips = MaxPips;
@@ -167,7 +177,7 @@ namespace Puppeteers
             body.offset = new Vector2(0f, 0.95f * scale);
 
             rig = PuppetRig.Create(transform, Vector3.zero, tint, scale, true, Sorting.Enemy,
-                "player/head_boss", 1.15f, false, "player/blade");
+                headSprite, 1.15f, false, "player/blade");
             renderers = GetComponentsInChildren<SpriteRenderer>(true);
 
             var shadow = Util.NewRenderer("Shadow", transform, Sorting.Level - 1);
@@ -267,10 +277,29 @@ namespace Puppeteers
 
                     if (dist < attackRange && Mathf.Abs(dy) < 2.6f && cooldownTimer <= 0f)
                     {
+                        comboLeft = Style == 1 ? 1 : 0;
                         state = BState.Windup;
-                        timer = windupTime;
+                        timer = windupTime * (Style == 1 ? 0.85f : 1f);
                         StopMoving();
                         GameAudio.Play(Sfx.EnemyWindup, 0.7f);
+                    }
+                    else if (Style == 1 && dist > 4.5f && dist < 10f && Mathf.Abs(dy) < 2.2f && cooldownTimer <= 0f)
+                    {
+                        state = BState.Dash;
+                        timer = 0.32f;
+                        facing = dx > 0f ? 1f : -1f;
+                        GameAudio.Play(Sfx.EnemyWindup, 0.5f);
+                    }
+
+                    break;
+
+                case BState.Dash:
+                    MoveHorizontally(facing * 15f);
+                    if (timer <= 0f)
+                    {
+                        state = BState.Windup;
+                        timer = windupTime * 0.7f;
+                        StopMoving();
                     }
 
                     break;
@@ -306,8 +335,18 @@ namespace Puppeteers
 
                     if (timer <= 0f)
                     {
-                        state = BState.Recover;
-                        timer = recoverTime;
+                        if (Style == 1 && comboLeft > 0 && Mathf.Abs(player.transform.position.x - transform.position.x) < attackRange * 1.6f)
+                        {
+                            comboLeft--;
+                            state = BState.Windup;
+                            timer = windupTime * 0.55f;
+                            GameAudio.Play(Sfx.EnemyWindup, 0.6f);
+                        }
+                        else
+                        {
+                            state = BState.Recover;
+                            timer = recoverTime;
+                        }
                     }
 
                     break;
@@ -332,7 +371,7 @@ namespace Puppeteers
 
             if (Game.Hud != null)
             {
-                Game.Hud.ShowBossBar("boss.usher");
+                Game.Hud.ShowBossBar(NameKey);
                 Game.Hud.SetBossBar(Health01);
             }
         }
@@ -484,7 +523,16 @@ namespace Puppeteers
             Active = null;
 
             GameSession.AddSouls(souls);
-            GameSession.BossDefeated = true;
+            if (BossId == "boss.richter")
+            {
+                GameSession.RichterDefeated = true;
+                GameSession.RelicMonocle = true;
+            }
+            else
+            {
+                GameSession.BossDefeated = true;
+            }
+
             SaveManager.Save();
             if (Game.Hud != null)
             {
@@ -571,6 +619,10 @@ namespace Puppeteers
                 case BState.Strike:
                     rig.Action = RigAction.Heavy;
                     rig.ActionPhase = 1f;
+                    break;
+                case BState.Dash:
+                    rig.Action = RigAction.Dodge;
+                    rig.ActionPhase = 0.5f;
                     break;
                 case BState.Broken:
                     rig.Action = RigAction.Stagger;

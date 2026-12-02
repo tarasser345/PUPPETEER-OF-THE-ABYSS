@@ -114,7 +114,7 @@ def main():
     meta = [
         "id: foyer",
         "name: level.foyer",
-        "next: end",
+        "next: opera",
         "background: hall",
         "camera: 7.4",
     ]

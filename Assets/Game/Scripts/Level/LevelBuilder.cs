@@ -411,6 +411,14 @@ namespace Puppeteers
 
                             break;
 
+                        case 'R':
+                            if (!GameSession.RichterDefeated)
+                            {
+                                rt.AddEnemy(BossPuppet.Spawn(entities.transform, floor, "boss.richter"));
+                            }
+
+                            break;
+
                         case 'N':
                             if (GameSession.BossDefeated)
                             {

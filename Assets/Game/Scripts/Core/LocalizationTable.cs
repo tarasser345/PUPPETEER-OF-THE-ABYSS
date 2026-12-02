@@ -30,11 +30,16 @@ namespace Puppeteers
             { "ui.hint_plate", "" },
 
             // --- Кат-сцены ---
-            { "cutscene.boss_player", "Ты пришёл. Нити помнят твою маску, Бездушный." },
-            { "cutscene.boss_1", "Этот театр — мой. Я собрал его из пыли и забытья." },
-            { "cutscene.boss_2", "И ты не отнимешь его у меня — так же, как не отняли другие." },
-            { "cutscene.victory_1", "…я снова чувствую руки. Это была не моя воля, друг." },
-            { "cutscene.victory_2", "Ступай к стойке. У меня есть, чем тебя отблагодарить." },
+            { "cutscene.usher.player", "Ты пришёл. Нити помнят твою маску, Бездушный." },
+            { "cutscene.usher.line1", "Этот театр — мой. Я собрал его из пыли и забытья." },
+            { "cutscene.usher.line2", "И ты не отнимешь его у меня — так же, как не отняли другие." },
+            { "cutscene.usher.victory1", "…я снова чувствую руки. Это была не моя воля, друг." },
+            { "cutscene.usher.victory2", "Ступай к стойке. У меня есть, чем тебя отблагодарить." },
+            { "cutscene.richter.player", "Сцена помнит каждый шаг, Бездушный. Мои нити крепче твоих." },
+            { "cutscene.richter.line1", "Ты сжёг мою партитуру. Я сыграю тебе похоронный марш." },
+            { "cutscene.richter.line2", "Монокль — не трофей. Это последний глаз театра." },
+            { "cutscene.richter.victory1", "…партитура оборвалась… Как тихо." },
+            { "cutscene.richter.victory2", "Возьми монокль. Он — ключ к Цирку." },
 
             // --- Смерть ---
             { "death.title", "ЗАНАВЕС ОПУЩЕН" },
@@ -66,6 +71,7 @@ namespace Puppeteers
             { "popup.stagger", "СБИТ РИТМ" },
             { "popup.souls", "ДУШИ ВОЗВРАЩЕНЫ" },
             { "popup.boss_defeated", "НИТИ ОБРЕЗАНЫ" },
+            { "popup.relic", "РЕЛИКВИЯ ПОЛУЧЕНА · РАЗБИТЫЙ МОНОКЛЬ" },
             { "popup.curtain_cut", "ЗАНАВЕС СРЕЗАН · ТАЙНИК НАЙДЕН" },
 
             // --- Магазин Кристиана ---
@@ -89,8 +95,12 @@ namespace Puppeteers
             { "level.arena", "ПУСТАЯ СЦЕНА" },
             { "level.foyer", "ФОЙЕ" },
             { "level.foyer_restored", "ФОЙЕ · ПОСЛЕ БОЯ" },
+            { "level.foyer_relic", "ФОЙЕ · РЕЛИКВИЯ" },
+            { "level.opera", "ОПЕРНЫЙ ТЕАТР" },
             { "hint.talk_christian", "Кристиан ждёт у стойки регистрации" },
+            { "hint.circus_next", "Разбитый монокль открывает путь в Цирк" },
             { "boss.usher", "АДМИНИСТРАТОР КРИСТИАН" },
+            { "boss.richter", "РИХТЕР, ХРАНИТЕЛЬ ТЕАТРА" },
 
             // --- Финал ---
             { "end.title", "АНТРАКТ" },
@@ -125,11 +135,16 @@ namespace Puppeteers
             { "ui.press_any", "Press any key" },
             { "ui.hint_plate", "" },
 
-            { "cutscene.boss_player", "You came. The strings remember your mask, Soulless." },
-            { "cutscene.boss_1", "This theatre is mine. I built it from dust and oblivion." },
-            { "cutscene.boss_2", "And you will not take it from me — as no one else could." },
-            { "cutscene.victory_1", "...I can feel my hands again. That was not my will, friend." },
-            { "cutscene.victory_2", "Go to the desk. I have something to thank you with." },
+            { "cutscene.usher.player", "You came. The strings remember your mask, Soulless." },
+            { "cutscene.usher.line1", "This theatre is mine. I built it from dust and oblivion." },
+            { "cutscene.usher.line2", "And you will not take it from me — as no one else could." },
+            { "cutscene.usher.victory1", "...I can feel my hands again. That was not my will, friend." },
+            { "cutscene.usher.victory2", "Go to the desk. I have something to thank you with." },
+            { "cutscene.richter.player", "The stage remembers every step, Soulless. My strings are stronger." },
+            { "cutscene.richter.line1", "You burned my score. I will play you a funeral march." },
+            { "cutscene.richter.line2", "The monocle is no trophy. It is the theatre's last eye." },
+            { "cutscene.richter.victory1", "...the score breaks off... How quiet." },
+            { "cutscene.richter.victory2", "Take the monocle. It is the key to the Circus." },
 
             { "death.title", "THE CURTAIN FALLS" },
             { "death.hint", "The orchestra falls silent. The puppet will rise again." },
@@ -157,6 +172,7 @@ namespace Puppeteers
             { "popup.stagger", "OFF BEAT" },
             { "popup.souls", "SOULS RECOVERED" },
             { "popup.boss_defeated", "STRINGS CUT" },
+            { "popup.relic", "RELIC ACQUIRED · CRACKED MONOCLE" },
             { "popup.curtain_cut", "CURTAIN CUT · CACHE FOUND" },
 
             { "shop.title", "CHRISTIAN · TRADER" },
@@ -178,8 +194,12 @@ namespace Puppeteers
             { "level.arena", "THE EMPTY STAGE" },
             { "level.foyer", "THE FOYER" },
             { "level.foyer_restored", "THE FOYER · AFTER THE FIGHT" },
+            { "level.foyer_relic", "THE FOYER · RELIC" },
+            { "level.opera", "THE OPERA THEATRE" },
             { "hint.talk_christian", "Christian waits at the reception desk" },
+            { "hint.circus_next", "The cracked monocle opens the way to the Circus" },
             { "boss.usher", "ADMINISTRATOR CHRISTIAN" },
+            { "boss.richter", "RICHTER, KEEPER OF THE THEATRE" },
 
             { "end.title", "INTERMISSION" },
             { "end.body", "You survived the demonstration act.\nBeyond lie the workshop, the puppeteer, and whatever pulls the strings." },

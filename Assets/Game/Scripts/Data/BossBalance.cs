@@ -16,6 +16,7 @@ namespace Puppeteers
         public int souls = 20;
 
         [Header("Поведение")]
+        public int style;
         public float moveSpeed = 1.9f;
         public float detectRange = 16f;
         public float attackRange = 2.6f;
@@ -26,6 +27,9 @@ namespace Puppeteers
         public float knockbackMul = 0.8f;
         public Vector2 hitboxOffset = new Vector2(1.15f, 1.1f);
         public Vector2 hitboxSize = new Vector2(2.3f, 1.8f);
+
+        [Header("Вид")]
+        public string headSprite = "";
 
         [Header("Равновесие (poise)")]
         public float poiseMax = 60f;

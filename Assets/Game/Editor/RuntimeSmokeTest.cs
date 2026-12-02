@@ -304,16 +304,83 @@ namespace Puppeteers.EditorTools
                         return;
                     }
 
+                    Debug.Log(Marker + " hub checks done, entering opera");
+                    GameBootstrap.GoToLevel("opera");
+                    phase = 8;
+                    phaseStarted = now;
+                    return;
+                }
+
+                if (phase == 8 && now - phaseStarted >= 5.0)
+                {
+                    GameContext ctx = Game.Ctx;
+                    if (ctx == null || ctx.Level == null || ctx.Level.Def.Id != "opera")
+                    {
+                        Fail("opera level did not load: " +
+                             (ctx != null && ctx.Level != null ? ctx.Level.Def.Id : "no level"));
+                        return;
+                    }
+
+                    BossPuppet boss = BossPuppet.Active;
+                    if (boss == null || !boss.IsAlive || boss.BossId != "boss.richter")
+                    {
+                        Fail("Richter is not present: " + (boss != null ? boss.BossId : "none"));
+                        return;
+                    }
+
+                    Debug.Log(Marker + " opera loaded, killing Richter");
+                    boss.TryTakeHit(HitInfo.Make(9999, boss.Position, Vector2.right, 0f, HitKind.Light));
+                    phase = 9;
+                    phaseStarted = now;
+                    return;
+                }
+
+                if (phase == 9 && now - phaseStarted >= 1.0)
+                {
+                    if (!CutsceneDirector.IsPlaying)
+                    {
+                        Fail("Richter victory cutscene did not start");
+                        return;
+                    }
+
+                    phase = 10;
+                    phaseStarted = now;
+                    return;
+                }
+
+                if (phase == 10 && now - phaseStarted >= 10.0)
+                {
+                    if (CutsceneDirector.IsPlaying)
+                    {
+                        Fail("Richter victory cutscene stuck");
+                        return;
+                    }
+
+                    GameContext ctx = Game.Ctx;
+                    if (ctx == null || ctx.Level == null || ctx.Level.Def.Id != "foyer")
+                    {
+                        Fail("hub did not load after Richter: " +
+                             (ctx != null && ctx.Level != null ? ctx.Level.Def.Id : "no level"));
+                        return;
+                    }
+
+                    if (!GameSession.RichterDefeated || !GameSession.RelicMonocle)
+                    {
+                        Fail("relic flags not set after Richter");
+                        return;
+                    }
+
                     finished = true;
                     Debug.Log(Marker + " PASS in " + (now - startedAt).ToString("0.0") + "s | " + tutorialReport +
                               " | arena ok | " + foyerReport +
-                              " | boss intro cutscene ok | victory + hub + trader + shop ok | movement kit ok");
+                              " | boss intro cutscene ok | victory + hub + trader + shop ok | movement kit ok" +
+                              " | opera + Richter + relic ok");
                     Finish(0);
                 }
 
-                if (phase >= 5 && elapsed > 60.0)
+                if (phase >= 5 && elapsed > 90.0)
                 {
-                    Fail("hub/trader timeout (phase " + phase + ")");
+                    Fail("opera/hub timeout (phase " + phase + ")");
                 }
             }
             catch (System.Exception e)

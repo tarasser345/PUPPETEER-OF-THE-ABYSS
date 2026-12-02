@@ -24,6 +24,7 @@ ASSETS = (
     ("env", "desk"),
     ("player", "head"),
     ("player", "head_boss"),
+    ("player", "head_richter"),
     ("player", "blade"),
     ("player", "head_staff"),
     ("player", "head_brute"),

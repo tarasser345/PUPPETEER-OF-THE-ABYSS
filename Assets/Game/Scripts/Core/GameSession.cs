@@ -28,6 +28,12 @@ namespace Puppeteers
         /// <summary>Срезан ли интерактивный занавес в Фойе (флаг прогресса/секрета).</summary>
         public static bool CurtainCut;
 
+        /// <summary>Побеждён ли Рихтер, Хранитель театра (Оперный театр).</summary>
+        public static bool RichterDefeated;
+
+        /// <summary>Получен ли разбитый монокль Рихтера (реликвия).</summary>
+        public static bool RelicMonocle;
+
         public static int MaxPips
         {
             get { return MaxHearts * PipsPerHeart; }
@@ -46,6 +52,8 @@ namespace Puppeteers
             Souls = 0;
             BossDefeated = false;
             CurtainCut = false;
+            RichterDefeated = false;
+            RelicMonocle = false;
             Progression.Reset();
             CurrentLevel = "tutorial";
             RespawnLevel = "tutorial";

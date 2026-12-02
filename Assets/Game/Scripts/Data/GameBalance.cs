@@ -119,6 +119,64 @@ namespace Puppeteers
             {
                 bosses.Add(new BossBalance());
             }
+
+            // Второй босс: Рихтер, Хранитель театра (Оперный театр).
+            if (FindBoss("boss.richter") == null)
+            {
+                bosses.Add(new BossBalance
+                {
+                    id = "boss.richter",
+                    nameKey = "boss.richter",
+                    maxPips = 70,
+                    damage = 8,
+                    souls = 30,
+                    style = 1,
+                    moveSpeed = 2.6f,
+                    detectRange = 18f,
+                    attackRange = 2.7f,
+                    windup = 0.55f,
+                    strike = 0.15f,
+                    recover = 0.45f,
+                    cooldown = 0.8f,
+                    knockbackMul = 1f,
+                    hitboxOffset = new Vector2(1.2f, 1.1f),
+                    hitboxSize = new Vector2(2.4f, 1.9f),
+                    poiseMax = 70f,
+                    poiseStunDuration = 2.6f,
+                    poiseDecayDelay = 2.2f,
+                    poiseDecayPerSecond = 5f,
+                    lightPoiseDamage = 6f,
+                    heavyPoiseDamage = 15f,
+                    parryPoiseDamage = 18f,
+                    scale = 1.06f,
+                    tint = new Color(0.8f, 0.76f, 0.66f),
+                    headSprite = "player/head_richter"
+                });
+            }
+
+            for (int i = 0; i < bosses.Count; i++)
+            {
+                BossBalance boss = bosses[i];
+                if (boss == null)
+                {
+                    continue;
+                }
+
+                if (string.IsNullOrEmpty(boss.nameKey))
+                {
+                    boss.nameKey = string.IsNullOrEmpty(boss.id) ? "boss.usher" : boss.id;
+                }
+
+                if (string.IsNullOrEmpty(boss.headSprite))
+                {
+                    boss.headSprite = boss.id == "boss.richter" ? "player/head_richter" : "player/head_boss";
+                }
+
+                if (boss.style < 0)
+                {
+                    boss.style = 0;
+                }
+            }
         }
     }
 }

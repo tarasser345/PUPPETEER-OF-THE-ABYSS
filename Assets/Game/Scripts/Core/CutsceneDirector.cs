@@ -212,6 +212,13 @@ namespace Puppeteers
             }
         }
 
+        /// <summary>Ключ реплики кат-сцены для конкретного босса (у каждого своя раскадровка).</summary>
+        static string BossKey(BossPuppet boss, string part)
+        {
+            string id = boss != null && boss.BossId == "boss.richter" ? "richter" : "usher";
+            return "cutscene." + id + "." + part;
+        }
+
         public void PlayBossIntro(BossPuppet boss, Action onDone)
         {
             if (playing || boss == null)
@@ -240,7 +247,7 @@ namespace Puppeteers
 
             if (Game.Hud != null)
             {
-                Game.Hud.ShowSubtitle("cutscene.boss_player", 2.2f);
+                Game.Hud.ShowSubtitle(BossKey(boss, "player"), 2.2f);
             }
 
             yield return new WaitForSecondsRealtime(1.5f);
@@ -253,17 +260,17 @@ namespace Puppeteers
 
             if (Game.Hud != null)
             {
-                Game.Hud.ShowSubtitle("cutscene.boss_1", 2.6f);
-                Game.Hud.ShowBossBar("boss.usher");
-                Game.Hud.ShowTitle("boss.usher");
+                Game.Hud.ShowSubtitle(BossKey(boss, "line1"), 2.6f);
+                Game.Hud.ShowBossBar(boss != null ? boss.NameKey : "boss.usher");
+                Game.Hud.ShowTitle(boss != null ? boss.NameKey : "boss.usher");
             }
 
             yield return new WaitForSecondsRealtime(2.2f);
 
-            // Кадр 3: ответ Кристиана.
+            // Кадр 3: ответ босса.
             if (Game.Hud != null)
             {
-                Game.Hud.ShowSubtitle("cutscene.boss_2", 2.2f);
+                Game.Hud.ShowSubtitle(BossKey(boss, "line2"), 2.2f);
             }
 
             yield return new WaitForSecondsRealtime(1.6f);
@@ -311,7 +318,7 @@ namespace Puppeteers
 
             if (Game.Hud != null)
             {
-                Game.Hud.ShowSubtitle("cutscene.victory_1", 2.6f);
+                Game.Hud.ShowSubtitle(BossKey(boss, "victory1"), 2.6f);
             }
 
             yield return new WaitForSecondsRealtime(1.2f);
@@ -326,7 +333,7 @@ namespace Puppeteers
 
             if (Game.Hud != null)
             {
-                Game.Hud.ShowSubtitle("cutscene.victory_2", 2.4f);
+                Game.Hud.ShowSubtitle(BossKey(boss, "victory2"), 2.4f);
             }
 
             yield return new WaitForSecondsRealtime(1.6f);
@@ -345,7 +352,14 @@ namespace Puppeteers
             yield return new WaitForSecondsRealtime(0.5f);
 
             playing = false;
-            GameBootstrap.OnBossDefeated();
+            if (boss != null && boss.BossId == "boss.richter")
+            {
+                GameBootstrap.OnRichterDefeated();
+            }
+            else
+            {
+                GameBootstrap.OnBossDefeated();
+            }
         }
     }
 }

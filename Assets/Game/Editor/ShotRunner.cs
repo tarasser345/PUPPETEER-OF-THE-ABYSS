@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -7,9 +7,9 @@ using UnityEngine.Rendering.Universal;
 namespace Puppeteers.EditorTools
 {
     /// <summary>
-    /// Снимает скриншоты игры без окна (batchmode с графикой) для визуальной проверки.
-    /// Рендерит сцену в RenderTexture и сохраняет PNG, чтобы не зависеть от ScreenCapture.
-    /// Запуск: Tools/verify_shots.ps1.
+    /// РЎРЅРёРјР°РµС‚ СЃРєСЂРёРЅС€РѕС‚С‹ РёРіСЂС‹ Р±РµР· РѕРєРЅР° (batchmode СЃ РіСЂР°С„РёРєРѕР№) РґР»СЏ РІРёР·СѓР°Р»СЊРЅРѕР№ РїСЂРѕРІРµСЂРєРё.
+    /// Р РµРЅРґРµСЂРёС‚ СЃС†РµРЅСѓ РІ RenderTexture Рё СЃРѕС…СЂР°РЅСЏРµС‚ PNG, С‡С‚РѕР±С‹ РЅРµ Р·Р°РІРёСЃРµС‚СЊ РѕС‚ ScreenCapture.
+    /// Р—Р°РїСѓСЃРє: Tools/verify_shots.ps1.
     /// </summary>
     [InitializeOnLoad]
     public static class ShotRunner
@@ -267,12 +267,49 @@ namespace Puppeteers.EditorTools
                     CaptureWithUI("11_cutscene");
                     stage = 19;
                 }
-                else if (stage == 19 && elapsed >= 29.8)
+                else if (stage == 19 && elapsed >= 35.0)
                 {
+                    GameBootstrap.GoToLevel("opera");
+                    stage = 20;
+                }
+                else if (stage == 20 && elapsed >= 38.5)
+                {
+                    PlayerController player = Game.Player;
+                    if (player != null)
+                    {
+                        player.transform.position = new Vector3(106f, 4.2f, 0f);
+                    }
+
+                    if (Game.Camera != null)
+                    {
+                        Game.Camera.SnapToTarget();
+                    }
+
+                    stage = 21;
+                }
+                else if (stage == 21 && elapsed >= 39.2)
+                {
+                    Capture("12_opera");
+                    PlayerController player = Game.Player;
+                    if (player != null)
+                    {
+                        player.transform.position = new Vector3(144f, 4.2f, 0f);
+                    }
+
+                    if (Game.Camera != null)
+                    {
+                        Game.Camera.SnapToTarget();
+                    }
+
+                    stage = 22;
+                }
+                else if (stage == 22 && elapsed >= 40.0)
+                {
+                    Capture("13_richter");
                     Debug.Log(Marker + " PASS");
                     Finish(0);
                 }
-                else if (elapsed >= 40.0)
+                else if (elapsed >= 52.0)
                 {
                     Debug.LogError(Marker + " TIMEOUT");
                     Finish(2);
@@ -285,10 +322,10 @@ namespace Puppeteers.EditorTools
             }
         }
 
-        /// <summary>Полный кадр игры вместе с UI (uGUI-канвасы в RenderTexture камеры не попадают).</summary>
+        /// <summary>РџРѕР»РЅС‹Р№ РєР°РґСЂ РёРіСЂС‹ РІРјРµСЃС‚Рµ СЃ UI (uGUI-РєР°РЅРІР°СЃС‹ РІ RenderTexture РєР°РјРµСЂС‹ РЅРµ РїРѕРїР°РґР°СЋС‚).</summary>
         /// <summary>
-        /// Полный кадр вместе с UI: Screen Space — Overlay канвасы не попадают в рендер камеры,
-        /// поэтому на время кадра переводим их в Screen Space — Camera и рендерим камеру в текстуру.
+        /// РџРѕР»РЅС‹Р№ РєР°РґСЂ РІРјРµСЃС‚Рµ СЃ UI: Screen Space вЂ” Overlay РєР°РЅРІР°СЃС‹ РЅРµ РїРѕРїР°РґР°СЋС‚ РІ СЂРµРЅРґРµСЂ РєР°РјРµСЂС‹,
+        /// РїРѕСЌС‚РѕРјСѓ РЅР° РІСЂРµРјСЏ РєР°РґСЂР° РїРµСЂРµРІРѕРґРёРј РёС… РІ Screen Space вЂ” Camera Рё СЂРµРЅРґРµСЂРёРј РєР°РјРµСЂСѓ РІ С‚РµРєСЃС‚СѓСЂСѓ.
         /// </summary>
         static void CaptureWithUI(string name)
         {
@@ -384,3 +421,4 @@ namespace Puppeteers.EditorTools
         }
     }
 }
+

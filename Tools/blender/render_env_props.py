@@ -646,6 +646,46 @@ def build_christian_sitting():
     render(os.path.join(RAW_DIR, "christian_sitting.png"))
 
 
+def build_richter_head():
+    """Голова Рихтера, Хранителя театра: длинные волосы, монокль, бородка, винный платок."""
+    reset_scene()
+    setup_stage(160, 160, 0.625)
+
+    face = material("Face", rgb("PORCELAIN"), rough=0.42)
+    hair = material("Hair", (0.09, 0.07, 0.07, 1.0), rough=0.85)
+    gold = material("Gold", rgb("GOLD"), rough=0.3, metallic=0.9)
+    ink = material("Ink", rgb("INK"), rough=0.9)
+    wine = material("Wine", rgb("WINE"), rough=0.7)
+
+    add_sphere(0.17, (0, 0, 0.28), face)
+    bpy.context.active_object.scale = (0.95, 0.42, 1.12)
+    add_cylinder(0.05, 0.12, (0, 0, 0.06), ink, verts=14)
+
+    # длинные волосы по бокам и на затылке
+    for sx in (-1, 1):
+        add_cube((0.07, 0.16, 0.3), (sx * 0.15, 0.02, 0.25), hair)
+    add_sphere(0.17, (0, 0.06, 0.36), hair)
+    bpy.context.active_object.scale = (1.0, 0.7, 0.75)
+
+    # монокль на золотой цепочке
+    add_torus(0.055, 0.012, (0.075, -0.085, 0.31), gold, rot=(math.radians(90), 0, 0))
+    add_sphere(0.03, (0.075, -0.085, 0.31), ink)
+    for i in range(3):
+        add_cube((0.012, 0.012, 0.012), (0.11 + i * 0.022, -0.08, 0.27 - i * 0.02), gold)
+
+    # второй глаз, бровь, бородка
+    add_sphere(0.026, (-0.07, -0.085, 0.315), ink)
+    add_cube((0.07, 0.02, 0.018), (-0.06, -0.09, 0.37), hair, rot=(0, 0, math.radians(-8)))
+    add_cube((0.05, 0.02, 0.03), (0, -0.095, 0.17), hair)
+
+    # винный платок у шеи
+    add_cube((0.16, 0.05, 0.06), (0, -0.02, 0.1), wine)
+    add_sphere(0.025, (0, -0.07, 0.1), gold)
+
+    fit_to_frame(0.625, align="bottom", margin=0.01)
+    render(os.path.join(RAW_DIR, "head_richter.png"))
+
+
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     os.makedirs(RAW_DIR, exist_ok=True)
@@ -657,6 +697,7 @@ def main():
     build_desk()
     build_player_head()
     build_boss_head()
+    build_richter_head()
     build_rapier()
     build_enemy_head_staff()
     build_enemy_head_brute()
