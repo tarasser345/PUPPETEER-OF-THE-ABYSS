@@ -400,6 +400,12 @@ namespace Puppeteers.EditorTools
                         return;
                     }
 
+                    if (!LevelHasKind(ctx, EnemyKind.Violinist) || !LevelHasKind(ctx, EnemyKind.Conductor))
+                    {
+                        Fail("opera does not use its unique bestiary (violinist/conductor)");
+                        return;
+                    }
+
                     Debug.Log(Marker + " opera loaded, killing Richter");
                     boss.TryTakeHit(HitInfo.Make(9999, boss.Position, Vector2.right, 0f, HitKind.Light));
                     phase = 9;
@@ -463,6 +469,12 @@ namespace Puppeteers.EditorTools
                     if (boss == null || !boss.IsAlive || boss.BossId != "boss.bonnie")
                     {
                         Fail("Bonnie is not present: " + (boss != null ? boss.BossId : "none"));
+                        return;
+                    }
+
+                    if (!LevelHasKind(ctx, EnemyKind.Juggler) || !LevelHasKind(ctx, EnemyKind.Strongman))
+                    {
+                        Fail("circus does not use its unique bestiary (juggler/strongman)");
                         return;
                     }
 
@@ -779,6 +791,12 @@ namespace Puppeteers.EditorTools
                 return;
             }
 
+            if (!LevelHasKind(ctx, EnemyKind.Usher) || !LevelHasKind(ctx, EnemyKind.Porter))
+            {
+                Fail("foyer does not use its unique bestiary (usher/porter)");
+                return;
+            }
+
             BossPuppet boss = BossPuppet.Active;
             if (boss == null)
             {
@@ -829,6 +847,26 @@ namespace Puppeteers.EditorTools
             Debug.Log(Marker + " foyer ok, checking boss intro cutscene");
         }
 
+        /// <summary>Есть ли на уровне живой враг нужного вида (проверка бестиария по локациям).</summary>
+        static bool LevelHasKind(GameContext ctx, EnemyKind kind)
+        {
+            if (ctx == null || ctx.Level == null || ctx.Level.Enemies == null)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < ctx.Level.Enemies.Count; i++)
+            {
+                PuppetEnemy enemy = ctx.Level.Enemies[i] as PuppetEnemy;
+                if (enemy != null && enemy.IsAlive && enemy.Kind == kind)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>Убивает всех живых врагов текущего уровня (для проверки волн испытания).</summary>
         static void KillAllEnemies(GameContext ctx)
         {
@@ -846,7 +884,8 @@ namespace Puppeteers.EditorTools
                     continue;
                 }
 
-                enemy.TryTakeHit(HitInfo.Make(9999, enemy.Position, Vector2.right, 0f, HitKind.Light));
+                // Ranged-тип проходит сквозь щит смотрителя арены — иначе волна 2 зависает.
+                enemy.TryTakeHit(HitInfo.Make(9999, enemy.Position, Vector2.right, 0f, HitKind.Ranged));
             }
         }
 

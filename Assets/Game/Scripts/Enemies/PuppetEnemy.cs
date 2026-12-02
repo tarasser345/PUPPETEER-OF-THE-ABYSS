@@ -8,7 +8,17 @@ namespace Puppeteers
         Grunt,
         Executioner,
         Dummy,
-        Guard
+        Guard,
+        Usher,
+        Porter,
+        Conductor,
+        Violinist,
+        Juggler,
+        Strongman,
+        Clown,
+        Warden,
+        Judge,
+        Trainee
     }
 
     /// <summary>
@@ -56,6 +66,18 @@ namespace Puppeteers
         public bool Shield;
         public string LocationId;
         public string CostumeId = PuppetCostume.Player;
+
+        // Дальний бой / дистанция — «отличительные черты» новых врагов по локациям.
+        public bool RangedAttack;
+        public float RangedRange = 8f;
+        public float ProjectileSpeed = 12f;
+        public int ProjectileDamage = 2;
+        public int ProjectileCount = 1;
+        public float ProjectileInterval = 0.12f;
+        public float KeepDistance;
+        Color projectileColor = new Color(0.85f, 0.7f, 0.45f);
+        bool firingRanged;
+        float lastDist;
         SpriteRenderer shieldRenderer;
 
         EState state = EState.Idle;
@@ -115,6 +137,13 @@ namespace Puppeteers
                 WeaponSprite = string.IsNullOrEmpty(data.weaponSprite) ? "player/baton" : data.weaponSprite;
                 HeadScale = data.headScale > 0f ? data.headScale : 1f;
                 Shield = data.shield;
+                RangedAttack = data.rangedAttack;
+                RangedRange = data.rangedRange > 0f ? data.rangedRange : 8f;
+                ProjectileSpeed = data.projectileSpeed > 0f ? data.projectileSpeed : 12f;
+                ProjectileDamage = data.projectileDamage > 0 ? data.projectileDamage : 2;
+                ProjectileCount = data.projectileCount > 0 ? data.projectileCount : 1;
+                ProjectileInterval = data.projectileInterval > 0f ? data.projectileInterval : 0.12f;
+                KeepDistance = data.keepDistance;
                 CostumeId = string.IsNullOrEmpty(data.costumeId)
                     ? PuppetCostume.ForEnemy(kind, LocationId)
                     : data.costumeId;
@@ -122,6 +151,28 @@ namespace Puppeteers
             else
             {
                 CostumeId = PuppetCostume.ForEnemy(kind, LocationId);
+            }
+
+            switch (kind)
+            {
+                case EnemyKind.Usher:
+                    projectileColor = new Color(0.85f, 0.72f, 0.35f);
+                    break;
+                case EnemyKind.Porter:
+                    projectileColor = new Color(0.55f, 0.38f, 0.24f);
+                    break;
+                case EnemyKind.Violinist:
+                    projectileColor = new Color(0.92f, 0.86f, 0.68f);
+                    break;
+                case EnemyKind.Juggler:
+                    projectileColor = new Color(0.86f, 0.45f, 0.45f);
+                    break;
+                case EnemyKind.Clown:
+                    projectileColor = new Color(0.95f, 0.55f, 0.55f);
+                    break;
+                default:
+                    projectileColor = new Color(0.82f, 0.7f, 0.5f);
+                    break;
             }
 
             Pips = MaxPips;
@@ -213,6 +264,7 @@ namespace Puppeteers
             float dx = player.transform.position.x - transform.position.x;
             float dy = player.transform.position.y - transform.position.y;
             float dist = Mathf.Sqrt(dx * dx + dy * dy);
+            lastDist = dist;
 
             switch (state)
             {
@@ -240,7 +292,16 @@ namespace Puppeteers
                     {
                         state = EState.Windup;
                         timer = WindupTime;
+                        firingRanged = false;
                         GameAudio.Play(Sfx.EnemyWindup, 0.55f);
+                    }
+                    else if (RangedAttack && cooldown <= 0f && dist <= RangedRange
+                             && dist > AttackRange * 1.25f && Mathf.Abs(dy) < 3f)
+                    {
+                        state = EState.Windup;
+                        timer = WindupTime * 1.15f;
+                        firingRanged = true;
+                        GameAudio.Play(Sfx.EnemyWindup, 0.7f);
                     }
 
                     break;
@@ -249,10 +310,21 @@ namespace Puppeteers
                     facing = Mathf.Sign(dx);
                     if (timer <= 0f)
                     {
-                        state = EState.Strike;
-                        timer = StrikeTime;
-                        hitApplied = false;
-                        GameAudio.Play(Sfx.Swing, 0.55f);
+                        if (firingRanged)
+                        {
+                            FireRanged(player);
+                            firingRanged = false;
+                            state = EState.Recover;
+                            timer = RecoverTime * 0.6f;
+                            cooldown = Cooldown;
+                        }
+                        else
+                        {
+                            state = EState.Strike;
+                            timer = StrikeTime;
+                            hitApplied = false;
+                            GameAudio.Play(Sfx.Swing, 0.55f);
+                        }
                     }
 
                     break;
@@ -289,6 +361,23 @@ namespace Puppeteers
 
                     break;
             }
+        }
+
+        void FireRanged(PlayerController player)
+        {
+            Vector2 origin = (Vector2)transform.position + new Vector2(0.25f * facing, 1.05f);
+            Vector2 aim = ((Vector2)player.transform.position + Vector2.up * 0.9f - origin).normalized;
+            int count = Mathf.Clamp(ProjectileCount, 1, 5);
+            for (int i = 0; i < count; i++)
+            {
+                float spread = count > 1 ? Mathf.Lerp(-0.16f, 0.16f, i / (float)(count - 1)) : 0f;
+                Vector2 dir = Quaternion.Euler(0f, 0f, spread * Mathf.Rad2Deg) * aim;
+                EnemyProjectile.Create(origin + dir * 0.2f, dir, ProjectileSpeed, ProjectileDamage,
+                    projectileColor, this);
+            }
+
+            GameAudio.Play(Sfx.Swing, 0.45f);
+            Vfx.Sparks(origin, aim, 6, projectileColor);
         }
 
         void DoStrike(PlayerController player)
@@ -328,8 +417,9 @@ namespace Puppeteers
             float targetX = 0f;
             if (state == EState.Chase)
             {
-                targetX = facing * MoveSpeed;
-                if (!HasGroundAhead(facing))
+                bool retreat = RangedAttack && KeepDistance > 0f && lastDist < KeepDistance;
+                targetX = (retreat ? -facing : facing) * MoveSpeed * (retreat ? 0.65f : 1f);
+                if (!HasGroundAhead(retreat ? -facing : facing))
                 {
                     targetX = 0f;
                 }

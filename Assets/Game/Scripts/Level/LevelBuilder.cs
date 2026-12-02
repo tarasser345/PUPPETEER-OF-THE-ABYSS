@@ -418,6 +418,42 @@ namespace Puppeteers
             }
         }
 
+        /// <summary>Свои враги у каждой локации (P0-бестиарий).</summary>
+        static EnemyKind EnemyFor(char symbol, string levelId)
+        {
+            switch (levelId)
+            {
+                case "foyer":
+                    return symbol == 'b' ? EnemyKind.Porter
+                        : symbol == 'g' ? EnemyKind.Guard : EnemyKind.Usher;
+                case "opera":
+                    return symbol == 'b' ? EnemyKind.Conductor
+                        : symbol == 'g' ? EnemyKind.Guard : EnemyKind.Violinist;
+                case "circus":
+                    return symbol == 'b' ? EnemyKind.Strongman
+                        : symbol == 'g' ? EnemyKind.Clown : EnemyKind.Juggler;
+                default:
+                    return symbol == 'b' ? EnemyKind.Executioner
+                        : symbol == 'g' ? EnemyKind.Guard : EnemyKind.Grunt;
+            }
+        }
+
+        /// <summary>Очищена ли локация (враги исчезают после победы над её боссом).</summary>
+        static bool LevelCleared(string levelId)
+        {
+            switch (levelId)
+            {
+                case "foyer":
+                    return GameSession.BossDefeated;
+                case "opera":
+                    return GameSession.RichterDefeated;
+                case "circus":
+                    return GameSession.BonnieDefeated;
+                default:
+                    return false;
+            }
+        }
+
         // ------------------------------------------------------------------ Сущности
         static void BuildEntities(LevelRuntime rt, GameContext ctx)
         {
@@ -458,29 +494,31 @@ namespace Puppeteers
                             break;
 
                         case 'a':
-                            if (!GameSession.BossDefeated)
+                            if (!LevelCleared(rt.Def.Id))
                             {
-                                rt.AddEnemy(EnemyFactory.Spawn(EnemyKind.Grunt, entities.transform, floor, rt));
+                                rt.AddEnemy(EnemyFactory.Spawn(EnemyFor('a', rt.Def.Id), entities.transform, floor, rt));
                             }
 
                             break;
 
                         case 'b':
-                            if (!GameSession.BossDefeated)
+                            if (!LevelCleared(rt.Def.Id))
                             {
-                                rt.AddEnemy(EnemyFactory.Spawn(EnemyKind.Executioner, entities.transform, floor, rt));
+                                rt.AddEnemy(EnemyFactory.Spawn(EnemyFor('b', rt.Def.Id), entities.transform, floor, rt));
                             }
 
                             break;
 
                         case 'd':
-                            rt.AddEnemy(EnemyFactory.Spawn(EnemyKind.Dummy, entities.transform, floor, rt));
+                            rt.AddEnemy(EnemyFactory.Spawn(
+                                rt.Def.Id == "tutorial" ? EnemyKind.Trainee : EnemyKind.Dummy,
+                                entities.transform, floor, rt));
                             break;
 
                         case 'g':
-                            if (!GameSession.BossDefeated)
+                            if (!LevelCleared(rt.Def.Id))
                             {
-                                rt.AddEnemy(EnemyFactory.Spawn(EnemyKind.Guard, entities.transform, floor, rt));
+                                rt.AddEnemy(EnemyFactory.Spawn(EnemyFor('g', rt.Def.Id), entities.transform, floor, rt));
                             }
 
                             break;

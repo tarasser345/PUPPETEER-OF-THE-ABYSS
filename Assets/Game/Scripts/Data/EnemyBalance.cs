@@ -35,6 +35,15 @@ namespace Puppeteers
         [Tooltip("Пусто — костюм выбирается по виду врага и локации (PuppetCostume.ForEnemy).")]
         public string costumeId = "";
 
+        [Header("Дальний бой и дистанция (уникальные черты локаций)")]
+        public bool rangedAttack;
+        public float rangedRange = 8f;
+        public float projectileSpeed = 12f;
+        public int projectileDamage = 2;
+        public int projectileCount = 1;
+        public float projectileInterval = 0.12f;
+        public float keepDistance;
+
         [Header("Бутафор-щитоносец")]
         public bool shield;
     }

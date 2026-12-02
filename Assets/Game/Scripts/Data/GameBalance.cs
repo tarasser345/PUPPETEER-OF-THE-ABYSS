@@ -115,6 +115,114 @@ namespace Puppeteers
                 });
             }
 
+            // Уникальные враги локаций (P0-бестиарий). Если в ассете их нет — добавляем данные здесь.
+            void AddEnemy(EnemyBalance data)
+            {
+                if (FindEnemy(data.kind) == null)
+                {
+                    enemies.Add(data);
+                }
+            }
+
+            AddEnemy(new EnemyBalance
+            {
+                kind = EnemyKind.Usher, maxPips = 20, damage = 3, moveSpeed = 2.2f, detectRange = 7.5f,
+                attackRange = 2.2f, windup = 0.7f, strike = 0.16f, recover = 0.55f, cooldown = 1.4f,
+                staggerDuration = 2f, knockbackMul = 0.9f,
+                hitboxOffset = new Vector2(0.8f, 1.05f), hitboxSize = new Vector2(1.5f, 1.2f),
+                tint = new Color(0.72f, 0.66f, 0.52f), scale = 1f, souls = 2,
+                headSprite = "player/head_staff", weaponSprite = "player/baton",
+                rangedAttack = true, rangedRange = 6f, projectileSpeed = 15f, projectileDamage = 2
+            });
+            AddEnemy(new EnemyBalance
+            {
+                kind = EnemyKind.Porter, maxPips = 24, damage = 4, moveSpeed = 1.4f, detectRange = 6.5f,
+                attackRange = 2.6f, windup = 0.85f, strike = 0.18f, recover = 0.9f, cooldown = 1.6f,
+                staggerDuration = 2.2f, knockbackMul = 1.2f,
+                hitboxOffset = new Vector2(0.95f, 1f), hitboxSize = new Vector2(2.2f, 1.5f),
+                tint = new Color(0.5f, 0.4f, 0.3f), scale = 1.15f, souls = 2,
+                headSprite = "player/head_brute", weaponSprite = "player/baton",
+                rangedAttack = true, rangedRange = 7.5f, projectileSpeed = 10f, projectileDamage = 5
+            });
+            AddEnemy(new EnemyBalance
+            {
+                kind = EnemyKind.Conductor, maxPips = 22, damage = 3, moveSpeed = 1.9f, detectRange = 9.5f,
+                attackRange = 2.7f, windup = 0.5f, strike = 0.13f, recover = 0.5f, cooldown = 0.85f,
+                staggerDuration = 2.4f, knockbackMul = 0.8f,
+                hitboxOffset = new Vector2(0.85f, 1.1f), hitboxSize = new Vector2(1.5f, 1.3f),
+                tint = new Color(0.55f, 0.5f, 0.55f), scale = 1.12f, souls = 4, elite = true,
+                headSprite = "player/head_boss", weaponSprite = "player/baton", keepDistance = 4f
+            });
+            AddEnemy(new EnemyBalance
+            {
+                kind = EnemyKind.Violinist, maxPips = 18, damage = 4, moveSpeed = 2.4f, detectRange = 8.5f,
+                attackRange = 3.6f, windup = 0.6f, strike = 0.15f, recover = 0.7f, cooldown = 1.1f,
+                staggerDuration = 1.7f, knockbackMul = 1f,
+                hitboxOffset = new Vector2(1f, 1.1f), hitboxSize = new Vector2(2.4f, 1.2f),
+                tint = new Color(0.45f, 0.32f, 0.24f), scale = 0.98f, souls = 2,
+                headSprite = "player/head_staff", weaponSprite = "player/baton",
+                rangedAttack = true, rangedRange = 8f, projectileSpeed = 22f, projectileDamage = 2,
+                projectileCount = 3, projectileInterval = 0.12f, keepDistance = 4f
+            });
+            AddEnemy(new EnemyBalance
+            {
+                kind = EnemyKind.Juggler, maxPips = 18, damage = 3, moveSpeed = 2.6f, detectRange = 8f,
+                attackRange = 2f, windup = 0.55f, strike = 0.12f, recover = 0.6f, cooldown = 1.2f,
+                staggerDuration = 2.2f, knockbackMul = 0.9f,
+                hitboxOffset = new Vector2(0.75f, 1.05f), hitboxSize = new Vector2(1.4f, 1.5f),
+                tint = new Color(0.8f, 0.55f, 0.5f), scale = 1f, souls = 2,
+                headSprite = "player/head_staff", weaponSprite = "player/baton",
+                rangedAttack = true, rangedRange = 8f, projectileSpeed = 12f, projectileDamage = 2,
+                projectileCount = 3, projectileInterval = 0.35f, keepDistance = 4f
+            });
+            AddEnemy(new EnemyBalance
+            {
+                kind = EnemyKind.Strongman, maxPips = 34, damage = 6, moveSpeed = 1.5f, detectRange = 9f,
+                attackRange = 2.6f, windup = 0.9f, strike = 0.18f, recover = 1f, cooldown = 1.7f,
+                staggerDuration = 2.3f, knockbackMul = 1.4f,
+                hitboxOffset = new Vector2(1.1f, 1.2f), hitboxSize = new Vector2(2.3f, 1.9f),
+                tint = new Color(0.62f, 0.45f, 0.35f), scale = 1.3f, souls = 4, elite = true,
+                headSprite = "player/head_brute", weaponSprite = "player/baton"
+            });
+            AddEnemy(new EnemyBalance
+            {
+                kind = EnemyKind.Clown, maxPips = 16, damage = 3, moveSpeed = 2.4f, detectRange = 7.5f,
+                attackRange = 1.9f, windup = 0.6f, strike = 0.15f, recover = 1f, cooldown = 1.1f,
+                staggerDuration = 1.8f, knockbackMul = 0.8f,
+                hitboxOffset = new Vector2(0.8f, 1f), hitboxSize = new Vector2(1.6f, 1.4f),
+                tint = new Color(0.8f, 0.6f, 0.55f), scale = 0.88f, souls = 2,
+                headSprite = "player/head_staff", weaponSprite = "player/baton",
+                rangedAttack = true, rangedRange = 6f, projectileSpeed = 11f, projectileDamage = 2,
+                projectileCount = 3, projectileInterval = 0.1f, keepDistance = 2.5f
+            });
+            AddEnemy(new EnemyBalance
+            {
+                kind = EnemyKind.Warden, maxPips = 38, damage = 6, moveSpeed = 1.4f, detectRange = 9f,
+                attackRange = 2.3f, windup = 0.7f, strike = 0.18f, recover = 0.9f, cooldown = 1.4f,
+                staggerDuration = 2.2f, knockbackMul = 1.2f,
+                hitboxOffset = new Vector2(0.9f, 1.1f), hitboxSize = new Vector2(1.7f, 1.5f),
+                tint = new Color(0.5f, 0.55f, 0.62f), scale = 1.2f, souls = 8, elite = true,
+                headSprite = "player/head_staff", weaponSprite = "player/baton", shield = true
+            });
+            AddEnemy(new EnemyBalance
+            {
+                kind = EnemyKind.Judge, maxPips = 48, damage = 8, moveSpeed = 1.7f, detectRange = 11f,
+                attackRange = 2.6f, windup = 0.85f, strike = 0.2f, recover = 1.1f, cooldown = 1.2f,
+                staggerDuration = 2f, knockbackMul = 1f,
+                hitboxOffset = new Vector2(1f, 1.1f), hitboxSize = new Vector2(1.9f, 1.8f),
+                tint = new Color(0.32f, 0.32f, 0.38f), scale = 1.25f, souls = 12, elite = true,
+                headSprite = "player/head_boss", weaponSprite = "player/baton"
+            });
+            AddEnemy(new EnemyBalance
+            {
+                kind = EnemyKind.Trainee, maxPips = 12, damage = 3, moveSpeed = 1.9f, detectRange = 6.5f,
+                attackRange = 1.8f, windup = 0.9f, strike = 0.16f, recover = 1.1f, cooldown = 1.6f,
+                staggerDuration = 2f, knockbackMul = 0.9f,
+                hitboxOffset = new Vector2(0.75f, 1.05f), hitboxSize = new Vector2(1.3f, 1.2f),
+                tint = new Color(0.72f, 0.68f, 0.7f), scale = 0.95f, souls = 1,
+                headSprite = "player/head_staff", weaponSprite = "player/baton"
+            });
+
             // Миграция старых сохранённых ассетов: новые поля вида врага могли быть пустыми.
             for (int i = 0; i < enemies.Count; i++)
             {

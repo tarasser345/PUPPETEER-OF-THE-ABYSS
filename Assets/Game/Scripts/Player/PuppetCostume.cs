@@ -56,47 +56,37 @@ namespace Puppeteers
         /// <summary>Костюм для врага: зависит и от вида, и от локации.</summary>
         public static string ForEnemy(EnemyKind kind, string levelId)
         {
-            switch (levelId)
+            switch (kind)
             {
-                case "opera":
-                    switch (kind)
-                    {
-                        case EnemyKind.Executioner:
-                            return OperaConductor;
-                        case EnemyKind.Guard:
-                            return OperaChandelier;
-                        default:
-                            return OperaViolinist;
-                    }
-
-                case "circus":
-                    switch (kind)
-                    {
-                        case EnemyKind.Executioner:
-                            return CircusStrongman;
-                        case EnemyKind.Guard:
-                            return CircusClown;
-                        default:
-                            return CircusJuggler;
-                    }
-
-                case "trial":
-                    return kind == EnemyKind.Executioner ? FoyerPorter : FoyerGuard;
-
-                case "tutorial":
-                case "arena":
+                case EnemyKind.Usher:
+                    return FoyerUsher;
+                case EnemyKind.Porter:
+                    return FoyerPorter;
+                case EnemyKind.Conductor:
+                    return OperaConductor;
+                case EnemyKind.Violinist:
+                    return OperaViolinist;
+                case EnemyKind.Juggler:
+                    return CircusJuggler;
+                case EnemyKind.Strongman:
+                    return CircusStrongman;
+                case EnemyKind.Clown:
+                    return CircusClown;
+                case EnemyKind.Warden:
+                    return FoyerGuard;
+                case EnemyKind.Judge:
+                    return Shadow;
+                case EnemyKind.Trainee:
                     return Player;
-
-                default: // foyer и прочее
-                    switch (kind)
-                    {
-                        case EnemyKind.Executioner:
-                            return FoyerPorter;
-                        case EnemyKind.Guard:
-                            return FoyerGuard;
-                        default:
-                            return FoyerUsher;
-                    }
+                case EnemyKind.Guard:
+                    return FoyerGuard;
+                case EnemyKind.Executioner:
+                    return FoyerPorter;
+                case EnemyKind.Grunt:
+                    return levelId == "opera" ? OperaViolinist
+                        : levelId == "circus" ? CircusJuggler : FoyerUsher;
+                default:
+                    return Player;
             }
         }
 

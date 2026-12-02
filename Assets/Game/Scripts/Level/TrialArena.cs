@@ -98,13 +98,13 @@ namespace Puppeteers
             }
             else if (wave == 2)
             {
-                Spawn(EnemyKind.Grunt, -7f);
-                Spawn(EnemyKind.Executioner, 7f);
+                Spawn(EnemyKind.Warden, -7f);
+                Spawn(EnemyKind.Usher, 7f);
             }
             else
             {
-                Spawn(EnemyKind.Executioner, -6f);
-                Spawn(EnemyKind.Executioner, 6f);
+                Spawn(EnemyKind.Judge, -6f);
+                Spawn(EnemyKind.Violinist, 6f);
             }
         }
 
