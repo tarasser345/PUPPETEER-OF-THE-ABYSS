@@ -177,7 +177,7 @@ namespace Puppeteers.EditorTools
                     return;
                 }
 
-                if (phase == 4 && now - phaseStarted >= 3.5)
+                if (phase == 4 && now - phaseStarted >= 7.5)
                 {
                     if (CutsceneDirector.IsPlaying)
                     {

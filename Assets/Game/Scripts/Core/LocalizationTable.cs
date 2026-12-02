@@ -29,6 +29,13 @@ namespace Puppeteers
             { "ui.press_any", "Нажмите любую клавишу" },
             { "ui.hint_plate", "" },
 
+            // --- Кат-сцены ---
+            { "cutscene.boss_player", "Ты пришёл. Нити помнят твою маску, Бездушный." },
+            { "cutscene.boss_1", "Этот театр — мой. Я собрал его из пыли и забытья." },
+            { "cutscene.boss_2", "И ты не отнимешь его у меня — так же, как не отняли другие." },
+            { "cutscene.victory_1", "…я снова чувствую руки. Это была не моя воля, друг." },
+            { "cutscene.victory_2", "Ступай к стойке. У меня есть, чем тебя отблагодарить." },
+
             // --- Смерть ---
             { "death.title", "ЗАНАВЕС ОПУЩЕН" },
             { "death.hint", "Оркестр смолк. Куклу поднимут снова." },
@@ -117,6 +124,12 @@ namespace Puppeteers
             { "ui.controls", "A/D — move · Space — jump · LMB — strike · RMB — shot · F — heavy · Q — parry · Shift — dodge/slide · R — heal · S — crouch · S+LMB in air — plunge" },
             { "ui.press_any", "Press any key" },
             { "ui.hint_plate", "" },
+
+            { "cutscene.boss_player", "You came. The strings remember your mask, Soulless." },
+            { "cutscene.boss_1", "This theatre is mine. I built it from dust and oblivion." },
+            { "cutscene.boss_2", "And you will not take it from me — as no one else could." },
+            { "cutscene.victory_1", "...I can feel my hands again. That was not my will, friend." },
+            { "cutscene.victory_2", "Go to the desk. I have something to thank you with." },
 
             { "death.title", "THE CURTAIN FALLS" },
             { "death.hint", "The orchestra falls silent. The puppet will rise again." },

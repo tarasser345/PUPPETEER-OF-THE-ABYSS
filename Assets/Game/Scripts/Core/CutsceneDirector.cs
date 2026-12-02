@@ -230,30 +230,57 @@ namespace Puppeteers
         IEnumerator BossIntroRoutine(BossPuppet boss, Action onDone)
         {
             playing = true;
-
-            if (Game.Camera != null && boss != null)
-            {
-                Game.Camera.FocusOn(boss.transform, 5.4f);
-            }
-
             barTarget = BarHeight;
-            yield return new WaitForSecondsRealtime(0.45f);
+
+            // Кадр 1: герой крупным планом.
+            if (Game.Camera != null && Game.Player != null)
+            {
+                Game.Camera.FocusOn(Game.Player.transform, 6.0f);
+            }
 
             if (Game.Hud != null)
             {
+                Game.Hud.ShowSubtitle("cutscene.boss_player", 2.2f);
+            }
+
+            yield return new WaitForSecondsRealtime(1.5f);
+
+            // Кадр 2: босс, титул и первая реплика.
+            if (Game.Camera != null && boss != null)
+            {
+                Game.Camera.FocusOn(boss.transform, 5.0f);
+            }
+
+            if (Game.Hud != null)
+            {
+                Game.Hud.ShowSubtitle("cutscene.boss_1", 2.6f);
                 Game.Hud.ShowBossBar("boss.usher");
                 Game.Hud.ShowTitle("boss.usher");
             }
 
-            yield return new WaitForSecondsRealtime(1.8f);
+            yield return new WaitForSecondsRealtime(2.2f);
 
+            // Кадр 3: ответ Кристиана.
+            if (Game.Hud != null)
+            {
+                Game.Hud.ShowSubtitle("cutscene.boss_2", 2.2f);
+            }
+
+            yield return new WaitForSecondsRealtime(1.6f);
+
+            // Кадр 4: возвращаем обзор и начинаем бой.
             if (Game.Camera != null)
             {
                 Game.Camera.EndFocus();
             }
 
+            if (Game.Hud != null)
+            {
+                Game.Hud.HideSubtitle();
+            }
+
             barTarget = 0f;
-            yield return new WaitForSecondsRealtime(0.45f);
+            yield return new WaitForSecondsRealtime(0.4f);
 
             playing = false;
             if (onDone != null)
@@ -275,14 +302,19 @@ namespace Puppeteers
         IEnumerator VictoryRoutine(BossPuppet boss)
         {
             playing = true;
+            barTarget = BarHeight;
 
             if (Game.Camera != null && boss != null)
             {
-                Game.Camera.FocusOn(boss.transform, 6.2f);
+                Game.Camera.FocusOn(boss.transform, 6.4f);
             }
 
-            barTarget = BarHeight;
-            yield return new WaitForSecondsRealtime(1.1f);
+            if (Game.Hud != null)
+            {
+                Game.Hud.ShowSubtitle("cutscene.victory_1", 2.6f);
+            }
+
+            yield return new WaitForSecondsRealtime(1.2f);
 
             if (Game.Hud != null)
             {
@@ -290,11 +322,23 @@ namespace Puppeteers
                 Game.Hud.Popup("popup.boss_defeated");
             }
 
-            yield return new WaitForSecondsRealtime(1.8f);
+            yield return new WaitForSecondsRealtime(1.4f);
+
+            if (Game.Hud != null)
+            {
+                Game.Hud.ShowSubtitle("cutscene.victory_2", 2.4f);
+            }
+
+            yield return new WaitForSecondsRealtime(1.6f);
 
             if (Game.Camera != null)
             {
                 Game.Camera.EndFocus();
+            }
+
+            if (Game.Hud != null)
+            {
+                Game.Hud.HideSubtitle();
             }
 
             barTarget = 0f;

@@ -40,6 +40,9 @@ namespace Puppeteers
         TMP_Text hintText;
         TMP_Text popupText;
         TMP_Text titleText;
+        RectTransform subtitleRoot;
+        TMP_Text subtitleText;
+        float subtitleTimer;
         TMP_Text controlsText;
 
         RectTransform bossRoot;
@@ -107,6 +110,7 @@ namespace Puppeteers
             BuildPrompt();
             BuildHint();
             BuildTexts();
+            BuildSubtitle();
             BuildBossBar();
             BuildDeath();
             BuildDebug();
@@ -294,6 +298,27 @@ namespace Puppeteers
             controlsRt.pivot = new Vector2(0.5f, 0f);
             controlsRt.anchoredPosition = new Vector2(0f, 46f);
             controlsRt.sizeDelta = new Vector2(1400f, 40f);
+        }
+
+        void BuildSubtitle()
+        {
+            subtitleRoot = NewRect("Subtitle", root);
+            subtitleRoot.anchorMin = new Vector2(0.5f, 0f);
+            subtitleRoot.anchorMax = new Vector2(0.5f, 0f);
+            subtitleRoot.pivot = new Vector2(0.5f, 0f);
+            subtitleRoot.anchoredPosition = new Vector2(0f, 120f);
+            subtitleRoot.sizeDelta = new Vector2(1400f, 96f);
+
+            Image plate = NewImage("Plate", subtitleRoot, Palette.Ink.WithAlpha(0.72f));
+            Stretch(plate.rectTransform);
+
+            subtitleText = NewText("Text", subtitleRoot, 28f, Palette.Candle, TextAlignmentOptions.Center);
+            RectTransform textRt = subtitleText.rectTransform;
+            Stretch(textRt);
+            textRt.offsetMin = new Vector2(24f, 8f);
+            textRt.offsetMax = new Vector2(-24f, -8f);
+
+            subtitleRoot.gameObject.SetActive(false);
         }
 
         void BuildBossBar()
@@ -581,6 +606,28 @@ namespace Puppeteers
             }
         }
 
+        /// <summary>Реплика кат-сцены внизу экрана (с раскадровкой).</summary>
+        public void ShowSubtitle(string key, float seconds = 3f)
+        {
+            if (subtitleRoot == null)
+            {
+                return;
+            }
+
+            subtitleText.text = L.T(key);
+            subtitleTimer = Mathf.Max(0.2f, seconds);
+            subtitleRoot.gameObject.SetActive(true);
+        }
+
+        public void HideSubtitle()
+        {
+            subtitleTimer = 0f;
+            if (subtitleRoot != null)
+            {
+                subtitleRoot.gameObject.SetActive(false);
+            }
+        }
+
         public void ShowBossBar(string nameKey)
         {
             if (bossRoot != null)
@@ -634,6 +681,22 @@ namespace Puppeteers
             if (controlsTimer > 0f)
             {
                 controlsTimer -= dt;
+            }
+
+            if (subtitleTimer > 0f)
+            {
+                subtitleTimer -= dt;
+                if (subtitleText != null)
+                {
+                    Color c = Palette.Candle;
+                    c.a = Mathf.Clamp01(subtitleTimer / 0.35f);
+                    subtitleText.color = c;
+                }
+
+                if (subtitleTimer <= 0f && subtitleRoot != null)
+                {
+                    subtitleRoot.gameObject.SetActive(false);
+                }
             }
 
             if (dead)
