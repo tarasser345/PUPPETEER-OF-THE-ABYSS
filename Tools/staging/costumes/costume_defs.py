@@ -406,6 +406,8 @@ register(
     warp=dict(
         torso=[(0.0, 1.0), (0.16, 1.05), (0.30, 1.11), (0.55, 0.97), (0.85, 1.0), (1.0, 1.02)],
         arm_upper=[(0.0, 1.12), (0.20, 1.06), (0.75, 0.96), (1.0, 0.98)],
+        arm_lower=[(0.0, 1.0), (0.55, 1.02), (1.0, 1.10)],
+        leg_upper=[(0.0, 1.0), (0.35, 0.99), (0.75, 0.93), (1.0, 0.91)],
     ),
     post=dict(torso=usher_torso, arm_upper=usher_arm_upper, arm_lower=usher_arm_lower,
               leg_upper=usher_leg_upper, leg_lower=usher_leg_lower, foot=usher_foot),
@@ -589,6 +591,8 @@ def foot_style(img, pal, style, seed=900):
             lay.ellipse(rx, ry, 1.1, 1.1, L.CANDLE)
     elif style == "bare":
         # bare foot: skin (base already re-mapped), toes + ankle bone shading
+        img = L.warp_rows(img, 0.35 * W,
+                          [(0.0, 0.96), (0.45, 1.0), (1.0, 1.08)])
         lay.line([(10, 28), (30, 32), (52, 31)], L.mix(a["skin"], INK, 0.35), width=0.9)
         toes = [(54, 32), (58, 32), (61.6, 31), (65, 30), (68, 29)]
         for i, (tx, ty) in enumerate(toes):
@@ -984,6 +988,7 @@ register(
     warp=dict(
         torso=[(0.0, 1.0), (0.15, 1.09), (0.32, 1.16), (0.55, 0.94), (0.85, 1.02), (1.0, 1.08)],
         arm_upper=[(0.0, 1.1), (0.22, 1.06), (0.8, 0.97), (1.0, 0.99)],
+        arm_lower=[(0.0, 1.0), (0.55, 1.0), (1.0, 1.06)],
         leg_upper=[(0.0, 1.0), (0.4, 0.96), (1.0, 0.94)],
     ),
     post=dict(torso=richter_torso, arm_upper=richter_arm_upper, arm_lower=richter_arm_lower,
@@ -1408,6 +1413,8 @@ register(
     warp=dict(
         torso=[(0.0, 1.0), (0.15, 1.06), (0.30, 1.12), (0.55, 0.98), (0.85, 1.0), (1.0, 1.03)],
         arm_upper=[(0.0, 1.12), (0.22, 1.05), (0.8, 0.96), (1.0, 0.98)],
+        arm_lower=[(0.0, 1.0), (0.55, 1.02), (1.0, 1.09)],
+        leg_upper=[(0.0, 1.0), (0.35, 0.99), (0.75, 0.94), (1.0, 0.92)],
         leg_lower=[(0.0, 1.0), (0.6, 1.04), (1.0, 1.08)],
     ),
     post=dict(torso=fuser_torso, arm_upper=fuser_arm_upper, arm_lower=fuser_arm_lower,
@@ -1741,7 +1748,18 @@ def mirror_leg_lower(img, pal):
     lay = L.Layer(img.size)
     img = cracks(img, pal, 811, [(32, 30, 1.0, 20), (28, 70, 2.0, 18)],
                  color=pal["crack"], width=0.8, pale=True)
-    return img
+    shard = L.Layer(img.size)
+    shard.poly([(46, 92), (58, 84), (54, 100), (48, 100)], pal["porcelain"], smooth=False)
+    shard.line([(47, 93), (55, 87)], pal["crack"], width=0.7)
+    return paint(img, shard, seed=813, outline=1.0, rim=pal["rim"], rim_strength=0.4)
+
+
+def mirror_foot(img, pal):
+    img = foot_style(img, pal, "polish", seed=812)
+    lay = L.Layer(img.size)
+    lay.poly([(50, 14), (64, 8), (60, 18), (52, 20)], pal["porcelain"], smooth=False)
+    lay.line([(51, 15), (61, 10)], pal["crack"], width=0.7)
+    return paint(img, lay, seed=814, outline=1.0, rim=pal["rim"], rim_strength=0.4)
 
 
 register(
@@ -1767,11 +1785,13 @@ register(
     warp=dict(
         torso=[(0.0, 1.0), (0.2, 0.98), (0.5, 0.94), (0.85, 0.98), (1.0, 1.0)],
         arm_upper=[(0.0, 1.0), (0.5, 0.95), (1.0, 0.94)],
+        arm_lower=[(0.0, 1.0), (0.55, 0.97), (1.0, 1.02)],
         leg_upper=[(0.0, 1.0), (0.5, 0.96), (1.0, 0.96)],
+        leg_lower=[(0.0, 1.0), (0.55, 0.96), (1.0, 1.02)],
     ),
     post=dict(torso=mirror_torso, arm_upper=mirror_arm_upper, arm_lower=mirror_arm_lower,
               leg_upper=mirror_leg_upper, leg_lower=mirror_leg_lower,
-              foot=lambda im, p: foot_style(im, p, "polish", seed=812)),
+              foot=mirror_foot),
     with_scarf=False,
     silhouette=("Копия героя, но холодная: фарфорово-стальной сюртук с серо-синими "
                 "тенями, тёмно-винный жилет, трещины по всему костюму и осколки "
@@ -1996,6 +2016,7 @@ register(
     warp=dict(
         torso=[(0.0, 1.0), (0.14, 1.06), (0.30, 1.04), (0.55, 0.96), (0.85, 1.0), (1.0, 1.0)],
         arm_upper=[(0.0, 1.04), (0.3, 1.0), (1.0, 0.96)],
+        arm_lower=[(0.0, 1.0), (0.5, 1.0), (1.0, 1.08)],
         leg_upper=[(0.0, 1.0), (0.4, 0.94), (1.0, 0.94)],
         leg_lower=[(0.0, 0.98), (0.5, 0.94), (1.0, 0.98)],
     ),
@@ -2102,6 +2123,7 @@ register(
     warp=dict(
         torso=[(0.0, 1.0), (0.15, 1.1), (0.32, 1.14), (0.55, 1.0), (0.85, 1.02), (1.0, 1.0)],
         arm_upper=[(0.0, 1.06), (0.4, 1.0), (1.0, 1.0)],
+        leg_upper=[(0.0, 1.0), (0.35, 1.05), (0.8, 0.97), (1.0, 0.96)],
     ),
     post=dict(torso=chandelier_torso, arm_upper=chandelier_arm_upper,
               arm_lower=chandelier_arm_lower, leg_upper=chandelier_leg_upper,
