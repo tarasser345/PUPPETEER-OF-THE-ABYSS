@@ -31,6 +31,10 @@ namespace Puppeteers
         public string weaponSprite = "player/baton";
         public float headScale = 1f;
 
+        [Header("Костюм")]
+        [Tooltip("Пусто — костюм выбирается по виду врага и локации (PuppetCostume.ForEnemy).")]
+        public string costumeId = "";
+
         [Header("Бутафор-щитоносец")]
         public bool shield;
     }

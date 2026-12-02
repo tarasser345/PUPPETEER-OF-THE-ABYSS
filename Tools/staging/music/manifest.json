@@ -1,0 +1,417 @@
+{
+  "project": "Puppeteers of the Abyss",
+  "description": "Procedural theatrical soundtrack for the abandoned puppet theatre (Act I).",
+  "generator": "Tools/staging/music/compose.py",
+  "engine": "numpy additive/wavetable synthesis, circular loop rendering, convolution reverb",
+  "format": {
+    "container": "WAV (PCM)",
+    "sampleRate": 44100,
+    "channels": 2,
+    "bitDepth": 16,
+    "loopNormalization": "peak -3.0 dBFS for every cue"
+  },
+  "integrationNotes": {
+    "musicSource": "two AudioSources (current + incoming) for equal-power crossfade",
+    "importSettings": "Load Type = Decompress On Load (Streaming for clips > 30 s), Compression Format = PCM, Preload Audio Data = off; AudioSource.loop = true for every cue with loop=true",
+    "loop": "all cues except stinger_victory have loop=true and a sample-exact seam",
+    "gainDb": "runtime trim in dB; apply through an AudioMixer exposed music volume (-40..+6 dB). AudioSource.volume only accepts 0..1, so it can carry negative trims only",
+    "priority": "stinger 200 > secret 120 > boss 100 > level 10; boss overrides level theme",
+    "ducking": "duck music -6 dB during CutsceneDirector frames/subtitles (attack 0.2 s, release 0.8 s) and -3 dB in PauseMenu"
+  },
+  "tracks": [
+    {
+      "id": "theme_tutorial",
+      "path": "Tools/staging/music/theme_tutorial.wav",
+      "durationSec": 66.667,
+      "bpm": 72,
+      "meter": "4/4",
+      "bars": 20,
+      "key": "A minor (Aeolian)",
+      "mood": "Тихая шкатулка и целеста в пустом зале: пыль, любопытство, полузабытая колыбельная",
+      "instruments": [
+        "music box",
+        "celesta",
+        "cello",
+        "string pad",
+        "sub",
+        "dust"
+      ],
+      "playAt": {
+        "levelId": "tutorial"
+      },
+      "priority": 10,
+      "loop": true,
+      "gainDb": 1.6,
+      "targetLoudnessAWeightedDbfs": -27.0,
+      "peakDbfs": -3.0,
+      "rmsDbfs": -24.92,
+      "aWeightedRmsDbfs": -28.58,
+      "loopSeamRatio": 0.054,
+      "crossfadeSec": 2.0,
+      "format": {
+        "sampleRate": 44100,
+        "channels": 2,
+        "bitDepth": 16
+      },
+      "sizeBytes": 11760044,
+      "sizeMB": 11.22
+    },
+    {
+      "id": "theme_foyer",
+      "path": "Tools/staging/music/theme_foyer.wav",
+      "durationSec": 51.429,
+      "bpm": 84,
+      "meter": "3/4",
+      "bars": 24,
+      "key": "G minor",
+      "mood": "Тёплый вальс Фойе с контрабасом и камином; под ним — тревожный доминантовый педальный гул",
+      "instruments": [
+        "felt piano",
+        "pizzicato contrabass",
+        "cello",
+        "string pad",
+        "fireplace",
+        "tremolo strings",
+        "heartbeat"
+      ],
+      "playAt": {
+        "levelId": "foyer"
+      },
+      "priority": 10,
+      "loop": true,
+      "gainDb": 0.9,
+      "targetLoudnessAWeightedDbfs": -25.0,
+      "peakDbfs": -3.0,
+      "rmsDbfs": -22.21,
+      "aWeightedRmsDbfs": -25.92,
+      "loopSeamRatio": 0.056,
+      "crossfadeSec": 2.0,
+      "format": {
+        "sampleRate": 44100,
+        "channels": 2,
+        "bitDepth": 16
+      },
+      "sizeBytes": 9072044,
+      "sizeMB": 8.65
+    },
+    {
+      "id": "theme_opera",
+      "path": "Tools/staging/music/theme_opera.wav",
+      "durationSec": 71.111,
+      "bpm": 54,
+      "meter": "4/4",
+      "bars": 16,
+      "key": "D minor (harmonic)",
+      "mood": "Трагическая оперная ария: струнные, орган, хор и скрипка над нисходящим плачем баса",
+      "instruments": [
+        "violin solo",
+        "cello",
+        "string ensemble",
+        "organ",
+        "choir",
+        "contrabass",
+        "timpani",
+        "harp"
+      ],
+      "playAt": {
+        "levelId": "opera"
+      },
+      "priority": 10,
+      "loop": true,
+      "gainDb": -2.5,
+      "targetLoudnessAWeightedDbfs": -25.0,
+      "peakDbfs": -3.0,
+      "rmsDbfs": -18.33,
+      "aWeightedRmsDbfs": -22.48,
+      "loopSeamRatio": 0.928,
+      "crossfadeSec": 2.5,
+      "format": {
+        "sampleRate": 44100,
+        "channels": 2,
+        "bitDepth": 16
+      },
+      "sizeBytes": 12544044,
+      "sizeMB": 11.96
+    },
+    {
+      "id": "theme_circus",
+      "path": "Tools/staging/music/theme_circus.wav",
+      "durationSec": 54.194,
+      "bpm": 124,
+      "meter": "4/4",
+      "bars": 28,
+      "key": "F minor",
+      "mood": "Расстроенная шарманка и каллиоп, туба и ксилофон: зловещий цирк с фальшивыми нотами",
+      "instruments": [
+        "calliope",
+        "tuba",
+        "reed",
+        "xylophone",
+        "slide whistle",
+        "snare",
+        "bass drum",
+        "cymbal",
+        "tambourine"
+      ],
+      "playAt": {
+        "levelId": "circus"
+      },
+      "priority": 10,
+      "loop": true,
+      "gainDb": -0.5,
+      "targetLoudnessAWeightedDbfs": -24.5,
+      "peakDbfs": -3.0,
+      "rmsDbfs": -20.13,
+      "aWeightedRmsDbfs": -24.01,
+      "loopSeamRatio": 0.539,
+      "crossfadeSec": 2.0,
+      "format": {
+        "sampleRate": 44100,
+        "channels": 2,
+        "bitDepth": 16
+      },
+      "sizeBytes": 9559784,
+      "sizeMB": 9.12
+    },
+    {
+      "id": "theme_trial",
+      "path": "Tools/staging/music/theme_trial.wav",
+      "durationSec": 50.0,
+      "bpm": 96,
+      "meter": "4/4",
+      "bars": 20,
+      "key": "C minor / Phrygian",
+      "mood": "Минимализм комнаты испытаний: тиканье часов, низкий гул, редкие ноты и растущее напряжение",
+      "instruments": [
+        "felt piano",
+        "clock ticks",
+        "low drone",
+        "glass harmonics",
+        "muted horn",
+        "tremolo strings",
+        "timpani",
+        "heartbeat"
+      ],
+      "playAt": {
+        "levelId": "trial"
+      },
+      "priority": 10,
+      "loop": true,
+      "gainDb": 0.6,
+      "targetLoudnessAWeightedDbfs": -27.0,
+      "peakDbfs": -3.0,
+      "rmsDbfs": -23.07,
+      "aWeightedRmsDbfs": -27.65,
+      "loopSeamRatio": 0.008,
+      "crossfadeSec": 2.5,
+      "format": {
+        "sampleRate": 44100,
+        "channels": 2,
+        "bitDepth": 16
+      },
+      "sizeBytes": 8820044,
+      "sizeMB": 8.41
+    },
+    {
+      "id": "boss_usher",
+      "path": "Tools/staging/music/boss_usher.wav",
+      "durationSec": 52.174,
+      "bpm": 138,
+      "meter": "3/4",
+      "bars": 40,
+      "key": "C# minor",
+      "mood": "Вальс-угроза Администратора: связка ключей и колокольчик над тяжёлыми струнными",
+      "instruments": [
+        "orchestra bells",
+        "key ring",
+        "string ensemble",
+        "contrabass",
+        "organ",
+        "brass",
+        "timpani",
+        "snare"
+      ],
+      "playAt": {
+        "bossId": "boss.usher",
+        "levelId": "foyer"
+      },
+      "priority": 100,
+      "loop": true,
+      "gainDb": 2.0,
+      "targetLoudnessAWeightedDbfs": -22.0,
+      "peakDbfs": -3.0,
+      "rmsDbfs": -20.77,
+      "aWeightedRmsDbfs": -24.64,
+      "loopSeamRatio": 0.13,
+      "crossfadeSec": 1.0,
+      "format": {
+        "sampleRate": 44100,
+        "channels": 2,
+        "bitDepth": 16
+      },
+      "sizeBytes": 9203524,
+      "sizeMB": 8.78
+    },
+    {
+      "id": "boss_richter",
+      "path": "Tools/staging/music/boss_richter.wav",
+      "durationSec": 50.526,
+      "bpm": 152,
+      "meter": "4/4",
+      "bars": 32,
+      "key": "E minor",
+      "mood": "Ярость Хранителя: моторные струнные остинато, скрипка-соло, орган и медь",
+      "instruments": [
+        "violin solo",
+        "cello ostinato",
+        "violin ostinato",
+        "organ",
+        "brass",
+        "contrabass",
+        "sub",
+        "timpani",
+        "snare",
+        "cymbal"
+      ],
+      "playAt": {
+        "bossId": "boss.richter",
+        "levelId": "opera"
+      },
+      "priority": 100,
+      "loop": true,
+      "gainDb": 2.0,
+      "targetLoudnessAWeightedDbfs": -23.0,
+      "peakDbfs": -3.0,
+      "rmsDbfs": -21.63,
+      "aWeightedRmsDbfs": -25.77,
+      "loopSeamRatio": 0.151,
+      "crossfadeSec": 1.0,
+      "format": {
+        "sampleRate": 44100,
+        "channels": 2,
+        "bitDepth": 16
+      },
+      "sizeBytes": 8912888,
+      "sizeMB": 8.5
+    },
+    {
+      "id": "boss_bonnie",
+      "path": "Tools/staging/music/boss_bonnie.wav",
+      "durationSec": 57.143,
+      "bpm": 168,
+      "meter": "4/4",
+      "bars": 40,
+      "key": "Bb minor",
+      "mood": "Хаотичный цирковой босс: малые барабаны, каллиоп, туба и ксилофон на грани срыва",
+      "instruments": [
+        "calliope",
+        "tuba",
+        "reed",
+        "xylophone",
+        "brass",
+        "snare",
+        "bass drum",
+        "cymbal",
+        "tambourine",
+        "slide whistle"
+      ],
+      "playAt": {
+        "bossId": "boss.bonnie",
+        "levelId": "circus"
+      },
+      "priority": 100,
+      "loop": true,
+      "gainDb": 2.0,
+      "targetLoudnessAWeightedDbfs": -23.0,
+      "peakDbfs": -3.0,
+      "rmsDbfs": -22.28,
+      "aWeightedRmsDbfs": -26.05,
+      "loopSeamRatio": 0.111,
+      "crossfadeSec": 1.0,
+      "format": {
+        "sampleRate": 44100,
+        "channels": 2,
+        "bitDepth": 16
+      },
+      "sizeBytes": 10080044,
+      "sizeMB": 9.61
+    },
+    {
+      "id": "theme_shadow",
+      "path": "Tools/staging/music/theme_shadow.wav",
+      "durationSec": 80.0,
+      "bpm": 48,
+      "meter": "4/4",
+      "bars": 16,
+      "key": "A minor (free / tritone overtones)",
+      "mood": "Секрет: почти без звука — нижний гул, обертоны и шёпот за софитами",
+      "instruments": [
+        "sub drone",
+        "glass harmonics",
+        "whispers",
+        "felt piano",
+        "distant music box",
+        "air"
+      ],
+      "playAt": {
+        "bossId": "boss.shadow",
+        "levelId": "foyer"
+      },
+      "priority": 120,
+      "loop": true,
+      "gainDb": -11.0,
+      "targetLoudnessAWeightedDbfs": -40.0,
+      "peakDbfs": -3.0,
+      "rmsDbfs": -24.96,
+      "aWeightedRmsDbfs": -29.04,
+      "loopSeamRatio": 0.0,
+      "crossfadeSec": 3.0,
+      "format": {
+        "sampleRate": 44100,
+        "channels": 2,
+        "bitDepth": 16
+      },
+      "sizeBytes": 14112044,
+      "sizeMB": 13.46
+    },
+    {
+      "id": "stinger_victory",
+      "path": "Tools/staging/music/stinger_victory.wav",
+      "durationSec": 6.8,
+      "bpm": 76,
+      "meter": "4/4",
+      "bars": 2,
+      "key": "D major",
+      "mood": "Короткий победный удар: фанфары, колокола, орган и тимпаны — «НИТИ ОБРЕЗАНЫ»",
+      "instruments": [
+        "timpani",
+        "cymbal",
+        "organ",
+        "brass",
+        "glockenspiel",
+        "string ensemble",
+        "choir",
+        "sub"
+      ],
+      "playAt": {
+        "event": "boss.victory"
+      },
+      "priority": 200,
+      "loop": false,
+      "gainDb": 1.4,
+      "targetLoudnessAWeightedDbfs": -22.0,
+      "peakDbfs": -3.0,
+      "rmsDbfs": -19.05,
+      "aWeightedRmsDbfs": -23.4,
+      "loopSeamRatio": null,
+      "crossfadeSec": 0.3,
+      "format": {
+        "sampleRate": 44100,
+        "channels": 2,
+        "bitDepth": 16
+      },
+      "sizeBytes": 1199564,
+      "sizeMB": 1.14
+    }
+  ]
+}

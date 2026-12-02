@@ -44,6 +44,7 @@ namespace Puppeteers
         public float Facing = 1f;
         public bool Dead;
         public int SortingBase = Sorting.Player;
+        public string CostumeId = PuppetCostume.Player;
 
         public Transform Pivot { get; private set; }
         public Transform HeadTransform { get; private set; }
@@ -71,7 +72,7 @@ namespace Puppeteers
 
         public static PuppetRig Create(Transform parent, Vector3 localPos, Color tint, float scale, bool withWeapon,
             int sortingBase, string headSprite = "player/head", float headScale = 1f, bool withScarf = true,
-            string weaponSprite = "player/blade")
+            string weaponSprite = "player/blade", string costumeId = null)
         {
             var go = new GameObject("PuppetRig");
             go.transform.SetParent(parent, false);
@@ -80,8 +81,23 @@ namespace Puppeteers
 
             var rig = go.AddComponent<PuppetRig>();
             rig.SortingBase = sortingBase;
+            rig.CostumeId = string.IsNullOrEmpty(costumeId) ? PuppetCostume.Player : costumeId;
             rig.Build(withWeapon, headSprite, headScale, withScarf, weaponSprite);
-            rig.SetTint(tint);
+            bool costumed = PuppetCostume.Exists(rig.CostumeId);
+            if (costumed)
+            {
+                rig.SetTint(Color.white);
+            }
+            else if (rig.CostumeId != PuppetCostume.Player)
+            {
+                Color accent = PuppetCostume.FallbackTint(rig.CostumeId);
+                rig.SetTint(accent.a >= 1f && accent != Color.white ? accent : tint);
+            }
+            else
+            {
+                rig.SetTint(tint);
+            }
+
             return rig;
         }
 
@@ -90,30 +106,33 @@ namespace Puppeteers
             Pivot = Util.NewChild("Pivot", transform, new Vector3(0f, HipsHeight, 0f)).transform;
 
             // --- Ноги (позади торса) ---
-            hipL = Part("HipL", Pivot, new Vector3(-0.12f, 0f, 0f), "player/leg_upper", P.Limb, SortingBase - 4);
-            kneeL = Part("KneeL", hipL, new Vector3(0f, -KneeDrop, 0f), "player/leg_lower", P.Limb, SortingBase - 4);
-            Part("AnkleL", kneeL, new Vector3(0f, -AnkleDrop, 0f), "player/foot", P.Foot, SortingBase - 3);
+            hipL = Part("HipL", Pivot, new Vector3(-0.12f, 0f, 0f), "leg_upper", P.Limb, SortingBase - 4);
+            kneeL = Part("KneeL", hipL, new Vector3(0f, -KneeDrop, 0f), "leg_lower", P.Limb, SortingBase - 4);
+            Part("AnkleL", kneeL, new Vector3(0f, -AnkleDrop, 0f), "foot", P.Foot, SortingBase - 3);
 
-            hipR = Part("HipR", Pivot, new Vector3(0.12f, 0f, 0f), "player/leg_upper", P.Limb, SortingBase - 2);
-            kneeR = Part("KneeR", hipR, new Vector3(0f, -KneeDrop, 0f), "player/leg_lower", P.Limb, SortingBase - 2);
-            Part("AnkleR", kneeR, new Vector3(0f, -AnkleDrop, 0f), "player/foot", P.Foot, SortingBase - 1);
+            hipR = Part("HipR", Pivot, new Vector3(0.12f, 0f, 0f), "leg_upper", P.Limb, SortingBase - 2);
+            kneeR = Part("KneeR", hipR, new Vector3(0f, -KneeDrop, 0f), "leg_lower", P.Limb, SortingBase - 2);
+            Part("AnkleR", kneeR, new Vector3(0f, -AnkleDrop, 0f), "foot", P.Foot, SortingBase - 1);
 
             // --- Торс ---
-            torso = Part("Torso", Pivot, Vector3.zero, "player/torso", P.Torso, SortingBase);
+            torso = Part("Torso", Pivot, Vector3.zero, "torso", P.Torso, SortingBase);
             head = Part("Head", torso, new Vector3(0f, NeckY, 0f), headSprite, P.Head, SortingBase + 2);
             head.localScale = new Vector3(headScale, headScale, 1f);
             HeadTransform = head;
             if (withScarf)
             {
-                scarf = Part("Scarf", torso, new Vector3(0.02f, NeckY - 0.12f, 0f), "player/scarf", P.Scarf, SortingBase + 3);
+                if (!PuppetCostume.HasNoScarf(CostumeId))
+                {
+                    scarf = Part("Scarf", torso, new Vector3(0.02f, NeckY - 0.12f, 0f), "scarf", P.Scarf, SortingBase + 3);
+                }
             }
 
             // --- Руки ---
-            shoulderL = Part("ShoulderL", torso, new Vector3(-ShoulderX, ShoulderY, 0f), "player/arm_upper", P.Limb, SortingBase - 5);
-            elbowL = Part("ElbowL", shoulderL, new Vector3(0f, -ElbowDrop, 0f), "player/arm_lower", P.Limb, SortingBase - 5);
+            shoulderL = Part("ShoulderL", torso, new Vector3(-ShoulderX, ShoulderY, 0f), "arm_upper", P.Limb, SortingBase - 5);
+            elbowL = Part("ElbowL", shoulderL, new Vector3(0f, -ElbowDrop, 0f), "arm_lower", P.Limb, SortingBase - 5);
 
-            shoulderR = Part("ShoulderR", torso, new Vector3(ShoulderX, ShoulderY, 0f), "player/arm_upper", P.Limb, SortingBase + 4);
-            elbowR = Part("ElbowR", shoulderR, new Vector3(0f, -ElbowDrop, 0f), "player/arm_lower", P.Limb, SortingBase + 4);
+            shoulderR = Part("ShoulderR", torso, new Vector3(ShoulderX, ShoulderY, 0f), "arm_upper", P.Limb, SortingBase + 4);
+            elbowR = Part("ElbowR", shoulderR, new Vector3(0f, -ElbowDrop, 0f), "arm_lower", P.Limb, SortingBase + 4);
 
             if (withWeapon)
             {
@@ -124,12 +143,27 @@ namespace Puppeteers
             CacheRenderers();
         }
 
-        Transform Part(string name, Transform parent, Vector3 localPos, string sprite, Vector2 pivot, int order)
+        Transform Part(string name, Transform parent, Vector3 localPos, string part, Vector2 pivot, int order)
         {
             var sr = Util.NewRenderer(name, parent, order);
             sr.transform.localPosition = localPos;
-            sr.sprite = Art.Get(sprite, pivot);
+            sr.sprite = ResolvePart(part, pivot);
             return sr.transform;
+        }
+
+        /// <summary>Спрайт части костюма с откатом на базовую player-часть.</summary>
+        Sprite ResolvePart(string part, Vector2 pivot)
+        {
+            if (PuppetCostume.Exists(CostumeId))
+            {
+                Sprite costume = Art.Get(PuppetCostume.PartPath(CostumeId, part), pivot);
+                if (costume != Art.Missing)
+                {
+                    return costume;
+                }
+            }
+
+            return Art.Get("player/" + part, pivot);
         }
 
         void CacheRenderers()

@@ -54,6 +54,8 @@ namespace Puppeteers
         public string WeaponSprite = "player/baton";
         public float HeadScale = 1f;
         public bool Shield;
+        public string LocationId;
+        public string CostumeId = PuppetCostume.Player;
         SpriteRenderer shieldRenderer;
 
         EState state = EState.Idle;
@@ -113,6 +115,13 @@ namespace Puppeteers
                 WeaponSprite = string.IsNullOrEmpty(data.weaponSprite) ? "player/baton" : data.weaponSprite;
                 HeadScale = data.headScale > 0f ? data.headScale : 1f;
                 Shield = data.shield;
+                CostumeId = string.IsNullOrEmpty(data.costumeId)
+                    ? PuppetCostume.ForEnemy(kind, LocationId)
+                    : data.costumeId;
+            }
+            else
+            {
+                CostumeId = PuppetCostume.ForEnemy(kind, LocationId);
             }
 
             Pips = MaxPips;
@@ -143,7 +152,7 @@ namespace Puppeteers
             rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
 
             rig = PuppetRig.Create(transform, Vector3.zero, Tint, Scale, true, Sorting.Enemy,
-                HeadSprite, HeadScale, false, WeaponSprite);
+                HeadSprite, HeadScale, false, WeaponSprite, CostumeId);
             renderers = GetComponentsInChildren<SpriteRenderer>(true);
 
             // Тень под куклой для читаемости силуэта.
@@ -581,6 +590,7 @@ namespace Puppeteers
             rb.freezeRotation = true;
 
             var enemy = go.AddComponent<PuppetEnemy>();
+            enemy.LocationId = level != null ? level.Def.Id : null;
             enemy.Setup(kind);
             return enemy;
         }

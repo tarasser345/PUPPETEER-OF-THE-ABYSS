@@ -365,6 +365,14 @@ namespace Puppeteers.EditorTools
                 }
                 else if (stage == 26 && elapsed >= 49.2)
                 {
+                    // Ждём, пока переход в комнату испытаний реально завершится:
+                    // иначе камера остаётся за пределами арены и кадр выходит чёрным.
+                    if (Game.Ctx == null || Game.Player == null || Game.Ctx.Level == null
+                        || Game.Ctx.Level.Def.Id != "trial")
+                    {
+                        return;
+                    }
+
                     PlayerController player = Game.Player;
                     if (player != null)
                     {
@@ -461,6 +469,13 @@ namespace Puppeteers.EditorTools
                     continue;
                 }
 
+                // Экранное затемнение (ScreenFade, order 400) не тащим в камеру:
+                // иначе чёрный оверлей перекрывает кадр во время переходов.
+                if (c.sortingOrder >= 300)
+                {
+                    continue;
+                }
+
                 backup.Add((c, c.renderMode, c.worldCamera));
                 c.renderMode = RenderMode.ScreenSpaceCamera;
                 c.worldCamera = cam;
@@ -507,7 +522,20 @@ namespace Puppeteers.EditorTools
             rt.Create();
             RenderTexture previous = RenderTexture.active;
 
+            string levelId = Game.Ctx != null && Game.Ctx.Level != null ? Game.Ctx.Level.Def.Id : "?";
+            Vector3 playerPos = Game.Player != null ? Game.Player.transform.position : new Vector3(-999f, -999f, 0f);
+            Debug.Log(Marker + " capture " + name + " level=" + levelId + " player=" + playerPos.ToString("F1")
+                      + " cam=" + cam.transform.position.ToString("F1"));
+
             cam.targetTexture = rt;
+            // Гарантируем 2D-глубину камеры: иначе кадр может оказаться пустым/чёрным.
+            Vector3 camPos = cam.transform.position;
+            if (camPos.z > -1f)
+            {
+                camPos.z = -10f;
+                cam.transform.position = camPos;
+            }
+
             cam.Render();
 
             RenderTexture.active = rt;

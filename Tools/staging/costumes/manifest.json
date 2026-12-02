@@ -1,0 +1,3327 @@
+{
+  "schema": "puppeteers.costumes/1",
+  "generator": "Tools/staging/costumes/gen_costumes.py",
+  "engineContract": {
+    "ppu": 256,
+    "spriteRoot": "Assets/Game/Resources/Art/costumes/<costumeId>/<part>.png",
+    "partNames": [
+      "torso",
+      "arm_upper",
+      "arm_lower",
+      "leg_upper",
+      "leg_lower",
+      "foot"
+    ],
+    "optionalPart": "scarf",
+    "pivots": {
+      "torso": [
+        0.5,
+        0.0
+      ],
+      "arm_upper": [
+        0.5,
+        1.0
+      ],
+      "arm_lower": [
+        0.5,
+        1.0
+      ],
+      "leg_upper": [
+        0.5,
+        1.0
+      ],
+      "leg_lower": [
+        0.5,
+        1.0
+      ],
+      "foot": [
+        0.35,
+        0.7
+      ],
+      "scarf": [
+        0.06,
+        0.55
+      ]
+    },
+    "sizes": {
+      "torso": [
+        160,
+        208
+      ],
+      "arm_upper": [
+        64,
+        128
+      ],
+      "arm_lower": [
+        56,
+        112
+      ],
+      "leg_upper": [
+        72,
+        144
+      ],
+      "leg_lower": [
+        64,
+        128
+      ],
+      "foot": [
+        72,
+        40
+      ],
+      "scarf": [
+        320,
+        112
+      ]
+    },
+    "fallback": "player/<part>"
+  },
+  "enemyCostumeMap": {
+    "foyer": {
+      "foyer_usher": "foyer_usher",
+      "foyer_porter": "foyer_porter",
+      "foyer_guard": "foyer_guard",
+      "foyer_mirror": "foyer_mirror"
+    },
+    "opera": {
+      "opera_conductor": "opera_conductor",
+      "opera_violinist": "opera_violinist",
+      "opera_chandelier": "opera_chandelier"
+    },
+    "circus": {
+      "circus_juggler": "circus_juggler",
+      "circus_strongman": "circus_strongman",
+      "circus_clown": "circus_clown"
+    },
+    "bosses": {
+      "boss.usher": "boss_usher",
+      "boss.richter": "boss_richter",
+      "boss.bonnie": "boss_bonnie",
+      "boss.shadow": "shadow"
+    },
+    "player": "player"
+  },
+  "sets": [
+    {
+      "id": "boss_usher",
+      "nameRu": "Р С™РЎР‚Р С‘РЎРѓРЎвЂљР С‘Р В°Р Р…-Р С’Р Т‘Р СР С‘Р Р…Р С‘РЎРѓРЎвЂљРЎР‚Р В°РЎвЂљР С•РЎР‚",
+      "nameEn": "Christian the Administrator",
+      "owner": "boss",
+      "location": "foyer",
+      "costumeId": "boss_usher",
+      "palette": [
+        "#5A1A26",
+        "#3A0F18",
+        "#2C2026",
+        "#C9A45C",
+        "#8A6A2E",
+        "#FFE3B0",
+        "#EFE6D6",
+        "#201A16",
+        "#332A22",
+        "#B08A3E",
+        "#6A5024",
+        "#FFD9A0"
+      ],
+      "parts": {
+        "torso": {
+          "path": "costumes/boss_usher/torso.png",
+          "size": [
+            160,
+            208
+          ],
+          "pivot": [
+            0.5,
+            0.0
+          ],
+          "ppu": 256
+        },
+        "arm_upper": {
+          "path": "costumes/boss_usher/arm_upper.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "arm_lower": {
+          "path": "costumes/boss_usher/arm_lower.png",
+          "size": [
+            56,
+            112
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_upper": {
+          "path": "costumes/boss_usher/leg_upper.png",
+          "size": [
+            72,
+            144
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_lower": {
+          "path": "costumes/boss_usher/leg_lower.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "foot": {
+          "path": "costumes/boss_usher/foot.png",
+          "size": [
+            72,
+            40
+          ],
+          "pivot": [
+            0.35,
+            0.7
+          ],
+          "ppu": 256
+        }
+      },
+      "hasScarf": false,
+      "withScarfRecommended": false,
+      "preview": "preview/boss_usher_preview.png",
+      "previewHead": "Art/player/head_boss.png",
+      "silhouette": "Р вЂ™Р С‘Р Р…Р Р…РЎвЂ№Р в„– Р С—Р В°РЎР‚Р В°Р Т‘Р Р…РЎвЂ№Р в„– РЎРѓРЎР‹РЎР‚РЎвЂљРЎС“Р С” РЎРѓ Р Т‘Р В»Р С‘Р Р…Р Р…РЎвЂ№Р СР С‘ РЎвЂћР В°Р В»Р Т‘Р В°Р СР С‘ Р С‘ Р В·Р С•Р В»Р С•РЎвЂљРЎвЂ№Р С Р С”Р В°Р Р…РЎвЂљР С•Р С, Р Р†РЎвЂ№РЎРѓР С•Р С”Р С‘Р в„– Р Р†Р С•РЎР‚Р С•РЎвЂљР Р…Р С‘Р С”-Р С”РЎР‚РЎвЂ№Р В»РЎРЉРЎРЏ, РЎРЊР С—Р С•Р В»Р ВµРЎвЂљРЎвЂ№ РЎРѓ Р В·Р С•Р В»Р С•РЎвЂљР С•Р в„– Р В±Р В°РЎвЂ¦РЎР‚Р С•Р СР С•Р в„–, Р В±Р ВµР В»РЎвЂ№Р Вµ Р С—Р ВµРЎР‚РЎвЂЎР В°РЎвЂљР С”Р С‘, Р Т‘Р Р†Р С•Р в„–Р Р…Р С•Р в„– РЎР‚РЎРЏР Т‘ Р В·Р С•Р В»Р С•РЎвЂљРЎвЂ№РЎвЂ¦ Р С—РЎС“Р С–Р С•Р Р†Р С‘РЎвЂ , Р В°Р С”РЎРѓР ВµР В»РЎРЉР В±Р В°Р Р…РЎвЂљ, РЎР‚РЎС“РЎвЂЎР Р…Р С•Р в„– Р С”Р С•Р В»Р С•Р С”Р С•Р В»РЎРЉРЎвЂЎР С‘Р С” Р Р…Р В° Р С—Р С•РЎРЏРЎРѓР Вµ; РЎвЂљРЎвЂР СР Р…РЎвЂ№Р Вµ Р В±РЎР‚РЎР‹Р С”Р С‘ РЎРѓ Р С”Р В°Р Р…РЎвЂљР С•Р С, Р Р†РЎвЂ№РЎРѓР С•Р С”Р С‘Р Вµ РЎРѓР В°Р С—Р С•Р С–Р С‘ Р С‘ Р С•РЎРѓРЎвЂљРЎР‚Р С•Р Р…Р С•РЎРѓРЎвЂ№Р Вµ РЎвЂљРЎС“РЎвЂћР В»Р С‘ РЎРѓ Р С—РЎР‚РЎРЏР В¶Р С”Р С•Р в„–. Р РЋР С‘Р В»РЎС“РЎРЊРЎвЂљ РЎв‚¬Р С‘РЎР‚Р Вµ Р С‘ Р Р†РЎвЂ№РЎв‚¬Р Вµ Р В±Р В°Р В·Р С•Р Р†Р С•Р С–Р С• Р В·Р В° РЎРѓРЎвЂЎРЎвЂРЎвЂљ РЎРЊР С—Р С•Р В»Р ВµРЎвЂљ, Р Р†Р С•РЎР‚Р С•РЎвЂљР Р…Р С‘Р С”Р В° Р С‘ РЎвЂћР В°Р В»Р Т‘.",
+      "validation": {
+        "ok": true,
+        "parts": [
+          {
+            "part": "torso",
+            "file": "boss_usher/torso.png",
+            "size": [
+              160,
+              208
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5723,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.1788,
+            "ok": true
+          },
+          {
+            "part": "arm_upper",
+            "file": "boss_usher/arm_upper.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5321,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.1667,
+            "ok": true
+          },
+          {
+            "part": "arm_lower",
+            "file": "boss_usher/arm_lower.png",
+            "size": [
+              56,
+              112
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4976,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0127,
+            "ok": true
+          },
+          {
+            "part": "leg_upper",
+            "file": "boss_usher/leg_upper.png",
+            "size": [
+              72,
+              144
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4923,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0,
+            "ok": true
+          },
+          {
+            "part": "leg_lower",
+            "file": "boss_usher/leg_lower.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.724,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.4445,
+            "ok": true
+          },
+          {
+            "part": "foot",
+            "file": "boss_usher/foot.png",
+            "size": [
+              72,
+              40
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.7299,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "toeRight": true,
+            "silhouetteDelta": 0.1644,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "player",
+      "nameRu": "Р”РµРІСЏС‚С‹Р№ Р‘РµР·РґСѓС€РЅС‹Р№ (Р±Р°Р·РѕРІС‹Р№ РіРµСЂРѕР№)",
+      "nameEn": "The Ninth Soulless (base hero)",
+      "owner": "player",
+      "location": "hub",
+      "costumeId": "player",
+      "palette": [
+        "#2C3A44",
+        "#1A2430",
+        "#5A2430",
+        "#26303A",
+        "#C9A45C",
+        "#8A6A2E",
+        "#FFE3B0",
+        "#D9CDB8",
+        "#201A16",
+        "#2A2026",
+        "#3A2E34",
+        "#161214",
+        "#FFD9A0",
+        "#E8EDF2",
+        "#F2F6FA",
+        "#3A2A18",
+        "#B08A6A",
+        "#C9A582",
+        "#3E454E",
+        "#6A737E",
+        "#6E7F92",
+        "#6B2B33",
+        "#B08A3E",
+        "#8A4A50",
+        "#6B563F"
+      ],
+      "parts": {
+        "torso": {
+          "path": "costumes/player/torso.png",
+          "size": [
+            160,
+            208
+          ],
+          "pivot": [
+            0.5,
+            0.0
+          ],
+          "ppu": 256
+        },
+        "arm_upper": {
+          "path": "costumes/player/arm_upper.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "arm_lower": {
+          "path": "costumes/player/arm_lower.png",
+          "size": [
+            56,
+            112
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_upper": {
+          "path": "costumes/player/leg_upper.png",
+          "size": [
+            72,
+            144
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_lower": {
+          "path": "costumes/player/leg_lower.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "foot": {
+          "path": "costumes/player/foot.png",
+          "size": [
+            72,
+            40
+          ],
+          "pivot": [
+            0.35,
+            0.7
+          ],
+          "ppu": 256
+        },
+        "scarf": {
+          "path": "costumes/player/scarf.png",
+          "size": [
+            320,
+            112
+          ],
+          "pivot": [
+            0.06,
+            0.55
+          ],
+          "ppu": 256
+        }
+      },
+      "hasScarf": true,
+      "withScarfRecommended": true,
+      "preview": "preview/player_preview.png",
+      "previewHead": "Art/player/head.png",
+      "silhouette": "Р‘Р°Р·РѕРІС‹Р№ РіРµСЂРѕР№ (РєР°РЅРѕРЅ): С‚С‘РјРЅС‹Р№ СЃСЋСЂС‚СѓРє, РІРёРЅРЅС‹Р№ Р¶РёР»РµС‚, Р·РѕР»РѕС‚РѕР№ РєР°РЅС‚, С€Р°СЂС„. РљРѕСЃС‚СЋРј-РїРѕР»РёСЂРѕРІРєР° РЅРµ РјРµРЅСЏРµС‚ СЃРёР»СѓСЌС‚ вЂ” С‚РѕР»СЊРєРѕ С‡СѓС‚СЊ С‡РёС‰Рµ РєР°РЅС‚ Рё СЃС‚РµР¶РєРё. РњРѕР¶РЅРѕ РёСЃРїРѕР»СЊР·РѕРІР°С‚СЊ РєР°Рє fallback-РЅР°Р±РѕСЂ.",
+      "validation": {
+        "ok": true,
+        "parts": [
+          {
+            "part": "torso",
+            "file": "player/torso.png",
+            "size": [
+              160,
+              208
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4769,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0,
+            "ok": true
+          },
+          {
+            "part": "arm_upper",
+            "file": "player/arm_upper.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.439,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0,
+            "ok": true
+          },
+          {
+            "part": "arm_lower",
+            "file": "player/arm_lower.png",
+            "size": [
+              56,
+              112
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4866,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0,
+            "ok": true
+          },
+          {
+            "part": "leg_upper",
+            "file": "player/leg_upper.png",
+            "size": [
+              72,
+              144
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4923,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0,
+            "ok": true
+          },
+          {
+            "part": "leg_lower",
+            "file": "player/leg_lower.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4176,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0,
+            "ok": true
+          },
+          {
+            "part": "foot",
+            "file": "player/foot.png",
+            "size": [
+              72,
+              40
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.6333,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "toeRight": true,
+            "silhouetteDelta": 0.0,
+            "ok": true
+          },
+          {
+            "part": "scarf",
+            "file": "player/scarf.png",
+            "size": [
+              320,
+              112
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5898,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "boss_richter",
+      "nameRu": "Р РёС…С‚РµСЂ, РҐСЂР°РЅРёС‚РµР»СЊ С‚РµР°С‚СЂР°",
+      "nameEn": "Richter, Keeper of the Theatre",
+      "owner": "boss",
+      "location": "opera",
+      "costumeId": "boss_richter",
+      "palette": [
+        "#14161C",
+        "#0A0C10",
+        "#101218",
+        "#4A1622",
+        "#C9A45C",
+        "#8A6A2E",
+        "#FFE3B0",
+        "#EFE6D6",
+        "#120F0C",
+        "#14100E",
+        "#2A231C",
+        "#0A0808",
+        "#3A4048",
+        "#6A737E",
+        "#FFD9A0",
+        "#B08A3E"
+      ],
+      "parts": {
+        "torso": {
+          "path": "costumes/boss_richter/torso.png",
+          "size": [
+            160,
+            208
+          ],
+          "pivot": [
+            0.5,
+            0.0
+          ],
+          "ppu": 256
+        },
+        "arm_upper": {
+          "path": "costumes/boss_richter/arm_upper.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "arm_lower": {
+          "path": "costumes/boss_richter/arm_lower.png",
+          "size": [
+            56,
+            112
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_upper": {
+          "path": "costumes/boss_richter/leg_upper.png",
+          "size": [
+            72,
+            144
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_lower": {
+          "path": "costumes/boss_richter/leg_lower.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "foot": {
+          "path": "costumes/boss_richter/foot.png",
+          "size": [
+            72,
+            40
+          ],
+          "pivot": [
+            0.35,
+            0.7
+          ],
+          "ppu": 256
+        }
+      },
+      "hasScarf": false,
+      "withScarfRecommended": false,
+      "preview": "preview/boss_richter_preview.png",
+      "previewHead": "Art/player/head_richter.png",
+      "silhouette": "Р§С‘СЂРЅС‹Р№ РѕРїРµСЂРЅС‹Р№ С„СЂР°Рє СЃ РѕС‡РµРЅСЊ РґР»РёРЅРЅС‹РјРё РѕСЃС‚СЂС‹РјРё С„Р°Р»РґР°РјРё (РІРёРЅРЅР°СЏ РїРѕРґРєР»Р°РґРєР°, Р·РѕР»РѕС‚РѕР№ РєР°РЅС‚), РІС‹СЃРѕРєРёР№ РІРѕСЂРѕС‚РЅРёРє-РєСЂС‹Р»СЊСЏ РґРѕ Р»РёРЅРёРё РіРѕР»РѕРІС‹, Р±РµР»Р°СЏ Р±Р°Р±РѕС‡РєР°-РїР»Р°С‚РѕРє, Р·РѕР»РѕС‚Р°СЏ С†РµРїСЊ СЃ РјРµРґР°Р»СЊСЋ-Р·РІРµР·РґРѕР№, Р±РµР»С‹Рµ РїРµСЂС‡Р°С‚РєРё; СѓР·РєРёРµ Р±СЂСЋРєРё РІ СЃР°РїРѕРіР°С…, РґР»РёРЅРЅС‹Рµ РѕСЃС‚СЂРѕРЅРѕСЃС‹Рµ С‚СѓС„Р»Рё. РЎРёР»СѓСЌС‚ РІС‹С€Рµ Рё РѕСЃС‚СЂРµРµ Р±Р°Р·РѕРІРѕРіРѕ.",
+      "validation": {
+        "ok": true,
+        "parts": [
+          {
+            "part": "torso",
+            "file": "boss_richter/torso.png",
+            "size": [
+              160,
+              208
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.6394,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.2704,
+            "ok": true
+          },
+          {
+            "part": "arm_upper",
+            "file": "boss_richter/arm_upper.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4998,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.108,
+            "ok": true
+          },
+          {
+            "part": "arm_lower",
+            "file": "boss_richter/arm_lower.png",
+            "size": [
+              56,
+              112
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4987,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0127,
+            "ok": true
+          },
+          {
+            "part": "leg_upper",
+            "file": "boss_richter/leg_upper.png",
+            "size": [
+              72,
+              144
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4793,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0419,
+            "ok": true
+          },
+          {
+            "part": "leg_lower",
+            "file": "boss_richter/leg_lower.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.731,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.4492,
+            "ok": true
+          },
+          {
+            "part": "foot",
+            "file": "boss_richter/foot.png",
+            "size": [
+              72,
+              40
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.517,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "toeRight": true,
+            "silhouetteDelta": 0.2656,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "boss_bonnie",
+      "nameRu": "РћРјРµСЂР·РёС‚РµР»СЊРЅС‹Р№ Р‘РѕРЅРЅРё",
+      "nameEn": "The Vile Bonnie",
+      "owner": "boss",
+      "location": "circus",
+      "costumeId": "boss_bonnie",
+      "palette": [
+        "#6B2B33",
+        "#4A1C24",
+        "#5C2630",
+        "#C9A45C",
+        "#8A6A2E",
+        "#FFE3B0",
+        "#E8DCC0",
+        "#B08A3E",
+        "#8A4A50",
+        "#3A1A20",
+        "#FFD9A0",
+        "#4A1622"
+      ],
+      "parts": {
+        "torso": {
+          "path": "costumes/boss_bonnie/torso.png",
+          "size": [
+            160,
+            208
+          ],
+          "pivot": [
+            0.5,
+            0.0
+          ],
+          "ppu": 256
+        },
+        "arm_upper": {
+          "path": "costumes/boss_bonnie/arm_upper.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "arm_lower": {
+          "path": "costumes/boss_bonnie/arm_lower.png",
+          "size": [
+            56,
+            112
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_upper": {
+          "path": "costumes/boss_bonnie/leg_upper.png",
+          "size": [
+            72,
+            144
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_lower": {
+          "path": "costumes/boss_bonnie/leg_lower.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "foot": {
+          "path": "costumes/boss_bonnie/foot.png",
+          "size": [
+            72,
+            40
+          ],
+          "pivot": [
+            0.35,
+            0.7
+          ],
+          "ppu": 256
+        }
+      },
+      "hasScarf": false,
+      "withScarfRecommended": false,
+      "preview": "preview/boss_bonnie_preview.png",
+      "previewHead": "Art/player/head_bonnie.png",
+      "silhouette": "РљСЂСѓРіР»С‹Р№ РєР»РѕСѓРЅСЃРєРёР№ СЃРёР»СѓСЌС‚: РІР·РґСѓС‚С‹Р№ Р¶РёРІРѕС‚ Рё Р±С‘РґСЂР°, Р°СЃРёРјРјРµС‚СЂРёС‡РЅС‹Рµ РІС‹С†РІРµС‚С€РёРµ РїРѕР»РѕСЃС‹ РІРёРЅРѕ/РєСЂРµРј, РѕРіСЂРѕРјРЅС‹Р№ СЂСЋС€РµРІС‹Р№ РІРѕСЂРѕС‚РЅРёРє, С‚СЂРё РїСѓРіРѕРІРёС†С‹-РїРѕРјРїРѕРЅР° Рё РїРѕРјРїРѕРЅ РЅР° РїР»РµС‡Рµ, РѕС‚РІРѕСЂРѕС‚С‹ С„Р°Р»Рґ, СЂСЋС€Рё РЅР° РјР°РЅР¶РµС‚Р°С… Рё С‰РёРєРѕР»РѕС‚РєР°С…; РіРёРіР°РЅС‚СЃРєРёРµ С‚СѓС„Р»Рё СЃ РїРѕРјРїРѕРЅРѕРј. РЎР°РјС‹Р№ С€РёСЂРѕРєРёР№ СЃРёР»СѓСЌС‚ РёР· Р±РѕСЃСЃРѕРІ.",
+      "validation": {
+        "ok": true,
+        "parts": [
+          {
+            "part": "torso",
+            "file": "boss_bonnie/torso.png",
+            "size": [
+              160,
+              208
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5543,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.1533,
+            "ok": true
+          },
+          {
+            "part": "arm_upper",
+            "file": "boss_bonnie/arm_upper.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5201,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.1534,
+            "ok": true
+          },
+          {
+            "part": "arm_lower",
+            "file": "boss_bonnie/arm_lower.png",
+            "size": [
+              56,
+              112
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5446,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.1025,
+            "ok": true
+          },
+          {
+            "part": "leg_upper",
+            "file": "boss_bonnie/leg_upper.png",
+            "size": [
+              72,
+              144
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5614,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.1197,
+            "ok": true
+          },
+          {
+            "part": "leg_lower",
+            "file": "boss_bonnie/leg_lower.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5212,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.194,
+            "ok": true
+          },
+          {
+            "part": "foot",
+            "file": "boss_bonnie/foot.png",
+            "size": [
+              72,
+              40
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.7812,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "toeRight": true,
+            "silhouetteDelta": 0.2189,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "shadow",
+      "nameRu": "РўРµРЅСЊ Р·Р° СЃРѕС„РёС‚Р°РјРё",
+      "nameEn": "The Shadow Behind the Spotlights",
+      "owner": "boss",
+      "location": "theatre",
+      "costumeId": "shadow",
+      "palette": [
+        "#151A24",
+        "#0A0E16",
+        "#10141C",
+        "#3A4A5E",
+        "#1E2733",
+        "#8FA3B8",
+        "#55677C",
+        "#0C1018",
+        "#0E121A",
+        "#05070A",
+        "#6E7F92",
+        "#44586C",
+        "#7FA0C0"
+      ],
+      "parts": {
+        "torso": {
+          "path": "costumes/shadow/torso.png",
+          "size": [
+            160,
+            208
+          ],
+          "pivot": [
+            0.5,
+            0.0
+          ],
+          "ppu": 256
+        },
+        "arm_upper": {
+          "path": "costumes/shadow/arm_upper.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "arm_lower": {
+          "path": "costumes/shadow/arm_lower.png",
+          "size": [
+            56,
+            112
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_upper": {
+          "path": "costumes/shadow/leg_upper.png",
+          "size": [
+            72,
+            144
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_lower": {
+          "path": "costumes/shadow/leg_lower.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "foot": {
+          "path": "costumes/shadow/foot.png",
+          "size": [
+            72,
+            40
+          ],
+          "pivot": [
+            0.35,
+            0.7
+          ],
+          "ppu": 256
+        },
+        "scarf": {
+          "path": "costumes/shadow/scarf.png",
+          "size": [
+            320,
+            112
+          ],
+          "pivot": [
+            0.06,
+            0.55
+          ],
+          "ppu": 256
+        }
+      },
+      "hasScarf": true,
+      "withScarfRecommended": true,
+      "preview": "preview/shadow_preview.png",
+      "previewHead": "Art/player/head.png",
+      "silhouette": "Р РІР°РЅС‹Р№ С‡С‘СЂРЅРѕ-С‡РµСЂРЅРёР»СЊРЅС‹Р№ РїР»Р°С‰-Р±Р°Р»Р°С…РѕРЅ: С€РёСЂРѕРєРёРµ РѕРїР°РґР°СЋС‰РёРµ РїР»РµС‡Рё, Р»РѕС…РјРѕС‚СЊСЏ РјР°РЅР¶РµС‚ Рё РїРѕРґРѕР»Р°, РїСЂРѕСЂРµС…Рё, С‚РѕРЅРєРёРµ РЅРёС‚Рё Рё Р±Р°С…СЂРѕРјР°; РїРѕС‡С‚Рё Р±РµР· РґРµС‚Р°Р»РµР№ РєРѕСЃС‚СЋРјР°, С‚РѕР»СЊРєРѕ С…РѕР»РѕРґРЅС‹Р№ СЃРµСЂРѕ-СЃРёРЅРёР№ РєР°РЅС‚. РЎР°РјС‹Р№ С‚С‘РјРЅС‹Р№ Рё В«Р±РµСЃС„РѕСЂРјРµРЅРЅС‹Р№В» СЃРёР»СѓСЌС‚ вЂ” С‚РµРЅСЊ, Р° РЅРµ С‡РµР»РѕРІРµРє.",
+      "validation": {
+        "ok": true,
+        "parts": [
+          {
+            "part": "torso",
+            "file": "shadow/torso.png",
+            "size": [
+              160,
+              208
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5684,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.1833,
+            "ok": true
+          },
+          {
+            "part": "arm_upper",
+            "file": "shadow/arm_upper.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4565,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0707,
+            "ok": true
+          },
+          {
+            "part": "arm_lower",
+            "file": "shadow/arm_lower.png",
+            "size": [
+              56,
+              112
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4541,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0863,
+            "ok": true
+          },
+          {
+            "part": "leg_upper",
+            "file": "shadow/leg_upper.png",
+            "size": [
+              72,
+              144
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4768,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0445,
+            "ok": true
+          },
+          {
+            "part": "leg_lower",
+            "file": "shadow/leg_lower.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4143,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0926,
+            "ok": true
+          },
+          {
+            "part": "foot",
+            "file": "shadow/foot.png",
+            "size": [
+              72,
+              40
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5069,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "toeRight": true,
+            "silhouetteDelta": 0.2399,
+            "ok": true
+          },
+          {
+            "part": "scarf",
+            "file": "shadow/scarf.png",
+            "size": [
+              320,
+              112
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4208,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "foyer_usher",
+      "nameRu": "Швейцар-ключник",
+      "nameEn": "Keykeeper Usher",
+      "owner": "enemy",
+      "location": "foyer",
+      "costumeId": "foyer_usher",
+      "palette": [
+        "#1E2A38",
+        "#131C26",
+        "#202A36",
+        "#B08A3E",
+        "#7A5E2A",
+        "#D4B268",
+        "#EFE6D6",
+        "#1C1712",
+        "#141010",
+        "#2A2320",
+        "#0C0A0A",
+        "#FFD9A0"
+      ],
+      "parts": {
+        "torso": {
+          "path": "costumes/foyer_usher/torso.png",
+          "size": [
+            160,
+            208
+          ],
+          "pivot": [
+            0.5,
+            0.0
+          ],
+          "ppu": 256
+        },
+        "arm_upper": {
+          "path": "costumes/foyer_usher/arm_upper.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "arm_lower": {
+          "path": "costumes/foyer_usher/arm_lower.png",
+          "size": [
+            56,
+            112
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_upper": {
+          "path": "costumes/foyer_usher/leg_upper.png",
+          "size": [
+            72,
+            144
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_lower": {
+          "path": "costumes/foyer_usher/leg_lower.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "foot": {
+          "path": "costumes/foyer_usher/foot.png",
+          "size": [
+            72,
+            40
+          ],
+          "pivot": [
+            0.35,
+            0.7
+          ],
+          "ppu": 256
+        }
+      },
+      "hasScarf": false,
+      "withScarfRecommended": false,
+      "preview": "preview/foyer_usher_preview.png",
+      "previewHead": "Art/player/head_staff.png",
+      "silhouette": "Мундир швейцара: тёмно-синий с золотым кантом, высокий воротник с воротничком-стойкой, эполеты с бахромой, двойной ряд латунных пуговиц, белые перчатки и связка ключей на поясе; чёрные брюки с кантом, полусапожки. Кивер — на голове, не в теле.",
+      "validation": {
+        "ok": true,
+        "parts": [
+          {
+            "part": "torso",
+            "file": "foyer_usher/torso.png",
+            "size": [
+              160,
+              208
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.574,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.1786,
+            "ok": true
+          },
+          {
+            "part": "arm_upper",
+            "file": "foyer_usher/arm_upper.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5099,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.1321,
+            "ok": true
+          },
+          {
+            "part": "arm_lower",
+            "file": "foyer_usher/arm_lower.png",
+            "size": [
+              56,
+              112
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4992,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0106,
+            "ok": true
+          },
+          {
+            "part": "leg_upper",
+            "file": "foyer_usher/leg_upper.png",
+            "size": [
+              72,
+              144
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4923,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0,
+            "ok": true
+          },
+          {
+            "part": "leg_lower",
+            "file": "foyer_usher/leg_lower.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.6666,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.3883,
+            "ok": true
+          },
+          {
+            "part": "foot",
+            "file": "foyer_usher/foot.png",
+            "size": [
+              72,
+              40
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.7347,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "toeRight": true,
+            "silhouetteDelta": 0.17,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "foyer_porter",
+      "nameRu": "Носильщик с тележкой",
+      "nameEn": "Porter with the Cart",
+      "owner": "enemy",
+      "location": "foyer",
+      "costumeId": "foyer_porter",
+      "palette": [
+        "#6B563F",
+        "#8A7458",
+        "#5A4A38",
+        "#3E2A1C",
+        "#5A4030",
+        "#2A1E14",
+        "#4A3728",
+        "#16100C",
+        "#9A7B3E",
+        "#B08A3E",
+        "#D4B268",
+        "#B08A6A",
+        "#C9A582",
+        "#C9B48A",
+        "#FFD9A0"
+      ],
+      "parts": {
+        "torso": {
+          "path": "costumes/foyer_porter/torso.png",
+          "size": [
+            160,
+            208
+          ],
+          "pivot": [
+            0.5,
+            0.0
+          ],
+          "ppu": 256
+        },
+        "arm_upper": {
+          "path": "costumes/foyer_porter/arm_upper.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "arm_lower": {
+          "path": "costumes/foyer_porter/arm_lower.png",
+          "size": [
+            56,
+            112
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_upper": {
+          "path": "costumes/foyer_porter/leg_upper.png",
+          "size": [
+            72,
+            144
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_lower": {
+          "path": "costumes/foyer_porter/leg_lower.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "foot": {
+          "path": "costumes/foyer_porter/foot.png",
+          "size": [
+            72,
+            40
+          ],
+          "pivot": [
+            0.35,
+            0.7
+          ],
+          "ppu": 256
+        }
+      },
+      "hasScarf": false,
+      "withScarfRecommended": false,
+      "preview": "preview/foyer_porter_preview.png",
+      "previewHead": "Art/player/head_brute.png",
+      "silhouette": "Широкие плечи (1.2x) и тяжёлый низ: кожаный фартук-биб с карманом, перекрещенные ремни, заклёпки, широкий ремень с латунной пряжкой; закатанные грубые рукава и голые предплечья, тяжёлые рабочие сапоги с толстой подошвой. Силуэт грузчика — шире и массивнее базового.",
+      "validation": {
+        "ok": true,
+        "parts": [
+          {
+            "part": "torso",
+            "file": "foyer_porter/torso.png",
+            "size": [
+              160,
+              208
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5193,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0867,
+            "ok": true
+          },
+          {
+            "part": "arm_upper",
+            "file": "foyer_porter/arm_upper.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5438,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.1958,
+            "ok": true
+          },
+          {
+            "part": "arm_lower",
+            "file": "foyer_porter/arm_lower.png",
+            "size": [
+              56,
+              112
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5545,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.1053,
+            "ok": true
+          },
+          {
+            "part": "leg_upper",
+            "file": "foyer_porter/leg_upper.png",
+            "size": [
+              72,
+              144
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5226,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0538,
+            "ok": true
+          },
+          {
+            "part": "leg_lower",
+            "file": "foyer_porter/leg_lower.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.6444,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.3696,
+            "ok": true
+          },
+          {
+            "part": "foot",
+            "file": "foyer_porter/foot.png",
+            "size": [
+              72,
+              40
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.7812,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "toeRight": true,
+            "silhouetteDelta": 0.2223,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "foyer_guard",
+      "nameRu": "Бутафор-щитоносец",
+      "nameEn": "Prop Shieldbearer",
+      "owner": "enemy",
+      "location": "foyer",
+      "costumeId": "foyer_guard",
+      "palette": [
+        "#3E454E",
+        "#6A737E",
+        "#98A0AA",
+        "#2A2118",
+        "#3E3226",
+        "#8A7A50",
+        "#2A2420",
+        "#3E3830",
+        "#141210",
+        "#D8E0EA"
+      ],
+      "parts": {
+        "torso": {
+          "path": "costumes/foyer_guard/torso.png",
+          "size": [
+            160,
+            208
+          ],
+          "pivot": [
+            0.5,
+            0.0
+          ],
+          "ppu": 256
+        },
+        "arm_upper": {
+          "path": "costumes/foyer_guard/arm_upper.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "arm_lower": {
+          "path": "costumes/foyer_guard/arm_lower.png",
+          "size": [
+            56,
+            112
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_upper": {
+          "path": "costumes/foyer_guard/leg_upper.png",
+          "size": [
+            72,
+            144
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_lower": {
+          "path": "costumes/foyer_guard/leg_lower.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "foot": {
+          "path": "costumes/foyer_guard/foot.png",
+          "size": [
+            72,
+            40
+          ],
+          "pivot": [
+            0.35,
+            0.7
+          ],
+          "ppu": 256
+        }
+      },
+      "hasScarf": false,
+      "withScarfRecommended": false,
+      "preview": "preview/foyer_guard_preview.png",
+      "previewHead": "Art/player/head_brute.png",
+      "silhouette": "Стальные наплечники в два слоя с заклёпками, кираса с центральным ребром и кожаными ремнями крест-накрест, тяжёлые латные рукавицы, набедренные и наголенные пластины, сабатоны. Самые широкие плечи в Фойе; силуэт-«башня».",
+      "validation": {
+        "ok": true,
+        "parts": [
+          {
+            "part": "torso",
+            "file": "foyer_guard/torso.png",
+            "size": [
+              160,
+              208
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5293,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.1117,
+            "ok": true
+          },
+          {
+            "part": "arm_upper",
+            "file": "foyer_guard/arm_upper.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.577,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.2404,
+            "ok": true
+          },
+          {
+            "part": "arm_lower",
+            "file": "foyer_guard/arm_lower.png",
+            "size": [
+              56,
+              112
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.7993,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.4124,
+            "ok": true
+          },
+          {
+            "part": "leg_upper",
+            "file": "foyer_guard/leg_upper.png",
+            "size": [
+              72,
+              144
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5543,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.1047,
+            "ok": true
+          },
+          {
+            "part": "leg_lower",
+            "file": "foyer_guard/leg_lower.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.599,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.314,
+            "ok": true
+          },
+          {
+            "part": "foot",
+            "file": "foyer_guard/foot.png",
+            "size": [
+              72,
+              40
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.7142,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "toeRight": true,
+            "silhouetteDelta": 0.1391,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "foyer_mirror",
+      "nameRu": "Зеркальный двойник",
+      "nameEn": "Mirror Double",
+      "owner": "enemy",
+      "location": "foyer",
+      "costumeId": "foyer_mirror",
+      "palette": [
+        "#6C7A88",
+        "#39434E",
+        "#4A5560",
+        "#5C2630",
+        "#E8EDF2",
+        "#F2F6FA",
+        "#A8B4C0",
+        "#6A7888",
+        "#E8F2FA",
+        "#2A3138",
+        "#3A4550",
+        "#5A6878",
+        "#1A2028",
+        "#5A6A7A",
+        "#CFE2F5",
+        "#8A98A8",
+        "#C8D4E0"
+      ],
+      "parts": {
+        "torso": {
+          "path": "costumes/foyer_mirror/torso.png",
+          "size": [
+            160,
+            208
+          ],
+          "pivot": [
+            0.5,
+            0.0
+          ],
+          "ppu": 256
+        },
+        "arm_upper": {
+          "path": "costumes/foyer_mirror/arm_upper.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "arm_lower": {
+          "path": "costumes/foyer_mirror/arm_lower.png",
+          "size": [
+            56,
+            112
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_upper": {
+          "path": "costumes/foyer_mirror/leg_upper.png",
+          "size": [
+            72,
+            144
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_lower": {
+          "path": "costumes/foyer_mirror/leg_lower.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "foot": {
+          "path": "costumes/foyer_mirror/foot.png",
+          "size": [
+            72,
+            40
+          ],
+          "pivot": [
+            0.35,
+            0.7
+          ],
+          "ppu": 256
+        }
+      },
+      "hasScarf": false,
+      "withScarfRecommended": false,
+      "preview": "preview/foyer_mirror_preview.png",
+      "previewHead": "Art/player/head.png",
+      "silhouette": "Копия героя, но холодная: фарфорово-стальной сюртук с серо-синими тенями, тёмно-винный жилет, трещины по всему костюму и осколки зеркала, торчащие из плеч и подола; без шарфа. Силуэт — герой плюс колючие осколки.",
+      "validation": {
+        "ok": true,
+        "parts": [
+          {
+            "part": "torso",
+            "file": "foyer_mirror/torso.png",
+            "size": [
+              160,
+              208
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4941,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0858,
+            "ok": true
+          },
+          {
+            "part": "arm_upper",
+            "file": "foyer_mirror/arm_upper.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4565,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0941,
+            "ok": true
+          },
+          {
+            "part": "arm_lower",
+            "file": "foyer_mirror/arm_lower.png",
+            "size": [
+              56,
+              112
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5279,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0731,
+            "ok": true
+          },
+          {
+            "part": "leg_upper",
+            "file": "foyer_mirror/leg_upper.png",
+            "size": [
+              72,
+              144
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4936,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0443,
+            "ok": true
+          },
+          {
+            "part": "leg_lower",
+            "file": "foyer_mirror/leg_lower.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4176,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0,
+            "ok": true
+          },
+          {
+            "part": "foot",
+            "file": "foyer_mirror/foot.png",
+            "size": [
+              72,
+              40
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.6333,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "toeRight": true,
+            "silhouetteDelta": 0.0006,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "opera_conductor",
+      "nameRu": "Дирижёр «Мэтр Такт»",
+      "nameEn": "The Conductor",
+      "owner": "enemy",
+      "location": "opera",
+      "costumeId": "opera_conductor",
+      "palette": [
+        "#0F1116",
+        "#08090C",
+        "#101218",
+        "#B08A3E",
+        "#7A5E2A",
+        "#E0A45C",
+        "#F0E9DC",
+        "#120F0C",
+        "#0E0C0A",
+        "#2A2420",
+        "#080808",
+        "#FFE3B0",
+        "#3C141C"
+      ],
+      "parts": {
+        "torso": {
+          "path": "costumes/opera_conductor/torso.png",
+          "size": [
+            160,
+            208
+          ],
+          "pivot": [
+            0.5,
+            0.0
+          ],
+          "ppu": 256
+        },
+        "arm_upper": {
+          "path": "costumes/opera_conductor/arm_upper.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "arm_lower": {
+          "path": "costumes/opera_conductor/arm_lower.png",
+          "size": [
+            56,
+            112
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_upper": {
+          "path": "costumes/opera_conductor/leg_upper.png",
+          "size": [
+            72,
+            144
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_lower": {
+          "path": "costumes/opera_conductor/leg_lower.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "foot": {
+          "path": "costumes/opera_conductor/foot.png",
+          "size": [
+            72,
+            40
+          ],
+          "pivot": [
+            0.35,
+            0.7
+          ],
+          "ppu": 256
+        }
+      },
+      "hasScarf": false,
+      "withScarfRecommended": false,
+      "preview": "preview/opera_conductor_preview.png",
+      "previewHead": "Art/player/head_staff.png",
+      "silhouette": "Очень тонкий вытянутый силуэт (плечи 0.85x, талия 0.8x): чёрный фрак с длинными острыми фалдами, высокий воротник с белой манишкой-стоком, одна линия золотых пуговиц, белые перчатки, узкие брюки, остроносые туфли. Самый узкий набор Опера.",
+      "validation": {
+        "ok": true,
+        "parts": [
+          {
+            "part": "torso",
+            "file": "opera_conductor/torso.png",
+            "size": [
+              160,
+              208
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4799,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.1964,
+            "ok": true
+          },
+          {
+            "part": "arm_upper",
+            "file": "opera_conductor/arm_upper.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4071,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.1217,
+            "ok": true
+          },
+          {
+            "part": "arm_lower",
+            "file": "opera_conductor/arm_lower.png",
+            "size": [
+              56,
+              112
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4654,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.079,
+            "ok": true
+          },
+          {
+            "part": "leg_upper",
+            "file": "opera_conductor/leg_upper.png",
+            "size": [
+              72,
+              144
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4566,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0909,
+            "ok": true
+          },
+          {
+            "part": "leg_lower",
+            "file": "opera_conductor/leg_lower.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.6891,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.4307,
+            "ok": true
+          },
+          {
+            "part": "foot",
+            "file": "opera_conductor/foot.png",
+            "size": [
+              72,
+              40
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.517,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "toeRight": true,
+            "silhouetteDelta": 0.2656,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "opera_violinist",
+      "nameRu": "Скрипач «Первая скрипка»",
+      "nameEn": "The First Violin",
+      "owner": "enemy",
+      "location": "opera",
+      "costumeId": "opera_violinist",
+      "palette": [
+        "#3A2A20",
+        "#241A14",
+        "#2E2118",
+        "#A87A3E",
+        "#6E4E28",
+        "#C99A5C",
+        "#D9CDB8",
+        "#241A12",
+        "#2A1E14",
+        "#4A3728",
+        "#100C0A",
+        "#E8C888",
+        "#C9A45C",
+        "#FFE3B0",
+        "#D9C8A0"
+      ],
+      "parts": {
+        "torso": {
+          "path": "costumes/opera_violinist/torso.png",
+          "size": [
+            160,
+            208
+          ],
+          "pivot": [
+            0.5,
+            0.0
+          ],
+          "ppu": 256
+        },
+        "arm_upper": {
+          "path": "costumes/opera_violinist/arm_upper.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "arm_lower": {
+          "path": "costumes/opera_violinist/arm_lower.png",
+          "size": [
+            56,
+            112
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_upper": {
+          "path": "costumes/opera_violinist/leg_upper.png",
+          "size": [
+            72,
+            144
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_lower": {
+          "path": "costumes/opera_violinist/leg_lower.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "foot": {
+          "path": "costumes/opera_violinist/foot.png",
+          "size": [
+            72,
+            40
+          ],
+          "pivot": [
+            0.35,
+            0.7
+          ],
+          "ppu": 256
+        }
+      },
+      "hasScarf": false,
+      "withScarfRecommended": false,
+      "preview": "preview/opera_violinist_preview.png",
+      "previewHead": "Art/player/head.png",
+      "silhouette": "Поношенный тёмно-коричневый фрак: один плечевой валик поднят асимметрично, через грудь — янтарный ремень-смычок с колодкой и кончиком, рваные короткие фалды, заплаты и потёртости, тяжёлые стоптанные туфли.",
+      "validation": {
+        "ok": true,
+        "parts": [
+          {
+            "part": "torso",
+            "file": "opera_violinist/torso.png",
+            "size": [
+              160,
+              208
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5329,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.1225,
+            "ok": true
+          },
+          {
+            "part": "arm_upper",
+            "file": "opera_violinist/arm_upper.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4714,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.07,
+            "ok": true
+          },
+          {
+            "part": "arm_lower",
+            "file": "opera_violinist/arm_lower.png",
+            "size": [
+              56,
+              112
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4994,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0213,
+            "ok": true
+          },
+          {
+            "part": "leg_upper",
+            "file": "opera_violinist/leg_upper.png",
+            "size": [
+              72,
+              144
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4914,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0718,
+            "ok": true
+          },
+          {
+            "part": "leg_lower",
+            "file": "opera_violinist/leg_lower.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4374,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.092,
+            "ok": true
+          },
+          {
+            "part": "foot",
+            "file": "opera_violinist/foot.png",
+            "size": [
+              72,
+              40
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.7812,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "toeRight": true,
+            "silhouetteDelta": 0.2223,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "opera_chandelier",
+      "nameRu": "Люстра-обманка «Погасшая»",
+      "nameEn": "The Burnt Chandelier",
+      "owner": "enemy",
+      "location": "opera",
+      "costumeId": "opera_chandelier",
+      "palette": [
+        "#1A1612",
+        "#100D0A",
+        "#181410",
+        "#A07830",
+        "#E0A45C",
+        "#D8C8A8",
+        "#FFE3B0",
+        "#FFD27A",
+        "#C4552E",
+        "#0E0C0A",
+        "#6A4E1E",
+        "#1A1512",
+        "#2E251C",
+        "#080606",
+        "#FFB860"
+      ],
+      "parts": {
+        "torso": {
+          "path": "costumes/opera_chandelier/torso.png",
+          "size": [
+            160,
+            208
+          ],
+          "pivot": [
+            0.5,
+            0.0
+          ],
+          "ppu": 256
+        },
+        "arm_upper": {
+          "path": "costumes/opera_chandelier/arm_upper.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "arm_lower": {
+          "path": "costumes/opera_chandelier/arm_lower.png",
+          "size": [
+            56,
+            112
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_upper": {
+          "path": "costumes/opera_chandelier/leg_upper.png",
+          "size": [
+            72,
+            144
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_lower": {
+          "path": "costumes/opera_chandelier/leg_lower.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "foot": {
+          "path": "costumes/opera_chandelier/foot.png",
+          "size": [
+            72,
+            40
+          ],
+          "pivot": [
+            0.35,
+            0.7
+          ],
+          "ppu": 256
+        }
+      },
+      "hasScarf": false,
+      "withScarfRecommended": false,
+      "preview": "preview/opera_chandelier_preview.png",
+      "previewHead": "Art/player/head_staff.png",
+      "silhouette": "Обгоревший оплавленный костюм: латунные обручи-кольца вокруг торса, три свечных огарка с огоньками на плечах и груди, потёки воска по рукавам и подолу, сажа и угли, рваный обугленный низ. Силуэт с торчащими кольцами и свечами — не спутать с человеком.",
+      "validation": {
+        "ok": true,
+        "parts": [
+          {
+            "part": "torso",
+            "file": "opera_chandelier/torso.png",
+            "size": [
+              160,
+              208
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5443,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.1228,
+            "ok": true
+          },
+          {
+            "part": "arm_upper",
+            "file": "opera_chandelier/arm_upper.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5051,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.1173,
+            "ok": true
+          },
+          {
+            "part": "arm_lower",
+            "file": "opera_chandelier/arm_lower.png",
+            "size": [
+              56,
+              112
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5446,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.1118,
+            "ok": true
+          },
+          {
+            "part": "leg_upper",
+            "file": "opera_chandelier/leg_upper.png",
+            "size": [
+              72,
+              144
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5006,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0161,
+            "ok": true
+          },
+          {
+            "part": "leg_lower",
+            "file": "opera_chandelier/leg_lower.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.7096,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.4292,
+            "ok": true
+          },
+          {
+            "part": "foot",
+            "file": "opera_chandelier/foot.png",
+            "size": [
+              72,
+              40
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.7351,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "toeRight": true,
+            "silhouetteDelta": 0.164,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "circus_juggler",
+      "nameRu": "Жонглёр «Трибль»",
+      "nameEn": "The Juggler",
+      "owner": "enemy",
+      "location": "circus",
+      "costumeId": "circus_juggler",
+      "palette": [
+        "#5C2630",
+        "#3A1218",
+        "#EFE4CC",
+        "#C9A45C",
+        "#8A6A2E",
+        "#FFE3B0",
+        "#4A1622",
+        "#3A1A20",
+        "#6E3440",
+        "#1A0C10",
+        "#FFD9A0"
+      ],
+      "parts": {
+        "torso": {
+          "path": "costumes/circus_juggler/torso.png",
+          "size": [
+            160,
+            208
+          ],
+          "pivot": [
+            0.5,
+            0.0
+          ],
+          "ppu": 256
+        },
+        "arm_upper": {
+          "path": "costumes/circus_juggler/arm_upper.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "arm_lower": {
+          "path": "costumes/circus_juggler/arm_lower.png",
+          "size": [
+            56,
+            112
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_upper": {
+          "path": "costumes/circus_juggler/leg_upper.png",
+          "size": [
+            72,
+            144
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_lower": {
+          "path": "costumes/circus_juggler/leg_lower.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "foot": {
+          "path": "costumes/circus_juggler/foot.png",
+          "size": [
+            72,
+            40
+          ],
+          "pivot": [
+            0.35,
+            0.7
+          ],
+          "ppu": 256
+        }
+      },
+      "hasScarf": false,
+      "withScarfRecommended": false,
+      "preview": "preview/circus_juggler_preview.png",
+      "previewHead": "Art/player/head.png",
+      "silhouette": "Лёгкий узкий силуэт (талия 0.86x) с диагональными полосами вино/крем, острым воротником, поясом с тремя бубенцами и хвостиками; рюши на манжетах, полосатые чулки, загнутые кверху остроносые туфли с бубенцом. Самый «прыгучий» силуэт Цирка.",
+      "validation": {
+        "ok": true,
+        "parts": [
+          {
+            "part": "torso",
+            "file": "circus_juggler/torso.png",
+            "size": [
+              160,
+              208
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4474,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0767,
+            "ok": true
+          },
+          {
+            "part": "arm_upper",
+            "file": "circus_juggler/arm_upper.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5167,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.1892,
+            "ok": true
+          },
+          {
+            "part": "arm_lower",
+            "file": "circus_juggler/arm_lower.png",
+            "size": [
+              56,
+              112
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5108,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.1302,
+            "ok": true
+          },
+          {
+            "part": "leg_upper",
+            "file": "circus_juggler/leg_upper.png",
+            "size": [
+              72,
+              144
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4579,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0845,
+            "ok": true
+          },
+          {
+            "part": "leg_lower",
+            "file": "circus_juggler/leg_lower.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.394,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.1043,
+            "ok": true
+          },
+          {
+            "part": "foot",
+            "file": "circus_juggler/foot.png",
+            "size": [
+              72,
+              40
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.7434,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "toeRight": true,
+            "silhouetteDelta": 0.149,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "circus_strongman",
+      "nameRu": "Силач «Штанга»",
+      "nameEn": "The Strongman",
+      "owner": "enemy",
+      "location": "circus",
+      "costumeId": "circus_strongman",
+      "palette": [
+        "#A8763E",
+        "#C99A62",
+        "#C9A45C",
+        "#3A2A18",
+        "#4A1622",
+        "#6E2430",
+        "#8A6A2E",
+        "#FFE3B0",
+        "#3A2A1C",
+        "#5A4030",
+        "#1A120C",
+        "#FFD9A0"
+      ],
+      "parts": {
+        "torso": {
+          "path": "costumes/circus_strongman/torso.png",
+          "size": [
+            160,
+            208
+          ],
+          "pivot": [
+            0.5,
+            0.0
+          ],
+          "ppu": 256
+        },
+        "arm_upper": {
+          "path": "costumes/circus_strongman/arm_upper.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "arm_lower": {
+          "path": "costumes/circus_strongman/arm_lower.png",
+          "size": [
+            56,
+            112
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_upper": {
+          "path": "costumes/circus_strongman/leg_upper.png",
+          "size": [
+            72,
+            144
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_lower": {
+          "path": "costumes/circus_strongman/leg_lower.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "foot": {
+          "path": "costumes/circus_strongman/foot.png",
+          "size": [
+            72,
+            40
+          ],
+          "pivot": [
+            0.35,
+            0.7
+          ],
+          "ppu": 256
+        }
+      },
+      "hasScarf": false,
+      "withScarfRecommended": false,
+      "preview": "preview/circus_strongman_preview.png",
+      "previewHead": "Art/player/head_brute.png",
+      "silhouette": "Трапеция: огромные плечи (1.35x), крошечная талия (0.72x) и широкий ремень с пряжкой; леопардовое трико с пятнами-розетками, бронзовые голые руки и ноги с рельефом, кожаные напульсники, босые ступни. Самый массивный верх и самый резкий перепад талии.",
+      "validation": {
+        "ok": true,
+        "parts": [
+          {
+            "part": "torso",
+            "file": "circus_strongman/torso.png",
+            "size": [
+              160,
+              208
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5281,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.184,
+            "ok": true
+          },
+          {
+            "part": "arm_upper",
+            "file": "circus_strongman/arm_upper.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5801,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.2415,
+            "ok": true
+          },
+          {
+            "part": "arm_lower",
+            "file": "circus_strongman/arm_lower.png",
+            "size": [
+              56,
+              112
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.6097,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.1983,
+            "ok": true
+          },
+          {
+            "part": "leg_upper",
+            "file": "circus_strongman/leg_upper.png",
+            "size": [
+              72,
+              144
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5366,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0877,
+            "ok": true
+          },
+          {
+            "part": "leg_lower",
+            "file": "circus_strongman/leg_lower.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.488,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.1346,
+            "ok": true
+          },
+          {
+            "part": "foot",
+            "file": "circus_strongman/foot.png",
+            "size": [
+              72,
+              40
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.6378,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "toeRight": true,
+            "silhouetteDelta": 0.0074,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "circus_clown",
+      "nameRu": "Клоун-хлопушка «Пистон»",
+      "nameEn": "The Clown",
+      "owner": "enemy",
+      "location": "circus",
+      "costumeId": "circus_clown",
+      "palette": [
+        "#6E3440",
+        "#4A2028",
+        "#3F5B4E",
+        "#5A7A68",
+        "#E8DCC0",
+        "#B08A3E",
+        "#7A5E2A",
+        "#FFE3B0",
+        "#4A1622",
+        "#C9A45C",
+        "#8A4A50",
+        "#3A1A20",
+        "#FFD9A0"
+      ],
+      "parts": {
+        "torso": {
+          "path": "costumes/circus_clown/torso.png",
+          "size": [
+            160,
+            208
+          ],
+          "pivot": [
+            0.5,
+            0.0
+          ],
+          "ppu": 256
+        },
+        "arm_upper": {
+          "path": "costumes/circus_clown/arm_upper.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "arm_lower": {
+          "path": "costumes/circus_clown/arm_lower.png",
+          "size": [
+            56,
+            112
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_upper": {
+          "path": "costumes/circus_clown/leg_upper.png",
+          "size": [
+            72,
+            144
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_lower": {
+          "path": "costumes/circus_clown/leg_lower.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "foot": {
+          "path": "costumes/circus_clown/foot.png",
+          "size": [
+            72,
+            40
+          ],
+          "pivot": [
+            0.35,
+            0.7
+          ],
+          "ppu": 256
+        }
+      },
+      "hasScarf": false,
+      "withScarfRecommended": false,
+      "preview": "preview/circus_clown_preview.png",
+      "previewHead": "Art/player/head_bonnie.png",
+      "silhouette": "Круглый клоунский силуэт: горох по всему костюму, клетчатая вставка, огромный рюшевый воротник, три пуговицы-помпона, помпон на плече, рюши на манжетах и щиколотках, полосатые чулки; непомерно большие туфли с помпоном. Узнаваемо «круглый» силуэт.",
+      "validation": {
+        "ok": true,
+        "parts": [
+          {
+            "part": "torso",
+            "file": "circus_clown/torso.png",
+            "size": [
+              160,
+              208
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5468,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.1336,
+            "ok": true
+          },
+          {
+            "part": "arm_upper",
+            "file": "circus_clown/arm_upper.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5577,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.2188,
+            "ok": true
+          },
+          {
+            "part": "arm_lower",
+            "file": "circus_clown/arm_lower.png",
+            "size": [
+              56,
+              112
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5705,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.1422,
+            "ok": true
+          },
+          {
+            "part": "leg_upper",
+            "file": "circus_clown/leg_upper.png",
+            "size": [
+              72,
+              144
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5454,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0936,
+            "ok": true
+          },
+          {
+            "part": "leg_lower",
+            "file": "circus_clown/leg_lower.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5237,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.1998,
+            "ok": true
+          },
+          {
+            "part": "foot",
+            "file": "circus_clown/foot.png",
+            "size": [
+              72,
+              40
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.7812,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "toeRight": true,
+            "silhouetteDelta": 0.2189,
+            "ok": true
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -685,6 +685,12 @@ namespace Puppeteers.EditorTools
                 return false;
             }
 
+            if (!GameAudio.HasTheme("theme_tutorial") || GameAudio.CurrentTheme != "theme_tutorial")
+            {
+                Fail("tutorial music is not playing (theme=" + GameAudio.CurrentTheme + ")");
+                return false;
+            }
+
             if (!NoExceptions("tutorial"))
             {
                 return false;

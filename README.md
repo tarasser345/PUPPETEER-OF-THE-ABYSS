@@ -13,7 +13,9 @@
 [GDD-механики](docs/07_GDD_MECHANICS.md) · [техстек и миграция](docs/08_TECH.md) ·
 [арт-пайплайн Blender](docs/09_ART_BLENDER.md) · [приёмка вертикального среза](docs/10_ACCEPTANCE.md) ·
 [roadmap](docs/ROADMAP.md) · [идеи агента-идеолога](docs/11_IDEAS.md) ·
-[сюжетная библия](docs/12_STORY.md) · [канон афиш](docs/13_POSTERS.md)
+[сюжетная библия](docs/12_STORY.md) · [канон афиш](docs/13_POSTERS.md) ·
+[бестиарий](docs/15_ENEMIES.md) · [диалоги](docs/16_DIALOGUES.md) ·
+[локации-карты LDtk](docs/17_LEVELS.md)
 
 ---
 

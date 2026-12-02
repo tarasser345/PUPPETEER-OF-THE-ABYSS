@@ -84,6 +84,19 @@ namespace Puppeteers
             }
         }
 
+        /// <summary>Тема, которая сейчас играет (для отладки и смоук-тестов).</summary>
+        public static string CurrentTheme
+        {
+            get { return I != null ? I.currentTheme : ""; }
+        }
+
+        /// <summary>Есть ли аудиофайл темы в Resources.</summary>
+        public static bool HasTheme(string themeId)
+        {
+            return !string.IsNullOrEmpty(themeId)
+                   && Resources.Load<AudioClip>("Audio/Music/" + themeId) != null;
+        }
+
         public static GameAudio Create()
         {
             var go = new GameObject("~Audio");

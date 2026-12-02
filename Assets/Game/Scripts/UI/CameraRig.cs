@@ -228,6 +228,15 @@ namespace Puppeteers
         {
             float dt = Time.deltaTime;
 
+            // Страховка для 2D: Cinemachine иногда оставляет камеру в плоскости z=0
+            // (например, когда Follow временно пуст) — тогда sprite-слой не виден.
+            if (cam != null && cam.transform.position.z > -1f)
+            {
+                Vector3 fixedPos = cam.transform.position;
+                fixedPos.z = -10f;
+                cam.transform.position = fixedPos;
+            }
+
             // Тряска по «травме»: квадратичное затухание, шум Перлина. Добавляется после Brain.
             trauma = Mathf.Max(0f, trauma - dt * 1.9f);
             float shake = trauma * trauma;

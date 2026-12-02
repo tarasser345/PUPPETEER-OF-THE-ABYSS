@@ -49,6 +49,17 @@ ENTITY_COLORS = {
     "trap": (154, 127, 176),
     "tutorial_zone": (127, 200, 160),
     "trial_arena": (200, 160, 90),
+    "decor": (184, 168, 136),
+}
+DECOR_STYLE = {
+    "Wardrobe": ("w", (154, 122, 92)),
+    "Chandelier": ("z", (232, 184, 74)),
+    "Portiere": ("C", (122, 62, 92)),
+    "Pillar": ("p", (176, 168, 176)),
+    "LightPool": ("o", (232, 196, 106)),
+    "Rope": ("r", (154, 138, 112)),
+    "Desk": ("T", (168, 122, 74)),
+    "Trader": ("N", (216, 184, 106)),
 }
 LABELS = {
     "player_spawn": "P", "enemy": "E", "boss": "BOSS", "checkpoint": "CP",
@@ -115,6 +126,11 @@ def render_level(path):
         gx, gy = entity["__grid"]
         color = ENTITY_COLORS.get(ident, (255, 255, 255))
         x0, y0 = gx * PX, gy * PX
+        if ident == "decor":
+            kind = field(entity, "kind", "")
+            label, color = DECOR_STYLE.get(kind, ("?", (184, 168, 136)))
+            draw.text((x0 + PX // 2, y0 + PX // 2), label, fill=color + (255,), font=font, anchor="mm")
+            continue
         ew = max(PX, entity["width"] // 16 * PX)
         eh = max(PX, entity["height"] // 16 * PX)
         draw.rectangle([x0 - ew // 2 + PX // 2, y0 - eh + PX, x0 + ew // 2 + PX // 2, y0 + PX - 1],

@@ -17,7 +17,8 @@
           "spotlight": 2,
           "poster": 2,
           "tutorial_zone": 9,
-          "door": 1
+          "door": 1,
+          "decor": 16
         },
         "hazards": 3,
         "reachable_cells": 172,
@@ -47,7 +48,8 @@
           "boss": 1,
           "trial_gate": 1,
           "door": 3,
-          "bow_spot": 1
+          "bow_spot": 1,
+          "decor": 25
         },
         "hazards": 3,
         "reachable_cells": 198,
@@ -75,7 +77,8 @@
           "playbill": 1,
           "curtain": 4,
           "boss": 1,
-          "door": 1
+          "door": 1,
+          "decor": 22
         },
         "hazards": 3,
         "reachable_cells": 264,
@@ -104,7 +107,8 @@
           "curtain": 3,
           "trap": 2,
           "boss": 1,
-          "door": 1
+          "door": 1,
+          "decor": 23
         },
         "hazards": 14,
         "reachable_cells": 243,
@@ -130,7 +134,8 @@
           "spotlight": 2,
           "trial_arena": 1,
           "enemy": 6,
-          "door": 1
+          "door": 1,
+          "decor": 10
         },
         "hazards": 4,
         "reachable_cells": 106,
@@ -218,7 +223,226 @@
         "level": "trial",
         "similarity": 0.873
       }
-    ]
+    ],
+    "ascii_legend": {
+      "levels": {
+        "tutorial": {
+          "chars": [
+            "#",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "=",
+            "C",
+            "D",
+            "L",
+            "P",
+            "S",
+            "V",
+            "^",
+            "a",
+            "d",
+            "o",
+            "p",
+            "r",
+            "w",
+            "z"
+          ],
+          "rows": 20,
+          "width": 108,
+          "decor_chars": [
+            "C",
+            "o",
+            "p",
+            "r",
+            "w",
+            "z"
+          ]
+        },
+        "foyer": {
+          "chars": [
+            "#",
+            "=",
+            "C",
+            "D",
+            "G",
+            "K",
+            "L",
+            "N",
+            "P",
+            "Q",
+            "S",
+            "T",
+            "V",
+            "X",
+            "Y",
+            "^",
+            "a",
+            "b",
+            "g",
+            "o",
+            "p",
+            "r",
+            "w",
+            "z"
+          ],
+          "rows": 20,
+          "width": 140,
+          "decor_chars": [
+            "C",
+            "N",
+            "T",
+            "o",
+            "p",
+            "r",
+            "w",
+            "z"
+          ]
+        },
+        "opera": {
+          "chars": [
+            "#",
+            "=",
+            "C",
+            "D",
+            "G",
+            "L",
+            "P",
+            "R",
+            "S",
+            "V",
+            "^",
+            "a",
+            "b",
+            "g",
+            "o",
+            "p",
+            "r",
+            "w",
+            "z"
+          ],
+          "rows": 22,
+          "width": 160,
+          "decor_chars": [
+            "C",
+            "o",
+            "p",
+            "r",
+            "w",
+            "z"
+          ]
+        },
+        "circus": {
+          "chars": [
+            "#",
+            "=",
+            "B",
+            "C",
+            "D",
+            "G",
+            "L",
+            "P",
+            "S",
+            "V",
+            "^",
+            "a",
+            "b",
+            "g",
+            "m",
+            "o",
+            "p",
+            "r",
+            "w",
+            "z"
+          ],
+          "rows": 20,
+          "width": 150,
+          "decor_chars": [
+            "C",
+            "o",
+            "p",
+            "r",
+            "w",
+            "z"
+          ]
+        },
+        "trial": {
+          "chars": [
+            "#",
+            "=",
+            "C",
+            "D",
+            "L",
+            "P",
+            "S",
+            "W",
+            "^",
+            "o",
+            "p",
+            "r",
+            "z"
+          ],
+          "rows": 18,
+          "width": 64,
+          "decor_chars": [
+            "C",
+            "o",
+            "p",
+            "r",
+            "z"
+          ]
+        }
+      },
+      "used": [
+        "#",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "=",
+        "B",
+        "C",
+        "D",
+        "G",
+        "K",
+        "L",
+        "N",
+        "P",
+        "Q",
+        "R",
+        "S",
+        "T",
+        "V",
+        "W",
+        "X",
+        "Y",
+        "^",
+        "a",
+        "b",
+        "c",
+        "d",
+        "g",
+        "m",
+        "o",
+        "p",
+        "r",
+        "w",
+        "z"
+      ],
+      "unknown": [],
+      "ok": true
+    }
   },
   "features": {
     "tutorial": {
@@ -231,6 +455,7 @@
       "entity_mix": [
         "checkpoint",
         "curtain",
+        "decor",
         "door",
         "enemy",
         "player_spawn",
@@ -251,6 +476,7 @@
         "bow_spot",
         "checkpoint",
         "curtain",
+        "decor",
         "door",
         "enemy",
         "playbill",
@@ -271,6 +497,7 @@
         "boss",
         "checkpoint",
         "curtain",
+        "decor",
         "door",
         "enemy",
         "playbill",
@@ -290,6 +517,7 @@
         "boss",
         "checkpoint",
         "curtain",
+        "decor",
         "door",
         "enemy",
         "playbill",
@@ -308,6 +536,7 @@
       "hazard": 4,
       "entity_mix": [
         "checkpoint",
+        "decor",
         "door",
         "enemy",
         "player_spawn",

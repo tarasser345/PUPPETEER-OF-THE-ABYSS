@@ -80,6 +80,10 @@ ENUM_DEFS = {
     "TutorialKey": (208, ["tut.move", "tut.jump", "tut.wall", "tut.combo", "tut.ranged",
                           "tut.parry", "tut.dodge", "tut.door", "tut.dummy"],
                     [0x7FC8A0, 0x7FC8A0, 0x7FC8A0, 0x7FC8A0, 0x7FC8A0, 0x7FC8A0, 0x7FC8A0, 0x7FC8A0, 0x7FC8A0]),
+    # static stage dressing, mirrors the decor characters of the current LevelBuilder
+    "DecorKind": (209, ["Wardrobe", "Chandelier", "Portiere", "Pillar", "LightPool",
+                        "Rope", "Desk", "Trader"],
+                  [0x9A7A5C, 0xE8B84A, 0x7A3E5C, 0xB0A8B0, 0xE8C46A, 0x9A8A70, 0xA87A4A, 0xD8B86A]),
 }
 ENUM_UID = {name: spec[0] for name, spec in ENUM_DEFS.items()}
 
@@ -149,6 +153,10 @@ ENTITY_DEFS = [
     ("trial_arena", "#C8A05A", 16, 16, 0.5, 1.0, [
         FieldSpec("waves", "Int", None, 3),
     ]),
+    # Static stage dressing (the visual characters the current LevelBuilder already draws).
+    ("decor", "#B8A888", 16, 16, 0.5, 1.0, [
+        FieldSpec("kind", "Enum", "DecorKind", "Pillar"),
+    ]),
 ]
 
 ENTITY_DEF_BY_ID = {e[0]: e for e in ENTITY_DEFS}
@@ -197,6 +205,11 @@ class MapBuilder:
                not (identifier == "enemy" and fields.get("wave", 0) > 0)
                for e in self.entities):
             raise ValueError("%s: duplicate entity %s at %s,%s" % (self.level_id, identifier, cx, cy))
+        for other in self.entities:
+            if other[1] == cx and other[2] == cy and not (
+                    other[0] == "enemy" and other[3].get("wave", 0) > 0):
+                raise ValueError("%s: cell %s,%s already used by %s (placing %s)" % (
+                    self.level_id, cx, cy, other[0], identifier))
         defs = ENTITY_DEF_BY_ID[identifier][6]
         for spec in defs:
             if spec.identifier not in fields:
@@ -205,7 +218,9 @@ class MapBuilder:
             raise ValueError("%s: entity %s at %s,%s overlaps terrain value %d" % (
                 self.level_id, identifier, cx, cy, self.grid[cy][cx]))
         support = self.grid[cy + 1][cx] if cy + 1 < self.h else 0
-        if support == 0 and identifier != "trap":
+        air_ok = identifier == "trap" or (
+            identifier == "decor" and fields.get("kind") in ("Chandelier", "Rope"))
+        if support == 0 and not air_ok:
             raise ValueError("%s: entity %s at %s,%s has no support below" % (
                 self.level_id, identifier, cx, cy))
         self.entities.append((identifier, cx, cy, dict(fields)))
@@ -229,6 +244,7 @@ class MapBuilder:
             "platform": flat.count(2),
             "hazard": flat.count(3),
             "entities": len(self.entities),
+            "decor": sum(1 for e in self.entities if e[0] == "decor"),
         }
 
 
@@ -280,6 +296,24 @@ def build_tutorial():
     ]):
         m.entity("tutorial_zone", x, gy, key=key)
     m.entity("door", 103, gy, next="foyer", gate="None")
+
+    # --- static dressing (the same decor characters the current LevelBuilder draws)
+    m.entity("decor", 2, gy, kind="Portiere")
+    m.entity("decor", 20, gy, kind="Pillar")
+    m.entity("decor", 34, gy, kind="Wardrobe")
+    m.entity("decor", 46, gy, kind="Pillar")
+    m.entity("decor", 106, gy, kind="Portiere")
+    m.entity("decor", 22, 7, kind="Chandelier")
+    m.entity("decor", 56, 6, kind="Chandelier")
+    m.entity("decor", 88, 5, kind="Chandelier")
+    m.entity("decor", 12, gy, kind="LightPool")
+    m.entity("decor", 44, gy, kind="LightPool")
+    m.entity("decor", 76, gy, kind="LightPool")
+    m.entity("decor", 92, gy, kind="LightPool")
+    m.entity("decor", 20, 4, kind="Rope")
+    m.entity("decor", 46, 4, kind="Rope")
+    m.entity("decor", 80, 3, kind="Rope")
+    m.entity("decor", 100, 3, kind="Rope")
     return m
 
 
@@ -337,6 +371,34 @@ def build_foyer():
     m.entity("door", 128, gy, next="circus", gate="Monocle")
     m.entity("poster", 131, gy, id="richter")
     m.entity("door", 134, gy, next="end", gate="Finale")
+
+    # --- reception desk + the trader who sits behind it after the boss falls
+    m.entity("decor", 12, gy, kind="Desk")
+    m.entity("decor", 13, gy, kind="Trader")
+    # --- static dressing
+    m.entity("decor", 2, gy, kind="Portiere")
+    m.entity("decor", 24, gy, kind="Wardrobe")
+    m.entity("decor", 34, gy, kind="Portiere")
+    m.entity("decor", 75, gy, kind="Portiere")
+    m.entity("decor", 107, gy, kind="Portiere")
+    m.entity("decor", 137, gy, kind="Portiere")
+    m.entity("decor", 18, gy, kind="Pillar")
+    m.entity("decor", 90, gy, kind="Pillar")
+    m.entity("decor", 122, gy, kind="Pillar")
+    m.entity("decor", 22, 7, kind="Chandelier")
+    m.entity("decor", 50, 6, kind="Chandelier")
+    m.entity("decor", 80, 6, kind="Chandelier")
+    m.entity("decor", 96, 7, kind="Chandelier")
+    m.entity("decor", 118, 5, kind="Chandelier")
+    m.entity("decor", 44, gy, kind="LightPool")
+    m.entity("decor", 68, gy, kind="LightPool")
+    m.entity("decor", 82, gy, kind="LightPool")
+    m.entity("decor", 102, gy, kind="LightPool")
+    m.entity("decor", 48, 7, kind="Rope")
+    m.entity("decor", 58, 7, kind="Rope")
+    m.entity("decor", 78, 6, kind="Rope")
+    m.entity("decor", 100, 6, kind="Rope")
+    m.entity("decor", 130, 6, kind="Rope")
     return m
 
 
@@ -393,6 +455,30 @@ def build_opera():
     m.entity("curtain", 150, 16, id="curtain.stage_r")
     m.entity("boss", 136, 16, id="boss.richter")
     m.entity("door", 152, 16, next="foyer", gate="Monocle")
+
+    # --- static dressing: vestibule wardrobe, chandeliers, ropes over the flies
+    m.entity("decor", 36, gy, kind="Wardrobe")
+    m.entity("decor", 94, gy, kind="Wardrobe")
+    m.entity("decor", 2, gy, kind="Portiere")
+    m.entity("decor", 106, gy, kind="Portiere")
+    m.entity("decor", 118, 16, kind="Portiere")
+    m.entity("decor", 146, 16, kind="Portiere")
+    m.entity("decor", 44, gy, kind="Pillar")
+    m.entity("decor", 116, gy, kind="Pillar")
+    m.entity("decor", 157, gy, kind="Pillar")
+    m.entity("decor", 12, 8, kind="Chandelier")
+    m.entity("decor", 28, 7, kind="Chandelier")
+    m.entity("decor", 58, 7, kind="Chandelier")
+    m.entity("decor", 72, 6, kind="Chandelier")
+    m.entity("decor", 100, 5, kind="Chandelier")
+    m.entity("decor", 132, 6, kind="Chandelier")
+    m.entity("decor", 18, gy, kind="LightPool")
+    m.entity("decor", 56, gy, kind="LightPool")
+    m.entity("decor", 98, 19, kind="LightPool")
+    m.entity("decor", 128, gy, kind="LightPool")
+    m.entity("decor", 52, 12, kind="Rope")
+    m.entity("decor", 66, 10, kind="Rope")
+    m.entity("decor", 84, 7, kind="Rope")
     return m
 
 
@@ -451,6 +537,31 @@ def build_circus():
     m.entity("curtain", 136, 15, id="curtain.cage_r")
     m.entity("spotlight", 124, 15, mode="Warm")
     m.entity("door", 140, 15, next="foyer", gate="Ticket")
+
+    # --- static dressing: carnival wardrobe, ropes/trapeze, lamps over the ring
+    m.entity("decor", 30, gy, kind="Wardrobe")
+    m.entity("decor", 112, gy, kind="Wardrobe")
+    m.entity("decor", 2, gy, kind="Portiere")
+    m.entity("decor", 46, gy, kind="Portiere")
+    m.entity("decor", 106, gy, kind="Portiere")
+    m.entity("decor", 146, gy, kind="Portiere")
+    m.entity("decor", 34, gy, kind="Pillar")
+    m.entity("decor", 56, gy, kind="Pillar")
+    m.entity("decor", 110, gy, kind="Pillar")
+    m.entity("decor", 16, 6, kind="Chandelier")
+    m.entity("decor", 52, 5, kind="Chandelier")
+    m.entity("decor", 76, 4, kind="Chandelier")
+    m.entity("decor", 120, 5, kind="Chandelier")
+    m.entity("decor", 142, 4, kind="Chandelier")
+    m.entity("decor", 26, gy, kind="LightPool")
+    m.entity("decor", 62, gy, kind="LightPool")
+    m.entity("decor", 86, gy, kind="LightPool")
+    m.entity("decor", 100, gy, kind="LightPool")
+    m.entity("decor", 120, 15, kind="LightPool")
+    m.entity("decor", 44, 4, kind="Rope")
+    m.entity("decor", 56, 4, kind="Rope")
+    m.entity("decor", 96, 4, kind="Rope")
+    m.entity("decor", 132, 3, kind="Rope")
     return m
 
 
@@ -485,6 +596,18 @@ def build_trial():
     m.entity("enemy", 46, gy, kind="Executioner", wave=3)
     m.entity("checkpoint", 56, gy)
     m.entity("door", 60, gy, next="foyer", gate="TrialCleared")
+
+    # --- sparse dressing: the trial room is intentionally bare
+    m.entity("decor", 6, gy, kind="Portiere")
+    m.entity("decor", 58, gy, kind="Portiere")
+    m.entity("decor", 8, gy, kind="Pillar")
+    m.entity("decor", 48, gy, kind="Pillar")
+    m.entity("decor", 20, 3, kind="Chandelier")
+    m.entity("decor", 44, 3, kind="Chandelier")
+    m.entity("decor", 18, gy, kind="LightPool")
+    m.entity("decor", 38, gy, kind="LightPool")
+    m.entity("decor", 26, 3, kind="Rope")
+    m.entity("decor", 50, 3, kind="Rope")
     return m
 
 
@@ -940,6 +1063,17 @@ def project_json(levels):
 
 ASCII_ENEMY = {"Grunt": "a", "Executioner": "b", "Guard": "g", "Dummy": "d"}
 ASCII_BOSS = {"boss.usher": "K", "boss.richter": "R", "boss.bonnie": "B"}
+# static decor kinds -> legacy LevelBuilder characters
+DECOR_CHAR = {
+    "Wardrobe": "w",
+    "Chandelier": "z",
+    "Portiere": "C",
+    "Pillar": "p",
+    "LightPool": "o",
+    "Rope": "r",
+    "Desk": "T",
+    "Trader": "N",
+}
 TUTORIAL_KEYS_ORDER = ["tut.move", "tut.jump", "tut.wall", "tut.combo", "tut.ranged",
                        "tut.parry", "tut.dodge", "tut.door", "tut.dummy"]
 
@@ -979,6 +1113,8 @@ def ascii_char_for(identifier, fields):
         return str(TUTORIAL_KEYS_ORDER.index(fields["key"]) + 1)
     if identifier == "trial_arena":
         return "W"
+    if identifier == "decor":
+        return DECOR_CHAR.get(fields.get("kind"))
     return None
 
 
@@ -997,7 +1133,7 @@ def ascii_rows(builder, warnings):
     return ["".join(row) for row in chars]
 
 
-LEGACY_SUPPORTED = set("#=^PabdgKLDSVQGmWX123456789Y")
+LEGACY_SUPPORTED = set("#=^PabcdgKLRBSVQGmWX123456789Y") | set("TNwzCpor")
 
 
 def write_ascii(spec, builder):

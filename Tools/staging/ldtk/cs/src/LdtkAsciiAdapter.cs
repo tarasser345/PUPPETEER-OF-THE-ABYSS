@@ -113,8 +113,27 @@ namespace Puppeteers.LDtk
                     return TutorialZoneChar(entity.FieldString("key"));
                 case "trial_arena":
                     return "W";
+                case "decor":
+                    return DecorChar(entity.FieldString("kind"));
                 default:
                     return null; // posters are placed by PosterWall in the current pipeline
+            }
+        }
+
+        /// <summary>Static decor kinds -> legacy LevelBuilder characters.</summary>
+        public static string DecorChar(string kind)
+        {
+            switch (kind)
+            {
+                case "Wardrobe": return "w";
+                case "Chandelier": return "z";
+                case "Portiere": return "C";
+                case "Pillar": return "p";
+                case "LightPool": return "o";
+                case "Rope": return "r";
+                case "Desk": return "T";
+                case "Trader": return "N";
+                default: return null;
             }
         }
 
@@ -246,8 +265,7 @@ namespace Puppeteers.LDtk
                     Wave = entity.FieldInt("wave"),
                     Waves = entity.FieldInt("waves"),
                     Source = entity
-                });
-            }
+                });            }
 
             return result;
         }

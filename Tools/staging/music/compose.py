@@ -31,6 +31,8 @@ import numpy as np
 
 import synth as S
 
+db = S.db
+
 OUT_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.abspath(os.path.join(OUT_DIR, "..", "..", ".."))
 
@@ -314,14 +316,14 @@ def build_tutorial():
                   pan=(-0.5 if bar % 2 == 0 else 0.5), density=42.0)
 
     cfg = dict(
-        stem_levels={"lead": 0.0, "harmony": -5.5, "bass": -13.0, "low": -16.0,
-                     "pad": -13.5, "texture": -14.0},
+        stem_levels={"lead": 0.0, "harmony": -4.5, "bass": -7.5, "low": -10.0,
+                     "pad": -9.5, "texture": -13.5},
         sends={"lead": 0.55, "harmony": 0.45, "pad": 0.6, "bass": 0.05,
                "low": 0.04, "texture": 0.7},
         wet_db=-7.0,
         target_peak=-3.0,
         ir=dict(seconds=2.6, t60=2.6, predelay=0.035, bright=0.45, seed_value=101),
-        master_hp=30.0, master_lp=15000.0, tilt=-0.7,
+        master_hp=30.0, master_lp=15000.0, tilt=0.0,
         delay={"lead": dict(delay_s=0.625, feedback=0.3, mix=0.2, taps=6)},
     )
     meta = dict(
@@ -329,7 +331,7 @@ def build_tutorial():
         mood="Тихая шкатулка и целеста в пустом зале: пыль, любопытство, полузабытая колыбельная",
         instruments=["music box", "celesta", "cello", "string pad", "sub", "dust"],
         playAt={"levelId": "tutorial"},
-        priority=10, category="level", loudnessTarget=-24.0, crossfadeSec=2.0,
+        priority=10, category="level", loudnessTarget=-27.0, crossfadeSec=2.0,
     )
     return p, cfg, meta
 
@@ -389,6 +391,12 @@ def build_foyer():
     for start_bar, phrase in melody:
         p.phrase(start_bar, phrase, "piano", vel=0.6, stem="lead", pan=0.12)
 
+    # a soft solo violin doubles the second half of the theme
+    for start_bar, phrase in melody:
+        if 12 <= start_bar <= 19:
+            p.phrase(start_bar, phrase, "violin", vel=0.22, stem="harmony",
+                     pan=0.35)
+
     # cello counter-line
     counter = {4: 58, 5: 60, 6: 62, 7: 62,
                8: 67, 9: 63, 10: 62, 11: 60,
@@ -417,16 +425,16 @@ def build_foyer():
         p.perc(bar, 0.0, "heart", 0.3, stem="perc", pan=0.0, dur=0.5)
 
     cfg = dict(
-        stem_levels={"lead": 0.0, "harmony": -5.5, "chords": -5.0, "bass": -1.0,
-                     "pad": -10.0, "texture": -14.0, "drone": -14.5,
-                     "fx": -10.0, "perc": -14.0},
+        stem_levels={"lead": 0.0, "harmony": -4.5, "chords": -4.0, "bass": -0.5,
+                     "pad": -9.0, "texture": -13.5, "drone": -13.5,
+                     "fx": -9.0, "perc": -13.0},
         sends={"lead": 0.42, "harmony": 0.4, "chords": 0.3, "bass": 0.05,
                "pad": 0.55, "texture": 0.65, "drone": 0.2, "fx": 0.6,
                "perc": 0.12},
         wet_db=-8.0,
         target_peak=-3.0,
         ir=dict(seconds=2.2, t60=2.2, predelay=0.03, bright=0.52, seed_value=202),
-        master_hp=30.0, master_lp=16000.0, tilt=-0.2,
+        master_hp=30.0, master_lp=16000.0, tilt=1.2,
     )
     meta = dict(
         bpm=84, meter="3/4", bars=24, key="G minor",
@@ -434,7 +442,7 @@ def build_foyer():
         instruments=["felt piano", "pizzicato contrabass", "cello", "string pad",
                      "fireplace", "tremolo strings", "heartbeat"],
         playAt={"levelId": "foyer"},
-        priority=10, category="level", loudnessTarget=-22.0, crossfadeSec=2.0,
+        priority=10, category="level", loudnessTarget=-25.0, crossfadeSec=2.0,
     )
     return p, cfg, meta
 
@@ -516,16 +524,16 @@ def build_opera():
     timpani_roll(p, 14, 2.0, 2.0, midi=33, vel=0.45)
 
     cfg = dict(
-        stem_levels={"lead": 0.0, "harmony": -5.0, "organ": -4.0, "pad": -5.0,
-                     "bass": -2.0, "low": -8.0, "choir": -6.0, "perc": -9.0,
-                     "harp": -9.5},
+        stem_levels={"lead": 0.0, "harmony": -5.5, "organ": -4.5, "pad": -6.5,
+                     "bass": -2.0, "low": -8.5, "choir": -8.0, "perc": -8.5,
+                     "harp": -10.0},
         sends={"lead": 0.45, "harmony": 0.4, "organ": 0.42, "pad": 0.5,
                "bass": 0.08, "low": 0.06, "choir": 0.55, "perc": 0.15,
                "harp": 0.45},
         wet_db=-6.0,
         target_peak=-3.0,
         ir=dict(seconds=3.8, t60=3.8, predelay=0.045, bright=0.58, seed_value=303),
-        master_hp=28.0, master_lp=17000.0, tilt=0.0,
+        master_hp=28.0, master_lp=17000.0, tilt=0.5,
     )
     meta = dict(
         bpm=54, meter="4/4", bars=16, key="D minor (harmonic)",
@@ -533,7 +541,7 @@ def build_opera():
         instruments=["violin solo", "cello", "string ensemble", "organ", "choir",
                      "contrabass", "timpani", "harp"],
         playAt={"levelId": "opera"},
-        priority=10, category="level", loudnessTarget=-20.0, crossfadeSec=2.5,
+        priority=10, category="level", loudnessTarget=-25.0, crossfadeSec=2.5,
     )
     return p, cfg, meta
 
@@ -646,14 +654,14 @@ def build_circus():
                pan=0.45, to_ratio=ratio)
 
     cfg = dict(
-        stem_levels={"lead": 0.0, "harmony": -4.0, "chords": -6.0, "bass": -1.0,
-                     "perc": -5.0, "fx": -8.0, "texture": -16.0},
+        stem_levels={"lead": 0.0, "harmony": -3.0, "chords": -5.5, "bass": -1.0,
+                     "perc": -4.5, "fx": -7.5, "texture": -16.0},
         sends={"lead": 0.42, "harmony": 0.38, "chords": 0.3, "bass": 0.06,
                "perc": 0.16, "fx": 0.45},
         wet_db=-9.0,
         target_peak=-3.0,
         ir=dict(seconds=1.8, t60=1.8, predelay=0.025, bright=0.5, seed_value=404),
-        master_hp=32.0, master_lp=18000.0, tilt=1.5,
+        master_hp=32.0, master_lp=18000.0, tilt=1.8,
         delay={"lead": dict(delay_s=0.242, feedback=0.28, mix=0.16, taps=5)},
     )
     meta = dict(
@@ -662,7 +670,7 @@ def build_circus():
         instruments=["calliope", "tuba", "reed", "xylophone", "slide whistle",
                      "snare", "bass drum", "cymbal", "tambourine"],
         playAt={"levelId": "circus"},
-        priority=10, category="level", loudnessTarget=-20.0, crossfadeSec=2.0,
+        priority=10, category="level", loudnessTarget=-24.5, crossfadeSec=2.0,
     )
     return p, cfg, meta
 
@@ -686,10 +694,10 @@ def build_trial():
             p.note(bar, beat, 0.5, midi_of("C2"), "pizz", 0.42 * accent,
                    "bass", 0.0, tail=0.2)
             # clock: low tick on the beat, high tick off the beat
-            p.pitched(bar, beat, "tick", midi_of("C6"), 0.44 * accent,
-                      stem="perc", pan=-0.25, dur=0.02, high=False)
-            p.pitched(bar, beat + 0.5, "tick", midi_of("C7"), 0.26,
-                      stem="perc", pan=0.3, dur=0.02, high=True)
+            p.pitched(bar, beat, "tick", midi_of("C6"), 0.62 * accent,
+                      stem="perc", pan=-0.25, dur=0.03, high=False)
+            p.pitched(bar, beat + 0.5, "tick", midi_of("C7"), 0.34,
+                      stem="perc", pan=0.3, dur=0.03, high=True)
 
     # sparse felt-piano line
     piano_line = {
@@ -726,8 +734,8 @@ def build_trial():
     p.perc(18, 0.0, "cymbal", 0.18, stem="perc", pan=0.2, dur=2.0, dark=True)
 
     cfg = dict(
-        stem_levels={"lead": 0.0, "glass": -10.0, "drone": -6.0, "bass": -4.0,
-                     "perc": -5.5, "pad": -8.0, "fx": -10.0, "texture": -11.0},
+        stem_levels={"lead": -0.5, "glass": -8.0, "drone": -5.5, "bass": -3.0,
+                     "perc": -2.5, "pad": -7.5, "fx": -9.0, "texture": -10.5},
         sends={"lead": 0.5, "glass": 0.6, "drone": 0.2, "bass": 0.05,
                "perc": 0.15, "pad": 0.45, "fx": 0.55, "texture": 0.6},
         wet_db=-7.0,
@@ -741,7 +749,7 @@ def build_trial():
         instruments=["felt piano", "clock ticks", "low drone", "glass harmonics",
                      "muted horn", "tremolo strings", "timpani", "heartbeat"],
         playAt={"levelId": "trial"},
-        priority=10, category="level", loudnessTarget=-24.0, crossfadeSec=2.5,
+        priority=10, category="level", loudnessTarget=-27.0, crossfadeSec=2.5,
     )
     return p, cfg, meta
 
@@ -861,6 +869,11 @@ def build_boss_usher():
     p.pitched(31, 0.0, "timpani", midi_of("G#2"), 0.7, stem="perc", pan=0.0, dur=1.8)
     snare_roll(p, 31, 1.0, 2.0, vel=0.55)
 
+    # quiet held organ bed under the waltz (weight without new attacks)
+    for bar in range(4, 20):
+        pad_chord(p, bar, 3, chords[bar], octave=3, instr="organ", vel=0.13,
+                  stem="organ", pan_spread=0.35)
+
     # driving snare in the reprise
     for bar in range(32, 40):
         p.perc(bar, 2.0, "snare", 0.35, pan=-0.1, dur=0.2)
@@ -868,16 +881,16 @@ def build_boss_usher():
             snare_roll(p, bar, 0.0, 1.0, vel=0.45)
 
     cfg = dict(
-        stem_levels={"lead": 0.0, "harmony": -3.5, "brass": -6.0, "chords": -5.0,
-                     "bass": -1.0, "organ": -4.5, "perc": -6.0, "pad": -7.0,
-                     "keys": -7.0},
+        stem_levels={"lead": 0.0, "harmony": -2.5, "brass": -5.0, "chords": -4.5,
+                     "bass": -0.5, "organ": -5.0, "perc": -5.0, "pad": -6.5,
+                     "keys": -6.0},
         sends={"lead": 0.45, "harmony": 0.4, "brass": 0.35, "chords": 0.3,
                "bass": 0.06, "organ": 0.42, "perc": 0.16, "pad": 0.5,
                "keys": 0.5},
         wet_db=-8.0,
         target_peak=-3.0,
         ir=dict(seconds=2.5, t60=2.5, predelay=0.035, bright=0.52, seed_value=606),
-        master_hp=32.0, master_lp=17500.0, tilt=0.6,
+        master_hp=32.0, master_lp=17500.0, tilt=1.0,
     )
     meta = dict(
         bpm=138, meter="3/4", bars=40, key="C# minor",
@@ -885,7 +898,7 @@ def build_boss_usher():
         instruments=["orchestra bells", "key ring", "string ensemble", "contrabass",
                      "organ", "brass", "timpani", "snare"],
         playAt={"bossId": "boss.usher", "levelId": "foyer"},
-        priority=100, category="boss", loudnessTarget=-18.0, crossfadeSec=1.0,
+        priority=100, category="boss", loudnessTarget=-22.0, crossfadeSec=1.0,
     )
     return p, cfg, meta
 
@@ -939,6 +952,11 @@ def build_boss_richter():
             for i in range(4):
                 p.pitched(bar, 3.0 + i * 0.25, "timpani", chord_root(symbol, 2),
                           0.45 + i * 0.07, stem="perc", pan=0.0, dur=1.0)
+
+    # sustained string bed under the ostinato (adds weight, raises loudness)
+    for bar in list(range(4, 20)) + list(range(24, 32)):
+        pad_chord(p, bar, 4, chords[bar], octave=3, instr="ensemble", vel=0.16,
+                  stem="pad", pan_spread=0.5)
 
     # violin solo: aggressive lines
     solo = [
@@ -999,14 +1017,16 @@ def build_boss_richter():
             p.note(bar, 0.0, 2.0, tone, "brass", 0.6, "brass", -0.3 + 0.3 * i)
 
     cfg = dict(
-        stem_levels={"lead": 0.0, "harmony": -7.0, "chords": -4.0, "bass": -1.0,
-                     "low": -8.0, "organ": -4.0, "brass": -6.0, "perc": -6.0},
+        stem_levels={"lead": 0.0, "harmony": -4.5, "chords": -3.5, "bass": -0.5,
+                     "low": -5.0, "organ": -3.5, "brass": -5.5, "perc": -5.5,
+                     "pad": -10.0},
         sends={"lead": 0.4, "harmony": 0.35, "chords": 0.28, "bass": 0.06,
-               "low": 0.04, "organ": 0.4, "brass": 0.35, "perc": 0.16},
+               "low": 0.04, "organ": 0.4, "brass": 0.35, "perc": 0.16,
+               "pad": 0.5},
         wet_db=-8.0,
         target_peak=-3.0,
         ir=dict(seconds=2.7, t60=2.7, predelay=0.03, bright=0.55, seed_value=707),
-        master_hp=34.0, master_lp=18000.0, tilt=2.0,
+        master_hp=34.0, master_lp=18000.0, tilt=2.2,
     )
     meta = dict(
         bpm=152, meter="4/4", bars=32, key="E minor",
@@ -1014,7 +1034,7 @@ def build_boss_richter():
         instruments=["violin solo", "cello ostinato", "violin ostinato", "organ",
                      "brass", "contrabass", "sub", "timpani", "snare", "cymbal"],
         playAt={"bossId": "boss.richter", "levelId": "opera"},
-        priority=100, category="boss", loudnessTarget=-17.5, crossfadeSec=1.0,
+        priority=100, category="boss", loudnessTarget=-23.0, crossfadeSec=1.0,
     )
     return p, cfg, meta
 
@@ -1042,6 +1062,11 @@ def build_boss_bonnie():
             continue
         oompah_bar(p, bar, symbol, bass_oct=2, chord_oct=3, tuba_vel=0.92,
                    chord_vel=0.45, chord_instr="reed", detune=12.0)
+
+    # held low-brass bed: body under the chaos
+    for bar in range(4, 40):
+        p.note(bar, 0.0, 3.6, chord_root(chords[bar], 2), "brass", 0.15,
+               "brass", 0.0, tail=0.2, bright=0.75)
 
     # calliope A
     mel_a = [
@@ -1163,14 +1188,14 @@ def build_boss_bonnie():
                    rng.uniform(-0.4, 0.4))
 
     cfg = dict(
-        stem_levels={"lead": 0.0, "harmony": -4.0, "chords": -6.0, "bass": -1.0,
-                     "perc": -4.5, "fx": -8.0, "brass": -6.5},
+        stem_levels={"lead": 0.0, "harmony": -3.0, "chords": -5.0, "bass": -0.5,
+                     "perc": -4.0, "fx": -7.0, "brass": -6.0},
         sends={"lead": 0.4, "harmony": 0.36, "chords": 0.3, "bass": 0.06,
                "perc": 0.16, "fx": 0.4, "brass": 0.34},
         wet_db=-9.0,
         target_peak=-3.0,
         ir=dict(seconds=1.9, t60=1.9, predelay=0.025, bright=0.52, seed_value=808),
-        master_hp=34.0, master_lp=18500.0, tilt=2.0,
+        master_hp=34.0, master_lp=18500.0, tilt=2.2,
     )
     meta = dict(
         bpm=168, meter="4/4", bars=40, key="Bb minor",
@@ -1178,7 +1203,7 @@ def build_boss_bonnie():
         instruments=["calliope", "tuba", "reed", "xylophone", "brass",
                      "snare", "bass drum", "cymbal", "tambourine", "slide whistle"],
         playAt={"bossId": "boss.bonnie", "levelId": "circus"},
-        priority=100, category="boss", loudnessTarget=-17.5, crossfadeSec=1.0,
+        priority=100, category="boss", loudnessTarget=-23.0, crossfadeSec=1.0,
     )
     return p, cfg, meta
 
@@ -1205,10 +1230,9 @@ def build_shadow():
     for bar in (3, 11):
         p.note(bar, 0.0, 8.0, 100, "glass", 0.07, "glass", 0.6, tail=2.0)
 
-    # whispers
-    for bar, dur, pan, vel in [(2, 8.0, -0.5, 0.55), (4, 4.0, 0.6, 0.4),
-                               (7, 8.0, -0.3, 0.5), (10, 6.0, 0.5, 0.45),
-                               (13, 8.0, -0.2, 0.5), (15, 3.0, 0.55, 0.3)]:
+    # whispers (sparse: the hall is empty, only fragments remain)
+    for bar, dur, pan, vel in [(2, 6.0, -0.5, 0.55), (7, 4.0, 0.55, 0.45),
+                               (11, 4.0, -0.35, 0.4), (14, 3.0, 0.5, 0.35)]:
         p.texture(bar, 0.0, dur, "whisper", vel=vel, stem="whisper", pan=pan,
                   formant_shift=1.0 + 0.2 * (bar % 3))
 
@@ -1224,12 +1248,12 @@ def build_shadow():
     p.texture(6, 0.0, 8.0, "wind", vel=0.3, stem="texture", pan=-0.6, low=False)
 
     cfg = dict(
-        stem_levels={"drone": -4.0, "glass": -14.0, "whisper": -7.0,
-                     "piano": -16.0, "box": -16.0, "texture": -15.0},
+        stem_levels={"drone": -14.0, "glass": -12.0, "whisper": -4.0,
+                     "piano": -20.0, "box": -20.0, "texture": -18.0},
         sends={"drone": 0.25, "glass": 0.8, "whisper": 0.85, "piano": 0.7,
                "box": 0.7, "texture": 0.8},
         wet_db=-3.0,
-        target_peak=-5.0,
+        target_peak=-3.0,
         ir=dict(seconds=4.6, t60=4.6, predelay=0.07, bright=0.4, seed_value=909),
         master_hp=20.0, master_lp=8500.0, tilt=-2.0,
     )
@@ -1239,7 +1263,7 @@ def build_shadow():
         instruments=["sub drone", "glass harmonics", "whispers", "felt piano",
                      "distant music box", "air"],
         playAt={"bossId": "boss.shadow", "levelId": "foyer"},
-        priority=120, category="secret", loudnessTarget=-34.0, crossfadeSec=3.0,
+        priority=120, category="secret", loudnessTarget=-40.0, crossfadeSec=3.0,
     )
     return p, cfg, meta
 
@@ -1323,7 +1347,7 @@ def build_victory():
         instruments=["timpani", "cymbal", "organ", "brass", "glockenspiel",
                      "string ensemble", "choir", "sub"],
         playAt={"event": "boss.victory"},
-        priority=200, category="stinger", loudnessTarget=-16.0, crossfadeSec=0.3,
+        priority=200, category="stinger", loudnessTarget=-22.0, crossfadeSec=0.3,
         loop=False,
     )
     return p, cfg, meta
@@ -1403,7 +1427,7 @@ def main():
         # never let the summed peak exceed -1 dBFS after the trim.
         target = float(meta.get("loudnessTarget", -22.0))
         gain_db = target - verify["aWeightedRmsDbfs"]
-        gain_db = max(-10.0, min(2.0, gain_db))
+        gain_db = max(-14.0, min(2.0, gain_db))
         max_gain = -1.0 - verify["peakDbfs"]
         gain_db = min(gain_db, max_gain)
         gain_db = round(gain_db, 1)
@@ -1454,13 +1478,14 @@ def main():
         "engine": "numpy additive/wavetable synthesis, circular loop rendering, convolution reverb",
         "format": {"container": "WAV (PCM)", "sampleRate": 44100, "channels": 2,
                    "bitDepth": 16,
-                   "loopNormalization": "peak -3.0 dBFS (theme_shadow: -5.0 dBFS by design)"},
+                   "loopNormalization": "peak -3.0 dBFS for every cue"},
         "integrationNotes": {
-            "musicSource": "one AudioSource for current theme + one for incoming crossfade",
+            "musicSource": "two AudioSources (current + incoming) for equal-power crossfade",
+            "importSettings": "Load Type = Decompress On Load (Streaming for clips > 30 s), Compression Format = PCM, Preload Audio Data = off; AudioSource.loop = true for every cue with loop=true",
             "loop": "all cues except stinger_victory have loop=true and a sample-exact seam",
-            "gainDb": "runtime trim so all tracks share a similar perceived level; apply on AudioSource.volume",
+            "gainDb": "runtime trim in dB; apply through an AudioMixer exposed music volume (-40..+6 dB). AudioSource.volume only accepts 0..1, so it can carry negative trims only",
             "priority": "stinger 200 > secret 120 > boss 100 > level 10; boss overrides level theme",
-            "ducking": "duck music -6 dB while CutsceneDirector subtitle/title stinger plays, release 0.8 s",
+            "ducking": "duck music -6 dB during CutsceneDirector frames/subtitles (attack 0.2 s, release 0.8 s) and -3 dB in PauseMenu",
         },
         "tracks": manifest_tracks,
     }

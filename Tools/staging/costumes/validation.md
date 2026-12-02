@@ -1,0 +1,32 @@
+# Costume validation (auto-generated)
+
+- `boss_bonnie/torso` — 160x208, opaque 55.4%, alpha-delta 0.153 — ok
+- `boss_bonnie/arm_upper` — 64x128, opaque 52.0%, alpha-delta 0.153 — ok
+- `boss_bonnie/arm_lower` — 56x112, opaque 54.5%, alpha-delta 0.102 — ok
+- `boss_bonnie/leg_upper` — 72x144, opaque 56.1%, alpha-delta 0.120 — ok
+- `boss_bonnie/leg_lower` — 64x128, opaque 52.1%, alpha-delta 0.194 — ok
+- `boss_bonnie/foot` — 72x40, opaque 78.1%, alpha-delta 0.219 — ok
+- `foyer_guard/torso` — 160x208, opaque 52.9%, alpha-delta 0.112 — ok
+- `foyer_guard/arm_upper` — 64x128, opaque 57.7%, alpha-delta 0.240 — ok
+- `foyer_guard/arm_lower` — 56x112, opaque 79.9%, alpha-delta 0.412 — ok
+- `foyer_guard/leg_upper` — 72x144, opaque 55.4%, alpha-delta 0.105 — ok
+- `foyer_guard/leg_lower` — 64x128, opaque 59.9%, alpha-delta 0.314 — ok
+- `foyer_guard/foot` — 72x40, opaque 71.4%, alpha-delta 0.139 — ok
+- `opera_chandelier/torso` — 160x208, opaque 54.4%, alpha-delta 0.123 — ok
+- `opera_chandelier/arm_upper` — 64x128, opaque 50.5%, alpha-delta 0.117 — ok
+- `opera_chandelier/arm_lower` — 56x112, opaque 54.5%, alpha-delta 0.112 — ok
+- `opera_chandelier/leg_upper` — 72x144, opaque 50.1%, alpha-delta 0.016 — ok
+- `opera_chandelier/leg_lower` — 64x128, opaque 71.0%, alpha-delta 0.429 — ok
+- `opera_chandelier/foot` — 72x40, opaque 73.5%, alpha-delta 0.164 — ok
+- `circus_juggler/torso` — 160x208, opaque 44.7%, alpha-delta 0.077 — ok
+- `circus_juggler/arm_upper` — 64x128, opaque 51.7%, alpha-delta 0.189 — ok
+- `circus_juggler/arm_lower` — 56x112, opaque 51.1%, alpha-delta 0.130 — ok
+- `circus_juggler/leg_upper` — 72x144, opaque 45.8%, alpha-delta 0.085 — ok
+- `circus_juggler/leg_lower` — 64x128, opaque 39.4%, alpha-delta 0.104 — ok
+- `circus_juggler/foot` — 72x40, opaque 74.3%, alpha-delta 0.149 — ok
+- `circus_clown/torso` — 160x208, opaque 54.7%, alpha-delta 0.134 — ok
+- `circus_clown/arm_upper` — 64x128, opaque 55.8%, alpha-delta 0.219 — ok
+- `circus_clown/arm_lower` — 56x112, opaque 57.0%, alpha-delta 0.142 — ok
+- `circus_clown/leg_upper` — 72x144, opaque 54.5%, alpha-delta 0.094 — ok
+- `circus_clown/leg_lower` — 64x128, opaque 52.4%, alpha-delta 0.200 — ok
+- `circus_clown/foot` — 72x40, opaque 78.1%, alpha-delta 0.219 — ok

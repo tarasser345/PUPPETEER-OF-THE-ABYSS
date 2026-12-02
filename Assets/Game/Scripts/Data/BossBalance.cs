@@ -30,6 +30,7 @@ namespace Puppeteers
 
         [Header("Вид")]
         public string headSprite = "";
+        public string costumeId = "";
 
         [Header("Равновесие (poise)")]
         public float poiseMax = 60f;

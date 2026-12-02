@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using Puppeteers.EditorTools;
 
 namespace Puppeteers.LDtk.Tests
 {
@@ -103,6 +104,10 @@ namespace Puppeteers.LDtk.Tests
                 int doors = 0;
                 int bosses = 0;
                 int enemies = 0;
+                int decor = 0;
+                int traders = 0;
+                int desks = 0;
+                int trialArenas = 0;
                 for (int i = 0; i < entities.Count; i++)
                 {
                     LdtkMappedEntity e = entities[i];
@@ -113,15 +118,35 @@ namespace Puppeteers.LDtk.Tests
                         case "door": doors++; break;
                         case "boss": bosses++; break;
                         case "enemy": enemies++; break;
+                        case "decor":
+                            decor++;
+                            string kind = e.Source.FieldString("kind");
+                            if (kind == "Trader")
+                            {
+                                traders++;
+                            }
+                            else if (kind == "Desk")
+                            {
+                                desks++;
+                            }
+
+                            Check(!string.IsNullOrEmpty(LdtkAsciiAdapter.DecorChar(kind)),
+                                levelId + ": decor kind " + kind + " has no legacy char");
+                            break;
+                        case "trial_arena": trialArenas++; break;
                     }
 
                     // feet cell must be empty and supported by solid/one-way terrain
-                    // (pendulum traps hang from the flies, so they are exempt)
+                    // (pendulum traps hang from the flies and chandeliers/ropes from the ceiling)
                     int value = level.CellValue(e.CellX, e.CellY);
                     int below = level.CellValue(e.CellX, e.CellY + 1);
                     Check(value == 0, levelId + ": " + e.Identifier + "@" + e.CellX + "," + e.CellY +
                                      " overlaps terrain (" + value + ")");
-                    if (e.Identifier != "trap")
+                    bool airAllowed = e.Identifier == "trap" ||
+                                      (e.Identifier == "decor" &&
+                                       (e.Source.FieldString("kind") == "Chandelier" ||
+                                        e.Source.FieldString("kind") == "Rope"));
+                    if (!airAllowed)
                     {
                         Check(below == 1 || below == 2, levelId + ": " + e.Identifier + "@" + e.CellX + "," +
                                                         e.CellY + " has no floor below (" + below + ")");
@@ -131,10 +156,23 @@ namespace Puppeteers.LDtk.Tests
                         levelId + ": cell floor Y");
                 }
 
+                // every exported character must be understood by the current LevelBuilder
+                const string legend = "#=^PabcdgKLRBSVQGmWX123456789YD" + "TNwzCpor";
+                string rowChars = string.Join("", def.Rows).Replace(".", "");
+                for (int i = 0; i < rowChars.Length; i++)
+                {
+                    Check(legend.IndexOf(rowChars[i]) >= 0,
+                        levelId + ": ASCII char '" + rowChars[i] + "' is outside the LevelBuilder legend");
+                }
+
                 Check(players == 1, levelId + ": player spawn count " + players);
                 Check(checkpoints >= 1, levelId + ": no checkpoints");
                 Check(doors >= 1, levelId + ": no doors");
                 Check(enemies >= 1, levelId + ": no enemies");
+                Check(decor >= 4, levelId + ": not enough static decor (" + decor + ")");
+                Check(traders == (levelId == "foyer" ? 1 : 0), levelId + ": trader count " + traders);
+                Check(desks == (levelId == "foyer" ? 1 : 0), levelId + ": desk count " + desks);
+                Check(trialArenas == (levelId == "trial" ? 1 : 0), levelId + ": trial arena count " + trialArenas);
                 string expectedBoss = levelId == "foyer" ? "boss.usher"
                     : levelId == "opera" ? "boss.richter"
                     : levelId == "circus" ? "boss.bonnie" : null;
@@ -183,6 +221,48 @@ namespace Puppeteers.LDtk.Tests
                 }
 
                 Console.WriteLine("  world    " + world.Levels.Count + " levels, layout=" + world.WorldLayout);
+            }
+
+            // editor bridge: .ldtk -> ASCII must be byte-identical to the Python export
+            string tempRoot = Path.Combine(Path.GetTempPath(), "puppeteers_ldtk_import_test");
+            string tempSource = Path.Combine(tempRoot, "sources");
+            string tempOutput = Path.Combine(tempRoot, "levels");
+            try
+            {
+                if (Directory.Exists(tempRoot))
+                {
+                    Directory.Delete(tempRoot, true);
+                }
+
+                Directory.CreateDirectory(tempSource);
+                for (int i = 0; i < levelIds.Length; i++)
+                {
+                    File.Copy(Path.Combine(levelsDir, levelIds[i] + ".ldtk"),
+                        Path.Combine(tempSource, levelIds[i] + ".ldtk"));
+                }
+
+                int written = LdtkEditorImporter.ImportAll(tempSource, tempOutput);
+                Check(written == levelIds.Length, "editor importer wrote " + written + " files");
+                for (int i = 0; i < levelIds.Length; i++)
+                {
+                    string generated = Path.Combine(tempOutput, levelIds[i] + ".txt");
+                    string expected = Path.Combine(asciiDir, levelIds[i] + ".txt");
+                    Check(File.Exists(generated), "editor importer missed " + levelIds[i] + ".txt");
+                    if (File.Exists(generated) && File.Exists(expected))
+                    {
+                        Check(File.ReadAllText(generated) == File.ReadAllText(expected),
+                            "editor importer output differs from Python export for " + levelIds[i]);
+                    }
+                }
+
+                Console.WriteLine("  editor   .ldtk -> ASCII importer matches Python export (5 levels)");
+            }
+            finally
+            {
+                if (Directory.Exists(tempRoot))
+                {
+                    Directory.Delete(tempRoot, true);
+                }
             }
 
             // malformed JSON must fail cleanly

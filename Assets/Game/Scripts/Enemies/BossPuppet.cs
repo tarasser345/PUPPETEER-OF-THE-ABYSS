@@ -54,6 +54,7 @@ namespace Puppeteers
         float parryPoiseDamage = 20f;
 
         string headSprite = "player/head_boss";
+        string costumeId = "";
         int comboLeft;
 
         BState state = BState.Idle;
@@ -166,6 +167,11 @@ namespace Puppeteers
                 Style = data.style;
                 NameKey = string.IsNullOrEmpty(data.nameKey) ? "boss.usher" : data.nameKey;
                 headSprite = string.IsNullOrEmpty(data.headSprite) ? "player/head_boss" : data.headSprite;
+                costumeId = string.IsNullOrEmpty(data.costumeId) ? PuppetCostume.ForBoss(BossId) : data.costumeId;
+            }
+            else
+            {
+                costumeId = PuppetCostume.ForBoss(BossId);
             }
 
             Pips = MaxPips;
@@ -188,7 +194,7 @@ namespace Puppeteers
             body.offset = new Vector2(0f, 0.95f * scale);
 
             rig = PuppetRig.Create(transform, Vector3.zero, tint, scale, true, Sorting.Enemy,
-                headSprite, 1.15f, false, "player/blade");
+                headSprite, 1.15f, false, "player/blade", costumeId);
             renderers = GetComponentsInChildren<SpriteRenderer>(true);
 
             var shadow = Util.NewRenderer("Shadow", transform, Sorting.Level - 1);

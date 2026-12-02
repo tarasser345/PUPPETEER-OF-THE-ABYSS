@@ -297,11 +297,11 @@ def inst_piano(freq, dur, vel=0.8, *, tail=1.2, bright=1.0, **kw):
     top = min(28, int(9000.0 / max(f0, 1.0)))
     for h in range(1, top + 1):
         fh = sf(f0 * h * math.sqrt(1.0 + B * h * h))
-        amp = (1.0 / h ** 1.35) * math.exp(-0.06 * h) * (1.0 if h % 2 else 0.85)
-        decel = 0.9 + 0.28 * h
+        amp = (1.0 / h ** 1.35) * math.exp(-0.04 * h) * (1.0 if h % 2 else 0.88)
+        decel = 0.8 + 0.22 * h
         y += amp * np.sin(2.0 * math.pi * fh * t + _RNG.uniform(0, 6.28)) * np.exp(-t * decel)
     y *= env_attack(n, 0.004) * env_release(n, dur, min(0.4, tail))
-    hammer = noise_bp(n, [(900.0, 1.6, 1.0), (2600.0, 1.2, 0.5)]) * env_decay(n, 0.012, 0.001) * 0.06
+    hammer = noise_bp(n, [(1100.0, 1.6, 1.0), (3000.0, 1.2, 0.5)]) * env_decay(n, 0.012, 0.001) * 0.08
     y += hammer
     return y * _vel(vel) * 0.5 * (0.75 + 0.25 * bright)
 
@@ -477,10 +477,12 @@ def inst_calliope(freq, dur, vel=0.8, *, tail=0.15, cents=0.0, wobble=1.0,
     inst = base * ratio
     ph = np.cumsum(inst / SR)
     y = (np.sin(2.0 * math.pi * ph) * 1.0
-         + 0.55 * np.sin(4.0 * math.pi * ph)
-         + 0.30 * np.sin(6.0 * math.pi * ph)
-         + 0.13 * np.sin(8.0 * math.pi * ph)
-         + 0.06 * np.sin(10.0 * math.pi * ph))
+         + 0.58 * np.sin(4.0 * math.pi * ph)
+         + 0.42 * np.sin(6.0 * math.pi * ph)
+         + 0.26 * np.sin(8.0 * math.pi * ph)
+         + 0.15 * np.sin(10.0 * math.pi * ph)
+         + 0.09 * np.sin(12.0 * math.pi * ph)
+         + 0.05 * np.sin(14.0 * math.pi * ph))
     y *= bright
     y = np.tanh(1.7 * y)
     if chiff > 0:

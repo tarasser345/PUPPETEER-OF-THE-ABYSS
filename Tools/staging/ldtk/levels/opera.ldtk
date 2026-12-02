@@ -1115,6 +1115,75 @@
 						"tilesetUid": null
 					}
 				]
+			},
+			{
+				"identifier": "decor",
+				"uid": 314,
+				"tags": [],
+				"exportToToc": false,
+				"allowOutOfBounds": false,
+				"doc": null,
+				"width": 16,
+				"height": 16,
+				"resizableX": false,
+				"resizableY": false,
+				"keepAspectRatio": false,
+				"tileOpacity": 1,
+				"fillOpacity": 0.35,
+				"lineOpacity": 1,
+				"hollow": false,
+				"color": "#B8A888",
+				"renderMode": "Rectangle",
+				"showName": true,
+				"tilesetId": null,
+				"tileRenderMode": "FitInside",
+				"tileRect": null,
+				"uiTileRect": null,
+				"nineSliceBorders": [],
+				"maxCount": 0,
+				"limitScope": "PerLevel",
+				"limitBehavior": "DiscardOldOnes",
+				"pivotX": 0.5,
+				"pivotY": 1.0,
+				"fieldDefs": [
+					{
+						"identifier": "kind",
+						"doc": null,
+						"__type": "LocalEnum.DecorKind",
+						"uid": 417,
+						"type": "F_Enum(209)",
+						"isArray": false,
+						"canBeNull": false,
+						"arrayMinLength": null,
+						"arrayMaxLength": null,
+						"editorDisplayMode": "NameAndValue",
+						"editorDisplayScale": 1,
+						"editorDisplayPos": "Above",
+						"editorLinkStyle": "StraightArrow",
+						"editorDisplayColor": null,
+						"editorAlwaysShow": false,
+						"editorShowInWorld": true,
+						"editorCutLongValues": true,
+						"editorTextSuffix": null,
+						"editorTextPrefix": null,
+						"useForSmartColor": false,
+						"exportToToc": false,
+						"searchable": false,
+						"min": null,
+						"max": null,
+						"regex": null,
+						"acceptFileTypes": null,
+						"defaultOverride": null,
+						"textLanguageMode": null,
+						"symmetricalRef": false,
+						"autoChainRef": false,
+						"allowOutOfLevelRef": true,
+						"allowedRefs": "OnlySame",
+						"allowedRefsEntityUid": null,
+						"allowedRefTags": [],
+						"tilesetUid": null
+					}
+				]
 			}
 		],
 		"enums": [
@@ -1436,6 +1505,56 @@
 						"id": "tut.dummy",
 						"tileRect": null,
 						"color": 8374432
+					}
+				],
+				"iconTilesetUid": null,
+				"externalRelPath": null,
+				"externalFileChecksum": null,
+				"tags": []
+			},
+			{
+				"identifier": "DecorKind",
+				"uid": 209,
+				"values": [
+					{
+						"id": "Wardrobe",
+						"tileRect": null,
+						"color": 10123868
+					},
+					{
+						"id": "Chandelier",
+						"tileRect": null,
+						"color": 15251530
+					},
+					{
+						"id": "Portiere",
+						"tileRect": null,
+						"color": 8011356
+					},
+					{
+						"id": "Pillar",
+						"tileRect": null,
+						"color": 11577520
+					},
+					{
+						"id": "LightPool",
+						"tileRect": null,
+						"color": 15254634
+					},
+					{
+						"id": "Rope",
+						"tileRect": null,
+						"color": 10127984
+					},
+					{
+						"id": "Desk",
+						"tileRect": null,
+						"color": 11041354
+					},
+					{
+						"id": "Trader",
+						"tileRect": null,
+						"color": 14202986
 					}
 				],
 				"iconTilesetUid": null,
@@ -3151,6 +3270,864 @@
 											"id": "V_String",
 											"params": [
 												"Monocle"
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"__identifier": "decor",
+							"__grid": [
+								36,
+								19
+							],
+							"__pivot": [
+								0.5,
+								1.0
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#B8A888",
+							"iid": "7e3d8262-4cfd-5011-b4a5-08245fb87315",
+							"width": 16,
+							"height": 16,
+							"defUid": 314,
+							"px": [
+								584,
+								320
+							],
+							"fieldInstances": [
+								{
+									"__identifier": "kind",
+									"__type": "LocalEnum.DecorKind",
+									"__value": "Wardrobe",
+									"__tile": null,
+									"defUid": 417,
+									"realEditorValues": [
+										{
+											"id": "V_String",
+											"params": [
+												"Wardrobe"
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"__identifier": "decor",
+							"__grid": [
+								94,
+								19
+							],
+							"__pivot": [
+								0.5,
+								1.0
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#B8A888",
+							"iid": "dfd65fd6-8945-57dc-804e-aaa83598a0ac",
+							"width": 16,
+							"height": 16,
+							"defUid": 314,
+							"px": [
+								1512,
+								320
+							],
+							"fieldInstances": [
+								{
+									"__identifier": "kind",
+									"__type": "LocalEnum.DecorKind",
+									"__value": "Wardrobe",
+									"__tile": null,
+									"defUid": 417,
+									"realEditorValues": [
+										{
+											"id": "V_String",
+											"params": [
+												"Wardrobe"
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"__identifier": "decor",
+							"__grid": [
+								2,
+								19
+							],
+							"__pivot": [
+								0.5,
+								1.0
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#B8A888",
+							"iid": "958b3771-2016-5326-ba05-0861ce3c9826",
+							"width": 16,
+							"height": 16,
+							"defUid": 314,
+							"px": [
+								40,
+								320
+							],
+							"fieldInstances": [
+								{
+									"__identifier": "kind",
+									"__type": "LocalEnum.DecorKind",
+									"__value": "Portiere",
+									"__tile": null,
+									"defUid": 417,
+									"realEditorValues": [
+										{
+											"id": "V_String",
+											"params": [
+												"Portiere"
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"__identifier": "decor",
+							"__grid": [
+								106,
+								19
+							],
+							"__pivot": [
+								0.5,
+								1.0
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#B8A888",
+							"iid": "a7de0a36-14dd-5980-89c6-d508ea69dd02",
+							"width": 16,
+							"height": 16,
+							"defUid": 314,
+							"px": [
+								1704,
+								320
+							],
+							"fieldInstances": [
+								{
+									"__identifier": "kind",
+									"__type": "LocalEnum.DecorKind",
+									"__value": "Portiere",
+									"__tile": null,
+									"defUid": 417,
+									"realEditorValues": [
+										{
+											"id": "V_String",
+											"params": [
+												"Portiere"
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"__identifier": "decor",
+							"__grid": [
+								118,
+								16
+							],
+							"__pivot": [
+								0.5,
+								1.0
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#B8A888",
+							"iid": "6fe5611e-346c-5bb5-b894-47d720c1c164",
+							"width": 16,
+							"height": 16,
+							"defUid": 314,
+							"px": [
+								1896,
+								272
+							],
+							"fieldInstances": [
+								{
+									"__identifier": "kind",
+									"__type": "LocalEnum.DecorKind",
+									"__value": "Portiere",
+									"__tile": null,
+									"defUid": 417,
+									"realEditorValues": [
+										{
+											"id": "V_String",
+											"params": [
+												"Portiere"
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"__identifier": "decor",
+							"__grid": [
+								146,
+								16
+							],
+							"__pivot": [
+								0.5,
+								1.0
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#B8A888",
+							"iid": "2e7b34f2-8f6c-523c-9434-218be9725ce4",
+							"width": 16,
+							"height": 16,
+							"defUid": 314,
+							"px": [
+								2344,
+								272
+							],
+							"fieldInstances": [
+								{
+									"__identifier": "kind",
+									"__type": "LocalEnum.DecorKind",
+									"__value": "Portiere",
+									"__tile": null,
+									"defUid": 417,
+									"realEditorValues": [
+										{
+											"id": "V_String",
+											"params": [
+												"Portiere"
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"__identifier": "decor",
+							"__grid": [
+								44,
+								19
+							],
+							"__pivot": [
+								0.5,
+								1.0
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#B8A888",
+							"iid": "77c7b739-10a9-5781-ab84-c504f2a4a398",
+							"width": 16,
+							"height": 16,
+							"defUid": 314,
+							"px": [
+								712,
+								320
+							],
+							"fieldInstances": [
+								{
+									"__identifier": "kind",
+									"__type": "LocalEnum.DecorKind",
+									"__value": "Pillar",
+									"__tile": null,
+									"defUid": 417,
+									"realEditorValues": [
+										{
+											"id": "V_String",
+											"params": [
+												"Pillar"
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"__identifier": "decor",
+							"__grid": [
+								116,
+								19
+							],
+							"__pivot": [
+								0.5,
+								1.0
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#B8A888",
+							"iid": "13eeffd1-7a28-5105-92b7-ca31fdddbf24",
+							"width": 16,
+							"height": 16,
+							"defUid": 314,
+							"px": [
+								1864,
+								320
+							],
+							"fieldInstances": [
+								{
+									"__identifier": "kind",
+									"__type": "LocalEnum.DecorKind",
+									"__value": "Pillar",
+									"__tile": null,
+									"defUid": 417,
+									"realEditorValues": [
+										{
+											"id": "V_String",
+											"params": [
+												"Pillar"
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"__identifier": "decor",
+							"__grid": [
+								157,
+								19
+							],
+							"__pivot": [
+								0.5,
+								1.0
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#B8A888",
+							"iid": "f6e9ca99-9dc3-591e-82f7-dc35c912d9b6",
+							"width": 16,
+							"height": 16,
+							"defUid": 314,
+							"px": [
+								2520,
+								320
+							],
+							"fieldInstances": [
+								{
+									"__identifier": "kind",
+									"__type": "LocalEnum.DecorKind",
+									"__value": "Pillar",
+									"__tile": null,
+									"defUid": 417,
+									"realEditorValues": [
+										{
+											"id": "V_String",
+											"params": [
+												"Pillar"
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"__identifier": "decor",
+							"__grid": [
+								12,
+								8
+							],
+							"__pivot": [
+								0.5,
+								1.0
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#B8A888",
+							"iid": "b1bed5d6-8333-5516-b378-1987cb04b009",
+							"width": 16,
+							"height": 16,
+							"defUid": 314,
+							"px": [
+								200,
+								144
+							],
+							"fieldInstances": [
+								{
+									"__identifier": "kind",
+									"__type": "LocalEnum.DecorKind",
+									"__value": "Chandelier",
+									"__tile": null,
+									"defUid": 417,
+									"realEditorValues": [
+										{
+											"id": "V_String",
+											"params": [
+												"Chandelier"
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"__identifier": "decor",
+							"__grid": [
+								28,
+								7
+							],
+							"__pivot": [
+								0.5,
+								1.0
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#B8A888",
+							"iid": "9f12582b-4535-5e48-9f04-7eb951bf3a6a",
+							"width": 16,
+							"height": 16,
+							"defUid": 314,
+							"px": [
+								456,
+								128
+							],
+							"fieldInstances": [
+								{
+									"__identifier": "kind",
+									"__type": "LocalEnum.DecorKind",
+									"__value": "Chandelier",
+									"__tile": null,
+									"defUid": 417,
+									"realEditorValues": [
+										{
+											"id": "V_String",
+											"params": [
+												"Chandelier"
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"__identifier": "decor",
+							"__grid": [
+								58,
+								7
+							],
+							"__pivot": [
+								0.5,
+								1.0
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#B8A888",
+							"iid": "8c43b5af-3b33-5740-beb4-2e77c20249b1",
+							"width": 16,
+							"height": 16,
+							"defUid": 314,
+							"px": [
+								936,
+								128
+							],
+							"fieldInstances": [
+								{
+									"__identifier": "kind",
+									"__type": "LocalEnum.DecorKind",
+									"__value": "Chandelier",
+									"__tile": null,
+									"defUid": 417,
+									"realEditorValues": [
+										{
+											"id": "V_String",
+											"params": [
+												"Chandelier"
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"__identifier": "decor",
+							"__grid": [
+								72,
+								6
+							],
+							"__pivot": [
+								0.5,
+								1.0
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#B8A888",
+							"iid": "55c3e861-e583-5764-b68e-88e0eed800f2",
+							"width": 16,
+							"height": 16,
+							"defUid": 314,
+							"px": [
+								1160,
+								112
+							],
+							"fieldInstances": [
+								{
+									"__identifier": "kind",
+									"__type": "LocalEnum.DecorKind",
+									"__value": "Chandelier",
+									"__tile": null,
+									"defUid": 417,
+									"realEditorValues": [
+										{
+											"id": "V_String",
+											"params": [
+												"Chandelier"
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"__identifier": "decor",
+							"__grid": [
+								100,
+								5
+							],
+							"__pivot": [
+								0.5,
+								1.0
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#B8A888",
+							"iid": "8206617c-d90a-53d7-93a4-bde306cad4ae",
+							"width": 16,
+							"height": 16,
+							"defUid": 314,
+							"px": [
+								1608,
+								96
+							],
+							"fieldInstances": [
+								{
+									"__identifier": "kind",
+									"__type": "LocalEnum.DecorKind",
+									"__value": "Chandelier",
+									"__tile": null,
+									"defUid": 417,
+									"realEditorValues": [
+										{
+											"id": "V_String",
+											"params": [
+												"Chandelier"
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"__identifier": "decor",
+							"__grid": [
+								132,
+								6
+							],
+							"__pivot": [
+								0.5,
+								1.0
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#B8A888",
+							"iid": "1733a098-dd3c-5c71-9b1b-5c0b191dcd2f",
+							"width": 16,
+							"height": 16,
+							"defUid": 314,
+							"px": [
+								2120,
+								112
+							],
+							"fieldInstances": [
+								{
+									"__identifier": "kind",
+									"__type": "LocalEnum.DecorKind",
+									"__value": "Chandelier",
+									"__tile": null,
+									"defUid": 417,
+									"realEditorValues": [
+										{
+											"id": "V_String",
+											"params": [
+												"Chandelier"
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"__identifier": "decor",
+							"__grid": [
+								18,
+								19
+							],
+							"__pivot": [
+								0.5,
+								1.0
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#B8A888",
+							"iid": "064055c2-6958-5df5-9ca6-e917031d16dd",
+							"width": 16,
+							"height": 16,
+							"defUid": 314,
+							"px": [
+								296,
+								320
+							],
+							"fieldInstances": [
+								{
+									"__identifier": "kind",
+									"__type": "LocalEnum.DecorKind",
+									"__value": "LightPool",
+									"__tile": null,
+									"defUid": 417,
+									"realEditorValues": [
+										{
+											"id": "V_String",
+											"params": [
+												"LightPool"
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"__identifier": "decor",
+							"__grid": [
+								56,
+								19
+							],
+							"__pivot": [
+								0.5,
+								1.0
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#B8A888",
+							"iid": "6ef4f852-4ffe-5ace-a381-eaa4a5e7e7b3",
+							"width": 16,
+							"height": 16,
+							"defUid": 314,
+							"px": [
+								904,
+								320
+							],
+							"fieldInstances": [
+								{
+									"__identifier": "kind",
+									"__type": "LocalEnum.DecorKind",
+									"__value": "LightPool",
+									"__tile": null,
+									"defUid": 417,
+									"realEditorValues": [
+										{
+											"id": "V_String",
+											"params": [
+												"LightPool"
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"__identifier": "decor",
+							"__grid": [
+								98,
+								19
+							],
+							"__pivot": [
+								0.5,
+								1.0
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#B8A888",
+							"iid": "d8e49c41-49ab-57c0-b1f1-e55a1621bf65",
+							"width": 16,
+							"height": 16,
+							"defUid": 314,
+							"px": [
+								1576,
+								320
+							],
+							"fieldInstances": [
+								{
+									"__identifier": "kind",
+									"__type": "LocalEnum.DecorKind",
+									"__value": "LightPool",
+									"__tile": null,
+									"defUid": 417,
+									"realEditorValues": [
+										{
+											"id": "V_String",
+											"params": [
+												"LightPool"
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"__identifier": "decor",
+							"__grid": [
+								128,
+								19
+							],
+							"__pivot": [
+								0.5,
+								1.0
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#B8A888",
+							"iid": "616f3b19-ad5d-57e3-873c-27d0b41268fa",
+							"width": 16,
+							"height": 16,
+							"defUid": 314,
+							"px": [
+								2056,
+								320
+							],
+							"fieldInstances": [
+								{
+									"__identifier": "kind",
+									"__type": "LocalEnum.DecorKind",
+									"__value": "LightPool",
+									"__tile": null,
+									"defUid": 417,
+									"realEditorValues": [
+										{
+											"id": "V_String",
+											"params": [
+												"LightPool"
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"__identifier": "decor",
+							"__grid": [
+								52,
+								12
+							],
+							"__pivot": [
+								0.5,
+								1.0
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#B8A888",
+							"iid": "18fce262-8b93-53a2-849a-93dbc46829ad",
+							"width": 16,
+							"height": 16,
+							"defUid": 314,
+							"px": [
+								840,
+								208
+							],
+							"fieldInstances": [
+								{
+									"__identifier": "kind",
+									"__type": "LocalEnum.DecorKind",
+									"__value": "Rope",
+									"__tile": null,
+									"defUid": 417,
+									"realEditorValues": [
+										{
+											"id": "V_String",
+											"params": [
+												"Rope"
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"__identifier": "decor",
+							"__grid": [
+								66,
+								10
+							],
+							"__pivot": [
+								0.5,
+								1.0
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#B8A888",
+							"iid": "88d8a97c-c506-5666-b6c3-b912314967a5",
+							"width": 16,
+							"height": 16,
+							"defUid": 314,
+							"px": [
+								1064,
+								176
+							],
+							"fieldInstances": [
+								{
+									"__identifier": "kind",
+									"__type": "LocalEnum.DecorKind",
+									"__value": "Rope",
+									"__tile": null,
+									"defUid": 417,
+									"realEditorValues": [
+										{
+											"id": "V_String",
+											"params": [
+												"Rope"
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"__identifier": "decor",
+							"__grid": [
+								84,
+								7
+							],
+							"__pivot": [
+								0.5,
+								1.0
+							],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#B8A888",
+							"iid": "a35c9645-512d-58c1-81ee-901194c121d2",
+							"width": 16,
+							"height": 16,
+							"defUid": 314,
+							"px": [
+								1352,
+								128
+							],
+							"fieldInstances": [
+								{
+									"__identifier": "kind",
+									"__type": "LocalEnum.DecorKind",
+									"__value": "Rope",
+									"__tile": null,
+									"defUid": 417,
+									"realEditorValues": [
+										{
+											"id": "V_String",
+											"params": [
+												"Rope"
 											]
 										}
 									]

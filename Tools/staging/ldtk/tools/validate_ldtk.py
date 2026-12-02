@@ -50,6 +50,12 @@ EXPECTED_BOSS = {
 }
 REQUIRED_LEVEL_FIELDS = ["id", "name", "backgroundId", "cameraSize", "nextLevel", "musicId"]
 REACHABLE_KINDS = ["door", "checkpoint", "boss", "playbill", "trial_gate", "bow_spot", "trial_arena"]
+# characters the current Assets/Game/Scripts/Level/LevelBuilder.cs understands
+LEGEND = set("#=^PabcdgKLRBSVQGmWX123456789YD") | set("TNwzCpor")
+AIR_DECOR = {"Chandelier", "Rope"}
+DECOR_KINDS = {"Wardrobe", "Chandelier", "Portiere", "Pillar", "LightPool", "Rope", "Desk", "Trader"}
+DECOR_CHAR = {"Wardrobe": "w", "Chandelier": "z", "Portiere": "C", "Pillar": "p",
+              "LightPool": "o", "Rope": "r", "Desk": "T", "Trader": "N"}
 
 errors = []
 warnings = []
@@ -270,6 +276,15 @@ def check_level(level, label):
         if ident == "trap":
             if sup != 0:
                 warnings.append("[entity:%s] pendulum trap at %d,%d is attached to terrain" % (lid, gx, gy))
+        elif ident == "decor" and field_value(e, "kind") in AIR_DECOR:
+            pass  # chandeliers and ropes hang from the flies
+        elif ident == "decor":
+            kind = field_value(e, "kind")
+            if kind not in DECOR_KINDS:
+                errors.append("[decor:%s] unknown decor kind %r at %d,%d" % (lid, kind, gx, gy))
+            if sup not in (1, 2):
+                errors.append("[decor:%s] %s at %d,%d has no floor below (support=%d)" % (
+                    lid, kind, gx, gy, sup))
         elif sup not in (1, 2):
             errors.append("[entity:%s] %s at %d,%d has no floor below (support=%d)" % (
                 lid, ident, gx, gy, sup))
@@ -313,6 +328,45 @@ def check_level(level, label):
     else:
         if boss_ids != [expected_boss]:
             errors.append("[compose:%s] expected boss %r, found %r" % (lid, expected_boss, boss_ids))
+
+    # --- story/hub constraints requested by the level lead
+    decor_kinds = [field_value(e, "kind") for e in ents if e["__identifier"] == "decor"]
+    for kind in decor_kinds:
+        if kind not in DECOR_KINDS:
+            errors.append("[decor:%s] unknown decor kind %r" % (lid, kind))
+    if "Trader" in decor_kinds or "Desk" in decor_kinds:
+        if lid != "foyer":
+            errors.append("[hub:%s] the trader/desk may only stand in the foyer hub" % lid)
+    if lid == "foyer":
+        if decor_kinds.count("Trader") != 1 or decor_kinds.count("Desk") != 1:
+            errors.append("[hub:foyer] expected exactly one Desk + one Trader, got %d/%d" % (
+                decor_kinds.count("Desk"), decor_kinds.count("Trader")))
+        desk = next((e for e in ents if e["__identifier"] == "decor"
+                     and field_value(e, "kind") == "Desk"), None)
+        trader = next((e for e in ents if e["__identifier"] == "decor"
+                       and field_value(e, "kind") == "Trader"), None)
+        if desk and trader:
+            dist = abs(desk["__grid"][0] - trader["__grid"][0]) + abs(desk["__grid"][1] - trader["__grid"][1])
+            if dist > 2:
+                errors.append("[hub:foyer] the trader must stand behind the desk (cell distance %d)" % dist)
+    if "trial_arena" in counts and lid != "trial":
+        errors.append("[hub:%s] trial_arena may only be placed in the trial room" % lid)
+    if lid == "trial" and counts.get("trial_arena", 0) != 1:
+        errors.append("[trial] expected exactly one trial_arena anchor")
+    if lid != "trial":
+        for e in ents:
+            if e["__identifier"] == "enemy" and field_value(e, "wave"):
+                errors.append("[compose:%s] wave enemy outside the trial room" % lid)
+
+    # --- doors: at least one at the far end of the location, on a solid/one-way floor
+    doors = [e for e in ents if e["__identifier"] == "door"]
+    if doors:
+        far = [d for d in doors if d["__grid"][0] >= w * 0.65]
+        if not far:
+            errors.append("[door:%s] no door at the far end of the location" % lid)
+        for d in doors:
+            if grid[d["__grid"][1]][d["__grid"][0]] != 0:
+                errors.append("[door:%s] door at %d,%d overlaps terrain" % (lid, d["__grid"][0], d["__grid"][1]))
 
     # --- hazards: on the ground, not floating, kept modest
     hazard_cells = [(x, y) for y in range(h) for x in range(w) if grid[y][x] == 3]
@@ -429,7 +483,9 @@ def clear_horizontal(grid, x0, x1, y):
 # --------------------------------------------------------------------------- ASCII fallback
 
 def check_ascii_fallback():
-    """The exported ASCII must parse with the current LevelCatalog text format."""
+    """The exported ASCII must parse with the current LevelCatalog text format
+    and use only characters the current LevelBuilder understands."""
+    stats = {"levels": {}, "used": sorted(LEGEND), "unknown": []}
     for lid in LEVEL_IDS:
         path = os.path.join(ASCII_DIR, lid + ".txt")
         if not os.path.exists(path):
@@ -458,11 +514,19 @@ def check_ascii_fallback():
         for key in ("name", "next", "background", "camera"):
             if not meta.get(key):
                 errors.append("[ascii:%s] missing header %r" % (lid, key))
-        unsupported = sorted({ch for r in rows for ch in r
-                              if ch not in "#.=^PabdgKLRBSVQGmWX123456789YD"})
+        used = sorted({ch for r in rows for ch in r} - {"."})
+        unsupported = sorted(set(used) - LEGEND)
         if unsupported:
-            warnings.append("[ascii:%s] chars not in current LevelBuilder legend: %r" % (
-                lid, unsupported))
+            errors.append("[ascii:%s] chars not in the LevelBuilder legend: %r" % (lid, unsupported))
+            stats["unknown"].extend(unsupported)
+        stats["levels"][lid] = {
+            "chars": used,
+            "rows": len(rows),
+            "width": width,
+            "decor_chars": [ch for ch in used if ch in "wzCporTN"],
+        }
+    stats["ok"] = not stats["unknown"]
+    return stats
 
 
 # --------------------------------------------------------------------------- uniqueness
@@ -601,13 +665,14 @@ def main():
         if data:
             level_data[lid] = data
 
-    check_ascii_fallback()
+    ascii_stats = check_ascii_fallback()
     unique = check_uniqueness(level_data)
 
     summary = {
         "levels": {},
         "pairs": unique["pairwise_similarity"],
         "vs_old_ascii": unique["vs_old_ascii"],
+        "ascii_legend": ascii_stats,
     }
     for lid, data in level_data.items():
         summary["levels"][lid] = {
@@ -637,6 +702,15 @@ def main():
         f.write("\n## Silhouette similarity vs old ASCII maps\n\n")
         for item in summary["vs_old_ascii"]:
             f.write("- %s: %.4f\n" % (item["level"], item["similarity"]))
+        f.write("\n## ASCII fallback legend\n\n")
+        if ascii_stats["ok"]:
+            f.write("OK: все символы ASCII-экспорта входят в легенду текущего `LevelBuilder` "
+                    "(включая `D` — дверь, ложное предупреждение снято).\n\n")
+        else:
+            f.write("FAIL: обнаружены символы вне легенды: %r\n\n" % ascii_stats["unknown"])
+        for lid, item in ascii_stats["levels"].items():
+            f.write("- **%s**: %dx%d, декор=%s\n" % (
+                lid, item["width"], item["rows"], "".join(item["decor_chars"]) or "нет"))
         f.write("\n## Errors\n\n")
         for e in errors:
             f.write("- %s\n" % e)
