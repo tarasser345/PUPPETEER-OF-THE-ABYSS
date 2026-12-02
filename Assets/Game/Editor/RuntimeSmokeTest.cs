@@ -258,9 +258,36 @@ namespace Puppeteers.EditorTools
 
                     GameSession.AddSouls(100);
                     trader.Interact(ctx.Player);
+                    if (!KrisMenu.IsOpen)
+                    {
+                        Fail("Kris dialogue menu did not open");
+                        return;
+                    }
+
+                    KrisMenu.Instance.Choose(0);
+                    if (!KrisMenu.Instance.InDialogue)
+                    {
+                        Fail("Kris dialogue topic did not open");
+                        return;
+                    }
+
+                    KrisMenu.Instance.Back();
+                    if (KrisMenu.Instance.InDialogue)
+                    {
+                        Fail("Kris dialogue topic did not close");
+                        return;
+                    }
+
+                    if (GameSession.Souls < Progression.Cost(0))
+                    {
+                        Fail("not enough souls to test the shop");
+                        return;
+                    }
+
+                    KrisMenu.Instance.OpenShopForTest();
                     if (!ShopUI.IsOpen)
                     {
-                        Fail("shop did not open");
+                        Fail("shop did not open from Kris menu");
                         return;
                     }
 
@@ -300,6 +327,11 @@ namespace Puppeteers.EditorTools
                     }
 
                     if (!ValidateMovementKit(ctx.Player))
+                    {
+                        return;
+                    }
+
+                    if (!ValidateRangedAttack(ctx.Player))
                     {
                         return;
                     }
@@ -841,6 +873,40 @@ namespace Puppeteers.EditorTools
         {
             T[] all = Object.FindObjectsByType<T>(FindObjectsSortMode.None);
             return all.Length > 0 ? all[0] : null;
+        }
+
+        /// <summary>Дальняя атака: каст без сильного удара стреляет и тратит патрон.</summary>
+        static bool ValidateRangedAttack(PlayerController player)
+        {
+            int ammoBefore = player.Ammo;
+            if (ammoBefore <= 0)
+            {
+                Fail("no ammo to test the ranged attack");
+                return false;
+            }
+
+            Invoke(player, "StartRanged");
+            if (player.State != ActionState.Ranged)
+            {
+                Fail("ranged state not entered: " + player.State);
+                return false;
+            }
+
+            Invoke(player, "RangedMove", 0.6f);
+            if (player.State == ActionState.Ranged)
+            {
+                Fail("ranged cast did not finish");
+                return false;
+            }
+
+            if (player.Ammo != ammoBefore - 1)
+            {
+                Fail("ranged shot did not spend ammo: " + ammoBefore + " -> " + player.Ammo);
+                return false;
+            }
+
+            Debug.Log(Marker + " ranged attack ok (shot from under the cloak)");
+            return true;
         }
 
         /// <summary>Проверка меню паузы и настроек (громкость/окно) через публичный API.</summary>

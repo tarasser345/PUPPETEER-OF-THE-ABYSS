@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 namespace Puppeteers
@@ -39,12 +40,102 @@ namespace Puppeteers
 
         void Build()
         {
+            BuildReceptionCorner();
+
             var sr = Util.NewRenderer("Sprite", transform, Sorting.Enemy);
             sr.sprite = Art.Get("npc/christian_sitting", P.Base);
             sr.color = new Color(0.98f, 0.95f, 0.92f);
             sr.transform.localPosition = Vector3.zero;
 
             LightingRig.CreatePoint(transform, new Vector2(0f, 1.6f), new Color(1f, 0.86f, 0.6f), 5.5f, 1.2f);
+        }
+
+        /// <summary>
+        /// «Прикольный» уголок за стойкой: painted-стена с афишами и диковинками,
+        /// висящие маски, граммофон, книги, чайник и кот.
+        /// </summary>
+        void BuildReceptionCorner()
+        {
+            var wall = Util.NewRenderer("ReceptionWall", transform, Sorting.DecorBack);
+            wall.sprite = Art.Get("env/painted_reception", P.Base, 128f);
+            wall.transform.localPosition = new Vector3(-0.1f, 0f, 0f);
+            wall.color = new Color(0.95f, 0.92f, 0.95f);
+
+            AddProp("MaskBoss", "player/head_boss", new Vector3(-2.35f, 3.15f, 0f), 0.34f,
+                new Color(0.95f, 0.88f, 0.8f), Sorting.DecorBack + 1);
+            AddProp("MaskStaff", "player/head_staff", new Vector3(1.95f, 3.3f, 0f), 0.32f,
+                new Color(0.85f, 0.8f, 0.72f), Sorting.DecorBack + 1);
+
+            // Граммофон на увеличенной стойке.
+            AddSolid("GramophoneBase", new Vector3(0.55f, 1.18f, 0f), new Vector2(0.42f, 0.26f),
+                new Color(0.32f, 0.2f, 0.14f), Sorting.Enemy - 2);
+            var horn = Util.NewRenderer("GramophoneHorn", transform, Sorting.Enemy - 1);
+            horn.sprite = Art.Get("fx/ring");
+            horn.transform.localPosition = new Vector3(0.55f, 1.48f, 0f);
+            horn.transform.localScale = new Vector3(0.55f, 0.55f, 1f);
+            horn.color = new Color(0.95f, 0.78f, 0.42f, 0.95f);
+
+            // Стопка книг и чайник.
+            AddSolid("BookA", new Vector3(-0.6f, 1.13f, 0f), new Vector2(0.46f, 0.09f),
+                new Color(0.55f, 0.22f, 0.3f), Sorting.Enemy - 2);
+            AddSolid("BookB", new Vector3(-0.62f, 1.21f, 0f), new Vector2(0.4f, 0.08f),
+                new Color(0.3f, 0.36f, 0.45f), Sorting.Enemy - 2);
+            AddSolid("BookC", new Vector3(-0.58f, 1.29f, 0f), new Vector2(0.34f, 0.07f),
+                new Color(0.72f, 0.6f, 0.3f), Sorting.Enemy - 2);
+            AddProp("Teapot", "env/lantern", new Vector3(0.18f, 1.1f, 0f), 0.28f,
+                new Color(0.55f, 0.72f, 0.68f), Sorting.Enemy - 1);
+
+            // Кот-хранитель кассы (чёрный силуэт с ушами).
+            AddSolid("CatBody", new Vector3(1.15f, 1.12f, 0f), new Vector2(0.44f, 0.3f),
+                new Color(0.1f, 0.09f, 0.11f), Sorting.Enemy - 1);
+            AddSolid("CatHead", new Vector3(1.25f, 1.32f, 0f), new Vector2(0.22f, 0.2f),
+                new Color(0.1f, 0.09f, 0.11f), Sorting.Enemy - 1);
+            AddSolid("CatEarL", new Vector3(1.19f, 1.45f, 0f), new Vector2(0.05f, 0.1f),
+                new Color(0.1f, 0.09f, 0.11f), Sorting.Enemy - 1);
+            AddSolid("CatEarR", new Vector3(1.31f, 1.45f, 0f), new Vector2(0.05f, 0.1f),
+                new Color(0.1f, 0.09f, 0.11f), Sorting.Enemy - 1);
+
+            var signGo = new GameObject("Sign");
+            signGo.transform.SetParent(transform, false);
+            signGo.transform.localPosition = new Vector3(0f, 4.25f, 0f);
+            var sign = signGo.AddComponent<TextMeshPro>();
+            try
+            {
+                sign.font = TMP_Settings.defaultFontAsset;
+            }
+            catch (System.Exception)
+            {
+                // Шрифт TMP по умолчанию.
+            }
+
+            sign.text = L.T("kris.sign");
+            sign.fontSize = 2.6f;
+            sign.color = new Color(1f, 0.84f, 0.52f);
+            sign.alignment = TextAlignmentOptions.Center;
+            sign.rectTransform.sizeDelta = new Vector2(8f, 0.8f);
+            MeshRenderer mesh = sign.GetComponent<MeshRenderer>();
+            if (mesh != null)
+            {
+                mesh.sortingOrder = Sorting.DecorBack + 6;
+            }
+        }
+
+        void AddProp(string name, string spritePath, Vector3 localPos, float scale, Color color, int order)
+        {
+            var sr = Util.NewRenderer(name, transform, order);
+            sr.sprite = Art.Get(spritePath, P.Center);
+            sr.transform.localPosition = localPos;
+            sr.transform.localScale = new Vector3(scale, scale, 1f);
+            sr.color = color;
+        }
+
+        void AddSolid(string name, Vector3 localPos, Vector2 size, Color color, int order)
+        {
+            var sr = Util.NewRenderer(name, transform, order);
+            sr.sprite = Art.Solid;
+            sr.transform.localPosition = localPos;
+            sr.transform.localScale = new Vector3(size.x / 4f, size.y / 4f, 1f);
+            sr.color = color;
         }
 
         public bool CanInteract(PlayerController player)
@@ -54,8 +145,8 @@ namespace Puppeteers
 
         public void Interact(PlayerController player)
         {
-            ShopUI shop = ShopUI.Instance != null ? ShopUI.Instance : ShopUI.Create();
-            shop.Open();
+            KrisMenu menu = KrisMenu.Instance != null ? KrisMenu.Instance : KrisMenu.Create();
+            menu.Open();
             GameAudio.Play(Sfx.Door, 0.5f);
         }
 

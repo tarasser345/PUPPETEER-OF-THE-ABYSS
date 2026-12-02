@@ -100,6 +100,23 @@ namespace Puppeteers
             Ensure();
             runner.ScreenFlash = new Color(color.r, color.g, color.b, alpha);
         }
+
+        /// <summary>Тёплый лечебный всплеск: кольцо, свечение и поднимающиеся искры.</summary>
+        public static void HealBurst(Vector2 pos)
+        {
+            Ensure();
+            Vector2 center = pos + new Vector2(0f, 0.95f);
+            Ring(center, 2.6f, new Color(1f, 0.88f, 0.6f));
+            Glow(center, 2.8f, new Color(1f, 0.9f, 0.66f), 0.55f);
+            for (int i = 0; i < 12; i++)
+            {
+                Vector2 start = pos + new Vector2(Random.Range(-0.3f, 0.3f), Random.Range(0.2f, 0.9f));
+                Vector2 dir = new Vector2(Random.Range(-0.35f, 0.35f), 1f).normalized;
+                runner.Spawn(Art.Get("fx/spark"), start, dir * Random.Range(1.4f, 3.6f),
+                    Random.Range(0.45f, 0.85f), new Color(1f, 0.92f, 0.7f, 0.95f),
+                    Random.Range(0.1f, 0.2f), 0.02f, true, -0.7f);
+            }
+        }
     }
 
     /// <summary>Исполнитель эффектов: живёт отдельным объектом и обновляет частицы.</summary>

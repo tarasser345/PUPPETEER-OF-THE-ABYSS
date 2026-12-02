@@ -11,7 +11,7 @@ namespace Puppeteers
     {
         static readonly string[] TutorialKeys =
         {
-            "tut.move", "tut.jump", "tut.wall", "tut.combo", "tut.heavy",
+            "tut.move", "tut.jump", "tut.wall", "tut.combo", "tut.ranged",
             "tut.parry", "tut.dodge", "tut.door", "tut.dummy"
         };
 
@@ -343,6 +343,7 @@ namespace Puppeteers
                             var sr = Util.NewRenderer("Desk", decor.transform, Sorting.LevelBack + 2);
                             sr.transform.position = new Vector3(floor.x, floor.y, 0f);
                             sr.sprite = Art.Get("env/desk", P.Base);
+                            sr.transform.localScale = new Vector3(1.5f, 1.5f, 1f);
                             sr.color = new Color(0.95f, 0.9f, 0.9f);
                             break;
                         }

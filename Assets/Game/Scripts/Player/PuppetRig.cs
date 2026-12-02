@@ -10,6 +10,7 @@ namespace Puppeteers
         Heavy,
         Charge,
         Parry,
+        Ranged,
         Hurt,
         Stagger,
         Dead
@@ -292,6 +293,24 @@ namespace Puppeteers
                 hipRTarget = 10f;
                 kneeLTarget = -10f;
                 kneeRTarget = -6f;
+            }
+            else if (Action == RigAction.Ranged)
+            {
+                // Выстрел из-под плаща свободной (левой) рукой: катана остаётся опущена.
+                float p = Mathf.Clamp01(ActionPhase);
+                float raise = Mathf.Clamp01(p * 3.6f);
+                shoulderLTarget = Mathf.Lerp(-38f, 96f, raise);
+                elbowLTarget = Mathf.Lerp(-52f, -8f, raise);
+                shoulderRTarget = -12f;
+                elbowRTarget = -26f;
+                weaponTarget = 122f;
+                targetTorsoLean = -3f - raise * 7f;
+                targetHeadTilt = -5f * raise;
+                hipLTarget = -8f;
+                hipRTarget = 6f;
+                kneeLTarget = -10f;
+                kneeRTarget = -6f;
+                targetScarf = 16f;
             }
             else if (Action == RigAction.Light)
             {

@@ -1,4 +1,5 @@
 using System.IO;
+using System.Reflection;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -172,9 +173,19 @@ namespace Puppeteers.EditorTools
                         trader.Interact(Game.Player);
                     }
 
-                    stage = 11;
+                    stage = 101;
                 }
-                else if (stage == 11 && elapsed >= 18.9)
+                else if (stage == 101 && elapsed >= 18.5)
+                {
+                    CaptureWithUI("06_kris_menu");
+                    if (KrisMenu.Instance != null)
+                    {
+                        KrisMenu.Instance.OpenShopForTest();
+                    }
+
+                    stage = 102;
+                }
+                else if (stage == 102 && elapsed >= 19.2)
                 {
                     CaptureWithUI("06_shop");
                     stage = 12;
@@ -364,10 +375,33 @@ namespace Puppeteers.EditorTools
                 else if (stage == 27 && elapsed >= 50.0)
                 {
                     Capture("16_trial");
+                    InvokePlayer("StartRanged");
+                    stage = 28;
+                }
+                else if (stage == 28 && elapsed >= 50.15)
+                {
+                    Capture("17_ranged");
+                    stage = 29;
+                }
+                else if (stage == 29 && elapsed >= 50.7)
+                {
+                    GameSession.Damage(3);
+                    InvokePlayer("StartHeal");
+                    stage = 30;
+                }
+                else if (stage == 30 && elapsed >= 51.15)
+                {
+                    Capture("18_heal");
+                    InvokePlayer("HealMove", 2.0f);
+                    stage = 31;
+                }
+                else if (stage == 31 && elapsed >= 51.45)
+                {
+                    Capture("19_heal_burst");
                     Debug.Log(Marker + " PASS");
                     Finish(0);
                 }
-                else if (elapsed >= 62.0)
+                else if (elapsed >= 68.0)
                 {
                     Debug.LogError(Marker + " TIMEOUT");
                     Finish(2);
@@ -385,6 +419,23 @@ namespace Puppeteers.EditorTools
         /// РџРѕР»РЅС‹Р№ РєР°РґСЂ РІРјРµСЃС‚Рµ СЃ UI: Screen Space вЂ” Overlay РєР°РЅРІР°СЃС‹ РЅРµ РїРѕРїР°РґР°СЋС‚ РІ СЂРµРЅРґРµСЂ РєР°РјРµСЂС‹,
         /// РїРѕСЌС‚РѕРјСѓ РЅР° РІСЂРµРјСЏ РєР°РґСЂР° РїРµСЂРµРІРѕРґРёРј РёС… РІ Screen Space вЂ” Camera Рё СЂРµРЅРґРµСЂРёРј РєР°РјРµСЂСѓ РІ С‚РµРєСЃС‚СѓСЂСѓ.
         /// </summary>
+        /// <summary>Вызов внутреннего шага героя для демо-кадров (анимация выстрела/хила).</summary>
+        static void InvokePlayer(string method, params object[] args)
+        {
+            PlayerController player = Game.Player;
+            if (player == null)
+            {
+                return;
+            }
+
+            MethodInfo info = typeof(PlayerController).GetMethod(method,
+                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            if (info != null)
+            {
+                info.Invoke(player, args);
+            }
+        }
+
         static void CaptureWithUI(string name)
         {
             Camera cam = Game.Camera != null ? Game.Camera.Camera : Camera.main;

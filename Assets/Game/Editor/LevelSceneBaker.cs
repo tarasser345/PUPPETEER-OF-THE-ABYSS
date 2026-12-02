@@ -294,6 +294,7 @@ namespace Puppeteers.EditorTools
                         {
                             var sr = NewSprite(decor.transform, "Desk", desk, lit);
                             sr.transform.localPosition = new Vector3(floor.x, floor.y, 0f);
+                            sr.transform.localScale = new Vector3(1.5f, 1.5f, 1f);
                             sr.sortingOrder = Sorting.LevelBack + 2;
                             sr.color = new Color(0.95f, 0.9f, 0.9f);
                             break;

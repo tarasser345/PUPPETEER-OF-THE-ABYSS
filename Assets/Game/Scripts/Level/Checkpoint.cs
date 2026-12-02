@@ -42,12 +42,13 @@ namespace Puppeteers
             lamp = Util.NewRenderer("Lamp", transform, Sorting.DecorBack + 5);
             lamp.sprite = Art.Get("env/lantern", P.Low);
             lamp.transform.localPosition = new Vector3(0f, 2.15f, 0f);
+            lamp.transform.localScale = new Vector3(1.25f, 1.25f, 1f);
             lamp.color = new Color(0.5f, 0.45f, 0.4f, 0.9f);
 
             glow = Util.NewRenderer("Glow", transform, Sorting.Lighting);
             glow.sprite = Art.Glow;
             glow.transform.localPosition = new Vector3(0f, 2.1f, 0f);
-            glow.transform.localScale = Vector3.one * 3.2f;
+            glow.transform.localScale = Vector3.one * 4.3f;
             glow.color = new Color(1f, 0.82f, 0.55f, 0.0f);
             glow.sharedMaterial = Art.AdditiveMaterial();
 
@@ -59,7 +60,7 @@ namespace Puppeteers
             light.sharedMaterial = Art.AdditiveMaterial();
             floorGlow = light;
 
-            LightingRig.CreatePoint(transform, new Vector2(0f, 2.05f), new Color(1f, 0.88f, 0.62f), 6.5f, 1.6f);
+            LightingRig.CreatePoint(transform, new Vector2(0f, 2.05f), new Color(1f, 0.88f, 0.62f), 8f, 1.9f);
         }
 
         SpriteRenderer floorGlow;
@@ -67,9 +68,9 @@ namespace Puppeteers
         void Update()
         {
             pulse += Time.deltaTime;
-            float target = Lit ? 1f : 0.28f;
+            float target = Lit ? 1f : 0.42f;
             float flicker = 0.85f + 0.15f * Mathf.Sin(pulse * 4.3f) * Mathf.Sin(pulse * 1.7f + 1f);
-            float a = Mathf.Lerp(glow.color.a, target * 0.42f * flicker, Time.deltaTime * 3f);
+            float a = Mathf.Lerp(glow.color.a, target * 0.5f * flicker, Time.deltaTime * 3f);
             glow.color = new Color(1f, 0.82f, 0.55f, a);
 
             if (floorGlow != null)
@@ -103,10 +104,16 @@ namespace Puppeteers
             SaveManager.Save();
             Vfx.Glow(new Vector2(transform.position.x, transform.position.y + 2.1f), 4.5f, Palette.Candle, 0.9f);
             Vfx.Ring(new Vector2(transform.position.x, transform.position.y + 0.2f), 3.5f, Palette.Amber);
+            if (player != null)
+            {
+                Vfx.HealBurst(player.transform.position);
+            }
+
             GameAudio.Play(Sfx.Lantern, 0.9f);
 
             if (Game.Hud != null)
             {
+                Game.Hud.PlayHealFx();
                 Game.Hud.Popup("interact.rest");
                 Game.Hud.SetPrompt(null);
             }

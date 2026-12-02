@@ -305,6 +305,77 @@ def make_tile(name, cfg, rng):
     print("SAVED", path, base.size)
 
 
+def make_reception_wall():
+    """«Прикольная» стена за стойкой Кристиана: афиши, маски, граммофон, полка диковинок."""
+    w, h = 1024, 768
+    rng = random.Random(4242)
+    base = vertical_gradient((w, h), (30, 20, 26), (12, 10, 14))
+    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+
+    # обои с ромбами
+    for y in range(0, h, 64):
+        for x in range(0, w, 64):
+            off = 32 if (y // 64) % 2 else 0
+            d.polygon([(x + off, y + 8), (x + off + 26, y + 32), (x + off, y + 56), (x + off - 26, y + 32)],
+                      outline=(120, 90, 70, 22), width=2)
+
+    # три рамы с «афишами»
+    posters = [
+        (140, 120, 260, 300, (96, 24, 44)),
+        (430, 90, 220, 250, (58, 70, 82)),
+        (760, 140, 220, 260, (74, 22, 34)),
+    ]
+    for (px, py, pw, ph, color) in posters:
+        d.rectangle([px - 12, py - 12, px + pw + 12, py + ph + 12], fill=(28, 20, 18, 220))
+        d.rectangle([px - 12, py - 12, px + pw + 12, py + ph + 12], outline=(GOLD[0], GOLD[1], GOLD[2], 120), width=5)
+        d.rectangle([px, py, px + pw, py + ph], fill=(color[0], color[1], color[2], 220))
+        # силуэты на афишах: маска, глаз, кукла
+        d.ellipse([px + pw * 0.3, py + ph * 0.22, px + pw * 0.7, py + ph * 0.62], outline=(CANDLE[0], CANDLE[1], CANDLE[2], 90), width=4)
+        d.ellipse([px + pw * 0.44, py + ph * 0.36, px + pw * 0.5, py + ph * 0.42], fill=(CANDLE[0], CANDLE[1], CANDLE[2], 160))
+        d.ellipse([px + pw * 0.56, py + ph * 0.36, px + pw * 0.62, py + ph * 0.42], fill=(CANDLE[0], CANDLE[1], CANDLE[2], 160))
+
+    # висящие маски
+    for mx, my, tint in ((620, 400, (222, 214, 200)), (880, 430, (200, 170, 130))):
+        d.line([mx, my - 80, mx, my - 10], fill=(160, 130, 90, 120), width=3)
+        d.ellipse([mx - 42, my - 10, mx + 42, my + 96], fill=(tint[0], tint[1], tint[2], 210))
+        d.ellipse([mx - 20, my + 22, mx - 8, my + 34], fill=(20, 16, 18, 220))
+        d.ellipse([mx + 8, my + 22, mx + 20, my + 34], fill=(20, 16, 18, 220))
+        d.arc([mx - 20, my + 50, mx + 20, my + 80], 20, 160, fill=(20, 16, 18, 220), width=4)
+
+    # полка с диковинками: банки, свечи, граммофон
+    d.rectangle([80, 560, 944, 584], fill=(36, 24, 20, 230))
+    d.rectangle([80, 560, 944, 584], outline=(GOLD[0], GOLD[1], GOLD[2], 90), width=3)
+    for i in range(7):
+        bx = 130 + i * 110 + rng.randint(-10, 10)
+        bh = rng.randint(40, 96)
+        bw = rng.randint(26, 44)
+        color = rng.choice([(90, 40, 60), (60, 80, 74), (110, 80, 60), (70, 60, 90)])
+        d.rectangle([bx, 560 - bh, bx + bw, 560], fill=(color[0], color[1], color[2], 220))
+        d.rectangle([bx - 4, 552 - bh, bx + bw + 4, 560 - bh], fill=(GOLD[0], GOLD[1], GOLD[2], 110))
+    # граммофон
+    gx, gy = 820, 560
+    d.rectangle([gx - 42, gy - 46, gx + 42, gy], fill=(60, 40, 28, 235))
+    d.polygon([(gx - 10, gy - 46), (gx + 10, gy - 46), (gx + 78, gy - 150), (gx + 30, gy - 150)],
+              fill=(GOLD[0], GOLD[1], GOLD[2], 200))
+    d.ellipse([gx + 24, gy - 176, gx + 92, gy - 128], fill=(GOLD[0], GOLD[1], GOLD[2], 220))
+    # гирлянда
+    for i in range(14):
+        lx = 40 + i * 74
+        ly = 40 + int(math.sin(i * 0.8) * 18)
+        d.ellipse([lx - 6, ly - 6, lx + 6, ly + 6], fill=(CANDLE[0], CANDLE[1], CANDLE[2], 150))
+        d.line([lx - 6, ly - 6, lx - 20, ly - 34], fill=(160, 130, 90, 60), width=2)
+
+    layer = layer.filter(ImageFilter.GaussianBlur(0.8))
+    img = Image.alpha_composite(base.convert("RGBA"), layer).convert("RGB")
+    img = add_glows(img, rng)
+    img = add_dark_edges(img)
+    img = add_grain(img, rng, 4.0)
+    path = os.path.join(ENV, "painted_reception.png")
+    img.save(path, optimize=True)
+    print("SAVED", path, img.size)
+
+
 def make_vignette():
     size = 512
     yy, xx = np.mgrid[0:size, 0:size]
@@ -329,6 +400,7 @@ def main():
         rng = random.Random(hash(name) & 0xFFFF)
         make_tile(name, cfg, rng)
     make_vignette()
+    make_reception_wall()
     print("PAINTED ART DONE")
 
 

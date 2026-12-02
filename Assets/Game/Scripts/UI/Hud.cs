@@ -18,6 +18,7 @@ namespace Puppeteers
 
         readonly Image[] hearts = new Image[10];
         readonly float[] punch = new float[10];
+        float healPulse;
         int builtHearts = -1;
 
         readonly Image[] ammo = new Image[4];
@@ -517,6 +518,12 @@ namespace Puppeteers
             Vfx.Flash(Palette.Wine, 0.35f);
         }
 
+        /// <summary>Анимация пополнения здоровья: сердечки подпрыгивают и вспыхивают тёплым.</summary>
+        public void PlayHealFx()
+        {
+            healPulse = 1f;
+        }
+
         // Обновление данных механик (вызывается из PlayerController/боссов по мере готовности).
         public void SetAmmo(int current, int max)
         {
@@ -699,6 +706,11 @@ namespace Puppeteers
                 }
             }
 
+            if (healPulse > 0f)
+            {
+                healPulse = Mathf.MoveTowards(healPulse, 0f, dt * 1.5f);
+            }
+
             if (dead)
             {
                 deadTimer += dt;
@@ -748,8 +760,16 @@ namespace Puppeteers
                 punch[i] = Mathf.MoveTowards(punch[i], 0f, Time.unscaledDeltaTime * 3.2f);
                 int pips = Mathf.Clamp(GameSession.Pips - i * GameSession.PipsPerHeart, 0, GameSession.PipsPerHeart);
                 heart.sprite = Art.Get("ui/heart_" + pips);
-                heart.color = Color.white;
-                float scale = 1f + punch[i] * 0.45f;
+
+                float wave = healPulse * (1f + i * 0.08f);
+                Color heartColor = Color.white;
+                if (wave > 0.001f)
+                {
+                    heartColor = Color.Lerp(Color.white, new Color(1f, 0.9f, 0.62f), Mathf.Clamp01(wave));
+                }
+
+                heart.color = heartColor;
+                float scale = 1f + punch[i] * 0.45f + wave * 0.22f;
                 heart.rectTransform.localScale = new Vector3(scale, scale, 1f);
                 heart.rectTransform.localRotation = Quaternion.Euler(0f, 0f, punch[i] * -12f);
             }

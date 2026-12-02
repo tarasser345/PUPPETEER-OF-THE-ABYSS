@@ -62,7 +62,6 @@ namespace Puppeteers
         public static float ParryDuration { get { return P.parryDuration; } }
         public static float ParryWindowStart { get { return P.parryWindowStart; } }
         public static float ParryWindowEnd { get { return P.parryWindowEnd; } }
-        public static float HeavyChargeMax { get { return P.heavyChargeMax; } }
 
         public static float HurtDuration { get { return P.hurtDuration; } }
         public static float InvulnAfterHit { get { return P.invulnAfterHit; } }
@@ -88,9 +87,8 @@ namespace Puppeteers
         }
 
         static readonly AttackDef[] LightCombo = BuildLightCombo();
-        static readonly AttackDef HeavyAttack = BuildHeavy();
 
-        static AttackDef ToDef(AttackBalance source, bool heavy)
+        static AttackDef ToDef(AttackBalance source)
         {
             var def = new AttackDef();
             if (source != null)
@@ -105,7 +103,6 @@ namespace Puppeteers
                 def.Knockback = source.knockback;
             }
 
-            def.Heavy = heavy;
             return def;
         }
 
@@ -120,15 +117,10 @@ namespace Puppeteers
             var defs = new AttackDef[source.Length];
             for (int i = 0; i < source.Length; i++)
             {
-                defs[i] = ToDef(source[i], false);
+                defs[i] = ToDef(source[i]);
             }
 
             return defs;
-        }
-
-        static AttackDef BuildHeavy()
-        {
-            return ToDef(Balance.Player.heavy, true);
         }
 
         // ------------------------------------------------------------------ Компоненты
@@ -185,8 +177,7 @@ namespace Puppeteers
         float attackTime;
         int comboIndex;
         AttackDef currentAttack;
-        bool heavyCharging;
-        float chargeTime;
+        bool rangedCastPlayed;
         readonly HashSet<IEnemy> hitThisSwing = new HashSet<IEnemy>();
 
         float hurtTimer;
@@ -271,7 +262,7 @@ namespace Puppeteers
             rb = GetComponent<Rigidbody2D>();
             col = GetComponent<BoxCollider2D>();
             Rig = PuppetRig.Create(transform, Vector3.zero, Color.white, 1f, true, Sorting.Player,
-                "player/head", 1.4f, true, "player/blade");
+                "player/head", 1.28f, true, "player/blade");
             GameSession.MaxHearts = MaxHearts;
             stamina = MaxStamina;
             ammo = MaxAmmo;
@@ -369,7 +360,7 @@ namespace Puppeteers
                 healBuffer = 0.14f;
             }
 
-            if (GameInput.RangedPressed)
+            if (GameInput.RangedPressed || GameInput.HeavyPressed)
             {
                 rangedBuffer = 0.14f;
             }
@@ -568,23 +559,6 @@ namespace Puppeteers
                 return;
             }
 
-            if (GameInput.HeavyPressed)
-            {
-                heavyCharging = true;
-                chargeTime = 0f;
-            }
-
-            if (heavyCharging)
-            {
-                chargeTime += dt;
-                if (GameInput.HeavyReleased || chargeTime >= HeavyChargeMax)
-                {
-                    heavyCharging = false;
-                    StartHeavy();
-                    return;
-                }
-            }
-
             float target = GameInput.MoveX * RunSpeed;
             if (controlLock > 0f)
             {
@@ -601,10 +575,9 @@ namespace Puppeteers
                 accel = Mathf.Abs(target) > 0.05f ? AirAccel : AirDecel;
             }
 
-            if (heavyCharging)
+            if (GameInput.MoveX != 0f)
             {
-                target *= 0.45f;
-                accel *= 0.5f;
+                target = GameInput.MoveX * RunSpeed;
             }
 
             velocity.x = Mathf.MoveTowards(velocity.x, target, accel * dt);
@@ -725,7 +698,6 @@ namespace Puppeteers
             float dir = Mathf.Abs(GameInput.MoveX) > 0.15f ? Mathf.Sign(GameInput.MoveX) : -facing;
             dodgeDir = dir;
             facing = dir;
-            heavyCharging = false;
             float dodgeSpeed = DodgeSpeed * Progression.DodgeDistanceMul;
             velocity = new Vector2(dir * dodgeSpeed, 0f);
             Vfx.Ghost(transform.position, facing);
@@ -934,19 +906,6 @@ namespace Puppeteers
             GameAudio.Play(Sfx.Swing, 0.5f);
         }
 
-        void StartHeavy()
-        {
-            StandNormal();
-            State = ActionState.Attack;
-            currentAttack = HeavyAttack;
-            attackTime = 0f;
-            hitThisSwing.Clear();
-            float charge = Mathf.Clamp01(chargeTime / HeavyChargeMax);
-            currentAttack.Damage = HeavyAttack.Damage + Mathf.RoundToInt(charge * P.heavyChargeBonusDamage);
-            currentAttack.Lunge = HeavyAttack.Lunge + charge * P.heavyChargeLungeBonus;
-            GameAudio.Play(Sfx.HeavySwing, 0.6f);
-        }
-
         void AttackMove(float dt)
         {
             attackTime += dt;
@@ -969,7 +928,7 @@ namespace Puppeteers
             }
 
             // Цепочка комбо: буфер, накопленный во время удара.
-            if (lightBuffer > 0f && attackTime > activeStart + 0.02f && comboIndex < LightCombo.Length - 1 && !currentAttack.Heavy)
+            if (lightBuffer > 0f && attackTime > activeStart + 0.02f && comboIndex < LightCombo.Length - 1)
             {
                 lightBuffer = 0f;
                 comboIndex++;
@@ -1018,7 +977,7 @@ namespace Puppeteers
                     c.bounds.center,
                     new Vector2(facing, 0.12f),
                     currentAttack.Knockback,
-                    currentAttack.Heavy ? HitKind.Heavy : HitKind.Light);
+                    HitKind.Light);
 
                 if (staggered)
                 {
@@ -1100,7 +1059,9 @@ namespace Puppeteers
 
             State = ActionState.Ranged;
             rangedTimer = 0f;
+            rangedCastPlayed = false;
             velocity.x *= 0.3f;
+            Rig.Action = RigAction.Ranged;
             GameAudio.Play(Sfx.Swing, 0.4f);
         }
 
@@ -1109,9 +1070,14 @@ namespace Puppeteers
             rangedTimer += dt;
             velocity.x = Mathf.MoveTowards(velocity.x, 0f, 70f * dt);
 
+            if (!rangedCastPlayed && rangedTimer >= P.rangedCastTime * 0.55f)
+            {
+                rangedCastPlayed = true;
+                FireRanged();
+            }
+
             if (rangedTimer >= P.rangedCastTime)
             {
-                FireRanged();
                 State = ActionState.Free;
             }
         }
@@ -1126,8 +1092,13 @@ namespace Puppeteers
             ammo--;
             int lightDamage = LightCombo.Length > 0 ? LightCombo[0].Damage : 4;
             int damage = Mathf.Max(1, Mathf.RoundToInt(P.rangedDamageMultiplier * lightDamage * Progression.RangedDamageMul));
-            Vector2 spawn = (Vector2)transform.position + new Vector2(facing * 0.95f, 1.05f);
+
+            // Выстрел из-под плаща свободной рукой (без катаны): дуло у бедра, вспышка под полой.
+            Vector2 muzzle = (Vector2)transform.position + new Vector2(facing * 0.34f, 0.92f);
+            Vector2 spawn = muzzle + new Vector2(facing * 0.35f, 0.08f);
             Projectile.Spawn(spawn, facing, damage);
+            Vfx.Glow(muzzle, 1.15f, Palette.Candle, 0.18f);
+            Vfx.Sparks(muzzle, new Vector2(facing, 0.15f), 6, Palette.Candle);
 
             if (Game.Hud != null)
             {
@@ -1138,8 +1109,6 @@ namespace Puppeteers
             {
                 Game.Camera.Shake(0.12f);
             }
-
-            Vfx.Glow(spawn, 0.9f, Palette.Candle, 0.22f);
         }
 
         /// <summary>Удар ближнего боя попал по цели: копим удары на восстановление патрона.</summary>
@@ -1193,6 +1162,12 @@ namespace Puppeteers
                 }
 
                 Vfx.Glow((Vector2)transform.position + new Vector2(0f, 1.35f), 2.2f, Palette.Candle, 0.5f);
+                Vfx.HealBurst(transform.position);
+                if (Game.Hud != null)
+                {
+                    Game.Hud.PlayHealFx();
+                }
+
                 State = ActionState.Free;
             }
         }
@@ -1339,7 +1314,6 @@ namespace Puppeteers
             GameSession.Damage(hit.Damage);
             invulnTimer = InvulnAfterHit;
             State = ActionState.Hurt;
-            heavyCharging = false;
             hurtTimer = 0f;
 
             Vector2 dir = hit.Direction;
@@ -1505,15 +1479,15 @@ namespace Puppeteers
             switch (State)
             {
                 case ActionState.Free:
-                    Rig.Action = heavyCharging ? RigAction.Charge : RigAction.None;
-                    Rig.ActionPhase = heavyCharging ? Mathf.Clamp01(chargeTime / HeavyChargeMax) : 0f;
+                    Rig.Action = RigAction.None;
+                    Rig.ActionPhase = 0f;
                     break;
                 case ActionState.Dodge:
                     Rig.Action = RigAction.Dodge;
                     Rig.ActionPhase = Mathf.Clamp01(dodgeTimer / DodgeDuration);
                     break;
                 case ActionState.Attack:
-                    Rig.Action = currentAttack.Heavy ? RigAction.Heavy : RigAction.Light;
+                    Rig.Action = RigAction.Light;
                     Rig.ActionPhase = currentAttack.Total > 0f ? Mathf.Clamp01(attackTime / currentAttack.Total) : 0f;
                     break;
                 case ActionState.Parry:
@@ -1521,7 +1495,7 @@ namespace Puppeteers
                     Rig.ActionPhase = Mathf.Clamp01(parryTimer / ParryDuration);
                     break;
                 case ActionState.Ranged:
-                    Rig.Action = RigAction.Light;
+                    Rig.Action = RigAction.Ranged;
                     Rig.ActionPhase = Mathf.Clamp01(rangedTimer / Mathf.Max(0.01f, P.rangedCastTime));
                     break;
                 case ActionState.Heal:
