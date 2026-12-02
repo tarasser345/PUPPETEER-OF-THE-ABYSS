@@ -47,6 +47,15 @@ namespace Puppeteers
         public float dodgeIFrameEnd = 0.26f;
         public float dodgeCooldown = 0.1f;
 
+        [Header("Присед / подкат / атака вниз")]
+        public float crouchSpeedMul = 0.45f;
+        public float crouchHeight = 1.1f;
+        public float slideSpeed = 13f;
+        public float slideDuration = 0.5f;
+        public float slideStaminaCost = 25f;
+        public float downAttackSpeed = 22f;
+        public float downAttackDamageMul = 1.3f;
+
         [Header("Парирование / тяжёлая атака")]
         public float parryDuration = 0.44f;
         public float parryWindowStart = 0.02f;
@@ -133,6 +142,42 @@ namespace Puppeteers
                 heavy.offset = new Vector2(0.95f, 1.0f);
                 heavy.size = new Vector2(2.2f, 1.5f);
                 heavy.knockback = 7.5f;
+            }
+
+            // Ассеты баланса, сохранённые до появления новых полей, получают значения по умолчанию.
+            if (crouchSpeedMul <= 0f)
+            {
+                crouchSpeedMul = 0.45f;
+            }
+
+            if (crouchHeight <= 0f)
+            {
+                crouchHeight = 1.1f;
+            }
+
+            if (slideSpeed <= 0f)
+            {
+                slideSpeed = 13f;
+            }
+
+            if (slideDuration <= 0f)
+            {
+                slideDuration = 0.5f;
+            }
+
+            if (slideStaminaCost <= 0f)
+            {
+                slideStaminaCost = 25f;
+            }
+
+            if (downAttackSpeed <= 0f)
+            {
+                downAttackSpeed = 22f;
+            }
+
+            if (downAttackDamageMul <= 0f)
+            {
+                downAttackDamageMul = 1.3f;
             }
         }
     }

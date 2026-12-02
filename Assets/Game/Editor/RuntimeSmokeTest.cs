@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Reflection;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -280,10 +281,22 @@ namespace Puppeteers.EditorTools
 
                 if (phase == 7 && now - phaseStarted >= 1.0)
                 {
+                    GameContext ctx = Game.Ctx;
+                    if (ctx == null || ctx.Player == null)
+                    {
+                        Fail("player missing for movement test");
+                        return;
+                    }
+
+                    if (!ValidateMovementKit(ctx.Player))
+                    {
+                        return;
+                    }
+
                     finished = true;
                     Debug.Log(Marker + " PASS in " + (now - startedAt).ToString("0.0") + "s | " + tutorialReport +
                               " | arena ok | " + foyerReport +
-                              " | boss intro cutscene ok | victory + hub + trader + shop ok");
+                              " | boss intro cutscene ok | victory + hub + trader + shop ok | movement kit ok");
                     Finish(0);
                 }
 
@@ -535,6 +548,83 @@ namespace Puppeteers.EditorTools
             phase = 3;
             phaseStarted = EditorApplication.timeSinceStartup;
             Debug.Log(Marker + " foyer ok, checking boss intro cutscene");
+        }
+
+        /// <summary>
+        /// Проверка приседа/подката/атаки вниз без ввода: вызываем внутренние шаги героя
+        /// и смотрим состояние, высоту коллайдера и скорость.
+        /// </summary>
+        static bool ValidateMovementKit(PlayerController player)
+        {
+            BoxCollider2D col = player.GetComponent<BoxCollider2D>();
+            if (col == null)
+            {
+                Fail("player collider missing");
+                return false;
+            }
+
+            GameInput.MoveX = 0f;
+            GameInput.MoveY = -1f;
+            Invoke(player, "StartCrouch");
+            if (player.State != ActionState.Crouch)
+            {
+                Fail("crouch state not entered: " + player.State);
+                return false;
+            }
+
+            if (col.size.y > 1.4f)
+            {
+                Fail("crouch collider height wrong: " + col.size.y.ToString("0.00"));
+                return false;
+            }
+
+            GameInput.MoveX = 1f;
+            Invoke(player, "StartSlide");
+            if (player.State != ActionState.Slide)
+            {
+                Fail("slide state not entered: " + player.State);
+                return false;
+            }
+
+            Invoke(player, "SlideMove", 1.0f);
+            if (player.State == ActionState.Slide)
+            {
+                Fail("slide did not finish");
+                return false;
+            }
+
+            GameInput.MoveX = 0f;
+            GameInput.MoveY = 0f;
+            Invoke(player, "StandNormal");
+            if (col.size.y < 1.7f)
+            {
+                Fail("stand height not restored: " + col.size.y.ToString("0.00"));
+                return false;
+            }
+
+            Invoke(player, "StartDownAttack");
+            if (player.State != ActionState.DownAttack)
+            {
+                Fail("down attack state not entered: " + player.State);
+                return false;
+            }
+
+            if (player.Velocity.y > -1f)
+            {
+                Fail("down attack velocity not downward: " + player.Velocity.y.ToString("0.0"));
+                return false;
+            }
+
+            Invoke(player, "StandNormal");
+            Debug.Log(Marker + " movement kit ok (crouch/slide/plunge)");
+            return true;
+        }
+
+        static object Invoke(PlayerController player, string method, params object[] args)
+        {
+            MethodInfo info = typeof(PlayerController).GetMethod(method,
+                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            return info != null ? info.Invoke(player, args) : null;
         }
 
         static bool NoExceptions(string where)

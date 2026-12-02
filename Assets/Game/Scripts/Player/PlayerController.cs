@@ -11,6 +11,9 @@ namespace Puppeteers
         Parry,
         Ranged,
         Heal,
+        Crouch,
+        Slide,
+        DownAttack,
         Hurt,
         Dead
     }
@@ -172,6 +175,12 @@ namespace Puppeteers
         float dodgeCooldown;
 
         float parryTimer;
+
+        float slideTimer;
+        float slideDir;
+        float downAttackTimer;
+        bool downAttackHitGround;
+        const float StandHeight = 1.8f;
 
         float attackTime;
         int comboIndex;
@@ -406,6 +415,15 @@ namespace Puppeteers
                 case ActionState.Heal:
                     HealMove(dt);
                     break;
+                case ActionState.Crouch:
+                    CrouchMove(dt);
+                    break;
+                case ActionState.Slide:
+                    SlideMove(dt);
+                    break;
+                case ActionState.DownAttack:
+                    DownAttackMove(dt);
+                    break;
                 case ActionState.Hurt:
                     HurtMove(dt);
                     break;
@@ -529,6 +547,19 @@ namespace Puppeteers
                 return;
             }
 
+            if (!grounded && GameInput.Down && lightBuffer > 0f)
+            {
+                lightBuffer = 0f;
+                StartDownAttack();
+                return;
+            }
+
+            if (grounded && GameInput.Down && lightBuffer <= 0f)
+            {
+                StartCrouch();
+                return;
+            }
+
             if (lightBuffer > 0f)
             {
                 lightBuffer = 0f;
@@ -627,6 +658,7 @@ namespace Puppeteers
 
         void DoJump()
         {
+            StandNormal();
             velocity.y = JumpSpeed;
             grounded = false;
             coyoteTimer = 0f;
@@ -638,6 +670,7 @@ namespace Puppeteers
 
         void DoWallJump()
         {
+            StandNormal();
             int dir = wallDir != 0 ? wallDir : (int)facing;
             velocity = new Vector2(-dir * WallJumpX, WallJumpY);
             facing = -dir;
@@ -680,6 +713,7 @@ namespace Puppeteers
 
         void StartDodge()
         {
+            StandNormal();
             if (!TrySpendStamina(P.dodgeStaminaCost))
             {
                 return;
@@ -713,9 +747,185 @@ namespace Puppeteers
             }
         }
 
+        // ------------------------------------------------------------------ Присед, подкат, атака вниз
+        void SetBodyHeight(float height)
+        {
+            if (col == null)
+            {
+                return;
+            }
+
+            col.size = new Vector2(0.55f, height);
+            col.offset = new Vector2(0f, height * 0.5f);
+        }
+
+        void StandNormal()
+        {
+            SetBodyHeight(StandHeight);
+        }
+
+        void StartCrouch()
+        {
+            if (State == ActionState.Crouch)
+            {
+                return;
+            }
+
+            State = ActionState.Crouch;
+            SetBodyHeight(P.crouchHeight);
+            velocity.x *= 0.5f;
+        }
+
+        void CrouchMove(float dt)
+        {
+            if (!grounded)
+            {
+                StandNormal();
+                State = ActionState.Free;
+                return;
+            }
+
+            if (jumpBuffer > 0f)
+            {
+                jumpBuffer = 0f;
+                if (GameInput.Down)
+                {
+                    TryDropThrough();
+                    return;
+                }
+
+                StandNormal();
+                DoJump();
+                return;
+            }
+
+            if (dodgeBuffer > 0f && TrySpendStamina(P.slideStaminaCost))
+            {
+                dodgeBuffer = 0f;
+                StartSlide();
+                return;
+            }
+
+            if (!GameInput.Down)
+            {
+                StandNormal();
+                State = ActionState.Free;
+                return;
+            }
+
+            float target = GameInput.MoveX * RunSpeed * P.crouchSpeedMul;
+            velocity.x = Mathf.MoveTowards(velocity.x, target, GroundAccel * 0.6f * dt);
+            if (Mathf.Abs(GameInput.MoveX) > 0.15f)
+            {
+                facing = Mathf.Sign(GameInput.MoveX);
+            }
+        }
+
+        void StartSlide()
+        {
+            State = ActionState.Slide;
+            slideTimer = 0f;
+            slideDir = Mathf.Abs(GameInput.MoveX) > 0.15f ? Mathf.Sign(GameInput.MoveX) : facing;
+            facing = slideDir;
+            SetBodyHeight(P.crouchHeight);
+            velocity = new Vector2(slideDir * P.slideSpeed, 0f);
+            Vfx.Ghost(transform.position, facing);
+            GameAudio.Play(Sfx.Dodge, 0.55f);
+        }
+
+        void SlideMove(float dt)
+        {
+            slideTimer += dt;
+            float t = Mathf.Clamp01(slideTimer / Mathf.Max(0.01f, P.slideDuration));
+            velocity.x = slideDir * Mathf.Lerp(P.slideSpeed, P.slideSpeed * 0.25f, t);
+
+            if (slideTimer < P.slideDuration && wallDir == 0)
+            {
+                return;
+            }
+
+            if (grounded && GameInput.Down)
+            {
+                State = ActionState.Crouch;
+            }
+            else
+            {
+                StandNormal();
+                State = ActionState.Free;
+            }
+        }
+
+        void StartDownAttack()
+        {
+            State = ActionState.DownAttack;
+            downAttackTimer = 0f;
+            downAttackHitGround = false;
+            hitThisSwing.Clear();
+            velocity = new Vector2(velocity.x * 0.2f, -P.downAttackSpeed);
+            StandNormal();
+            GameAudio.Play(Sfx.Swing, 0.5f);
+        }
+
+        void DownAttackMove(float dt)
+        {
+            downAttackTimer += dt;
+            velocity.x = Mathf.MoveTowards(velocity.x, 0f, 60f * dt);
+
+            if (!grounded)
+            {
+                velocity.y = Mathf.Min(velocity.y, -P.downAttackSpeed);
+                DownAttackHitQuery();
+                return;
+            }
+
+            if (!downAttackHitGround)
+            {
+                downAttackHitGround = true;
+                Vfx.Dust(new Vector2(transform.position.x, transform.position.y + 0.05f), 6, new Vector2(0f, 1f));
+                GameAudio.Play(Sfx.Land, 0.6f);
+                TimeFx.HitStop(0.04f);
+            }
+
+            velocity.x = Mathf.MoveTowards(velocity.x, 0f, 90f * dt);
+            if (downAttackTimer > 0.32f)
+            {
+                State = ActionState.Free;
+            }
+        }
+
+        void DownAttackHitQuery()
+        {
+            Vector2 center = (Vector2)transform.position + new Vector2(0f, -0.2f);
+            Collider2D[] hits = Physics2D.OverlapBoxAll(center, new Vector2(1.2f, 1.3f), 0f, Layers.EnemyMask);
+            for (int i = 0; i < hits.Length; i++)
+            {
+                Collider2D c = hits[i];
+                if (c == null)
+                {
+                    continue;
+                }
+
+                IEnemy enemy = c.GetComponentInParent<IEnemy>();
+                if (enemy == null || !enemy.IsAlive || hitThisSwing.Contains(enemy))
+                {
+                    continue;
+                }
+
+                hitThisSwing.Add(enemy);
+                int baseDamage = LightCombo.Length > 0 ? LightCombo[0].Damage : 4;
+                int damage = Mathf.Max(1, Mathf.RoundToInt(
+                    baseDamage * P.downAttackDamageMul * Progression.MeleeDamageMul));
+                HitInfo hit = HitInfo.Make(damage, c.bounds.center, new Vector2(0f, -1f), 5.5f, HitKind.Heavy);
+                enemy.TryTakeHit(hit);
+                OnHitLanded(hit, c.bounds.center);
+                velocity.y = 6f;
+            }
+        }
+
         // ------------------------------------------------------------------ Атаки
         void StartAttack(AttackDef def)
         {
+            StandNormal();
             State = ActionState.Attack;
             currentAttack = def;
             attackTime = 0f;
@@ -726,6 +936,7 @@ namespace Puppeteers
 
         void StartHeavy()
         {
+            StandNormal();
             State = ActionState.Attack;
             currentAttack = HeavyAttack;
             attackTime = 0f;
@@ -854,6 +1065,7 @@ namespace Puppeteers
         // ------------------------------------------------------------------ Парирование
         void StartParry()
         {
+            StandNormal();
             if (!TrySpendStamina(P.parryStaminaCost))
             {
                 return;
@@ -880,6 +1092,7 @@ namespace Puppeteers
         // ------------------------------------------------------------------ Дальняя атака (ГДД)
         void StartRanged()
         {
+            StandNormal();
             if (ammo <= 0)
             {
                 return;
@@ -953,6 +1166,7 @@ namespace Puppeteers
         // ------------------------------------------------------------------ Лечение (ГДД)
         void StartHeal()
         {
+            StandNormal();
             if (heals <= 0 || GameSession.Pips >= GameSession.MaxPips)
             {
                 return;
@@ -1012,7 +1226,17 @@ namespace Puppeteers
 
         public bool IsInvulnerable
         {
-            get { return invulnTimer > 0f || InDodgeIFrames; }
+            get { return invulnTimer > 0f || InDodgeIFrames || InSlideIFrames; }
+        }
+
+        bool InSlideIFrames
+        {
+            get
+            {
+                return State == ActionState.Slide
+                       && slideTimer >= 0.03f
+                       && slideTimer <= Mathf.Max(0.05f, P.slideDuration * 0.75f);
+            }
         }
 
         public float Stamina01
@@ -1111,6 +1335,7 @@ namespace Puppeteers
 
         void TakeDamage(HitInfo hit)
         {
+            StandNormal();
             GameSession.Damage(hit.Damage);
             invulnTimer = InvulnAfterHit;
             State = ActionState.Hurt;
@@ -1197,6 +1422,7 @@ namespace Puppeteers
                 return;
             }
 
+            StandNormal();
             State = ActionState.Dead;
             velocity = new Vector2(-facing * 3f, 6f);
             PhysicsCompat.SetVelocity(rb, velocity);
@@ -1301,6 +1527,18 @@ namespace Puppeteers
                 case ActionState.Heal:
                     Rig.Action = RigAction.Parry;
                     Rig.ActionPhase = Mathf.Clamp01(healTimer / Mathf.Max(0.01f, P.healCastTime));
+                    break;
+                case ActionState.Crouch:
+                    Rig.Action = RigAction.None;
+                    Rig.ActionPhase = 0f;
+                    break;
+                case ActionState.Slide:
+                    Rig.Action = RigAction.Dodge;
+                    Rig.ActionPhase = Mathf.Clamp01(slideTimer / Mathf.Max(0.01f, P.slideDuration));
+                    break;
+                case ActionState.DownAttack:
+                    Rig.Action = RigAction.Heavy;
+                    Rig.ActionPhase = 0.5f;
                     break;
                 case ActionState.Hurt:
                     Rig.Action = RigAction.Hurt;

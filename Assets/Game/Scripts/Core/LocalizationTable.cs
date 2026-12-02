@@ -18,7 +18,7 @@ namespace Puppeteers
             { "ui.paused", "ПАУЗА" },
             { "ui.language", "Язык: RU" },
             { "ui.deaths", "Падений: {0}" },
-            { "ui.controls", "A/D — идти   ·   Space — прыжок   ·   ЛКМ — удар   ·   ПКМ — выстрел   ·   F — сильный удар   ·   Q — парирование   ·   Shift — уклонение   ·   R — лечение" },
+            { "ui.controls", "A/D — идти · Space — прыжок · ЛКМ — удар · ПКМ — выстрел · F — сильный удар · Q — парирование · Shift — уклонение/подкат · R — лечение · S — присед · S+ЛКМ в воздухе — атака вниз" },
             { "ui.press_any", "Нажмите любую клавишу" },
             { "ui.hint_plate", "" },
 
@@ -97,7 +97,7 @@ namespace Puppeteers
             { "ui.paused", "PAUSED" },
             { "ui.language", "Language: EN" },
             { "ui.deaths", "Falls: {0}" },
-            { "ui.controls", "A/D — move   ·   Space — jump   ·   LMB — strike   ·   RMB — shot   ·   F — heavy   ·   Q — parry   ·   Shift — dodge   ·   R — heal" },
+            { "ui.controls", "A/D — move · Space — jump · LMB — strike · RMB — shot · F — heavy · Q — parry · Shift — dodge/slide · R — heal · S — crouch · S+LMB in air — plunge" },
             { "ui.press_any", "Press any key" },
             { "ui.hint_plate", "" },
 
