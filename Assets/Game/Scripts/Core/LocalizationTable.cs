@@ -277,6 +277,7 @@ namespace Puppeteers
             { "intro.trial.line", "ГОЛОС ИЗ ЗАЛА: «Испытание рассчитано на одного. Зал не считает это жадностью.»" },
             { "outro.act2.title", "АКТ II · КУКОЛЬНАЯ МАСТЕРСКАЯ" },
             { "outro.act2.body", "Заказчик не указан. Он всё ещё ждёт.\nБилет № 000009 действителен. Вход — по нитям." },
+            { "outro.stats", "Душ собрано: {0}   ·   смертей: {1}   ·   секретов: {2}/3" },
 
             // --- Обучение: новые приёмы ---
             { "tut.slide", "S — присед. SHIFT из приседа — подкат: низко, быстро, тратит выносливость" },
@@ -547,6 +548,7 @@ namespace Puppeteers
             { "intro.trial.line", "VOICE FROM THE HALL: \"The trial is designed for one. The hall does not call that greed.\"" },
             { "outro.act2.title", "ACT II · THE PUPPET WORKSHOP" },
             { "outro.act2.body", "The client is not named. He is still waiting.\nTicket No. 000009 is valid. Entry — by strings." },
+            { "outro.stats", "Souls gathered: {0}   ·   deaths: {1}   ·   secrets: {2}/3" },
             { "tut.slide", "S — crouch. SHIFT from a crouch — slide: low, fast, spends stamina" },
             { "tut.plunge", "S + LMB in the air — plunge attack. On a hit the puppet bounces" },
 

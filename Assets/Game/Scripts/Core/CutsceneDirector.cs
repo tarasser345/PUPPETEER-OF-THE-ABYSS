@@ -30,6 +30,10 @@ namespace Puppeteers
         const float BarHeight = 92f;
 
         CanvasGroup endCard;
+        TextMeshProUGUI endTitle;
+        TextMeshProUGUI endBody;
+        TextMeshProUGUI endHint;
+        Image endPoster;
         Canvas canvasRef;
 
         public static CutsceneDirector Create()
@@ -91,11 +95,36 @@ namespace Puppeteers
             CreateEndText(panelGo.transform, "Hint", 22f, new Color(1f, 0.89f, 0.69f),
                 new Vector2(0f, -170f), new Vector2(900f, 60f), L.T("end.any_key"));
 
+            // Постер «Кукольная мастерская» — крючок Акта II на второй странице.
+            var posterGo = new GameObject("Poster", typeof(RectTransform), typeof(Image));
+            posterGo.transform.SetParent(panelGo.transform, false);
+            var posterRt = posterGo.GetComponent<RectTransform>();
+            posterRt.anchorMin = new Vector2(0.5f, 0.5f);
+            posterRt.anchorMax = new Vector2(0.5f, 0.5f);
+            posterRt.pivot = new Vector2(0.5f, 0.5f);
+            posterRt.sizeDelta = new Vector2(330f, 440f);
+            posterRt.anchoredPosition = new Vector2(0f, 200f);
+            endPoster = posterGo.GetComponent<Image>();
+            endPoster.sprite = Art.Get("posters/workshop", P.Center);
+            endPoster.color = endPoster.sprite == Art.Missing ? Color.clear : Color.white;
+            endPoster.raycastTarget = false;
+
+            endTitle = panelGo.transform.Find("Title").GetComponent<TextMeshProUGUI>();
+            endBody = panelGo.transform.Find("Body").GetComponent<TextMeshProUGUI>();
+            endHint = panelGo.transform.Find("Hint").GetComponent<TextMeshProUGUI>();
+
             panelGo.SetActive(false);
         }
 
         void CreateEndText(Transform parent, string name, float size, Color color, Vector2 position,
             Vector2 sizeDelta, string text)
+        {
+            TextMeshProUGUI label = CreateEndLabel(parent, name, size, color, position, sizeDelta);
+            label.text = text;
+        }
+
+        TextMeshProUGUI CreateEndLabel(Transform parent, string name, float size, Color color, Vector2 position,
+            Vector2 sizeDelta)
         {
             var go = new GameObject(name, typeof(RectTransform));
             go.transform.SetParent(parent, false);
@@ -107,7 +136,6 @@ namespace Puppeteers
             rt.sizeDelta = sizeDelta;
 
             var label = go.AddComponent<TextMeshProUGUI>();
-            label.text = text;
             label.fontSize = size;
             label.color = color;
             label.alignment = TextAlignmentOptions.Center;
@@ -120,6 +148,8 @@ namespace Puppeteers
             {
                 // Шрифт по умолчанию TMP — если настроек нет, компонент возьмёт свой.
             }
+
+            return label;
         }
 
         /// <summary>Карточка финала акта: ждёт нажатия любой клавиши, затем гаснет.</summary>
@@ -131,6 +161,13 @@ namespace Puppeteers
             }
 
             endCard.gameObject.SetActive(true);
+            endTitle.text = L.T("end.title");
+            endBody.text = L.T("end.body");
+            endHint.text = L.T("end.any_key");
+            if (endPoster != null)
+            {
+                endPoster.color = Color.clear;
+            }
 
             float t = 0f;
             while (t < 0.45f)
@@ -140,19 +177,21 @@ namespace Puppeteers
                 yield return null;
             }
 
-            while (!GameInput.AnyKey)
-            {
-                if (Application.isBatchMode)
-                {
-                    t += Time.unscaledDeltaTime;
-                    if (t > 3.0f)
-                    {
-                        break;
-                    }
-                }
+            yield return WaitEndKey(3.0f);
 
-                yield return null;
+            // Вторая страница: крючок Акта II, постер мастерской и статистика забега.
+            endTitle.text = L.T("outro.act2.title");
+            int secrets = (GameSession.Box13Found ? 1 : 0) + (GameSession.OperaSecretFound ? 1 : 0)
+                          + (GameSession.CircusSecretFound ? 1 : 0);
+            string stats = string.Format(L.T("outro.stats"), GameSession.Souls, GameSession.Deaths, secrets);
+            endBody.text = L.T("outro.act2.body") + "\n\n" + stats;
+            endHint.text = L.T("end.any_key");
+            if (endPoster != null)
+            {
+                endPoster.color = endPoster.sprite == Art.Missing ? Color.clear : Color.white;
             }
+
+            yield return WaitEndKey(3.0f);
 
             t = 0f;
             while (t < 0.3f)
@@ -163,6 +202,24 @@ namespace Puppeteers
             }
 
             endCard.gameObject.SetActive(false);
+        }
+
+        IEnumerator WaitEndKey(float batchTimeout)
+        {
+            float t = 0f;
+            while (!GameInput.AnyKey)
+            {
+                if (Application.isBatchMode)
+                {
+                    t += Time.unscaledDeltaTime;
+                    if (t > batchTimeout)
+                    {
+                        break;
+                    }
+                }
+
+                yield return null;
+            }
         }
 
         Image CreateBar(string name, Transform parent, bool top)
