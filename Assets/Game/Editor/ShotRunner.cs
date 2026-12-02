@@ -186,10 +186,35 @@ namespace Puppeteers.EditorTools
                         ShopUI.Instance.Close();
                     }
 
+                    if (Game.Ctx != null && Game.Ctx.Pause != null)
+                    {
+                        Game.Ctx.Pause.SetPaused(true);
+                    }
+
+                    stage = 13;
+                }
+                else if (stage == 13 && elapsed >= 20.6)
+                {
+                    CaptureWithUI("07_pause");
+                    if (Game.Ctx != null && Game.Ctx.Pause != null)
+                    {
+                        Game.Ctx.Pause.OpenSettings();
+                    }
+
+                    stage = 14;
+                }
+                else if (stage == 14 && elapsed >= 21.2)
+                {
+                    CaptureWithUI("08_settings");
+                    if (Game.Ctx != null && Game.Ctx.Pause != null)
+                    {
+                        Game.Ctx.Pause.SetPaused(false);
+                    }
+
                     Debug.Log(Marker + " PASS");
                     Finish(0);
                 }
-                else if (elapsed >= 30.0)
+                else if (elapsed >= 32.0)
                 {
                     Debug.LogError(Marker + " TIMEOUT");
                     Finish(2);

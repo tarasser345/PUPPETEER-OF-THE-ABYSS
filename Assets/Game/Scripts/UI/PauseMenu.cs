@@ -1,16 +1,37 @@
+using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace Puppeteers
 {
-    /// <summary>Меню паузы (IMGUI): продолжить, начать заново, язык, выход.</summary>
+    /// <summary>
+    /// Пауза и настройки на uGUI + TMP: продолжить, настройки (громкость, режим окна),
+    /// язык, начать заново, выйти. Управление клавиатурой: W/S или стрелки — выбор,
+    /// E/Enter — активировать, Esc — назад/продолжить.
+    /// </summary>
     public class PauseMenu : MonoBehaviour
     {
         public bool Paused { get; private set; }
 
-        Font font;
-        GUIStyle button;
-        GUIStyle title;
-        Texture2D white;
+        const string VolumePref = "potb.volume";
+        const string FullscreenPref = "potb.fullscreen";
+
+        Canvas canvas;
+        CanvasGroup group;
+        TMP_Text titleText;
+        TMP_Text hintText;
+        readonly TMP_Text[] items = new TMP_Text[5];
+        readonly TMP_Text[] settingsItems = new TMP_Text[3];
+        TMP_Text footerText;
+
+        bool inSettings;
+        int index;
+        int settingsIndex;
+        float volume = 0.8f;
+        bool fullscreen;
+
+        readonly string[] menuKeys = { "ui.resume", "ui.settings", "ui.restart", "ui.language", "ui.quit" };
 
         public static PauseMenu Create()
         {
@@ -22,33 +43,99 @@ namespace Puppeteers
 
         void Init()
         {
-            white = new Texture2D(1, 1, TextureFormat.RGBA32, false);
-            white.SetPixel(0, 0, Color.white);
-            white.Apply();
+            volume = PlayerPrefs.GetFloat(VolumePref, 0.8f);
+            fullscreen = PlayerPrefs.GetInt(FullscreenPref, 0) == 1;
+            if (fullscreen)
+            {
+                Screen.fullScreen = true;
+            }
 
+            var canvasGo = new GameObject("Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(CanvasGroup));
+            canvasGo.transform.SetParent(transform, false);
+            canvas = canvasGo.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 140;
+
+            var scaler = canvasGo.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = 0.5f;
+
+            group = canvasGo.GetComponent<CanvasGroup>();
+
+            Image back = NewImage("Backdrop", canvasGo.transform);
+            Stretch(back.rectTransform);
+            back.color = new Color(0.02f, 0.02f, 0.03f, 0.86f);
+
+            titleText = NewText("Title", canvasGo.transform, 54f, new Color(0.93f, 0.88f, 0.78f),
+                new Vector2(0f, 300f), new Vector2(1200f, 80f));
+
+            for (int i = 0; i < items.Length; i++)
+            {
+                items[i] = NewText("Item" + i, canvasGo.transform, 32f, new Color(1f, 0.89f, 0.69f),
+                    new Vector2(0f, 190f - i * 62f), new Vector2(1100f, 50f));
+            }
+
+            for (int i = 0; i < settingsItems.Length; i++)
+            {
+                settingsItems[i] = NewText("Setting" + i, canvasGo.transform, 32f, new Color(1f, 0.89f, 0.69f),
+                    new Vector2(0f, 190f - i * 70f), new Vector2(1100f, 50f));
+            }
+
+            hintText = NewText("Hint", canvasGo.transform, 22f, new Color(0.82f, 0.78f, 0.72f),
+                new Vector2(0f, -280f), new Vector2(1200f, 40f));
+
+            footerText = NewText("Footer", canvasGo.transform, 20f, new Color(0.7f, 0.68f, 0.64f),
+                new Vector2(0f, -330f), new Vector2(1400f, 40f));
+
+            canvasGo.SetActive(false);
+            ApplyVolume();
+        }
+
+        Image NewImage(string name, Transform parent)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            Image image = go.GetComponent<Image>();
+            image.raycastTarget = false;
+            return image;
+        }
+
+        TMP_Text NewText(string name, Transform parent, float size, Color color, Vector2 position, Vector2 sizeDelta)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = position;
+            rt.sizeDelta = sizeDelta;
+
+            var text = go.AddComponent<TextMeshProUGUI>();
+            text.fontSize = size;
+            text.color = color;
+            text.alignment = TextAlignmentOptions.Center;
+            text.raycastTarget = false;
             try
             {
-                font = Font.CreateDynamicFontFromOSFont(new string[] { "Segoe UI", "Tahoma", "Verdana", "Arial" }, 30);
+                text.font = TMP_Settings.defaultFontAsset;
             }
             catch (System.Exception)
             {
-                font = null;
+                // TMP подставит шрифт по умолчанию.
             }
 
-            title = new GUIStyle();
-            button = new GUIStyle();
-            if (font != null)
-            {
-                title.font = font;
-                button.font = font;
-            }
+            return text;
+        }
 
-            title.fontSize = 46;
-            title.alignment = TextAnchor.MiddleCenter;
-            title.normal.textColor = Palette.Bone;
-            button.fontSize = 28;
-            button.alignment = TextAnchor.MiddleCenter;
-            button.normal.textColor = Palette.Candle;
+        static void Stretch(RectTransform rt)
+        {
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
         }
 
         void Update()
@@ -58,9 +145,123 @@ namespace Puppeteers
                 return;
             }
 
-            if (GameInput.PausePressed && !Game.Ctx.Player.IsDead)
+            bool canToggle = !Game.Ctx.Player.IsDead && !CutsceneDirector.IsPlaying && !ShopUI.IsOpen;
+
+            if (GameInput.PausePressed && canToggle)
             {
-                SetPaused(!Paused);
+                if (inSettings)
+                {
+                    BackToMenu();
+                }
+                else
+                {
+                    SetPaused(!Paused);
+                }
+
+                return;
+            }
+
+            if (!Paused)
+            {
+                return;
+            }
+
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard == null)
+            {
+                return;
+            }
+
+            bool up = keyboard[Key.W].wasPressedThisFrame || keyboard[Key.UpArrow].wasPressedThisFrame;
+            bool down = keyboard[Key.S].wasPressedThisFrame || keyboard[Key.DownArrow].wasPressedThisFrame;
+            bool accept = keyboard[Key.E].wasPressedThisFrame || keyboard[Key.Enter].wasPressedThisFrame
+                          || keyboard[Key.NumpadEnter].wasPressedThisFrame;
+            bool left = keyboard[Key.A].wasPressedThisFrame || keyboard[Key.LeftArrow].wasPressedThisFrame;
+            bool right = keyboard[Key.D].wasPressedThisFrame || keyboard[Key.RightArrow].wasPressedThisFrame;
+
+            if (inSettings)
+            {
+                if (up)
+                {
+                    settingsIndex = (settingsIndex + settingsItems.Length - 1) % settingsItems.Length;
+                }
+                else if (down)
+                {
+                    settingsIndex = (settingsIndex + 1) % settingsItems.Length;
+                }
+                else if (left || right)
+                {
+                    if (settingsIndex == 0)
+                    {
+                        SetVolume(volume + (right ? 0.1f : -0.1f));
+                    }
+                    else if (settingsIndex == 1 && (accept || right || left))
+                    {
+                        ToggleFullscreen();
+                    }
+                }
+                else if (accept)
+                {
+                    if (settingsIndex == 0)
+                    {
+                        SetVolume(volume + 0.1f);
+                    }
+                    else if (settingsIndex == 1)
+                    {
+                        ToggleFullscreen();
+                    }
+                    else
+                    {
+                        BackToMenu();
+                    }
+                }
+            }
+            else
+            {
+                if (up)
+                {
+                    index = (index + items.Length - 1) % items.Length;
+                }
+                else if (down)
+                {
+                    index = (index + 1) % items.Length;
+                }
+                else if (accept)
+                {
+                    ActivateMenu(index);
+                }
+            }
+
+            Refresh();
+        }
+
+        void ActivateMenu(int i)
+        {
+            switch (i)
+            {
+                case 0:
+                    SetPaused(false);
+                    break;
+                case 1:
+                    inSettings = true;
+                    settingsIndex = 0;
+                    break;
+                case 2:
+                    SetPaused(false);
+                    SaveManager.Clear();
+                    GameSession.ResetRun();
+                    GameBootstrap.RestartRun();
+                    break;
+                case 3:
+                    L.Toggle();
+                    break;
+                case 4:
+#if UNITY_EDITOR
+                    UnityEditor.EditorApplication.isPlaying = false;
+#else
+                    Application.Quit();
+#endif
+                    break;
             }
         }
 
@@ -68,71 +269,98 @@ namespace Puppeteers
         {
             Paused = paused;
             TimeFx.Suspended = paused;
+            canvas.gameObject.SetActive(paused);
+            inSettings = false;
+            index = 0;
+            settingsIndex = 0;
+            Refresh();
         }
 
-        void OnGUI()
+        /// <summary>Открыть раздел настроек (используется также для демо-скриншотов).</summary>
+        public void OpenSettings()
         {
             if (!Paused)
             {
                 return;
             }
 
-            float scale = Screen.height / 1080f;
-            GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1f));
-            GUI.depth = 5;
-
-            float w = Screen.width / scale;
-            float h = 1080f;
-
-            Color prev = GUI.color;
-            GUI.color = new Color(0.02f, 0.02f, 0.03f, 0.82f);
-            GUI.DrawTexture(new Rect(0f, 0f, w, h), white);
-            GUI.color = prev;
-
-            GUI.Label(new Rect(0f, h * 0.24f, w, 80f), L.T("ui.paused"), title);
-
-            float bw = 420f;
-            float bh = 74f;
-            float x = (w - bw) * 0.5f;
-            float y = h * 0.4f;
-
-            if (GUI.Button(new Rect(x, y, bw, bh), L.T("ui.resume"), button))
-            {
-                SetPaused(false);
-            }
-
-            if (GUI.Button(new Rect(x, y + bh + 18f, bw, bh), L.T("ui.restart"), button))
-            {
-                SetPaused(false);
-                GameSession.ResetRun();
-                GameBootstrap.RestartRun();
-            }
-
-            if (GUI.Button(new Rect(x, y + (bh + 18f) * 2f, bw, bh), L.T("ui.language"), button))
-            {
-                L.Toggle();
-            }
-
-            if (GUI.Button(new Rect(x, y + (bh + 18f) * 3f, bw, bh), L.T("ui.quit"), button))
-            {
-#if UNITY_EDITOR
-                UnityEditor.EditorApplication.isPlaying = false;
-#else
-                Application.Quit();
-#endif
-            }
-
-            GUI.Label(new Rect(0f, h - 90f, w, 40f), L.T("ui.controls"), button);
-            GUI.matrix = Matrix4x4.identity;
+            inSettings = true;
+            settingsIndex = 0;
+            Refresh();
         }
 
-        void OnDestroy()
+        void BackToMenu()
         {
-            TimeFx.Suspended = false;
-            if (white != null)
+            inSettings = false;
+            Refresh();
+        }
+
+        void Refresh()
+        {
+            if (!Paused || titleText == null)
             {
-                Destroy(white);
+                return;
             }
+
+            titleText.text = inSettings ? L.T("ui.settings") : L.T("ui.paused");
+            hintText.text = L.T("ui.pause_hint");
+            footerText.text = L.T("ui.controls");
+
+            if (inSettings)
+            {
+                for (int i = 0; i < items.Length; i++)
+                {
+                    items[i].gameObject.SetActive(false);
+                }
+
+                settingsItems[0].text = Label(settingsIndex, 0) + L.T("ui.volume") + ": " + Mathf.RoundToInt(volume * 100f) + "%";
+                settingsItems[1].text = Label(settingsIndex, 1) + L.T("ui.fullscreen") + ": " +
+                                        L.T(fullscreen ? "ui.fullscreen_on" : "ui.windowed");
+                settingsItems[2].text = Label(settingsIndex, 2) + L.T("ui.back");
+                for (int i = 0; i < settingsItems.Length; i++)
+                {
+                    settingsItems[i].gameObject.SetActive(true);
+                }
+            }
+            else
+            {
+                for (int i = 0; i < settingsItems.Length; i++)
+                {
+                    settingsItems[i].gameObject.SetActive(false);
+                }
+
+                for (int i = 0; i < items.Length; i++)
+                {
+                    items[i].text = Label(index, i) + L.T(menuKeys[i]);
+                    items[i].gameObject.SetActive(true);
+                }
+            }
+        }
+
+        string Label(int selected, int i)
+        {
+            return selected == i ? "> " : "  ";
+        }
+
+        public void SetVolume(float value)
+        {
+            volume = Mathf.Clamp01(value);
+            ApplyVolume();
+            PlayerPrefs.SetFloat(VolumePref, volume);
+            PlayerPrefs.Save();
+        }
+
+        void ApplyVolume()
+        {
+            AudioListener.volume = volume;
+        }
+
+        public void ToggleFullscreen()
+        {
+            fullscreen = !fullscreen;
+            Screen.fullScreen = fullscreen;
+            PlayerPrefs.SetInt(FullscreenPref, fullscreen ? 1 : 0);
+            PlayerPrefs.Save();
         }
     }
 }

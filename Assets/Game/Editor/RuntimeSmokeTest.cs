@@ -288,6 +288,11 @@ namespace Puppeteers.EditorTools
                         return;
                     }
 
+                    if (!ValidatePauseMenu(ctx))
+                    {
+                        return;
+                    }
+
                     if (!ValidateMovementKit(ctx.Player))
                     {
                         return;
@@ -548,6 +553,45 @@ namespace Puppeteers.EditorTools
             phase = 3;
             phaseStarted = EditorApplication.timeSinceStartup;
             Debug.Log(Marker + " foyer ok, checking boss intro cutscene");
+        }
+
+        /// <summary>Проверка меню паузы и настроек (громкость/окно) через публичный API.</summary>
+        static bool ValidatePauseMenu(GameContext ctx)
+        {
+            PauseMenu pause = ctx.Pause;
+            if (pause == null)
+            {
+                Fail("pause menu missing");
+                return false;
+            }
+
+            float previousVolume = AudioListener.volume;
+            pause.SetPaused(true);
+            if (!TimeFx.Suspended)
+            {
+                Fail("pause did not suspend the game");
+                return false;
+            }
+
+            pause.SetVolume(0.35f);
+            if (Mathf.Abs(AudioListener.volume - 0.35f) > 0.01f)
+            {
+                Fail("volume setting did not apply: " + AudioListener.volume.ToString("0.00"));
+                return false;
+            }
+
+            pause.ToggleFullscreen();
+            pause.ToggleFullscreen();
+            pause.SetVolume(previousVolume);
+            pause.SetPaused(false);
+            if (TimeFx.Suspended)
+            {
+                Fail("pause did not resume the game");
+                return false;
+            }
+
+            Debug.Log(Marker + " pause/settings ok");
+            return true;
         }
 
         /// <summary>
