@@ -356,20 +356,20 @@ def inst_bowed(freq, dur, vel=0.8, *, bright=1.0, detune=(-6.0, 0.0, 6.0),
     return y * _vel(vel) * 0.42
 
 
-def inst_violin(freq, dur, vel=0.8, *, tail=0.35, **kw):
-    return inst_bowed(freq, dur, vel, bright=1.35, detune=(-3.0, 0.0, 3.0),
+def inst_violin(freq, dur, vel=0.8, *, tail=0.35, bright=1.35, **kw):
+    return inst_bowed(freq, dur, vel, bright=bright, detune=(-3.0, 0.0, 3.0),
                       vib=(5.5, 13.0, 0.22), attack=0.05, release=0.14,
                       bow=0.05, tail=tail, **kw)
 
 
-def inst_cello(freq, dur, vel=0.8, *, tail=0.35, **kw):
-    return inst_bowed(freq, dur, vel, bright=0.95, detune=(-4.0, 0.0, 4.0),
+def inst_cello(freq, dur, vel=0.8, *, tail=0.35, bright=0.95, **kw):
+    return inst_bowed(freq, dur, vel, bright=bright, detune=(-4.0, 0.0, 4.0),
                       vib=(4.4, 7.0, 0.25), attack=0.09, release=0.2,
                       bow=0.03, tail=tail, **kw)
 
 
-def inst_contrabass(freq, dur, vel=0.8, *, tail=0.3, **kw):
-    return inst_bowed(freq, dur, vel, bright=0.5, detune=(-5.0, 0.0, 5.0),
+def inst_contrabass(freq, dur, vel=0.8, *, tail=0.3, bright=0.5, **kw):
+    return inst_bowed(freq, dur, vel, bright=bright, detune=(-5.0, 0.0, 5.0),
                       vib=(3.9, 4.0, 0.3), attack=0.1, release=0.22,
                       bow=0.02, tail=tail, **kw)
 
@@ -444,8 +444,8 @@ def inst_brass(freq, dur, vel=0.8, *, tail=0.25, bright=1.3, attack=0.03,
     return y * _vel(vel) * 0.28
 
 
-def inst_horn(freq, dur, vel=0.8, *, tail=0.4, **kw):
-    return inst_brass(freq, dur, vel, tail=tail, bright=0.9, attack=0.06,
+def inst_horn(freq, dur, vel=0.8, *, tail=0.4, bright=0.9, **kw):
+    return inst_brass(freq, dur, vel, tail=tail, bright=bright, attack=0.06,
                       release=0.2, growl=0.0, **kw) * 0.9
 
 

@@ -495,8 +495,9 @@ def build_opera():
     for start_bar, phrase in aria:
         p.phrase(start_bar, phrase, "violin", vel=0.72, stem="lead", pan=0.24)
     # cello doubles the aria an octave down in the climax
+    aria_by_bar = {bar: phrase for bar, phrase in aria}
     for start_bar in range(8, 12):
-        for offset, midi, dur in aria[start_bar]:
+        for offset, midi, dur in aria_by_bar[start_bar]:
             p.phrase(start_bar, [(offset, midi - 12, dur)], "cello",
                      vel=0.4, stem="harmony", pan=-0.25)
 

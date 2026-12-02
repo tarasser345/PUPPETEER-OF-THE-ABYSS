@@ -27,8 +27,4 @@ _none_
 
 ## Warnings
 
-- [ascii:tutorial] chars not in current LevelBuilder legend: ['D']
-- [ascii:foyer] chars not in current LevelBuilder legend: ['D']
-- [ascii:opera] chars not in current LevelBuilder legend: ['D']
-- [ascii:circus] chars not in current LevelBuilder legend: ['D']
-- [ascii:trial] chars not in current LevelBuilder legend: ['D']
+_none_

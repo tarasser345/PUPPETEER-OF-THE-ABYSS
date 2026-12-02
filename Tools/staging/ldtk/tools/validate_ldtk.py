@@ -144,6 +144,28 @@ def check_json_schema(doc, label):
     return len(errs) == 0
 
 
+def schema_self_test():
+    """Prove the schema evaluator is neither vacuous nor over-strict.
+
+    - a real LDtk 1.5.3 project shipped with LDtkToUnity must validate cleanly;
+    - the same file with a required root key removed must be rejected.
+    """
+    sample = os.path.join(STAGING, "ref", "samples", "Test_file_for_API_showing_all_features.ldtk")
+    if not os.path.exists(sample):
+        warnings.append("[schema] no reference sample for the schema self-test")
+        return
+    with open(sample, encoding="utf-8") as f:
+        real = json.load(f)
+    real_errors = validate_schema(real, load_schema(), load_schema())
+    if real_errors:
+        errors.append("[schema:self-test] official LDtk sample rejected: " + real_errors[0])
+    broken = dict(real)
+    broken.pop("jsonVersion", None)
+    broken_errors = validate_schema(broken, load_schema(), load_schema())
+    if not broken_errors:
+        errors.append("[schema:self-test] evaluator did not catch a removed required root key")
+
+
 # --------------------------------------------------------------------------- parsing helpers
 
 def project_levels(doc):
@@ -539,6 +561,7 @@ def check_uniqueness(level_data):
 
 def main():
     os.makedirs(REPORTS_DIR, exist_ok=True)
+    schema_self_test()
     docs = {}
     for lid in LEVEL_IDS:
         path = os.path.join(LEVELS_DIR, lid + ".ldtk")
