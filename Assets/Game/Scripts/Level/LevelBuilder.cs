@@ -18,9 +18,32 @@ namespace Puppeteers
         public static LevelRuntime Build(GameContext ctx)
         {
             LevelDef def = ctx.Def;
+            LevelRuntime rt = CreateRuntime(def, ctx.World);
 
-            var rootGo = new GameObject("Level_" + def.Id);
-            rootGo.transform.SetParent(ctx.World, false);
+            ParallaxBackdrop.Create(rt);
+
+            if (!TryAttachBaked(rt))
+            {
+                // Резервный путь: уровни без запечённого префаба собираются из ASCII как раньше.
+                BuildSolids(rt);
+                BuildPlatforms(rt);
+                BuildHazards(rt);
+                BuildDecor(rt);
+            }
+
+            BuildEntities(rt, ctx);
+
+            return rt;
+        }
+
+        /// <summary>Готовит пустой рантайм уровня: сетка, границы, корневой объект.</summary>
+        public static LevelRuntime CreateRuntime(LevelDef def, Transform parent, string rootName = null)
+        {
+            var rootGo = new GameObject(rootName ?? ("Level_" + def.Id));
+            if (parent != null)
+            {
+                rootGo.transform.SetParent(parent, false);
+            }
 
             var rt = new LevelRuntime
             {
@@ -44,19 +67,39 @@ namespace Puppeteers
                 new Vector3(def.Width * 0.5f, def.Height * 0.5f, 0f),
                 new Vector3(def.Width, def.Height, 1f));
 
-            ParallaxBackdrop.Create(rt);
-
-            BuildSolids(rt);
-            BuildPlatforms(rt);
-            BuildHazards(rt);
-            BuildDecor(rt);
-            BuildEntities(rt, ctx);
-
             return rt;
         }
 
+        /// <summary>
+        /// Статика уровня (геометрия + декор) берётся из запечённого Prefab+Tilemap,
+        /// если он есть в Resources/Levels/baked. Иначе — строим из ASCII.
+        /// </summary>
+        static bool TryAttachBaked(LevelRuntime rt)
+        {
+            GameObject prefab = Resources.Load<GameObject>("Levels/baked/" + rt.Def.Id);
+            if (prefab == null)
+            {
+                return false;
+            }
+
+            GameObject instance = Object.Instantiate(prefab, rt.Root);
+            instance.name = "BakedLevel";
+
+            Collider2D[] colliders = instance.GetComponentsInChildren<Collider2D>(true);
+            for (int i = 0; i < colliders.Length; i++)
+            {
+                Collider2D collider = colliders[i];
+                if (collider != null && collider.gameObject.layer == Layers.OneWay)
+                {
+                    rt.OneWay.Add(collider);
+                }
+            }
+
+            return true;
+        }
+
         // ------------------------------------------------------------------ Твёрдые блоки
-        static void BuildSolids(LevelRuntime rt)
+        public static void BuildSolids(LevelRuntime rt)
         {
             int w = rt.Width;
             int h = rt.Height;
@@ -167,7 +210,7 @@ namespace Puppeteers
         }
 
         // ------------------------------------------------------------------ Односторонние платформы
-        static void BuildPlatforms(LevelRuntime rt)
+        public static void BuildPlatforms(LevelRuntime rt)
         {
             var go = new GameObject("OneWay");
             go.layer = Layers.OneWay;
@@ -218,7 +261,7 @@ namespace Puppeteers
         }
 
         // ------------------------------------------------------------------ Шипы
-        static void BuildHazards(LevelRuntime rt)
+        public static void BuildHazards(LevelRuntime rt)
         {
             var go = new GameObject("Hazards");
             go.layer = Layers.Hazard;
@@ -251,7 +294,7 @@ namespace Puppeteers
         }
 
         // ------------------------------------------------------------------ Декор
-        static void BuildDecor(LevelRuntime rt)
+        public static void BuildDecor(LevelRuntime rt)
         {
             var decor = new GameObject("Decor");
             decor.transform.SetParent(rt.Root, false);

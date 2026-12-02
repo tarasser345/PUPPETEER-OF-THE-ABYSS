@@ -185,6 +185,17 @@ Copy-Item "E:\PUPPETEERS OF THE ABYSS\Builds\Windows" "$env:LOCALAPPDATA\Puppete
   `PuppetRig.Create(..., headSprite)`.
 - Проверка вида без редактора: `Tools\verify_shots.ps1` рендерит сцены в `Tools\shots\*.png`.
 
+**Уровни: Tilemap + Prefab (запечённая статика)**
+- Геометрия и декор уровней запекаются редакторским инструментом
+  (`Assets/Game/Editor/LevelSceneBaker.cs`) в **настоящие Tilemap-префабы**:
+  `Assets/Game/Resources/Levels/baked/<id>.prefab` (пол — `Grid + Tilemap + TilemapCollider2D +
+  CompositeCollider2D`, доски, односторонние платформы с `PlatformEffector2D`, шипы, декор и `Light2D`).
+- Тайлы/спрайты/материалы лежат в `Assets/Game/Tiles`; в рантайме `LevelBuilder` инстансит
+  запечённый префаб, а ASCII-карта остаётся **расстановкой сущностей** (игрок, враги, боссы, двери,
+  интерактив) и резервным путём сборки, если префаба нет.
+- Перезапекание после изменения ASCII-геометрии: `powershell -File Tools\bake_levels.ps1`
+  (автоматически выполняется в `verify_play.ps1` и `verify_shots.ps1`).
+
 **Кат-сцены (ГДД)**
 - `CutsceneDirector`: кинематографичные чёрные рамки (uGUI поверх HUD), фокус камеры на боссе,
   блокировка управления и пауза врагов на время сцены.

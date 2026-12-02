@@ -46,6 +46,17 @@ if (-not $UnityExe -or -not (Test-Path $UnityExe)) {
     exit 2
 }
 
+# Geometry lives in baked Tilemap+Prefab assets: rebake from ASCII before screenshots.
+$bakeScript = Join-Path $PSScriptRoot 'bake_levels.ps1'
+if (Test-Path $bakeScript) {
+    Write-Host '[verify-shots] baking level prefabs...'
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $bakeScript -ProjectPath $ProjectPath -UnityExe $UnityExe
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host '[verify-shots] level bake failed.'
+        exit 3
+    }
+}
+
 $log = Join-Path $ProjectPath 'Tools\unity_shots.log'
 if (Test-Path $log) { Remove-Item $log -Force }
 
