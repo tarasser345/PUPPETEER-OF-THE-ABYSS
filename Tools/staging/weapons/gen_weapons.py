@@ -2155,7 +2155,6 @@ def make_contact_sheet():
     out = PREVIEW / "contact_sheet.png"
     sheet.save(out, "PNG", optimize=True)
     print(f"  contact sheet -> {out} ({W}x{H})")
-    sheet.save(PREVIEW / "contact_sheet_rgba.png", "PNG", optimize=True)
 
 
 def write_manifest(results):
