@@ -1,0 +1,1241 @@
+{
+  "schema": "puppeteers-heads-staging-v1",
+  "generator": "Tools/staging/heads/src/gen_heads.py",
+  "renderer": "PIL/numpy supersampled painter (SS=4) + ink contour + watercolour grain",
+  "engineContract": {
+    "canvas": [
+      160,
+      160
+    ],
+    "mode": "RGBA",
+    "ppu": 256,
+    "pivot": [
+      0.5,
+      0.0
+    ],
+    "pivotName": "P.Head",
+    "headAttachment": "PuppetRig: head at torso-local (0, NeckY=0.74); head bottom edge = pivot, overlaps the torso top by 0.0725 u = 18.56 px",
+    "neckContract": "dark flat-sided stem; bottom row fully opaque, centred on x=80, width 26..52 px (matches shipped heads 26..52)"
+  },
+  "baselineShippedHeads": {
+    "head.png": {
+      "size": [
+        160,
+        160
+      ],
+      "mode": "RGBA",
+      "opaque>200": 0.4736,
+      "alphaCoverage": 0.4914,
+      "bbox": [
+        25,
+        0,
+        135,
+        160
+      ],
+      "neckBottomWidthPx": 32,
+      "neckBottomCenterX": 79.5
+    },
+    "head_staff.png": {
+      "size": [
+        160,
+        160
+      ],
+      "mode": "RGBA",
+      "opaque>200": 0.5299,
+      "alphaCoverage": 0.5528,
+      "bbox": [
+        17,
+        0,
+        143,
+        160
+      ],
+      "neckBottomWidthPx": 36,
+      "neckBottomCenterX": 79.5
+    },
+    "head_brute.png": {
+      "size": [
+        160,
+        160
+      ],
+      "mode": "RGBA",
+      "opaque>200": 0.602,
+      "alphaCoverage": 0.6224,
+      "bbox": [
+        13,
+        0,
+        147,
+        160
+      ],
+      "neckBottomWidthPx": 52,
+      "neckBottomCenterX": 79.5
+    },
+    "head_boss.png": {
+      "size": [
+        160,
+        160
+      ],
+      "mode": "RGBA",
+      "opaque>200": 0.4902,
+      "alphaCoverage": 0.5103,
+      "bbox": [
+        21,
+        0,
+        139,
+        160
+      ],
+      "neckBottomWidthPx": 32,
+      "neckBottomCenterX": 79.5
+    },
+    "head_richter.png": {
+      "size": [
+        160,
+        160
+      ],
+      "mode": "RGBA",
+      "opaque>200": 0.6052,
+      "alphaCoverage": 0.6273,
+      "bbox": [
+        18,
+        0,
+        142,
+        160
+      ],
+      "neckBottomWidthPx": 36,
+      "neckBottomCenterX": 79.5
+    },
+    "head_bonnie.png": {
+      "size": [
+        160,
+        160
+      ],
+      "mode": "RGBA",
+      "opaque>200": 0.3888,
+      "alphaCoverage": 0.4181,
+      "bbox": [
+        27,
+        0,
+        133,
+        160
+      ],
+      "neckBottomWidthPx": 26,
+      "neckBottomCenterX": 79.5
+    }
+  },
+  "heads": [
+    {
+      "id": "head_usher",
+      "file": "head_usher.png",
+      "whoRu": "Швейцар-ключник",
+      "whoEn": "Usher / Keykeeper",
+      "owner": "enemy",
+      "enemyKind": "Usher",
+      "bossId": null,
+      "location": "foyer",
+      "palette": [
+        "ink",
+        "deep",
+        "slate",
+        "wine",
+        "ember",
+        "amber",
+        "candle",
+        "bone",
+        "porcelain",
+        "gold"
+      ],
+      "paletteHex": [
+        "#0A0C10",
+        "#12161F",
+        "#1C2431",
+        "#6E2430",
+        "#C4552E",
+        "#E0A45C",
+        "#FFE3B0",
+        "#D9CDB8",
+        "#EFE6D6",
+        "#B08A3E"
+      ],
+      "descriptionRu": "высокий кивер с латунной бляхой-замочной скважиной и козырьком, строгая фарфоровая маска, восковые усы с опущенными кончиками, бородка, винный воротник с золотым кантом",
+      "notesRu": "не улыбается: усы и рот опущены; билетёр-церемониймейстер Фойе",
+      "headScaleRecommendation": 1.0,
+      "suggestedAssetPath": "Art/heads/head_usher",
+      "suggestedHeadSprite": "heads/head_usher",
+      "engine": {
+        "canvas": [
+          160,
+          160
+        ],
+        "mode": "RGBA",
+        "ppu": 256,
+        "pivot": [
+          0.5,
+          0.0
+        ],
+        "pivotName": "P.Head"
+      },
+      "validation": {
+        "file": "head_usher.png",
+        "size": [
+          160,
+          160
+        ],
+        "mode": "RGBA",
+        "opaque>200": 0.4817,
+        "alphaCoverage": 0.5405,
+        "bbox": [
+          27,
+          0,
+          134,
+          160
+        ],
+        "meanOpaqueRgb": [
+          98,
+          90,
+          83
+        ],
+        "neckBottomWidthPx": 40,
+        "neckBottomRun": [
+          60,
+          99
+        ],
+        "neckBottomCenterX": 79.5,
+        "neckBottomCenterOpaque": true,
+        "bottom10RowsOpaque": true,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "paletteProximityPct": 0.706,
+        "ok": true,
+        "problems": []
+      }
+    },
+    {
+      "id": "head_porter",
+      "file": "head_porter.png",
+      "whoRu": "Носильщик с тележкой",
+      "whoEn": "Porter",
+      "owner": "enemy",
+      "enemyKind": "Porter",
+      "bossId": null,
+      "location": "foyer",
+      "palette": [
+        "ink",
+        "deep",
+        "slate",
+        "teal",
+        "moss",
+        "wine",
+        "ember",
+        "amber",
+        "candle",
+        "bone",
+        "porcelain",
+        "gold"
+      ],
+      "paletteHex": [
+        "#0A0C10",
+        "#12161F",
+        "#1C2431",
+        "#2C4A52",
+        "#3F5B4E",
+        "#6E2430",
+        "#C4552E",
+        "#E0A45C",
+        "#FFE3B0",
+        "#D9CDB8",
+        "#EFE6D6",
+        "#B08A3E"
+      ],
+      "descriptionRu": "низкая кожаная кепка с козырьком вправо, широкое тяжёлое лицо, щетина, шрам через левую щёку, повязка через правую бровь, кожаный воротник с заклёпками и бляхой",
+      "notesRu": "самое широкое лицо в наборе; подходит кисти головы 0.97 на теле 1.15",
+      "headScaleRecommendation": 0.97,
+      "suggestedAssetPath": "Art/heads/head_porter",
+      "suggestedHeadSprite": "heads/head_porter",
+      "engine": {
+        "canvas": [
+          160,
+          160
+        ],
+        "mode": "RGBA",
+        "ppu": 256,
+        "pivot": [
+          0.5,
+          0.0
+        ],
+        "pivotName": "P.Head"
+      },
+      "validation": {
+        "file": "head_porter.png",
+        "size": [
+          160,
+          160
+        ],
+        "mode": "RGBA",
+        "opaque>200": 0.5718,
+        "alphaCoverage": 0.664,
+        "bbox": [
+          15,
+          0,
+          145,
+          160
+        ],
+        "meanOpaqueRgb": [
+          112,
+          100,
+          94
+        ],
+        "neckBottomWidthPx": 48,
+        "neckBottomRun": [
+          56,
+          103
+        ],
+        "neckBottomCenterX": 79.5,
+        "neckBottomCenterOpaque": true,
+        "bottom10RowsOpaque": true,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "paletteProximityPct": 0.6424,
+        "ok": true,
+        "problems": []
+      }
+    },
+    {
+      "id": "head_conductor",
+      "file": "head_conductor.png",
+      "whoRu": "Дирижёр «Мэтр Такт»",
+      "whoEn": "The Conductor",
+      "owner": "enemy",
+      "enemyKind": "Conductor",
+      "bossId": null,
+      "location": "opera",
+      "palette": [
+        "ink",
+        "deep",
+        "slate",
+        "teal",
+        "wine",
+        "amber",
+        "candle",
+        "bone",
+        "porcelain",
+        "gold"
+      ],
+      "paletteHex": [
+        "#0A0C10",
+        "#12161F",
+        "#1C2431",
+        "#2C4A52",
+        "#6E2430",
+        "#E0A45C",
+        "#FFE3B0",
+        "#D9CDB8",
+        "#EFE6D6",
+        "#B08A3E"
+      ],
+      "descriptionRu": "чёрный высокий воротник-крылья с винным подбоем и золотым кантом, узкая фарфоровая маска, залитые назад чёрные волосы, пенсне на золотой цепочке, тонкие усы, айвори-манишка с винным галстуком",
+      "notesRu": "силуэт «узкий и высокий», отличается от парика судьи и волос скрипача",
+      "headScaleRecommendation": 1.05,
+      "suggestedAssetPath": "Art/heads/head_conductor",
+      "suggestedHeadSprite": "heads/head_conductor",
+      "engine": {
+        "canvas": [
+          160,
+          160
+        ],
+        "mode": "RGBA",
+        "ppu": 256,
+        "pivot": [
+          0.5,
+          0.0
+        ],
+        "pivotName": "P.Head"
+      },
+      "validation": {
+        "file": "head_conductor.png",
+        "size": [
+          160,
+          160
+        ],
+        "mode": "RGBA",
+        "opaque>200": 0.5415,
+        "alphaCoverage": 0.5936,
+        "bbox": [
+          19,
+          16,
+          143,
+          160
+        ],
+        "meanOpaqueRgb": [
+          94,
+          89,
+          83
+        ],
+        "neckBottomWidthPx": 34,
+        "neckBottomRun": [
+          63,
+          96
+        ],
+        "neckBottomCenterX": 79.5,
+        "neckBottomCenterOpaque": true,
+        "bottom10RowsOpaque": true,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "paletteProximityPct": 0.7747,
+        "ok": true,
+        "problems": []
+      }
+    },
+    {
+      "id": "head_violinist",
+      "file": "head_violinist.png",
+      "whoRu": "Скрипач «Первая скрипка»",
+      "whoEn": "The First Violin",
+      "owner": "enemy",
+      "enemyKind": "Violinist",
+      "bossId": null,
+      "location": "opera",
+      "palette": [
+        "ink",
+        "deep",
+        "slate",
+        "teal",
+        "moss",
+        "wine",
+        "ember",
+        "amber",
+        "candle",
+        "bone",
+        "porcelain",
+        "gold"
+      ],
+      "paletteHex": [
+        "#0A0C10",
+        "#12161F",
+        "#1C2431",
+        "#2C4A52",
+        "#3F5B4E",
+        "#6E2430",
+        "#C4552E",
+        "#E0A45C",
+        "#FFE3B0",
+        "#D9CDB8",
+        "#EFE6D6",
+        "#B08A3E"
+      ],
+      "descriptionRu": "смычок у левого плеча (дерево + белый волос), длинные тёмно-каштановые бакенбарды, шрам через правую щёку со стежками, усталые полуприкрытые глаза, янтарный подбородник под левой челюстью, поношенный фрак",
+      "notesRu": "смычок вынесен за силуэт головы, чтобы читался даже в 40 px",
+      "headScaleRecommendation": 1.0,
+      "suggestedAssetPath": "Art/heads/head_violinist",
+      "suggestedHeadSprite": "heads/head_violinist",
+      "engine": {
+        "canvas": [
+          160,
+          160
+        ],
+        "mode": "RGBA",
+        "ppu": 256,
+        "pivot": [
+          0.5,
+          0.0
+        ],
+        "pivotName": "P.Head"
+      },
+      "validation": {
+        "file": "head_violinist.png",
+        "size": [
+          160,
+          160
+        ],
+        "mode": "RGBA",
+        "opaque>200": 0.4883,
+        "alphaCoverage": 0.6131,
+        "bbox": [
+          5,
+          18,
+          137,
+          160
+        ],
+        "meanOpaqueRgb": [
+          104,
+          87,
+          82
+        ],
+        "neckBottomWidthPx": 36,
+        "neckBottomRun": [
+          62,
+          97
+        ],
+        "neckBottomCenterX": 79.5,
+        "neckBottomCenterOpaque": true,
+        "bottom10RowsOpaque": true,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "paletteProximityPct": 0.7657,
+        "ok": true,
+        "problems": []
+      }
+    },
+    {
+      "id": "head_chandelier",
+      "file": "head_chandelier.png",
+      "whoRu": "Люстра-обманка «Погасшая»",
+      "whoEn": "The Extinguished Chandelier",
+      "owner": "enemy",
+      "enemyKind": "Chandelier",
+      "bossId": null,
+      "location": "opera",
+      "palette": [
+        "ink",
+        "deep",
+        "slate",
+        "teal",
+        "moss",
+        "wine",
+        "ember",
+        "amber",
+        "candle",
+        "bone",
+        "porcelain",
+        "gold"
+      ],
+      "paletteHex": [
+        "#0A0C10",
+        "#12161F",
+        "#1C2431",
+        "#2C4A52",
+        "#3F5B4E",
+        "#6E2430",
+        "#C4552E",
+        "#E0A45C",
+        "#FFE3B0",
+        "#D9CDB8",
+        "#EFE6D6",
+        "#B08A3E"
+      ],
+      "descriptionRu": "фарфоровое лицо в латунном кольце с заклёпками и патиной, пять свечных огарков с огоньками, сажа на лбу и у глаз, пустые глазницы с угольками-огоньками, трещины, латунный воротник",
+      "notesRu": "три свечи = слабые точки; огоньки горят и гаснут вместе с поведением врага",
+      "headScaleRecommendation": 0.96,
+      "suggestedAssetPath": "Art/heads/head_chandelier",
+      "suggestedHeadSprite": "heads/head_chandelier",
+      "engine": {
+        "canvas": [
+          160,
+          160
+        ],
+        "mode": "RGBA",
+        "ppu": 256,
+        "pivot": [
+          0.5,
+          0.0
+        ],
+        "pivotName": "P.Head"
+      },
+      "validation": {
+        "file": "head_chandelier.png",
+        "size": [
+          160,
+          160
+        ],
+        "mode": "RGBA",
+        "opaque>200": 0.4984,
+        "alphaCoverage": 0.5722,
+        "bbox": [
+          15,
+          0,
+          145,
+          160
+        ],
+        "meanOpaqueRgb": [
+          99,
+          90,
+          74
+        ],
+        "neckBottomWidthPx": 36,
+        "neckBottomRun": [
+          62,
+          97
+        ],
+        "neckBottomCenterX": 79.5,
+        "neckBottomCenterOpaque": true,
+        "bottom10RowsOpaque": true,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "paletteProximityPct": 0.7157,
+        "ok": true,
+        "problems": []
+      }
+    },
+    {
+      "id": "head_juggler",
+      "file": "head_juggler.png",
+      "whoRu": "Жонглёр «Трибль»",
+      "whoEn": "The Juggler",
+      "owner": "enemy",
+      "enemyKind": "Juggler",
+      "bossId": null,
+      "location": "circus",
+      "palette": [
+        "ink",
+        "deep",
+        "slate",
+        "wine",
+        "ember",
+        "amber",
+        "candle",
+        "bone",
+        "porcelain",
+        "gold"
+      ],
+      "paletteHex": [
+        "#0A0C10",
+        "#12161F",
+        "#1C2431",
+        "#6E2430",
+        "#C4552E",
+        "#E0A45C",
+        "#FFE3B0",
+        "#D9CDB8",
+        "#EFE6D6",
+        "#B08A3E"
+      ],
+      "descriptionRu": "винно-кремовый колпак с длинным свисающим рогом и бубенцом, короткий второй рог, полосатая оборка, ромбы грима вокруг глаз, красный нос, широкая ухмылка с трещиной, отколотый подбородок",
+      "notesRu": "весёлая маска, но трещина и сажа выдают куклу; бубенцы — золотые",
+      "headScaleRecommendation": 1.0,
+      "suggestedAssetPath": "Art/heads/head_juggler",
+      "suggestedHeadSprite": "heads/head_juggler",
+      "engine": {
+        "canvas": [
+          160,
+          160
+        ],
+        "mode": "RGBA",
+        "ppu": 256,
+        "pivot": [
+          0.5,
+          0.0
+        ],
+        "pivotName": "P.Head"
+      },
+      "validation": {
+        "file": "head_juggler.png",
+        "size": [
+          160,
+          160
+        ],
+        "mode": "RGBA",
+        "opaque>200": 0.4309,
+        "alphaCoverage": 0.4884,
+        "bbox": [
+          8,
+          6,
+          135,
+          160
+        ],
+        "meanOpaqueRgb": [
+          131,
+          110,
+          102
+        ],
+        "neckBottomWidthPx": 34,
+        "neckBottomRun": [
+          63,
+          96
+        ],
+        "neckBottomCenterX": 79.5,
+        "neckBottomCenterOpaque": true,
+        "bottom10RowsOpaque": true,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "paletteProximityPct": 0.7118,
+        "ok": true,
+        "problems": []
+      }
+    },
+    {
+      "id": "head_clown",
+      "file": "head_clown.png",
+      "whoRu": "Клоун-хлопушка «Пистон»",
+      "whoEn": "The Clown / Popper",
+      "owner": "enemy",
+      "enemyKind": "Clown",
+      "bossId": null,
+      "location": "circus",
+      "palette": [
+        "ink",
+        "deep",
+        "slate",
+        "teal",
+        "moss",
+        "wine",
+        "ember",
+        "amber",
+        "candle",
+        "bone",
+        "porcelain",
+        "gold"
+      ],
+      "paletteHex": [
+        "#0A0C10",
+        "#12161F",
+        "#1C2431",
+        "#2C4A52",
+        "#3F5B4E",
+        "#6E2430",
+        "#C4552E",
+        "#E0A45C",
+        "#FFE3B0",
+        "#D9CDB8",
+        "#EFE6D6",
+        "#B08A3E"
+      ],
+      "descriptionRu": "круглое лицо в белом гриме, конус-хлопушка с помпоном, красный нос, широкая ухмылка, бирюзовые пятна вокруг глаз, двухрядная оборка, выцветшие вино/мох, сколы краски",
+      "notesRu": "краски выцветшие и «потёртые», не ярко-карнавальные; крови нет",
+      "headScaleRecommendation": 0.94,
+      "suggestedAssetPath": "Art/heads/head_clown",
+      "suggestedHeadSprite": "heads/head_clown",
+      "engine": {
+        "canvas": [
+          160,
+          160
+        ],
+        "mode": "RGBA",
+        "ppu": 256,
+        "pivot": [
+          0.5,
+          0.0
+        ],
+        "pivotName": "P.Head"
+      },
+      "validation": {
+        "file": "head_clown.png",
+        "size": [
+          160,
+          160
+        ],
+        "mode": "RGBA",
+        "opaque>200": 0.4447,
+        "alphaCoverage": 0.5054,
+        "bbox": [
+          27,
+          0,
+          134,
+          160
+        ],
+        "meanOpaqueRgb": [
+          130,
+          118,
+          109
+        ],
+        "neckBottomWidthPx": 40,
+        "neckBottomRun": [
+          60,
+          99
+        ],
+        "neckBottomCenterX": 79.5,
+        "neckBottomCenterOpaque": true,
+        "bottom10RowsOpaque": true,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "paletteProximityPct": 0.658,
+        "ok": true,
+        "problems": []
+      }
+    },
+    {
+      "id": "head_warden",
+      "file": "head_warden.png",
+      "whoRu": "Смотритель арены",
+      "whoEn": "The Warden",
+      "owner": "enemy",
+      "enemyKind": "Warden",
+      "bossId": null,
+      "location": "trial",
+      "palette": [
+        "ink",
+        "deep",
+        "slate",
+        "teal",
+        "moss",
+        "ember",
+        "amber",
+        "candle",
+        "bone",
+        "gold"
+      ],
+      "paletteHex": [
+        "#0A0C10",
+        "#12161F",
+        "#1C2431",
+        "#2C4A52",
+        "#3F5B4E",
+        "#C4552E",
+        "#E0A45C",
+        "#FFE3B0",
+        "#D9CDB8",
+        "#B08A3E"
+      ],
+      "descriptionRu": "глухой кованый шлем с вертикальной прорезью и угольком внутри, центральное ребро, заклёпки, дымовые отверстия, шарнир и кляммера, горизонт из трёх железных пластин, патина и вмятины",
+      "notesRu": "заменяет голову-башню: шлем и есть «башня»; лицо не читается намеренно",
+      "headScaleRecommendation": 1.0,
+      "suggestedAssetPath": "Art/heads/head_warden",
+      "suggestedHeadSprite": "heads/head_warden",
+      "engine": {
+        "canvas": [
+          160,
+          160
+        ],
+        "mode": "RGBA",
+        "ppu": 256,
+        "pivot": [
+          0.5,
+          0.0
+        ],
+        "pivotName": "P.Head"
+      },
+      "validation": {
+        "file": "head_warden.png",
+        "size": [
+          160,
+          160
+        ],
+        "mode": "RGBA",
+        "opaque>200": 0.4797,
+        "alphaCoverage": 0.5551,
+        "bbox": [
+          25,
+          0,
+          132,
+          160
+        ],
+        "meanOpaqueRgb": [
+          52,
+          53,
+          56
+        ],
+        "neckBottomWidthPx": 48,
+        "neckBottomRun": [
+          56,
+          103
+        ],
+        "neckBottomCenterX": 79.5,
+        "neckBottomCenterOpaque": true,
+        "bottom10RowsOpaque": true,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "paletteProximityPct": 0.9535,
+        "ok": true,
+        "problems": []
+      }
+    },
+    {
+      "id": "head_judge",
+      "file": "head_judge.png",
+      "whoRu": "Слепой судья",
+      "whoEn": "The Blind Judge",
+      "owner": "enemy",
+      "enemyKind": "Judge",
+      "bossId": null,
+      "location": "trial",
+      "palette": [
+        "ink",
+        "deep",
+        "slate",
+        "teal",
+        "moss",
+        "wine",
+        "amber",
+        "candle",
+        "bone",
+        "porcelain",
+        "gold"
+      ],
+      "paletteHex": [
+        "#0A0C10",
+        "#12161F",
+        "#1C2431",
+        "#2C4A52",
+        "#3F5B4E",
+        "#6E2430",
+        "#E0A45C",
+        "#FFE3B0",
+        "#D9CDB8",
+        "#EFE6D6",
+        "#B08A3E"
+      ],
+      "descriptionRu": "белый парик с локонами в три ряда, грязная повязка через глаза с узлом и хвостами, суровый фарфоровый рот, золотые весы на лбу, винная мантия с золотой цепью",
+      "notesRu": "слепой: глаза закрыты повязкой, слух — ключ боя; весы на лбу читаются в 64 px",
+      "headScaleRecommendation": 1.05,
+      "suggestedAssetPath": "Art/heads/head_judge",
+      "suggestedHeadSprite": "heads/head_judge",
+      "engine": {
+        "canvas": [
+          160,
+          160
+        ],
+        "mode": "RGBA",
+        "ppu": 256,
+        "pivot": [
+          0.5,
+          0.0
+        ],
+        "pivotName": "P.Head"
+      },
+      "validation": {
+        "file": "head_judge.png",
+        "size": [
+          160,
+          160
+        ],
+        "mode": "RGBA",
+        "opaque>200": 0.6039,
+        "alphaCoverage": 0.6604,
+        "bbox": [
+          17,
+          2,
+          144,
+          160
+        ],
+        "meanOpaqueRgb": [
+          139,
+          130,
+          119
+        ],
+        "neckBottomWidthPx": 42,
+        "neckBottomRun": [
+          59,
+          100
+        ],
+        "neckBottomCenterX": 79.5,
+        "neckBottomCenterOpaque": true,
+        "bottom10RowsOpaque": true,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "paletteProximityPct": 0.6257,
+        "ok": true,
+        "problems": []
+      }
+    },
+    {
+      "id": "head_trainee",
+      "file": "head_trainee.png",
+      "whoRu": "Спотыкающийся служка",
+      "whoEn": "The Stumbling Trainee",
+      "owner": "enemy",
+      "enemyKind": "Trainee",
+      "bossId": null,
+      "location": "tutorial",
+      "palette": [
+        "ink",
+        "deep",
+        "slate",
+        "moss",
+        "wine",
+        "amber",
+        "candle",
+        "bone",
+        "porcelain",
+        "gold"
+      ],
+      "paletteHex": [
+        "#0A0C10",
+        "#12161F",
+        "#1C2431",
+        "#3F5B4E",
+        "#6E2430",
+        "#E0A45C",
+        "#FFE3B0",
+        "#D9CDB8",
+        "#EFE6D6",
+        "#B08A3E"
+      ],
+      "descriptionRu": "перекошенная великоватая фуражка с разорванным козырьком, потрёпанное фарфоровое лицо, разошедшийся шов через всё лицо со стежками, асимметричные глаза, скол на щеке, дешёвый воротник без канта",
+      "notesRu": "бедный родственник швейцара: та же форма, но мятая и без золота",
+      "headScaleRecommendation": 1.05,
+      "suggestedAssetPath": "Art/heads/head_trainee",
+      "suggestedHeadSprite": "heads/head_trainee",
+      "engine": {
+        "canvas": [
+          160,
+          160
+        ],
+        "mode": "RGBA",
+        "ppu": 256,
+        "pivot": [
+          0.5,
+          0.0
+        ],
+        "pivotName": "P.Head"
+      },
+      "validation": {
+        "file": "head_trainee.png",
+        "size": [
+          160,
+          160
+        ],
+        "mode": "RGBA",
+        "opaque>200": 0.4743,
+        "alphaCoverage": 0.5439,
+        "bbox": [
+          27,
+          0,
+          137,
+          160
+        ],
+        "meanOpaqueRgb": [
+          98,
+          96,
+          91
+        ],
+        "neckBottomWidthPx": 38,
+        "neckBottomRun": [
+          61,
+          98
+        ],
+        "neckBottomCenterX": 79.5,
+        "neckBottomCenterOpaque": true,
+        "bottom10RowsOpaque": true,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "paletteProximityPct": 0.7377,
+        "ok": true,
+        "problems": []
+      }
+    },
+    {
+      "id": "head_boss",
+      "file": "head_boss.png",
+      "whoRu": "Кристиан, Администратор",
+      "whoEn": "Christian, the Administrator",
+      "owner": "boss",
+      "enemyKind": null,
+      "bossId": "boss.usher",
+      "location": "foyer",
+      "palette": [
+        "ink",
+        "deep",
+        "slate",
+        "wine",
+        "ember",
+        "amber",
+        "candle",
+        "bone",
+        "porcelain",
+        "gold"
+      ],
+      "paletteHex": [
+        "#0A0C10",
+        "#12161F",
+        "#1C2431",
+        "#6E2430",
+        "#C4552E",
+        "#E0A45C",
+        "#FFE3B0",
+        "#D9CDB8",
+        "#EFE6D6",
+        "#B08A3E"
+      ],
+      "descriptionRu": "высокий кивер с золотой тульей и золотым ключом-бляхой, бледная маска с пустыми глазницами и угольками, рот — золотая улыбка-трещина, золотые швы по маске, винный воротник с золотым кантом",
+      "notesRu": "заменяет текущий пустой круг head_boss; ключ и улыбка — «смотритель», вино/золото — Администратор; подходит и другим боссам по умолчанию",
+      "headScaleRecommendation": 1.15,
+      "suggestedAssetPath": "Art/heads/head_boss",
+      "suggestedHeadSprite": "heads/head_boss",
+      "engine": {
+        "canvas": [
+          160,
+          160
+        ],
+        "mode": "RGBA",
+        "ppu": 256,
+        "pivot": [
+          0.5,
+          0.0
+        ],
+        "pivotName": "P.Head"
+      },
+      "validation": {
+        "file": "head_boss.png",
+        "size": [
+          160,
+          160
+        ],
+        "mode": "RGBA",
+        "opaque>200": 0.5386,
+        "alphaCoverage": 0.6082,
+        "bbox": [
+          17,
+          0,
+          143,
+          160
+        ],
+        "meanOpaqueRgb": [
+          101,
+          89,
+          80
+        ],
+        "neckBottomWidthPx": 40,
+        "neckBottomRun": [
+          60,
+          99
+        ],
+        "neckBottomCenterX": 79.5,
+        "neckBottomCenterOpaque": true,
+        "bottom10RowsOpaque": true,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "paletteProximityPct": 0.7646,
+        "ok": true,
+        "problems": []
+      }
+    },
+    {
+      "id": "head_player_final",
+      "file": "head_player_final.png",
+      "whoRu": "Бездушный — финальная маска",
+      "whoEn": "The Soulless - final mask",
+      "owner": "player",
+      "enemyKind": null,
+      "bossId": null,
+      "location": "finale",
+      "palette": [
+        "ink",
+        "deep",
+        "slate",
+        "wine",
+        "ember",
+        "amber",
+        "candle",
+        "bone",
+        "porcelain",
+        "gold"
+      ],
+      "paletteHex": [
+        "#0A0C10",
+        "#12161F",
+        "#1C2431",
+        "#6E2430",
+        "#C4552E",
+        "#E0A45C",
+        "#FFE3B0",
+        "#D9CDB8",
+        "#EFE6D6",
+        "#B08A3E"
+      ],
+      "descriptionRu": "фарфоровая маска героя, обшитая золотыми швами-кинцуги, левый глаз — угольковый огонь, правая глазница — пустота с золотой трещиной, рваный винный воротник с золотым кантом, обрезанная нить с кольцом",
+      "notesRu": "финальная версия базовой head.png; ставится как player head в финале/кат-сцене",
+      "headScaleRecommendation": 1.28,
+      "suggestedAssetPath": "Art/heads/head_player_final",
+      "suggestedHeadSprite": "heads/head_player_final",
+      "engine": {
+        "canvas": [
+          160,
+          160
+        ],
+        "mode": "RGBA",
+        "ppu": 256,
+        "pivot": [
+          0.5,
+          0.0
+        ],
+        "pivotName": "P.Head"
+      },
+      "validation": {
+        "file": "head_player_final.png",
+        "size": [
+          160,
+          160
+        ],
+        "mode": "RGBA",
+        "opaque>200": 0.4692,
+        "alphaCoverage": 0.5249,
+        "bbox": [
+          23,
+          1,
+          138,
+          160
+        ],
+        "meanOpaqueRgb": [
+          135,
+          125,
+          114
+        ],
+        "neckBottomWidthPx": 38,
+        "neckBottomRun": [
+          61,
+          98
+        ],
+        "neckBottomCenterX": 79.5,
+        "neckBottomCenterOpaque": true,
+        "bottom10RowsOpaque": true,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "paletteProximityPct": 0.6171,
+        "ok": true,
+        "problems": []
+      }
+    }
+  ],
+  "checks": {
+    "allOk": true,
+    "required": [
+      "160x160",
+      "RGBA",
+      "alpha",
+      "opaque 25..75%",
+      "bottom-centre opaque neck >= 26 px, centred",
+      "transparent corners",
+      "touches bottom edge"
+    ]
+  },
+  "integration": {
+    "recommended": "Assets/Game/Resources/Art/heads/<id>.png + EnemyBalance/BossBalance.headSprite = \"heads/<id>\"",
+    "zeroCodeWorkaround": "Assets/Game/Resources/Art/costumes/<costumeId>/head.png (PuppetRig.ResolvePart already probes this path for costumed characters)",
+    "reason": "Current PuppetRig.ResolvePart prefixes bare part names with 'player/'; headSprite/weaponSprite are already absolute 'player/...' paths, so they resolve as 'player/player/head_*' and fall back to the white Missing sprite. Any head integration must fix that path first."
+  }
+}

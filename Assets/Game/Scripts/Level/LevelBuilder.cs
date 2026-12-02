@@ -482,9 +482,10 @@ namespace Puppeteers
                             break;
 
                         case 'V':
-                            if (!GameSession.CutCurtains.Contains(rt.Def.Id))
+                            string curtainKey = rt.Def.Id + ":" + x;
+                            if (!GameSession.CutCurtains.Contains(curtainKey))
                             {
-                                CurtainProp.Create(entities.transform, floor, rt.Def.Id);
+                                CurtainProp.Create(entities.transform, floor, rt.Def.Id, curtainKey);
                             }
 
                             break;

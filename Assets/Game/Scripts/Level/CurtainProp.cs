@@ -23,11 +23,12 @@ namespace Puppeteers
         public bool IsCut { get; private set; }
 
         string levelId = "foyer";
+        string curtainKey = "foyer:0";
         BoxCollider2D blocker;
         readonly SpriteRenderer[] halves = new SpriteRenderer[2];
         float sway;
 
-        public static CurtainProp Create(Transform parent, Vector2 floor, string levelId)
+        public static CurtainProp Create(Transform parent, Vector2 floor, string levelId, string curtainKey)
         {
             var go = new GameObject("CurtainProp");
             go.transform.SetParent(parent, false);
@@ -41,6 +42,7 @@ namespace Puppeteers
             var curtain = go.AddComponent<CurtainProp>();
             curtain.blocker = col;
             curtain.levelId = string.IsNullOrEmpty(levelId) ? "foyer" : levelId;
+            curtain.curtainKey = string.IsNullOrEmpty(curtainKey) ? curtain.levelId + ":0" : curtainKey;
             curtain.Build();
             return curtain;
         }
@@ -89,7 +91,7 @@ namespace Puppeteers
             }
 
             IsCut = true;
-            GameSession.CutCurtains.Add(levelId);
+            GameSession.CutCurtains.Add(curtainKey);
             if (levelId == "foyer")
             {
                 GameSession.CurtainCut = true;
@@ -140,8 +142,9 @@ namespace Puppeteers
                     if (!GameSession.OperaSecretFound)
                     {
                         GameSession.OperaSecretFound = true;
+                        GameSession.MaxHearts++;
                         GameSession.AddSouls(40);
-                        GameSession.HealPips(4);
+                        GameSession.HealFull();
                         titleKey = "secret.opera.title";
                         bodyKey = "secret.opera.body";
                     }

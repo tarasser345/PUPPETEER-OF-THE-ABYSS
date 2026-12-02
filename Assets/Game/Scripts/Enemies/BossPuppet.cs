@@ -166,7 +166,7 @@ namespace Puppeteers
                 tint = data.tint;
                 Style = data.style;
                 NameKey = string.IsNullOrEmpty(data.nameKey) ? "boss.usher" : data.nameKey;
-                headSprite = string.IsNullOrEmpty(data.headSprite) ? "player/head_boss" : data.headSprite;
+                headSprite = BossHeadSprite(BossId, data.headSprite);
                 costumeId = string.IsNullOrEmpty(data.costumeId) ? PuppetCostume.ForBoss(BossId) : data.costumeId;
             }
             else
@@ -181,6 +181,22 @@ namespace Puppeteers
             {
                 Game.Hud.HideBossBar();
             }
+        }
+
+        /// <summary>Голова босса: новые нарисованные головы для Кристиана и Тени, старые — для Рихтера/Бонни.</summary>
+        static string BossHeadSprite(string bossId, string dataHead)
+        {
+            if (bossId == "boss.usher")
+            {
+                return "heads/head_boss";
+            }
+
+            if (bossId == "boss.shadow")
+            {
+                return "heads/head_player_final";
+            }
+
+            return string.IsNullOrEmpty(dataHead) ? "player/head_boss" : dataHead;
         }
 
         void BuildVisuals()

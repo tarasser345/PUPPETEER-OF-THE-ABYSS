@@ -326,19 +326,15 @@ class Paint:
         return m
 
     def mask_rect(self, x0, y0, x1, y1, mask=None, radius=0.0):
+        m = mask if mask is not None else self.blank()
+        box = [int(round(x0 * SS)), int(round(y0 * SS)),
+               int(round(x1 * SS)), int(round(y1 * SS))]
+        d = ImageDraw.Draw(m)
         if radius <= 0:
-            return self.mask_poly([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], mask)
-        pts = []
-        r = min(radius, abs(x1 - x0) / 2, abs(y1 - y0) / 2)
-        pts += [(x0 + r, y0), (x1 - r, y0)]
-        pts += [p for p in ellipse_points(x1 - r, y0 + r, r, r, 0, 12) if p[1] <= y0 + r + 0.01 and p[0] >= x1 - r - 0.01]
-        pts += [(x1, y0 + r), (x1, y1 - r)]
-        pts += [p for p in ellipse_points(x1 - r, y1 - r, r, r, 0, 12) if p[0] >= x1 - r - 0.01 and p[1] >= y1 - r - 0.01]
-        pts += [(x1 - r, y1), (x0 + r, y1)]
-        pts += [p for p in ellipse_points(x0 + r, y1 - r, r, r, 0, 12) if p[0] <= x0 + r + 0.01 and p[1] >= y1 - r - 0.01]
-        pts += [(x0, y1 - r), (x0, y0 + r)]
-        pts += [p for p in ellipse_points(x0 + r, y0 + r, r, r, 0, 12) if p[0] <= x0 + r + 0.01 and p[1] <= y0 + r + 0.01]
-        return self.mask_poly(pts, mask)
+            d.rectangle(box, fill=255)
+        else:
+            d.rounded_rectangle(box, radius=W(radius), fill=255)
+        return m
 
     def mask_ellipse(self, cx, cy, rx, ry, rot=0.0, mask=None):
         m = mask if mask is not None else self.blank()
@@ -467,7 +463,7 @@ class Paint:
 
     def glow(self, cx, cy, rx, ry, color, alpha=120, power=2.0):
         """Свет снаружи силуэта (пламя свечи, блик стекла)."""
-        h, w = self.hi_size
+        w, h = self.hi_size
         yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
         d = np.sqrt(((xx - cx * SS) / max(1.0, rx * SS)) ** 2 +
                     ((yy - cy * SS) / max(1.0, ry * SS)) ** 2)

@@ -200,11 +200,11 @@ def gradient_mask(img, mask, c1, c2, direction="h", opacity=1.0, gamma=1.0):
     return Image.alpha_composite(img, Image.fromarray(arr, "RGBA"))
 
 
-def radial_glow(size, cx, cy, rx, ry, color, max_alpha=255, power=2.0):
+def radial_glow(size, cx, cy, rx, ry, color, max_alpha=255, power=2.0, scale=SS):
     w, h = size
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    r = np.sqrt(((xx - cx * SS) / max(1.0, rx * SS)) ** 2 +
-                ((yy - cy * SS) / max(1.0, ry * SS)) ** 2)
+    r = np.sqrt(((xx - cx * scale) / max(1.0, rx * scale)) ** 2 +
+                ((yy - cy * scale) / max(1.0, ry * scale)) ** 2)
     f = np.clip(1.0 - r, 0, 1)
     a = (np.power(f, power) * max_alpha).astype(np.uint8)
     arr = np.empty((h, w, 4), dtype=np.uint8)
@@ -213,9 +213,14 @@ def radial_glow(size, cx, cy, rx, ry, color, max_alpha=255, power=2.0):
     return Image.fromarray(arr, "RGBA")
 
 
-def add_glow(img, cx, cy, rx, ry, color, max_alpha=90, power=2.0):
+def add_glow(img, cx, cy, rx, ry, color, max_alpha=90, power=2.0, scale=SS):
     return Image.alpha_composite(img, radial_glow(img.size, cx, cy, rx, ry,
-                                                  color, max_alpha, power))
+                                                  color, max_alpha, power, scale))
+
+
+def add_glow_final(img, cx, cy, rx, ry, color, max_alpha=90, power=2.0):
+    """Glow on an already-downscaled sprite (pixel coordinates, no SS scale)."""
+    return add_glow(img, cx, cy, rx, ry, color, max_alpha, power, scale=1)
 
 
 # ---------------------------------------------------------------------------
@@ -270,6 +275,9 @@ PROFILES = {
     "skull": [(0.00, 0.42), (0.05, 0.68), (0.13, 0.88), (0.24, 0.98),
               (0.34, 1.00), (0.50, 1.00), (0.64, 0.98), (0.76, 0.90),
               (0.85, 0.80), (0.92, 0.66), (0.97, 0.50), (1.00, 0.32)],
+    "hero": [(0.00, 0.26), (0.04, 0.50), (0.10, 0.74), (0.19, 0.92),
+             (0.30, 1.00), (0.44, 1.00), (0.57, 0.98), (0.69, 0.92),
+             (0.79, 0.84), (0.87, 0.72), (0.93, 0.56), (1.00, 0.32)],
 }
 
 

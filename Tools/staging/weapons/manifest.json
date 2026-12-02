@@ -1,0 +1,948 @@
+{
+  "schema": "puppeteers.weapons/1",
+  "generator": "Tools/staging/weapons/gen_weapons.py",
+  "created": "2026-12-03",
+  "engineContract": {
+    "ppu": 256,
+    "spriteRoot": "Assets/Game/Resources/Art/weapons/<id>.png",
+    "weaponPivot": "P.Blade = (0.5, 0.0) — рукоять внизу по центру, рабочая часть вверх",
+    "shieldPivot": "P.Center = (0.5, 0.5)",
+    "pivotLocation": "пивот задаётся в коде (Assets/Game/Scripts/Core/Art.cs P.*), а не в импортёре: Art.Get(path, pivot) создаёт Sprite в рантайме",
+    "loading": "Art.Get(\"weapons/<id>\", P.Blade); для щита — P.Center",
+    "metaNote": "импортёр ArtImporter ставит Type=Sprite, PPU=256, без сжатия/мипов",
+    "sizeNote": "размеры холстов из ТЗ; PPU 256 => 64px = 0.25 юнита, 256px = 1.0 юнита"
+  },
+  "items": [
+    {
+      "id": "usher_keycane",
+      "file": "usher_keycane.png",
+      "size": [
+        64,
+        256
+      ],
+      "pivot": "blade",
+      "pivot_name": "P.Blade",
+      "slot": "weapon",
+      "owner": "Швейцар-ключник",
+      "ownerId": "foyer.usher",
+      "enemyKind": "Usher",
+      "costumeId": "foyer_usher",
+      "location": "Фойе",
+      "features": "трость-ключ: латунная бородка с двумя зубьями, кольцо-ушко, ореховая трость, обмотка, латунная пятка на пивоте",
+      "weaponSprite": "weapons/usher_keycane",
+      "alternatives": "Trainee/Guard/Executioner (вместо дубинки); выстрел-связка ключей",
+      "headAlternative": false,
+      "headAlternativeNote": "только оружие",
+      "validation": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "metrics": {
+          "size": [
+            64,
+            256
+          ],
+          "mode": "RGBA",
+          "bbox": [
+            11,
+            20,
+            52,
+            255
+          ],
+          "coverage16": 0.3157,
+          "coverage128": 0.2956,
+          "alpha_min": 0,
+          "alpha_max": 255
+        }
+      }
+    },
+    {
+      "id": "porter_suitcase",
+      "file": "porter_suitcase.png",
+      "size": [
+        96,
+        160
+      ],
+      "pivot": "blade",
+      "pivot_name": "P.Blade",
+      "slot": "weapon",
+      "owner": "Носильщик с тележкой",
+      "ownerId": "foyer.porter",
+      "enemyKind": "Porter",
+      "costumeId": "foyer_porter",
+      "location": "Фойе",
+      "features": "тяжёлый кожаный чемодан с латунными накладками и замком, ручка-ремень с пряжкой уходит в пивот, багажная бирка",
+      "weaponSprite": "weapons/porter_suitcase",
+      "alternatives": "снаряд-багаж (EnemyProjectile уже бросает «багаж»)",
+      "headAlternative": false,
+      "headAlternativeNote": "только оружие",
+      "validation": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "metrics": {
+          "size": [
+            96,
+            160
+          ],
+          "mode": "RGBA",
+          "bbox": [
+            3,
+            5,
+            94,
+            159
+          ],
+          "coverage16": 0.7189,
+          "coverage128": 0.6895,
+          "alpha_min": 0,
+          "alpha_max": 255
+        }
+      }
+    },
+    {
+      "id": "conductor_baton",
+      "file": "conductor_baton.png",
+      "size": [
+        32,
+        192
+      ],
+      "pivot": "blade",
+      "pivot_name": "P.Blade",
+      "slot": "weapon",
+      "owner": "Дирижёр «Мэтр Такт»",
+      "ownerId": "opera.conductor",
+      "enemyKind": "Conductor",
+      "costumeId": "opera_conductor",
+      "location": "Опера",
+      "features": "дирижёрская палочка: тонкий светлый стержень с бликом, латунная рифлёная рукоять, винный бант, пятка на пивоте",
+      "weaponSprite": "weapons/conductor_baton",
+      "alternatives": "Tracker/дирижёрские взмахи; можно вешать нотный лист",
+      "headAlternative": false,
+      "headAlternativeNote": "только оружие",
+      "validation": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "metrics": {
+          "size": [
+            32,
+            192
+          ],
+          "mode": "RGBA",
+          "bbox": [
+            5,
+            19,
+            23,
+            191
+          ],
+          "coverage16": 0.2643,
+          "coverage128": 0.2205,
+          "alpha_min": 0,
+          "alpha_max": 255
+        }
+      }
+    },
+    {
+      "id": "violinist_bow",
+      "file": "violinist_bow.png",
+      "size": [
+        32,
+        320
+      ],
+      "pivot": "blade",
+      "pivot_name": "P.Blade",
+      "slot": "weapon",
+      "owner": "Скрипач «Первая скрипка»",
+      "ownerId": "opera.violinist",
+      "enemyKind": "Violinist",
+      "costumeId": "opera_violinist",
+      "location": "Опера",
+      "features": "смычок: янтарный лакированный лук, бледный конский волос с провисом, чёрная колодка с латунной глазкой, костяная головка",
+      "weaponSprite": "weapons/violinist_bow",
+      "alternatives": "выстрел «струнами» (ProjectileCount=3)",
+      "headAlternative": false,
+      "headAlternativeNote": "только оружие",
+      "validation": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "metrics": {
+          "size": [
+            32,
+            320
+          ],
+          "mode": "RGBA",
+          "bbox": [
+            7,
+            17,
+            25,
+            319
+          ],
+          "coverage16": 0.3795,
+          "coverage128": 0.3257,
+          "alpha_min": 0,
+          "alpha_max": 255
+        }
+      }
+    },
+    {
+      "id": "chandelier_chain",
+      "file": "chandelier_chain.png",
+      "size": [
+        64,
+        320
+      ],
+      "pivot": "blade",
+      "pivot_name": "P.Blade",
+      "slot": "weapon",
+      "owner": "Люстра-обманка «Погасшая» (P1, EnemyKind.Chandelier ещё нет)",
+      "ownerId": "opera.chandelier",
+      "enemyKind": "— (P1)",
+      "costumeId": "opera_chandelier",
+      "location": "Опера",
+      "features": "цепь с кованым крюком, свечной огарок в латунном каплеуловителе, пламя-подсветка, точеный латунный стержень-рукоять",
+      "weaponSprite": "weapons/chandelier_chain",
+      "alternatives": "крюк-ловушка/декор сцены; можно дать Дирижёру как «жезл-цепь»",
+      "headAlternative": false,
+      "headAlternativeNote": "только оружие",
+      "validation": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "metrics": {
+          "size": [
+            64,
+            320
+          ],
+          "mode": "RGBA",
+          "bbox": [
+            3,
+            22,
+            60,
+            319
+          ],
+          "coverage16": 0.2714,
+          "coverage128": 0.2294,
+          "alpha_min": 0,
+          "alpha_max": 255
+        }
+      }
+    },
+    {
+      "id": "juggler_pin",
+      "file": "juggler_pin.png",
+      "size": [
+        64,
+        192
+      ],
+      "pivot": "blade",
+      "pivot_name": "P.Blade",
+      "slot": "weapon",
+      "owner": "Жонглёр «Трибль»",
+      "ownerId": "circus.juggler",
+      "enemyKind": "Juggler",
+      "costumeId": "circus_juggler",
+      "location": "Цирк",
+      "features": "цирковая кегля: кремовая луковица с винными полосами, латунный бубенец на верхушке, кожаная рукоять, потёртости от жонглирования",
+      "weaponSprite": "weapons/juggler_pin",
+      "alternatives": "снаряды-кегли (ProjectileCount=3, projectileSpeed 12)",
+      "headAlternative": false,
+      "headAlternativeNote": "только оружие",
+      "validation": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "metrics": {
+          "size": [
+            64,
+            192
+          ],
+          "mode": "RGBA",
+          "bbox": [
+            12,
+            6,
+            51,
+            191
+          ],
+          "coverage16": 0.3758,
+          "coverage128": 0.3606,
+          "alpha_min": 0,
+          "alpha_max": 255
+        }
+      }
+    },
+    {
+      "id": "strongman_barbell",
+      "file": "strongman_barbell.png",
+      "size": [
+        128,
+        256
+      ],
+      "pivot": "blade",
+      "pivot_name": "P.Blade",
+      "slot": "weapon",
+      "owner": "Силач «Штанга»",
+      "ownerId": "circus.strongman",
+      "enemyKind": "Strongman",
+      "costumeId": "circus_strongman",
+      "location": "Цирк",
+      "features": "штанга: вертикальный гриф с накаткой, два чугунных диска с латунными ободами и звездой силача, мел на рукояти",
+      "weaponSprite": "weapons/strongman_barbell",
+      "alternatives": "слэм с ударной волной; тяжелый декор арены",
+      "headAlternative": false,
+      "headAlternativeNote": "только оружие",
+      "validation": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "metrics": {
+          "size": [
+            128,
+            256
+          ],
+          "mode": "RGBA",
+          "bbox": [
+            14,
+            15,
+            113,
+            254
+          ],
+          "coverage16": 0.4353,
+          "coverage128": 0.4232,
+          "alpha_min": 0,
+          "alpha_max": 255
+        }
+      }
+    },
+    {
+      "id": "clown_popper",
+      "file": "clown_popper.png",
+      "size": [
+        64,
+        192
+      ],
+      "pivot": "blade",
+      "pivot_name": "P.Blade",
+      "slot": "weapon",
+      "owner": "Клоун-хлопушка «Пистон»",
+      "ownerId": "circus.clown",
+      "enemyKind": "Clown",
+      "costumeId": "circus_clown",
+      "location": "Цирк",
+      "features": "конус-хлопушка: кремово-винные полосы, латунный раструб, серпантин и конфетти, бубенец на рукояти",
+      "weaponSprite": "weapons/clown_popper",
+      "alternatives": "конус конфетти как снаряд (ProjectileCount=3)",
+      "headAlternative": false,
+      "headAlternativeNote": "только оружие",
+      "validation": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "metrics": {
+          "size": [
+            64,
+            192
+          ],
+          "mode": "RGBA",
+          "bbox": [
+            2,
+            0,
+            63,
+            191
+          ],
+          "coverage16": 0.6242,
+          "coverage128": 0.5892,
+          "alpha_min": 0,
+          "alpha_max": 255
+        }
+      }
+    },
+    {
+      "id": "warden_mace",
+      "file": "warden_mace.png",
+      "size": [
+        64,
+        256
+      ],
+      "pivot": "blade",
+      "pivot_name": "P.Blade",
+      "slot": "weapon",
+      "owner": "Смотритель арены",
+      "ownerId": "trial.warden",
+      "enemyKind": "Warden",
+      "costumeId": "foyer_guard",
+      "location": "Испытание",
+      "features": "булава: клёпаная голова с шипами-фланцами, верхний шип, ржавчина/патина, кожаная рукоять, латунная пятка",
+      "weaponSprite": "weapons/warden_mace",
+      "alternatives": "таран/баш смотрителя; слот щита — отдельно",
+      "headAlternative": false,
+      "headAlternativeNote": "только оружие",
+      "validation": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "metrics": {
+          "size": [
+            64,
+            256
+          ],
+          "mode": "RGBA",
+          "bbox": [
+            1,
+            59,
+            63,
+            255
+          ],
+          "coverage16": 0.3701,
+          "coverage128": 0.3482,
+          "alpha_min": 0,
+          "alpha_max": 255
+        }
+      }
+    },
+    {
+      "id": "warden_towershield",
+      "file": "warden_towershield.png",
+      "size": [
+        192,
+        256
+      ],
+      "pivot": "center",
+      "pivot_name": "P.Center",
+      "slot": "shield",
+      "owner": "Смотритель арены (отдельный слот щита)",
+      "ownerId": "trial.warden",
+      "enemyKind": "Warden",
+      "costumeId": "foyer_guard",
+      "location": "Испытание",
+      "features": "башня-щит: железное поле, латунная окантовка с заклёпками, умбон, эмблема башни, вмятины; отдельный спрайт на P.Center",
+      "weaponSprite": "weapons/warden_towershield",
+      "alternatives": "также подходит Foyer Guard (EnemyKind.Guard, shield=true)",
+      "headAlternative": false,
+      "headAlternativeNote": "только оружие",
+      "validation": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "metrics": {
+          "size": [
+            192,
+            256
+          ],
+          "mode": "RGBA",
+          "bbox": [
+            36,
+            9,
+            156,
+            247
+          ],
+          "coverage16": 0.5231,
+          "coverage128": 0.5133,
+          "alpha_min": 0,
+          "alpha_max": 255
+        }
+      },
+      "shieldSprite": "weapons/warden_towershield",
+      "integrationNote": "новое поле EnemyBalance.shieldSprite; PuppetEnemy.BuildVisuals ставит Art.Get(shieldSprite, P.Center), scale ~1.0 (0.75x1.0 юнита), позиция как сейчас"
+    },
+    {
+      "id": "judge_gavel",
+      "file": "judge_gavel.png",
+      "size": [
+        96,
+        192
+      ],
+      "pivot": "blade",
+      "pivot_name": "P.Blade",
+      "slot": "weapon",
+      "owner": "Слепой судья",
+      "ownerId": "trial.judge",
+      "enemyKind": "Judge",
+      "costumeId": "shadow",
+      "location": "Испытание",
+      "features": "судейский молоток: тёмный барабан с латунными обручами, гравировка весов, винная лента, кожаная рукоять",
+      "weaponSprite": "weapons/judge_gavel",
+      "alternatives": "«Приговор» — рывок с молотком; звуковой блок — отдельным пропом",
+      "headAlternative": false,
+      "headAlternativeNote": "только оружие",
+      "validation": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "metrics": {
+          "size": [
+            96,
+            192
+          ],
+          "mode": "RGBA",
+          "bbox": [
+            0,
+            16,
+            95,
+            191
+          ],
+          "coverage16": 0.3626,
+          "coverage128": 0.3451,
+          "alpha_min": 0,
+          "alpha_max": 255
+        }
+      }
+    },
+    {
+      "id": "boss_usher_bell",
+      "file": "boss_usher_bell.png",
+      "size": [
+        64,
+        192
+      ],
+      "pivot": "blade",
+      "pivot_name": "P.Blade",
+      "slot": "weapon",
+      "owner": "Кристиан, Швейцар-ключник (босс)",
+      "ownerId": "boss.usher",
+      "enemyKind": "— (босс)",
+      "costumeId": "boss_usher",
+      "location": "Фойе",
+      "features": "латунный ручной колокольчик: открытое устье с языком, литые пояски, точеный деревянный черенок, связка ключей на цепочке",
+      "weaponSprite": "weapons/boss_usher_bell",
+      "alternatives": "связка ключей как катаемое оружие; «двойной звонок» — телеграф",
+      "headAlternative": false,
+      "headAlternativeNote": "только оружие",
+      "validation": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "metrics": {
+          "size": [
+            64,
+            192
+          ],
+          "mode": "RGBA",
+          "bbox": [
+            6,
+            28,
+            63,
+            191
+          ],
+          "coverage16": 0.4298,
+          "coverage128": 0.41,
+          "alpha_min": 0,
+          "alpha_max": 255
+        }
+      }
+    },
+    {
+      "id": "boss_richter_baton",
+      "file": "boss_richter_baton.png",
+      "size": [
+        32,
+        256
+      ],
+      "pivot": "blade",
+      "pivot_name": "P.Blade",
+      "slot": "weapon",
+      "owner": "Рихтер, Хранитель театра (босс)",
+      "ownerId": "boss.richter",
+      "enemyKind": "— (босс)",
+      "costumeId": "boss_richter",
+      "location": "Опера",
+      "features": "жезл-палочка: светлая трость, эбеновая рукоять с винным бантом, латунный монокль с тёмным стеклом и цепочкой, шпиль с бусиной",
+      "weaponSprite": "weapons/boss_richter_baton",
+      "alternatives": "монокль как маркер фазы/подсветки вступления",
+      "headAlternative": false,
+      "headAlternativeNote": "только оружие",
+      "validation": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "metrics": {
+          "size": [
+            32,
+            256
+          ],
+          "mode": "RGBA",
+          "bbox": [
+            1,
+            13,
+            31,
+            255
+          ],
+          "coverage16": 0.3547,
+          "coverage128": 0.308,
+          "alpha_min": 0,
+          "alpha_max": 255
+        }
+      }
+    },
+    {
+      "id": "boss_bonnie_popper",
+      "file": "boss_bonnie_popper.png",
+      "size": [
+        96,
+        256
+      ],
+      "pivot": "blade",
+      "pivot_name": "P.Blade",
+      "slot": "weapon",
+      "owner": "Омерзительный Бонни (босс)",
+      "ownerId": "boss.bonnie",
+      "enemyKind": "— (босс)",
+      "costumeId": "boss_bonnie",
+      "location": "Цирк",
+      "features": "большой цирковой жезл-хлопушка: кремово-винный конус, латунный обод с бубенцами, фонтан серпантина и конфетти, рукоять в ромбах",
+      "weaponSprite": "weapons/boss_bonnie_popper",
+      "alternatives": "конфетти-конус/прыжковые снаряды",
+      "headAlternative": false,
+      "headAlternativeNote": "только оружие",
+      "validation": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "metrics": {
+          "size": [
+            96,
+            256
+          ],
+          "mode": "RGBA",
+          "bbox": [
+            0,
+            0,
+            94,
+            255
+          ],
+          "coverage16": 0.5545,
+          "coverage128": 0.5296,
+          "alpha_min": 0,
+          "alpha_max": 255
+        }
+      }
+    },
+    {
+      "id": "player_blade_v2",
+      "file": "player_blade_v2.png",
+      "size": [
+        64,
+        256
+      ],
+      "pivot": "blade",
+      "pivot_name": "P.Blade",
+      "slot": "weapon",
+      "owner": "Бездушный (игрок) — опционально",
+      "ownerId": "player",
+      "enemyKind": "—",
+      "costumeId": "player",
+      "location": "все локации",
+      "features": "улучшенный клинок: ножничное лезвие с яркой режущей кромкой, сломанная гарда с винтом ножниц, кольцо-петля, кожаная рукоять",
+      "weaponSprite": "weapons/player_blade_v2 (или замена player/blade.png)",
+      "alternatives": "только по апруву арт-ревью: старый player/blade.png не перезаписывается",
+      "headAlternative": false,
+      "headAlternativeNote": "только оружие",
+      "validation": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "metrics": {
+          "size": [
+            64,
+            256
+          ],
+          "mode": "RGBA",
+          "bbox": [
+            10,
+            3,
+            57,
+            255
+          ],
+          "coverage16": 0.304,
+          "coverage128": 0.2809,
+          "alpha_min": 0,
+          "alpha_max": 255
+        }
+      },
+      "optional": true,
+      "replaces": "player/blade.png",
+      "note": "тот же контракт 64x256/P.Blade; при замене файла имя sprite-пути можно оставить player/blade"
+    }
+  ],
+  "shieldSlotProposal": {
+    "field": "EnemyBalance.shieldSprite (string, пусто = текущая белая полоса Art.Solid)",
+    "usage": "PuppetEnemy.BuildVisuals: shieldRenderer.sprite = Art.Get(shieldSprite, P.Center); масштаб ~1.0 (спрайт 0.75x1.0 юнита), позиция как сейчас (facing*0.42, 0.92)",
+    "defaultFor": "Warden (trial.warden); опционально Guard"
+  },
+  "suggestedPatches": {
+    "rootCauseOfWhiteCircles": "PuppetRig.ResolvePart (Assets/Game/Scripts/Player/PuppetRig.cs:155-167) всегда делает Art.Get(\"player/\" + part): weaponSprite уже содержит \"player/...\" => получается \"player/player/baton\" => Art.Missing (белый кружок). Плюс BossPuppet.cs:198 жёстко передаёт \"player/blade\".",
+    "puppetRig": [
+      "1) ResolvePart: если part содержит '/', грузить Art.Get(part, pivot) напрямую (и не подставлять префикс \"player/\"); костюмный путь пробовать только для коротких имён частей.",
+      "2) weaponSprite по умолчанию для игрока оставить \"player/blade\" (после фикса 1 он резолвится)."
+    ],
+    "bossPuppet": "BossPuppet.cs:198 заменить \"player/blade\" на поле BossBalance.weaponSprite (добавить в Assets/Game/Scripts/Data/BossBalance.cs), дефолты: boss.usher -> weapons/boss_usher_bell, boss.richter -> weapons/boss_richter_baton, boss.bonnie -> weapons/boss_bonnie_popper, boss.shadow -> player/blade.",
+    "gameBalance": "GameBalance.EnsureDefaults: проставить weaponSprite новым видам (Usher/Porter/Conductor/Violinist/Juggler/Strongman/Clown/Warden/Judge) и сделать миграцию: если weaponSprite пуст ИЛИ равен legacy \"player/baton\" — подставить weapons/<id>; сохранённый GameBalance.asset уже содержит \"player/baton\", EnsureDefaults его не перезапишет без явной миграции.",
+    "projectiles": "EnemyProjectile/кегли-ключи-струны-багаж могут переиспользовать те же PNG (ключи → usher_keycane, багаж → porter_suitcase, кегли → juggler_pin)."
+  },
+  "validation": {
+    "checks": [
+      "PIL: mode=RGBA, точный размер холста из ТЗ",
+      "alpha: min 0, max 255, непрозрачная доля (a>=128) в диапазоне 5–70%",
+      "пивот: у оружия непрозрачная рукоять касается нижней кромки по центру; у щита центр непрозрачен",
+      "превью: preview/contact_sheet.png (подписи + линия пивота)"
+    ],
+    "allOk": true,
+    "metrics": {
+      "usher_keycane": {
+        "size": [
+          64,
+          256
+        ],
+        "mode": "RGBA",
+        "bbox": [
+          11,
+          20,
+          52,
+          255
+        ],
+        "coverage16": 0.3157,
+        "coverage128": 0.2956,
+        "alpha_min": 0,
+        "alpha_max": 255
+      },
+      "porter_suitcase": {
+        "size": [
+          96,
+          160
+        ],
+        "mode": "RGBA",
+        "bbox": [
+          3,
+          5,
+          94,
+          159
+        ],
+        "coverage16": 0.7189,
+        "coverage128": 0.6895,
+        "alpha_min": 0,
+        "alpha_max": 255
+      },
+      "conductor_baton": {
+        "size": [
+          32,
+          192
+        ],
+        "mode": "RGBA",
+        "bbox": [
+          5,
+          19,
+          23,
+          191
+        ],
+        "coverage16": 0.2643,
+        "coverage128": 0.2205,
+        "alpha_min": 0,
+        "alpha_max": 255
+      },
+      "violinist_bow": {
+        "size": [
+          32,
+          320
+        ],
+        "mode": "RGBA",
+        "bbox": [
+          7,
+          17,
+          25,
+          319
+        ],
+        "coverage16": 0.3795,
+        "coverage128": 0.3257,
+        "alpha_min": 0,
+        "alpha_max": 255
+      },
+      "chandelier_chain": {
+        "size": [
+          64,
+          320
+        ],
+        "mode": "RGBA",
+        "bbox": [
+          3,
+          22,
+          60,
+          319
+        ],
+        "coverage16": 0.2714,
+        "coverage128": 0.2294,
+        "alpha_min": 0,
+        "alpha_max": 255
+      },
+      "juggler_pin": {
+        "size": [
+          64,
+          192
+        ],
+        "mode": "RGBA",
+        "bbox": [
+          12,
+          6,
+          51,
+          191
+        ],
+        "coverage16": 0.3758,
+        "coverage128": 0.3606,
+        "alpha_min": 0,
+        "alpha_max": 255
+      },
+      "strongman_barbell": {
+        "size": [
+          128,
+          256
+        ],
+        "mode": "RGBA",
+        "bbox": [
+          14,
+          15,
+          113,
+          254
+        ],
+        "coverage16": 0.4353,
+        "coverage128": 0.4232,
+        "alpha_min": 0,
+        "alpha_max": 255
+      },
+      "clown_popper": {
+        "size": [
+          64,
+          192
+        ],
+        "mode": "RGBA",
+        "bbox": [
+          2,
+          0,
+          63,
+          191
+        ],
+        "coverage16": 0.6242,
+        "coverage128": 0.5892,
+        "alpha_min": 0,
+        "alpha_max": 255
+      },
+      "warden_mace": {
+        "size": [
+          64,
+          256
+        ],
+        "mode": "RGBA",
+        "bbox": [
+          1,
+          59,
+          63,
+          255
+        ],
+        "coverage16": 0.3701,
+        "coverage128": 0.3482,
+        "alpha_min": 0,
+        "alpha_max": 255
+      },
+      "warden_towershield": {
+        "size": [
+          192,
+          256
+        ],
+        "mode": "RGBA",
+        "bbox": [
+          36,
+          9,
+          156,
+          247
+        ],
+        "coverage16": 0.5231,
+        "coverage128": 0.5133,
+        "alpha_min": 0,
+        "alpha_max": 255
+      },
+      "judge_gavel": {
+        "size": [
+          96,
+          192
+        ],
+        "mode": "RGBA",
+        "bbox": [
+          0,
+          16,
+          95,
+          191
+        ],
+        "coverage16": 0.3626,
+        "coverage128": 0.3451,
+        "alpha_min": 0,
+        "alpha_max": 255
+      },
+      "boss_usher_bell": {
+        "size": [
+          64,
+          192
+        ],
+        "mode": "RGBA",
+        "bbox": [
+          6,
+          28,
+          63,
+          191
+        ],
+        "coverage16": 0.4298,
+        "coverage128": 0.41,
+        "alpha_min": 0,
+        "alpha_max": 255
+      },
+      "boss_richter_baton": {
+        "size": [
+          32,
+          256
+        ],
+        "mode": "RGBA",
+        "bbox": [
+          1,
+          13,
+          31,
+          255
+        ],
+        "coverage16": 0.3547,
+        "coverage128": 0.308,
+        "alpha_min": 0,
+        "alpha_max": 255
+      },
+      "boss_bonnie_popper": {
+        "size": [
+          96,
+          256
+        ],
+        "mode": "RGBA",
+        "bbox": [
+          0,
+          0,
+          94,
+          255
+        ],
+        "coverage16": 0.5545,
+        "coverage128": 0.5296,
+        "alpha_min": 0,
+        "alpha_max": 255
+      },
+      "player_blade_v2": {
+        "size": [
+          64,
+          256
+        ],
+        "mode": "RGBA",
+        "bbox": [
+          10,
+          3,
+          57,
+          255
+        ],
+        "coverage16": 0.304,
+        "coverage128": 0.2809,
+        "alpha_min": 0,
+        "alpha_max": 255
+      }
+    }
+  }
+}

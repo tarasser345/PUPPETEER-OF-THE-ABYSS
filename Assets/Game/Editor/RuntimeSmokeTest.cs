@@ -928,7 +928,7 @@ namespace Puppeteers.EditorTools
                 return false;
             }
 
-            if (!GameSession.CutCurtains.Contains("foyer") || !GameSession.Box13Found)
+            if (GameSession.CutCurtains.Count == 0 || !GameSession.Box13Found)
             {
                 Fail("foyer curtain secret did not register (box13/cut set)");
                 return false;
