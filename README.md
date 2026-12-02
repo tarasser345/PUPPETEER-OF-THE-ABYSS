@@ -15,7 +15,8 @@
 [roadmap](docs/ROADMAP.md) · [идеи агента-идеолога](docs/11_IDEAS.md) ·
 [сюжетная библия](docs/12_STORY.md) · [канон афиш](docs/13_POSTERS.md) ·
 [бестиарий](docs/15_ENEMIES.md) · [диалоги](docs/16_DIALOGUES.md) ·
-[локации-карты LDtk](docs/17_LEVELS.md)
+[локации-карты LDtk](docs/17_LEVELS.md) · [музыка](docs/14_MUSIC.md) ·
+[костюмы персонажей](docs/18_COSTUMES.md)
 
 ---
 

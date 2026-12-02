@@ -100,10 +100,23 @@
     },
     "player": "player"
   },
+  "tintPolicy": {
+    "rule": "costume PNGs already carry their final colours, so EnemyBalance.tint / BossBalance.tint should be neutral (near #FFFFFF) when a costumeId is set; the tint channel remains useful for hit flashes and location mood.",
+    "neutral": "#FFFFFF",
+    "legacyTintsKeepWorking": true
+  },
+  "suggestedIntegration": {
+    "rig": "PuppetRig.Create(..., string costumeId = null): all six paths become costumes/<costumeId>/<part> when the folder exists, else player/<part>.",
+    "art": "Art.GetCostume(costumeId, part, pivot) == Art.Get on 'costumes/<id>/<part>' with fallback to 'player/<part>' (cache stays keyed by path|pivot|ppu, so nothing else changes).",
+    "enemyBalance": "add: public string costumeId = \"\"; public bool scarf;",
+    "bossBalance": "add: public string costumeId = \"\";",
+    "enemyFactory": "EnemyFactory.Spawn(kind, parent, feet, level) -> costumeId from level.id via enemyCostumeMap (fallback: player/... base look).",
+    "withScarf": "PuppetEnemy/BossPuppet currently pass withScarf=false; pass the flag from balance (true only for sets flagged hasScarf)."
+  },
   "sets": [
     {
       "id": "boss_usher",
-      "nameRu": "Р С™РЎР‚Р С‘РЎРѓРЎвЂљР С‘Р В°Р Р…-Р С’Р Т‘Р СР С‘Р Р…Р С‘РЎРѓРЎвЂљРЎР‚Р В°РЎвЂљР С•РЎР‚",
+      "nameRu": "Кристиан-Администратор",
       "nameEn": "Christian the Administrator",
       "owner": "boss",
       "location": "foyer",
@@ -122,6 +135,20 @@
         "#6A5024",
         "#FFD9A0"
       ],
+      "materials": {
+        "coat": "#5A1A26",
+        "coat_dark": "#3A0F18",
+        "trousers": "#2C2026",
+        "trim": "#C9A45C",
+        "trim_dark": "#8A6A2E",
+        "trim_hi": "#FFE3B0",
+        "ivory": "#EFE6D6",
+        "leather": "#201A16",
+        "leather_hi": "#332A22",
+        "brass": "#B08A3E",
+        "brass_dark": "#6A5024",
+        "rim": "#FFD9A0"
+      },
       "parts": {
         "torso": {
           "path": "costumes/boss_usher/torso.png",
@@ -200,7 +227,14 @@
       "withScarfRecommended": false,
       "preview": "preview/boss_usher_preview.png",
       "previewHead": "Art/player/head_boss.png",
-      "silhouette": "Р вЂ™Р С‘Р Р…Р Р…РЎвЂ№Р в„– Р С—Р В°РЎР‚Р В°Р Т‘Р Р…РЎвЂ№Р в„– РЎРѓРЎР‹РЎР‚РЎвЂљРЎС“Р С” РЎРѓ Р Т‘Р В»Р С‘Р Р…Р Р…РЎвЂ№Р СР С‘ РЎвЂћР В°Р В»Р Т‘Р В°Р СР С‘ Р С‘ Р В·Р С•Р В»Р С•РЎвЂљРЎвЂ№Р С Р С”Р В°Р Р…РЎвЂљР С•Р С, Р Р†РЎвЂ№РЎРѓР С•Р С”Р С‘Р в„– Р Р†Р С•РЎР‚Р С•РЎвЂљР Р…Р С‘Р С”-Р С”РЎР‚РЎвЂ№Р В»РЎРЉРЎРЏ, РЎРЊР С—Р С•Р В»Р ВµРЎвЂљРЎвЂ№ РЎРѓ Р В·Р С•Р В»Р С•РЎвЂљР С•Р в„– Р В±Р В°РЎвЂ¦РЎР‚Р С•Р СР С•Р в„–, Р В±Р ВµР В»РЎвЂ№Р Вµ Р С—Р ВµРЎР‚РЎвЂЎР В°РЎвЂљР С”Р С‘, Р Т‘Р Р†Р С•Р в„–Р Р…Р С•Р в„– РЎР‚РЎРЏР Т‘ Р В·Р С•Р В»Р С•РЎвЂљРЎвЂ№РЎвЂ¦ Р С—РЎС“Р С–Р С•Р Р†Р С‘РЎвЂ , Р В°Р С”РЎРѓР ВµР В»РЎРЉР В±Р В°Р Р…РЎвЂљ, РЎР‚РЎС“РЎвЂЎР Р…Р С•Р в„– Р С”Р С•Р В»Р С•Р С”Р С•Р В»РЎРЉРЎвЂЎР С‘Р С” Р Р…Р В° Р С—Р С•РЎРЏРЎРѓР Вµ; РЎвЂљРЎвЂР СР Р…РЎвЂ№Р Вµ Р В±РЎР‚РЎР‹Р С”Р С‘ РЎРѓ Р С”Р В°Р Р…РЎвЂљР С•Р С, Р Р†РЎвЂ№РЎРѓР С•Р С”Р С‘Р Вµ РЎРѓР В°Р С—Р С•Р С–Р С‘ Р С‘ Р С•РЎРѓРЎвЂљРЎР‚Р С•Р Р…Р С•РЎРѓРЎвЂ№Р Вµ РЎвЂљРЎС“РЎвЂћР В»Р С‘ РЎРѓ Р С—РЎР‚РЎРЏР В¶Р С”Р С•Р в„–. Р РЋР С‘Р В»РЎС“РЎРЊРЎвЂљ РЎв‚¬Р С‘РЎР‚Р Вµ Р С‘ Р Р†РЎвЂ№РЎв‚¬Р Вµ Р В±Р В°Р В·Р С•Р Р†Р С•Р С–Р С• Р В·Р В° РЎРѓРЎвЂЎРЎвЂРЎвЂљ РЎРЊР С—Р С•Р В»Р ВµРЎвЂљ, Р Р†Р С•РЎР‚Р С•РЎвЂљР Р…Р С‘Р С”Р В° Р С‘ РЎвЂћР В°Р В»Р Т‘.",
+      "silhouette": "Винный парадный сюртук с длинными фалдами и золотым кантом, высокий воротник-крылья, эполеты с золотой бахромой, белые перчатки, двойной ряд золотых пуговиц, аксельбант, ручной колокольчик на поясе; тёмные брюки с кантом, высокие сапоги и остроносые туфли с пряжкой. Силуэт шире и выше базового за счёт эполет, воротника и фалд.",
+      "suggestedBalance": {
+        "field": "costumeId",
+        "value": "boss_usher",
+        "withScarf": false,
+        "tint": "#FFFFFF (costumes are pre-coloured; keep tint neutral)",
+        "headSprite": "unchanged (see previewHead)"
+      },
       "validation": {
         "ok": true,
         "parts": [
@@ -311,258 +345,8 @@
       }
     },
     {
-      "id": "player",
-      "nameRu": "Р”РµРІСЏС‚С‹Р№ Р‘РµР·РґСѓС€РЅС‹Р№ (Р±Р°Р·РѕРІС‹Р№ РіРµСЂРѕР№)",
-      "nameEn": "The Ninth Soulless (base hero)",
-      "owner": "player",
-      "location": "hub",
-      "costumeId": "player",
-      "palette": [
-        "#2C3A44",
-        "#1A2430",
-        "#5A2430",
-        "#26303A",
-        "#C9A45C",
-        "#8A6A2E",
-        "#FFE3B0",
-        "#D9CDB8",
-        "#201A16",
-        "#2A2026",
-        "#3A2E34",
-        "#161214",
-        "#FFD9A0",
-        "#E8EDF2",
-        "#F2F6FA",
-        "#3A2A18",
-        "#B08A6A",
-        "#C9A582",
-        "#3E454E",
-        "#6A737E",
-        "#6E7F92",
-        "#6B2B33",
-        "#B08A3E",
-        "#8A4A50",
-        "#6B563F"
-      ],
-      "parts": {
-        "torso": {
-          "path": "costumes/player/torso.png",
-          "size": [
-            160,
-            208
-          ],
-          "pivot": [
-            0.5,
-            0.0
-          ],
-          "ppu": 256
-        },
-        "arm_upper": {
-          "path": "costumes/player/arm_upper.png",
-          "size": [
-            64,
-            128
-          ],
-          "pivot": [
-            0.5,
-            1.0
-          ],
-          "ppu": 256
-        },
-        "arm_lower": {
-          "path": "costumes/player/arm_lower.png",
-          "size": [
-            56,
-            112
-          ],
-          "pivot": [
-            0.5,
-            1.0
-          ],
-          "ppu": 256
-        },
-        "leg_upper": {
-          "path": "costumes/player/leg_upper.png",
-          "size": [
-            72,
-            144
-          ],
-          "pivot": [
-            0.5,
-            1.0
-          ],
-          "ppu": 256
-        },
-        "leg_lower": {
-          "path": "costumes/player/leg_lower.png",
-          "size": [
-            64,
-            128
-          ],
-          "pivot": [
-            0.5,
-            1.0
-          ],
-          "ppu": 256
-        },
-        "foot": {
-          "path": "costumes/player/foot.png",
-          "size": [
-            72,
-            40
-          ],
-          "pivot": [
-            0.35,
-            0.7
-          ],
-          "ppu": 256
-        },
-        "scarf": {
-          "path": "costumes/player/scarf.png",
-          "size": [
-            320,
-            112
-          ],
-          "pivot": [
-            0.06,
-            0.55
-          ],
-          "ppu": 256
-        }
-      },
-      "hasScarf": true,
-      "withScarfRecommended": true,
-      "preview": "preview/player_preview.png",
-      "previewHead": "Art/player/head.png",
-      "silhouette": "Р‘Р°Р·РѕРІС‹Р№ РіРµСЂРѕР№ (РєР°РЅРѕРЅ): С‚С‘РјРЅС‹Р№ СЃСЋСЂС‚СѓРє, РІРёРЅРЅС‹Р№ Р¶РёР»РµС‚, Р·РѕР»РѕС‚РѕР№ РєР°РЅС‚, С€Р°СЂС„. РљРѕСЃС‚СЋРј-РїРѕР»РёСЂРѕРІРєР° РЅРµ РјРµРЅСЏРµС‚ СЃРёР»СѓСЌС‚ вЂ” С‚РѕР»СЊРєРѕ С‡СѓС‚СЊ С‡РёС‰Рµ РєР°РЅС‚ Рё СЃС‚РµР¶РєРё. РњРѕР¶РЅРѕ РёСЃРїРѕР»СЊР·РѕРІР°С‚СЊ РєР°Рє fallback-РЅР°Р±РѕСЂ.",
-      "validation": {
-        "ok": true,
-        "parts": [
-          {
-            "part": "torso",
-            "file": "player/torso.png",
-            "size": [
-              160,
-              208
-            ],
-            "sizeOk": true,
-            "mode": "RGBA",
-            "modeOk": true,
-            "cornerClear": true,
-            "opaque": 0.4769,
-            "anchorOk": true,
-            "opaqueOk": true,
-            "silhouetteDelta": 0.0,
-            "ok": true
-          },
-          {
-            "part": "arm_upper",
-            "file": "player/arm_upper.png",
-            "size": [
-              64,
-              128
-            ],
-            "sizeOk": true,
-            "mode": "RGBA",
-            "modeOk": true,
-            "cornerClear": true,
-            "opaque": 0.439,
-            "anchorOk": true,
-            "opaqueOk": true,
-            "silhouetteDelta": 0.0,
-            "ok": true
-          },
-          {
-            "part": "arm_lower",
-            "file": "player/arm_lower.png",
-            "size": [
-              56,
-              112
-            ],
-            "sizeOk": true,
-            "mode": "RGBA",
-            "modeOk": true,
-            "cornerClear": true,
-            "opaque": 0.4866,
-            "anchorOk": true,
-            "opaqueOk": true,
-            "silhouetteDelta": 0.0,
-            "ok": true
-          },
-          {
-            "part": "leg_upper",
-            "file": "player/leg_upper.png",
-            "size": [
-              72,
-              144
-            ],
-            "sizeOk": true,
-            "mode": "RGBA",
-            "modeOk": true,
-            "cornerClear": true,
-            "opaque": 0.4923,
-            "anchorOk": true,
-            "opaqueOk": true,
-            "silhouetteDelta": 0.0,
-            "ok": true
-          },
-          {
-            "part": "leg_lower",
-            "file": "player/leg_lower.png",
-            "size": [
-              64,
-              128
-            ],
-            "sizeOk": true,
-            "mode": "RGBA",
-            "modeOk": true,
-            "cornerClear": true,
-            "opaque": 0.4176,
-            "anchorOk": true,
-            "opaqueOk": true,
-            "silhouetteDelta": 0.0,
-            "ok": true
-          },
-          {
-            "part": "foot",
-            "file": "player/foot.png",
-            "size": [
-              72,
-              40
-            ],
-            "sizeOk": true,
-            "mode": "RGBA",
-            "modeOk": true,
-            "cornerClear": true,
-            "opaque": 0.6333,
-            "anchorOk": true,
-            "opaqueOk": true,
-            "toeRight": true,
-            "silhouetteDelta": 0.0,
-            "ok": true
-          },
-          {
-            "part": "scarf",
-            "file": "player/scarf.png",
-            "size": [
-              320,
-              112
-            ],
-            "sizeOk": true,
-            "mode": "RGBA",
-            "modeOk": true,
-            "cornerClear": true,
-            "opaque": 0.5898,
-            "anchorOk": true,
-            "opaqueOk": true,
-            "ok": true
-          }
-        ]
-      }
-    },
-    {
       "id": "boss_richter",
-      "nameRu": "Р РёС…С‚РµСЂ, РҐСЂР°РЅРёС‚РµР»СЊ С‚РµР°С‚СЂР°",
+      "nameRu": "Рихтер, Хранитель театра",
       "nameEn": "Richter, Keeper of the Theatre",
       "owner": "boss",
       "location": "opera",
@@ -585,6 +369,24 @@
         "#FFD9A0",
         "#B08A3E"
       ],
+      "materials": {
+        "coat": "#14161C",
+        "coat_dark": "#0A0C10",
+        "trousers": "#101218",
+        "wine": "#4A1622",
+        "trim": "#C9A45C",
+        "trim_dark": "#8A6A2E",
+        "trim_hi": "#FFE3B0",
+        "ivory": "#EFE6D6",
+        "leather": "#120F0C",
+        "boot": "#14100E",
+        "boot_hi": "#2A231C",
+        "sole": "#0A0808",
+        "metal": "#3A4048",
+        "metal_hi": "#6A737E",
+        "rim": "#FFD9A0",
+        "brass": "#B08A3E"
+      },
       "parts": {
         "torso": {
           "path": "costumes/boss_richter/torso.png",
@@ -663,7 +465,14 @@
       "withScarfRecommended": false,
       "preview": "preview/boss_richter_preview.png",
       "previewHead": "Art/player/head_richter.png",
-      "silhouette": "Р§С‘СЂРЅС‹Р№ РѕРїРµСЂРЅС‹Р№ С„СЂР°Рє СЃ РѕС‡РµРЅСЊ РґР»РёРЅРЅС‹РјРё РѕСЃС‚СЂС‹РјРё С„Р°Р»РґР°РјРё (РІРёРЅРЅР°СЏ РїРѕРґРєР»Р°РґРєР°, Р·РѕР»РѕС‚РѕР№ РєР°РЅС‚), РІС‹СЃРѕРєРёР№ РІРѕСЂРѕС‚РЅРёРє-РєСЂС‹Р»СЊСЏ РґРѕ Р»РёРЅРёРё РіРѕР»РѕРІС‹, Р±РµР»Р°СЏ Р±Р°Р±РѕС‡РєР°-РїР»Р°С‚РѕРє, Р·РѕР»РѕС‚Р°СЏ С†РµРїСЊ СЃ РјРµРґР°Р»СЊСЋ-Р·РІРµР·РґРѕР№, Р±РµР»С‹Рµ РїРµСЂС‡Р°С‚РєРё; СѓР·РєРёРµ Р±СЂСЋРєРё РІ СЃР°РїРѕРіР°С…, РґР»РёРЅРЅС‹Рµ РѕСЃС‚СЂРѕРЅРѕСЃС‹Рµ С‚СѓС„Р»Рё. РЎРёР»СѓСЌС‚ РІС‹С€Рµ Рё РѕСЃС‚СЂРµРµ Р±Р°Р·РѕРІРѕРіРѕ.",
+      "silhouette": "Чёрный оперный фрак с очень длинными острыми фалдами (винная подкладка, золотой кант), высокий воротник-крылья до линии головы, белая бабочка-платок, золотая цепь с медалью-звездой, белые перчатки; узкие брюки в сапогах, длинные остроносые туфли. Силуэт выше и острее базового.",
+      "suggestedBalance": {
+        "field": "costumeId",
+        "value": "boss_richter",
+        "withScarf": false,
+        "tint": "#FFFFFF (costumes are pre-coloured; keep tint neutral)",
+        "headSprite": "unchanged (see previewHead)"
+      },
       "validation": {
         "ok": true,
         "parts": [
@@ -775,7 +584,7 @@
     },
     {
       "id": "boss_bonnie",
-      "nameRu": "РћРјРµСЂР·РёС‚РµР»СЊРЅС‹Р№ Р‘РѕРЅРЅРё",
+      "nameRu": "Омерзительный Бонни",
       "nameEn": "The Vile Bonnie",
       "owner": "boss",
       "location": "circus",
@@ -794,6 +603,24 @@
         "#FFD9A0",
         "#4A1622"
       ],
+      "materials": {
+        "coat": "#6B2B33",
+        "coat_dark": "#4A1C24",
+        "trousers": "#5C2630",
+        "trim": "#C9A45C",
+        "trim_dark": "#8A6A2E",
+        "trim_hi": "#FFE3B0",
+        "ivory": "#E8DCC0",
+        "pomp": "#B08A3E",
+        "pom_hi": "#E8DCC0",
+        "shoe": "#6B2B33",
+        "shoe_hi": "#8A4A50",
+        "sole": "#3A1A20",
+        "boot": "#5C2630",
+        "boot_hi": "#8A4A50",
+        "rim": "#FFD9A0",
+        "belt": "#4A1622"
+      },
       "parts": {
         "torso": {
           "path": "costumes/boss_bonnie/torso.png",
@@ -872,7 +699,14 @@
       "withScarfRecommended": false,
       "preview": "preview/boss_bonnie_preview.png",
       "previewHead": "Art/player/head_bonnie.png",
-      "silhouette": "РљСЂСѓРіР»С‹Р№ РєР»РѕСѓРЅСЃРєРёР№ СЃРёР»СѓСЌС‚: РІР·РґСѓС‚С‹Р№ Р¶РёРІРѕС‚ Рё Р±С‘РґСЂР°, Р°СЃРёРјРјРµС‚СЂРёС‡РЅС‹Рµ РІС‹С†РІРµС‚С€РёРµ РїРѕР»РѕСЃС‹ РІРёРЅРѕ/РєСЂРµРј, РѕРіСЂРѕРјРЅС‹Р№ СЂСЋС€РµРІС‹Р№ РІРѕСЂРѕС‚РЅРёРє, С‚СЂРё РїСѓРіРѕРІРёС†С‹-РїРѕРјРїРѕРЅР° Рё РїРѕРјРїРѕРЅ РЅР° РїР»РµС‡Рµ, РѕС‚РІРѕСЂРѕС‚С‹ С„Р°Р»Рґ, СЂСЋС€Рё РЅР° РјР°РЅР¶РµС‚Р°С… Рё С‰РёРєРѕР»РѕС‚РєР°С…; РіРёРіР°РЅС‚СЃРєРёРµ С‚СѓС„Р»Рё СЃ РїРѕРјРїРѕРЅРѕРј. РЎР°РјС‹Р№ С€РёСЂРѕРєРёР№ СЃРёР»СѓСЌС‚ РёР· Р±РѕСЃСЃРѕРІ.",
+      "silhouette": "Круглый клоунский силуэт: вздутый живот и бёдра, асимметричные выцветшие полосы вино/крем, огромный рюшевый воротник, три пуговицы-помпона и помпон на плече, отвороты фалд, рюши на манжетах и щиколотках; гигантские туфли с помпоном. Самый широкий силуэт из боссов.",
+      "suggestedBalance": {
+        "field": "costumeId",
+        "value": "boss_bonnie",
+        "withScarf": false,
+        "tint": "#FFFFFF (costumes are pre-coloured; keep tint neutral)",
+        "headSprite": "unchanged (see previewHead)"
+      },
       "validation": {
         "ok": true,
         "parts": [
@@ -921,10 +755,10 @@
             "mode": "RGBA",
             "modeOk": true,
             "cornerClear": true,
-            "opaque": 0.5446,
+            "opaque": 0.5284,
             "anchorOk": true,
             "opaqueOk": true,
-            "silhouetteDelta": 0.1025,
+            "silhouetteDelta": 0.0759,
             "ok": true
           },
           {
@@ -984,7 +818,7 @@
     },
     {
       "id": "shadow",
-      "nameRu": "РўРµРЅСЊ Р·Р° СЃРѕС„РёС‚Р°РјРё",
+      "nameRu": "Тень за софитами",
       "nameEn": "The Shadow Behind the Spotlights",
       "owner": "boss",
       "location": "theatre",
@@ -1004,6 +838,25 @@
         "#44586C",
         "#7FA0C0"
       ],
+      "materials": {
+        "coat": "#151A24",
+        "coat_dark": "#0A0E16",
+        "trousers": "#10141C",
+        "trim": "#3A4A5E",
+        "trim_dark": "#1E2733",
+        "trim_hi": "#8FA3B8",
+        "ivory": "#55677C",
+        "leather": "#0C1018",
+        "boot": "#0E121A",
+        "boot_hi": "#1E2733",
+        "sole": "#05070A",
+        "thread": "#6E7F92",
+        "metal": "#1E2733",
+        "metal_hi": "#44586C",
+        "rim": "#7FA0C0",
+        "wax": "#55677C",
+        "wax_hi": "#8FA3B8"
+      },
       "parts": {
         "torso": {
           "path": "costumes/shadow/torso.png",
@@ -1094,7 +947,14 @@
       "withScarfRecommended": true,
       "preview": "preview/shadow_preview.png",
       "previewHead": "Art/player/head.png",
-      "silhouette": "Р РІР°РЅС‹Р№ С‡С‘СЂРЅРѕ-С‡РµСЂРЅРёР»СЊРЅС‹Р№ РїР»Р°С‰-Р±Р°Р»Р°С…РѕРЅ: С€РёСЂРѕРєРёРµ РѕРїР°РґР°СЋС‰РёРµ РїР»РµС‡Рё, Р»РѕС…РјРѕС‚СЊСЏ РјР°РЅР¶РµС‚ Рё РїРѕРґРѕР»Р°, РїСЂРѕСЂРµС…Рё, С‚РѕРЅРєРёРµ РЅРёС‚Рё Рё Р±Р°С…СЂРѕРјР°; РїРѕС‡С‚Рё Р±РµР· РґРµС‚Р°Р»РµР№ РєРѕСЃС‚СЋРјР°, С‚РѕР»СЊРєРѕ С…РѕР»РѕРґРЅС‹Р№ СЃРµСЂРѕ-СЃРёРЅРёР№ РєР°РЅС‚. РЎР°РјС‹Р№ С‚С‘РјРЅС‹Р№ Рё В«Р±РµСЃС„РѕСЂРјРµРЅРЅС‹Р№В» СЃРёР»СѓСЌС‚ вЂ” С‚РµРЅСЊ, Р° РЅРµ С‡РµР»РѕРІРµРє.",
+      "silhouette": "Рваный чёрно-чернильный плащ-балахон: широкие опадающие плечи, лохмотья манжет и подола, прорехи, тонкие нити и бахрома; почти без деталей костюма, только холодный серо-синий кант. Самый тёмный и «бесформенный» силуэт — тень, а не человек.",
+      "suggestedBalance": {
+        "field": "costumeId",
+        "value": "shadow",
+        "withScarf": true,
+        "tint": "#FFFFFF (costumes are pre-coloured; keep tint neutral)",
+        "headSprite": "unchanged (see previewHead)"
+      },
       "validation": {
         "ok": true,
         "parts": [
@@ -1241,6 +1101,20 @@
         "#0C0A0A",
         "#FFD9A0"
       ],
+      "materials": {
+        "coat": "#1E2A38",
+        "coat_dark": "#131C26",
+        "trousers": "#202A36",
+        "trim": "#B08A3E",
+        "trim_dark": "#7A5E2A",
+        "trim_hi": "#D4B268",
+        "ivory": "#EFE6D6",
+        "leather": "#1C1712",
+        "boot": "#141010",
+        "boot_hi": "#2A2320",
+        "sole": "#0C0A0A",
+        "rim": "#FFD9A0"
+      },
       "parts": {
         "torso": {
           "path": "costumes/foyer_usher/torso.png",
@@ -1320,6 +1194,13 @@
       "preview": "preview/foyer_usher_preview.png",
       "previewHead": "Art/player/head_staff.png",
       "silhouette": "Мундир швейцара: тёмно-синий с золотым кантом, высокий воротник с воротничком-стойкой, эполеты с бахромой, двойной ряд латунных пуговиц, белые перчатки и связка ключей на поясе; чёрные брюки с кантом, полусапожки. Кивер — на голове, не в теле.",
+      "suggestedBalance": {
+        "field": "costumeId",
+        "value": "foyer_usher",
+        "withScarf": false,
+        "tint": "#FFFFFF (costumes are pre-coloured; keep tint neutral)",
+        "headSprite": "unchanged (see previewHead)"
+      },
       "validation": {
         "ok": true,
         "parts": [
@@ -1453,6 +1334,23 @@
         "#C9B48A",
         "#FFD9A0"
       ],
+      "materials": {
+        "canvas": "#6B563F",
+        "canvas_hi": "#8A7458",
+        "trousers": "#5A4A38",
+        "leather": "#3E2A1C",
+        "leather_hi": "#5A4030",
+        "boot": "#2A1E14",
+        "boot_hi": "#4A3728",
+        "sole": "#16100C",
+        "brass": "#9A7B3E",
+        "trim": "#B08A3E",
+        "trim_hi": "#D4B268",
+        "skin": "#B08A6A",
+        "skin_hi": "#C9A582",
+        "thread": "#C9B48A",
+        "rim": "#FFD9A0"
+      },
       "parts": {
         "torso": {
           "path": "costumes/foyer_porter/torso.png",
@@ -1532,6 +1430,13 @@
       "preview": "preview/foyer_porter_preview.png",
       "previewHead": "Art/player/head_brute.png",
       "silhouette": "Широкие плечи (1.2x) и тяжёлый низ: кожаный фартук-биб с карманом, перекрещенные ремни, заклёпки, широкий ремень с латунной пряжкой; закатанные грубые рукава и голые предплечья, тяжёлые рабочие сапоги с толстой подошвой. Силуэт грузчика — шире и массивнее базового.",
+      "suggestedBalance": {
+        "field": "costumeId",
+        "value": "foyer_porter",
+        "withScarf": false,
+        "tint": "#FFFFFF (costumes are pre-coloured; keep tint neutral)",
+        "headSprite": "unchanged (see previewHead)"
+      },
       "validation": {
         "ok": true,
         "parts": [
@@ -1660,6 +1565,18 @@
         "#141210",
         "#D8E0EA"
       ],
+      "materials": {
+        "metal": "#3E454E",
+        "metal_hi": "#6A737E",
+        "metal_light": "#98A0AA",
+        "leather": "#2A2118",
+        "leather_hi": "#3E3226",
+        "brass": "#8A7A50",
+        "boot": "#2A2420",
+        "boot_hi": "#3E3830",
+        "sole": "#141210",
+        "rim": "#D8E0EA"
+      },
       "parts": {
         "torso": {
           "path": "costumes/foyer_guard/torso.png",
@@ -1739,6 +1656,13 @@
       "preview": "preview/foyer_guard_preview.png",
       "previewHead": "Art/player/head_brute.png",
       "silhouette": "Стальные наплечники в два слоя с заклёпками, кираса с центральным ребром и кожаными ремнями крест-накрест, тяжёлые латные рукавицы, набедренные и наголенные пластины, сабатоны. Самые широкие плечи в Фойе; силуэт-«башня».",
+      "suggestedBalance": {
+        "field": "costumeId",
+        "value": "foyer_guard",
+        "withScarf": false,
+        "tint": "#FFFFFF (costumes are pre-coloured; keep tint neutral)",
+        "headSprite": "unchanged (see previewHead)"
+      },
       "validation": {
         "ok": true,
         "parts": [
@@ -1787,10 +1711,10 @@
             "mode": "RGBA",
             "modeOk": true,
             "cornerClear": true,
-            "opaque": 0.7993,
+            "opaque": 0.6462,
             "anchorOk": true,
             "opaqueOk": true,
-            "silhouetteDelta": 0.4124,
+            "silhouetteDelta": 0.2622,
             "ok": true
           },
           {
@@ -1804,10 +1728,10 @@
             "mode": "RGBA",
             "modeOk": true,
             "cornerClear": true,
-            "opaque": 0.5543,
+            "opaque": 0.54,
             "anchorOk": true,
             "opaqueOk": true,
-            "silhouetteDelta": 0.1047,
+            "silhouetteDelta": 0.0827,
             "ok": true
           },
           {
@@ -1874,6 +1798,26 @@
         "#8A98A8",
         "#C8D4E0"
       ],
+      "materials": {
+        "coat": "#6C7A88",
+        "coat_dark": "#39434E",
+        "trousers": "#4A5560",
+        "vest": "#5C2630",
+        "porcelain": "#E8EDF2",
+        "ivory": "#F2F6FA",
+        "trim": "#A8B4C0",
+        "trim_dark": "#6A7888",
+        "trim_hi": "#E8F2FA",
+        "leather": "#2A3138",
+        "boot": "#3A4550",
+        "boot_hi": "#5A6878",
+        "sole": "#1A2028",
+        "crack": "#5A6A7A",
+        "crack_hi": "#F2F6FA",
+        "rim": "#CFE2F5",
+        "metal": "#8A98A8",
+        "metal_hi": "#C8D4E0"
+      },
       "parts": {
         "torso": {
           "path": "costumes/foyer_mirror/torso.png",
@@ -1953,6 +1897,13 @@
       "preview": "preview/foyer_mirror_preview.png",
       "previewHead": "Art/player/head.png",
       "silhouette": "Копия героя, но холодная: фарфорово-стальной сюртук с серо-синими тенями, тёмно-винный жилет, трещины по всему костюму и осколки зеркала, торчащие из плеч и подола; без шарфа. Силуэт — герой плюс колючие осколки.",
+      "suggestedBalance": {
+        "field": "costumeId",
+        "value": "foyer_mirror",
+        "withScarf": false,
+        "tint": "#FFFFFF (costumes are pre-coloured; keep tint neutral)",
+        "headSprite": "unchanged (see previewHead)"
+      },
       "validation": {
         "ok": true,
         "parts": [
@@ -2084,6 +2035,21 @@
         "#FFE3B0",
         "#3C141C"
       ],
+      "materials": {
+        "coat": "#0F1116",
+        "coat_dark": "#08090C",
+        "trousers": "#101218",
+        "trim": "#B08A3E",
+        "trim_dark": "#7A5E2A",
+        "trim_hi": "#E0A45C",
+        "ivory": "#F0E9DC",
+        "leather": "#120F0C",
+        "boot": "#0E0C0A",
+        "boot_hi": "#2A2420",
+        "sole": "#080808",
+        "rim": "#FFE3B0",
+        "wine": "#3C141C"
+      },
       "parts": {
         "torso": {
           "path": "costumes/opera_conductor/torso.png",
@@ -2163,6 +2129,13 @@
       "preview": "preview/opera_conductor_preview.png",
       "previewHead": "Art/player/head_staff.png",
       "silhouette": "Очень тонкий вытянутый силуэт (плечи 0.85x, талия 0.8x): чёрный фрак с длинными острыми фалдами, высокий воротник с белой манишкой-стоком, одна линия золотых пуговиц, белые перчатки, узкие брюки, остроносые туфли. Самый узкий набор Опера.",
+      "suggestedBalance": {
+        "field": "costumeId",
+        "value": "opera_conductor",
+        "withScarf": false,
+        "tint": "#FFFFFF (costumes are pre-coloured; keep tint neutral)",
+        "headSprite": "unchanged (see previewHead)"
+      },
       "validation": {
         "ok": true,
         "parts": [
@@ -2296,6 +2269,24 @@
         "#FFE3B0",
         "#D9C8A0"
       ],
+      "materials": {
+        "coat": "#3A2A20",
+        "coat_dark": "#241A14",
+        "trousers": "#2E2118",
+        "trim": "#A87A3E",
+        "trim_dark": "#6E4E28",
+        "trim_hi": "#C99A5C",
+        "ivory": "#D9CDB8",
+        "leather": "#241A12",
+        "boot": "#2A1E14",
+        "boot_hi": "#4A3728",
+        "sole": "#100C0A",
+        "bow": "#C99A5C",
+        "bow_hi": "#E8C888",
+        "gold": "#C9A45C",
+        "rim": "#FFE3B0",
+        "thread": "#D9C8A0"
+      },
       "parts": {
         "torso": {
           "path": "costumes/opera_violinist/torso.png",
@@ -2375,6 +2366,13 @@
       "preview": "preview/opera_violinist_preview.png",
       "previewHead": "Art/player/head.png",
       "silhouette": "Поношенный тёмно-коричневый фрак: один плечевой валик поднят асимметрично, через грудь — янтарный ремень-смычок с колодкой и кончиком, рваные короткие фалды, заплаты и потёртости, тяжёлые стоптанные туфли.",
+      "suggestedBalance": {
+        "field": "costumeId",
+        "value": "opera_violinist",
+        "withScarf": false,
+        "tint": "#FFFFFF (costumes are pre-coloured; keep tint neutral)",
+        "headSprite": "unchanged (see previewHead)"
+      },
       "validation": {
         "ok": true,
         "parts": [
@@ -2508,6 +2506,27 @@
         "#080606",
         "#FFB860"
       ],
+      "materials": {
+        "coat": "#1A1612",
+        "coat_dark": "#100D0A",
+        "trousers": "#181410",
+        "brass": "#A07830",
+        "brass_hi": "#E0A45C",
+        "wax": "#D8C8A8",
+        "wax_hi": "#FFE3B0",
+        "flame": "#FFD27A",
+        "ember": "#C4552E",
+        "soot": "#0E0C0A",
+        "trim": "#A07830",
+        "trim_dark": "#6A4E1E",
+        "trim_hi": "#E0A45C",
+        "boot": "#1A1512",
+        "boot_hi": "#2E251C",
+        "sole": "#080606",
+        "rim": "#FFB860",
+        "metal": "#A07830",
+        "metal_hi": "#E0A45C"
+      },
       "parts": {
         "torso": {
           "path": "costumes/opera_chandelier/torso.png",
@@ -2587,6 +2606,13 @@
       "preview": "preview/opera_chandelier_preview.png",
       "previewHead": "Art/player/head_staff.png",
       "silhouette": "Обгоревший оплавленный костюм: латунные обручи-кольца вокруг торса, три свечных огарка с огоньками на плечах и груди, потёки воска по рукавам и подолу, сажа и угли, рваный обугленный низ. Силуэт с торчащими кольцами и свечами — не спутать с человеком.",
+      "suggestedBalance": {
+        "field": "costumeId",
+        "value": "opera_chandelier",
+        "withScarf": false,
+        "tint": "#FFFFFF (costumes are pre-coloured; keep tint neutral)",
+        "headSprite": "unchanged (see previewHead)"
+      },
       "validation": {
         "ok": true,
         "parts": [
@@ -2716,6 +2742,20 @@
         "#1A0C10",
         "#FFD9A0"
       ],
+      "materials": {
+        "coat": "#5C2630",
+        "coat_dark": "#3A1218",
+        "trousers": "#5C2630",
+        "ivory": "#EFE4CC",
+        "trim": "#C9A45C",
+        "trim_dark": "#8A6A2E",
+        "trim_hi": "#FFE3B0",
+        "belt": "#4A1622",
+        "boot": "#3A1A20",
+        "boot_hi": "#6E3440",
+        "sole": "#1A0C10",
+        "rim": "#FFD9A0"
+      },
       "parts": {
         "torso": {
           "path": "costumes/circus_juggler/torso.png",
@@ -2795,6 +2835,13 @@
       "preview": "preview/circus_juggler_preview.png",
       "previewHead": "Art/player/head.png",
       "silhouette": "Лёгкий узкий силуэт (талия 0.86x) с диагональными полосами вино/крем, острым воротником, поясом с тремя бубенцами и хвостиками; рюши на манжетах, полосатые чулки, загнутые кверху остроносые туфли с бубенцом. Самый «прыгучий» силуэт Цирка.",
+      "suggestedBalance": {
+        "field": "costumeId",
+        "value": "circus_juggler",
+        "withScarf": false,
+        "tint": "#FFFFFF (costumes are pre-coloured; keep tint neutral)",
+        "headSprite": "unchanged (see previewHead)"
+      },
       "validation": {
         "ok": true,
         "parts": [
@@ -2826,10 +2873,10 @@
             "mode": "RGBA",
             "modeOk": true,
             "cornerClear": true,
-            "opaque": 0.5167,
+            "opaque": 0.4741,
             "anchorOk": true,
             "opaqueOk": true,
-            "silhouetteDelta": 0.1892,
+            "silhouetteDelta": 0.1242,
             "ok": true
           },
           {
@@ -2843,10 +2890,10 @@
             "mode": "RGBA",
             "modeOk": true,
             "cornerClear": true,
-            "opaque": 0.5108,
+            "opaque": 0.4974,
             "anchorOk": true,
             "opaqueOk": true,
-            "silhouetteDelta": 0.1302,
+            "silhouetteDelta": 0.1091,
             "ok": true
           },
           {
@@ -2925,6 +2972,22 @@
         "#1A120C",
         "#FFD9A0"
       ],
+      "materials": {
+        "skin": "#A8763E",
+        "skin_hi": "#C99A62",
+        "leopard": "#C9A45C",
+        "spot": "#3A2A18",
+        "belt": "#4A1622",
+        "belt_hi": "#6E2430",
+        "trim": "#C9A45C",
+        "trim_dark": "#8A6A2E",
+        "trim_hi": "#FFE3B0",
+        "leather": "#3A2A1C",
+        "boot": "#3A2A1C",
+        "boot_hi": "#5A4030",
+        "sole": "#1A120C",
+        "rim": "#FFD9A0"
+      },
       "parts": {
         "torso": {
           "path": "costumes/circus_strongman/torso.png",
@@ -3004,6 +3067,13 @@
       "preview": "preview/circus_strongman_preview.png",
       "previewHead": "Art/player/head_brute.png",
       "silhouette": "Трапеция: огромные плечи (1.35x), крошечная талия (0.72x) и широкий ремень с пряжкой; леопардовое трико с пятнами-розетками, бронзовые голые руки и ноги с рельефом, кожаные напульсники, босые ступни. Самый массивный верх и самый резкий перепад талии.",
+      "suggestedBalance": {
+        "field": "costumeId",
+        "value": "circus_strongman",
+        "withScarf": false,
+        "tint": "#FFFFFF (costumes are pre-coloured; keep tint neutral)",
+        "headSprite": "unchanged (see previewHead)"
+      },
       "validation": {
         "ok": true,
         "parts": [
@@ -3135,6 +3205,26 @@
         "#3A1A20",
         "#FFD9A0"
       ],
+      "materials": {
+        "coat": "#6E3440",
+        "coat_dark": "#4A2028",
+        "trousers": "#6E3440",
+        "green": "#3F5B4E",
+        "green_hi": "#5A7A68",
+        "ivory": "#E8DCC0",
+        "trim": "#B08A3E",
+        "trim_dark": "#7A5E2A",
+        "trim_hi": "#FFE3B0",
+        "belt": "#4A1622",
+        "pomp": "#6E3440",
+        "pom_hi": "#C9A45C",
+        "shoe": "#6E3440",
+        "shoe_hi": "#8A4A50",
+        "sole": "#3A1A20",
+        "boot": "#6E3440",
+        "boot_hi": "#8A4A50",
+        "rim": "#FFD9A0"
+      },
       "parts": {
         "torso": {
           "path": "costumes/circus_clown/torso.png",
@@ -3214,6 +3304,13 @@
       "preview": "preview/circus_clown_preview.png",
       "previewHead": "Art/player/head_bonnie.png",
       "silhouette": "Круглый клоунский силуэт: горох по всему костюму, клетчатая вставка, огромный рюшевый воротник, три пуговицы-помпона, помпон на плече, рюши на манжетах и щиколотках, полосатые чулки; непомерно большие туфли с помпоном. Узнаваемо «круглый» силуэт.",
+      "suggestedBalance": {
+        "field": "costumeId",
+        "value": "circus_clown",
+        "withScarf": false,
+        "tint": "#FFFFFF (costumes are pre-coloured; keep tint neutral)",
+        "headSprite": "unchanged (see previewHead)"
+      },
       "validation": {
         "ok": true,
         "parts": [
@@ -3228,10 +3325,10 @@
             "mode": "RGBA",
             "modeOk": true,
             "cornerClear": true,
-            "opaque": 0.5468,
+            "opaque": 0.5455,
             "anchorOk": true,
             "opaqueOk": true,
-            "silhouetteDelta": 0.1336,
+            "silhouetteDelta": 0.1312,
             "ok": true
           },
           {
@@ -3245,10 +3342,10 @@
             "mode": "RGBA",
             "modeOk": true,
             "cornerClear": true,
-            "opaque": 0.5577,
+            "opaque": 0.5005,
             "anchorOk": true,
             "opaqueOk": true,
-            "silhouetteDelta": 0.2188,
+            "silhouetteDelta": 0.1261,
             "ok": true
           },
           {
@@ -3262,10 +3359,10 @@
             "mode": "RGBA",
             "modeOk": true,
             "cornerClear": true,
-            "opaque": 0.5705,
+            "opaque": 0.5555,
             "anchorOk": true,
             "opaqueOk": true,
-            "silhouetteDelta": 0.1422,
+            "silhouetteDelta": 0.1142,
             "ok": true
           },
           {
@@ -3279,10 +3376,10 @@
             "mode": "RGBA",
             "modeOk": true,
             "cornerClear": true,
-            "opaque": 0.5454,
+            "opaque": 0.5422,
             "anchorOk": true,
             "opaqueOk": true,
-            "silhouetteDelta": 0.0936,
+            "silhouetteDelta": 0.0889,
             "ok": true
           },
           {
@@ -3318,6 +3415,294 @@
             "opaqueOk": true,
             "toeRight": true,
             "silhouetteDelta": 0.2189,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "player",
+      "nameRu": "Девятый Бездушный (базовый герой)",
+      "nameEn": "The Ninth Soulless (base hero)",
+      "owner": "player",
+      "location": "hub",
+      "costumeId": "player",
+      "palette": [
+        "#2C3A44",
+        "#1A2430",
+        "#5A2430",
+        "#26303A",
+        "#C9A45C",
+        "#8A6A2E",
+        "#FFE3B0",
+        "#D9CDB8",
+        "#201A16",
+        "#2A2026",
+        "#3A2E34",
+        "#161214",
+        "#FFD9A0",
+        "#E8EDF2",
+        "#F2F6FA",
+        "#3A2A18",
+        "#B08A6A",
+        "#C9A582",
+        "#3E454E",
+        "#6A737E",
+        "#6E7F92",
+        "#6B2B33",
+        "#B08A3E",
+        "#8A4A50",
+        "#6B563F"
+      ],
+      "materials": {
+        "coat": "#2C3A44",
+        "coat_dark": "#1A2430",
+        "vest": "#5A2430",
+        "trousers": "#26303A",
+        "trim": "#C9A45C",
+        "trim_dark": "#8A6A2E",
+        "trim_hi": "#FFE3B0",
+        "ivory": "#D9CDB8",
+        "leather": "#201A16",
+        "boot": "#2A2026",
+        "boot_hi": "#3A2E34",
+        "sole": "#161214",
+        "rim": "#FFD9A0",
+        "crack": "#E8EDF2",
+        "crack_hi": "#F2F6FA",
+        "spot": "#3A2A18",
+        "skin": "#B08A6A",
+        "skin_hi": "#C9A582",
+        "metal": "#3E454E",
+        "metal_hi": "#6A737E",
+        "thread": "#6E7F92",
+        "wax": "#C9A45C",
+        "wax_hi": "#FFE3B0",
+        "pomp": "#6B2B33",
+        "pom_hi": "#B08A3E",
+        "shoe": "#6B2B33",
+        "shoe_hi": "#8A4A50",
+        "boot_hi2": "#3A2E34",
+        "canvas": "#6B563F"
+      },
+      "parts": {
+        "torso": {
+          "path": "costumes/player/torso.png",
+          "size": [
+            160,
+            208
+          ],
+          "pivot": [
+            0.5,
+            0.0
+          ],
+          "ppu": 256
+        },
+        "arm_upper": {
+          "path": "costumes/player/arm_upper.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "arm_lower": {
+          "path": "costumes/player/arm_lower.png",
+          "size": [
+            56,
+            112
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_upper": {
+          "path": "costumes/player/leg_upper.png",
+          "size": [
+            72,
+            144
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "leg_lower": {
+          "path": "costumes/player/leg_lower.png",
+          "size": [
+            64,
+            128
+          ],
+          "pivot": [
+            0.5,
+            1.0
+          ],
+          "ppu": 256
+        },
+        "foot": {
+          "path": "costumes/player/foot.png",
+          "size": [
+            72,
+            40
+          ],
+          "pivot": [
+            0.35,
+            0.7
+          ],
+          "ppu": 256
+        },
+        "scarf": {
+          "path": "costumes/player/scarf.png",
+          "size": [
+            320,
+            112
+          ],
+          "pivot": [
+            0.06,
+            0.55
+          ],
+          "ppu": 256
+        }
+      },
+      "hasScarf": true,
+      "withScarfRecommended": true,
+      "preview": "preview/player_preview.png",
+      "previewHead": "Art/player/head.png",
+      "silhouette": "Базовый герой (канон): тёмный сюртук, винный жилет, золотой кант, шарф. Костюм-полировка не меняет силуэт — только чуть чище кант и стежки. Можно использовать как fallback-набор.",
+      "suggestedBalance": {
+        "field": "costumeId",
+        "value": "player",
+        "withScarf": true,
+        "tint": "#FFFFFF (costumes are pre-coloured; keep tint neutral)",
+        "headSprite": "unchanged (see previewHead)"
+      },
+      "validation": {
+        "ok": true,
+        "parts": [
+          {
+            "part": "torso",
+            "file": "player/torso.png",
+            "size": [
+              160,
+              208
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4769,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0,
+            "ok": true
+          },
+          {
+            "part": "arm_upper",
+            "file": "player/arm_upper.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.439,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0,
+            "ok": true
+          },
+          {
+            "part": "arm_lower",
+            "file": "player/arm_lower.png",
+            "size": [
+              56,
+              112
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4866,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0,
+            "ok": true
+          },
+          {
+            "part": "leg_upper",
+            "file": "player/leg_upper.png",
+            "size": [
+              72,
+              144
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4923,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0,
+            "ok": true
+          },
+          {
+            "part": "leg_lower",
+            "file": "player/leg_lower.png",
+            "size": [
+              64,
+              128
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4176,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "silhouetteDelta": 0.0,
+            "ok": true
+          },
+          {
+            "part": "foot",
+            "file": "player/foot.png",
+            "size": [
+              72,
+              40
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.6333,
+            "anchorOk": true,
+            "opaqueOk": true,
+            "toeRight": true,
+            "silhouetteDelta": 0.0,
+            "ok": true
+          },
+          {
+            "part": "scarf",
+            "file": "player/scarf.png",
+            "size": [
+              320,
+              112
+            ],
+            "sizeOk": true,
+            "mode": "RGBA",
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5898,
+            "anchorOk": true,
+            "opaqueOk": true,
             "ok": true
           }
         ]

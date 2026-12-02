@@ -1,6 +1,6 @@
 ﻿# -*- coding: utf-8 -*-
 """
-costume_defs.py РІР‚вЂќ the costume definitions for PUPPETEERS OF THE ABYSS.
+costume_defs.py — the costume definitions for PUPPETEERS OF THE ABYSS.
 
 Every costume yields the six PuppetRig parts (torso, arm_upper, arm_lower,
 leg_upper, leg_lower, foot) on the exact base canvases, plus optionally a
@@ -218,7 +218,7 @@ def register(**kw):
 
 
 # ============================================================================
-# 1. boss_usher РІР‚вЂќ Р С™РЎР‚Р С‘РЎРѓРЎвЂљР С‘Р В°Р Р…-Р С’Р Т‘Р СР С‘Р Р…Р С‘РЎРѓРЎвЂљРЎР‚Р В°РЎвЂљР С•РЎР‚ (Р В¤Р С•Р в„–Р Вµ, boss.usher)
+# 1. boss_usher — Кристиан-Администратор (Фойе, boss.usher)
 # ============================================================================
 
 
@@ -319,7 +319,7 @@ def usher_arm_lower(img, pal):
 
 def usher_leg_upper(img, pal):
     lay = L.Layer(img.size)
-    # gold side stripe (Р С”Р В°Р Р…РЎвЂљ) inside the trouser silhouette
+    # gold side stripe (кант) inside the trouser silhouette
     lay.line([(47, 34), (45, 62), (43, 100), (44, 130)], pal["trim"], width=1.2)
     lay.line([(44, 36), (42, 62), (40, 100)], pal["trim_dark"], width=0.6)
     # front crease
@@ -372,7 +372,7 @@ def usher_foot(img, pal):
 
 register(
     id="boss_usher",
-    name_ru="Р С™РЎР‚Р С‘РЎРѓРЎвЂљР С‘Р В°Р Р…-Р С’Р Т‘Р СР С‘Р Р…Р С‘РЎРѓРЎвЂљРЎР‚Р В°РЎвЂљР С•РЎР‚",
+    name_ru="Кристиан-Администратор",
     name_en="Christian the Administrator",
     owner="boss",
     location="foyer",
@@ -410,11 +410,11 @@ register(
     post=dict(torso=usher_torso, arm_upper=usher_arm_upper, arm_lower=usher_arm_lower,
               leg_upper=usher_leg_upper, leg_lower=usher_leg_lower, foot=usher_foot),
     with_scarf=False,
-    silhouette=("Р вЂ™Р С‘Р Р…Р Р…РЎвЂ№Р в„– Р С—Р В°РЎР‚Р В°Р Т‘Р Р…РЎвЂ№Р в„– РЎРѓРЎР‹РЎР‚РЎвЂљРЎС“Р С” РЎРѓ Р Т‘Р В»Р С‘Р Р…Р Р…РЎвЂ№Р СР С‘ РЎвЂћР В°Р В»Р Т‘Р В°Р СР С‘ Р С‘ Р В·Р С•Р В»Р С•РЎвЂљРЎвЂ№Р С Р С”Р В°Р Р…РЎвЂљР С•Р С, Р Р†РЎвЂ№РЎРѓР С•Р С”Р С‘Р в„– "
-                "Р Р†Р С•РЎР‚Р С•РЎвЂљР Р…Р С‘Р С”-Р С”РЎР‚РЎвЂ№Р В»РЎРЉРЎРЏ, РЎРЊР С—Р С•Р В»Р ВµРЎвЂљРЎвЂ№ РЎРѓ Р В·Р С•Р В»Р С•РЎвЂљР С•Р в„– Р В±Р В°РЎвЂ¦РЎР‚Р С•Р СР С•Р в„–, Р В±Р ВµР В»РЎвЂ№Р Вµ Р С—Р ВµРЎР‚РЎвЂЎР В°РЎвЂљР С”Р С‘, Р Т‘Р Р†Р С•Р в„–Р Р…Р С•Р в„– РЎР‚РЎРЏР Т‘ "
-                "Р В·Р С•Р В»Р С•РЎвЂљРЎвЂ№РЎвЂ¦ Р С—РЎС“Р С–Р С•Р Р†Р С‘РЎвЂ , Р В°Р С”РЎРѓР ВµР В»РЎРЉР В±Р В°Р Р…РЎвЂљ, РЎР‚РЎС“РЎвЂЎР Р…Р С•Р в„– Р С”Р С•Р В»Р С•Р С”Р С•Р В»РЎРЉРЎвЂЎР С‘Р С” Р Р…Р В° Р С—Р С•РЎРЏРЎРѓР Вµ; РЎвЂљРЎвЂР СР Р…РЎвЂ№Р Вµ Р В±РЎР‚РЎР‹Р С”Р С‘ РЎРѓ "
-                "Р С”Р В°Р Р…РЎвЂљР С•Р С, Р Р†РЎвЂ№РЎРѓР С•Р С”Р С‘Р Вµ РЎРѓР В°Р С—Р С•Р С–Р С‘ Р С‘ Р С•РЎРѓРЎвЂљРЎР‚Р С•Р Р…Р С•РЎРѓРЎвЂ№Р Вµ РЎвЂљРЎС“РЎвЂћР В»Р С‘ РЎРѓ Р С—РЎР‚РЎРЏР В¶Р С”Р С•Р в„–. Р РЋР С‘Р В»РЎС“РЎРЊРЎвЂљ РЎв‚¬Р С‘РЎР‚Р Вµ Р С‘ Р Р†РЎвЂ№РЎв‚¬Р Вµ "
-                "Р В±Р В°Р В·Р С•Р Р†Р С•Р С–Р С• Р В·Р В° РЎРѓРЎвЂЎРЎвЂРЎвЂљ РЎРЊР С—Р С•Р В»Р ВµРЎвЂљ, Р Р†Р С•РЎР‚Р С•РЎвЂљР Р…Р С‘Р С”Р В° Р С‘ РЎвЂћР В°Р В»Р Т‘."),
+    silhouette=("Винный парадный сюртук с длинными фалдами и золотым кантом, высокий "
+                "воротник-крылья, эполеты с золотой бахромой, белые перчатки, двойной ряд "
+                "золотых пуговиц, аксельбант, ручной колокольчик на поясе; тёмные брюки с "
+                "кантом, высокие сапоги и остроносые туфли с пряжкой. Силуэт шире и выше "
+                "базового за счёт эполет, воротника и фалд."),
     costume_id="boss_usher",
 )
 
@@ -731,18 +731,24 @@ def ruffle_cuff(lay, pal, y=80, x0=8, x1=48, colour=None, hi=None, n=8):
 def gauntlet(img, pal, seed=801):
     W, H = img.size
     lay = L.Layer((W, H))
-    # heavy plated forearm: bell-shaped steel cuff
-    plate = [(6, 46), (50, 44), (53, 66), (52, 94), (48, 108), (8, 108), (4, 94), (3, 66)]
+    # steel vambrace: rounded elbow cup, tapered cuff, plated knuckles
+    plate = [(12, 44), (30, 40), (46, 44), (48, 58), (46, 78), (44, 94), (38, 104),
+             (22, 104), (16, 94), (13, 78), (11, 58)]
     lay.poly(plate, pal["metal"], smooth=True)
-    lay.poly([(8, 47), (48, 45), (50, 62), (6, 64)], pal["metal_hi"], smooth=True)
-    lay.line([(7, 46), (49, 44)], pal["metal_hi"], width=1.2)
-    for ry in (58, 78, 96):
-        for rx in (14, 42):
-            lay.ellipse(rx, ry, 1.3, 1.3, pal["metal_hi"])
+    lay.poly([(14, 46), (30, 43), (44, 46), (46, 58), (44, 74), (28, 78), (15, 74),
+              (13, 58)], pal["metal_hi"], smooth=True)
+    lay.ellipse(30, 44, 16, 7, pal["metal"], outline=L.mix(pal["metal"], INK, 0.4), width=0.7)
+    lay.line([(30, 50), (30, 100)], L.mix(pal["metal"], L.CANDLE, 0.45), width=1.1)
+    lay.line([(32, 50), (32, 100)], L.mix(pal["metal"], INK, 0.4), width=0.6)
+    for yy in (62, 80):
+        lay.line([(14, yy), (46, yy - 1)], L.mix(pal["metal"], INK, 0.45), width=0.9)
+        lay.line([(14, yy + 1), (46, yy)], pal["metal_hi"], width=0.5)
+    for (rx, ry) in ((19, 58), (41, 57), (19, 84), (41, 83)):
+        lay.ellipse(rx, ry, 1.2, 1.2, L.CANDLE)
     # knuckle plate
-    lay.poly([(10, 96), (46, 94), (48, 106), (8, 108)], pal["metal"], smooth=True)
-    lay.line([(12, 98), (44, 96)], L.mix(pal["metal"], L.CANDLE, 0.5), width=1.0)
-    return paint(img, lay, seed=seed, outline=1.1, rim=pal.get("rim"), rim_strength=0.4,
+    lay.poly([(16, 96), (44, 94), (45, 104), (18, 106)], pal["metal"], smooth=True)
+    lay.line([(18, 98), (43, 96)], L.mix(pal["metal"], L.CANDLE, 0.5), width=0.9)
+    return paint(img, lay, seed=seed, outline=1.0, rim=pal.get("rim"), rim_strength=0.45,
                  shade=((255, 245, 220), 46, (0, 0, 0), 60))
 
 
@@ -752,7 +758,7 @@ def wax_arm(lay, pal, y0=60, y1=104, x0=10, x1=52, seed=17):
 
 
 # ============================================================================
-# PLAYER вЂ” canon base, very light optional polish (silhouette untouched)
+# PLAYER — canon base, very light optional polish (silhouette untouched)
 # ============================================================================
 
 
@@ -781,7 +787,7 @@ def player_foot(img, pal):
 
 register(
     id="player",
-    name_ru="Р”РµРІСЏС‚С‹Р№ Р‘РµР·РґСѓС€РЅС‹Р№ (Р±Р°Р·РѕРІС‹Р№ РіРµСЂРѕР№)",
+    name_ru="Девятый Бездушный (базовый герой)",
     name_en="The Ninth Soulless (base hero)",
     owner="player",
     location="hub",
@@ -801,9 +807,9 @@ register(
     post=dict(torso=player_torso, leg_upper=player_leg_upper, foot=player_foot),
     scarf=player_scarf,
     with_scarf=True,
-    silhouette=("Р‘Р°Р·РѕРІС‹Р№ РіРµСЂРѕР№ (РєР°РЅРѕРЅ): С‚С‘РјРЅС‹Р№ СЃСЋСЂС‚СѓРє, РІРёРЅРЅС‹Р№ Р¶РёР»РµС‚, Р·РѕР»РѕС‚РѕР№ РєР°РЅС‚, С€Р°СЂС„. "
-                "РљРѕСЃС‚СЋРј-РїРѕР»РёСЂРѕРІРєР° РЅРµ РјРµРЅСЏРµС‚ СЃРёР»СѓСЌС‚ вЂ” С‚РѕР»СЊРєРѕ С‡СѓС‚СЊ С‡РёС‰Рµ РєР°РЅС‚ Рё СЃС‚РµР¶РєРё. "
-                "РњРѕР¶РЅРѕ РёСЃРїРѕР»СЊР·РѕРІР°С‚СЊ РєР°Рє fallback-РЅР°Р±РѕСЂ."),
+    silhouette=("Базовый герой (канон): тёмный сюртук, винный жилет, золотой кант, шарф. "
+                "Костюм-полировка не меняет силуэт — только чуть чище кант и стежки. "
+                "Можно использовать как fallback-набор."),
     costume_id="player",
 )
 
@@ -826,7 +832,7 @@ def stripe_bands(lay, size, spans, color, slant=0.0):
 
 
 # ============================================================================
-# 2. boss_richter вЂ” Р РёС…С‚РµСЂ, РҐСЂР°РЅРёС‚РµР»СЊ С‚РµР°С‚СЂР° (РћРїРµСЂР°, boss.richter)
+# 2. boss_richter — Рихтер, Хранитель театра (Опера, boss.richter)
 # ============================================================================
 
 
@@ -944,7 +950,7 @@ def richter_scarf_cape(pal):
 
 register(
     id="boss_richter",
-    name_ru="Р РёС…С‚РµСЂ, РҐСЂР°РЅРёС‚РµР»СЊ С‚РµР°С‚СЂР°",
+    name_ru="Рихтер, Хранитель театра",
     name_en="Richter, Keeper of the Theatre",
     owner="boss",
     location="opera",
@@ -985,16 +991,16 @@ register(
               leg_lower=lambda im, p: leg_style(im, p, "boot", top=34),
               foot=lambda im, p: foot_style(im, p, "slim", seed=206)),
     with_scarf=False,
-    silhouette=("Р§С‘СЂРЅС‹Р№ РѕРїРµСЂРЅС‹Р№ С„СЂР°Рє СЃ РѕС‡РµРЅСЊ РґР»РёРЅРЅС‹РјРё РѕСЃС‚СЂС‹РјРё С„Р°Р»РґР°РјРё (РІРёРЅРЅР°СЏ РїРѕРґРєР»Р°РґРєР°, "
-                "Р·РѕР»РѕС‚РѕР№ РєР°РЅС‚), РІС‹СЃРѕРєРёР№ РІРѕСЂРѕС‚РЅРёРє-РєСЂС‹Р»СЊСЏ РґРѕ Р»РёРЅРёРё РіРѕР»РѕРІС‹, Р±РµР»Р°СЏ Р±Р°Р±РѕС‡РєР°-РїР»Р°С‚РѕРє, "
-                "Р·РѕР»РѕС‚Р°СЏ С†РµРїСЊ СЃ РјРµРґР°Р»СЊСЋ-Р·РІРµР·РґРѕР№, Р±РµР»С‹Рµ РїРµСЂС‡Р°С‚РєРё; СѓР·РєРёРµ Р±СЂСЋРєРё РІ СЃР°РїРѕРіР°С…, "
-                "РґР»РёРЅРЅС‹Рµ РѕСЃС‚СЂРѕРЅРѕСЃС‹Рµ С‚СѓС„Р»Рё. РЎРёР»СѓСЌС‚ РІС‹С€Рµ Рё РѕСЃС‚СЂРµРµ Р±Р°Р·РѕРІРѕРіРѕ."),
+    silhouette=("Чёрный оперный фрак с очень длинными острыми фалдами (винная подкладка, "
+                "золотой кант), высокий воротник-крылья до линии головы, белая бабочка-платок, "
+                "золотая цепь с медалью-звездой, белые перчатки; узкие брюки в сапогах, "
+                "длинные остроносые туфли. Силуэт выше и острее базового."),
     costume_id="boss_richter",
 )
 
 
 # ============================================================================
-# 3. boss_bonnie вЂ” РћРјРµСЂР·РёС‚РµР»СЊРЅС‹Р№ Р‘РѕРЅРЅРё (Р¦РёСЂРє, boss.bonnie)
+# 3. boss_bonnie — Омерзительный Бонни (Цирк, boss.bonnie)
 # ============================================================================
 
 
@@ -1046,8 +1052,8 @@ def bonnie_arm_upper(img, pal):
 
 def bonnie_arm_lower(img, pal):
     lay = L.Layer(img.size)
-    trumpet_cuff(lay, 13, 43, 70, 84, pal["ivory"], L.mix(pal["ivory"], pal["trim"], 0.5),
-                 flare=6.0, n=5)
+    trumpet_cuff(lay, 14, 42, 71, 83, pal["ivory"], L.mix(pal["ivory"], pal["trim"], 0.5),
+                 flare=4.5, n=5)
     trumpet_cuff(lay, 15, 41, 82, 90, pal["trim"], pal["trim_hi"], flare=4.0, n=4)
     lay.line([(16, 60), (38, 58)], L.mix(pal["ivory"], pal["coat"], 0.35), width=0.7)
     return paint(img, lay, seed=306, outline=1.1, rim=pal["rim"], rim_strength=0.4)
@@ -1075,7 +1081,7 @@ def bonnie_leg_lower(img, pal):
 
 register(
     id="boss_bonnie",
-    name_ru="РћРјРµСЂР·РёС‚РµР»СЊРЅС‹Р№ Р‘РѕРЅРЅРё",
+    name_ru="Омерзительный Бонни",
     name_en="The Vile Bonnie",
     owner="boss",
     location="circus",
@@ -1113,16 +1119,16 @@ register(
               leg_upper=bonnie_leg_upper, leg_lower=bonnie_leg_lower,
               foot=lambda im, p: foot_style(im, p, "big", seed=311)),
     with_scarf=False,
-    silhouette=("РљСЂСѓРіР»С‹Р№ РєР»РѕСѓРЅСЃРєРёР№ СЃРёР»СѓСЌС‚: РІР·РґСѓС‚С‹Р№ Р¶РёРІРѕС‚ Рё Р±С‘РґСЂР°, Р°СЃРёРјРјРµС‚СЂРёС‡РЅС‹Рµ РІС‹С†РІРµС‚С€РёРµ "
-                "РїРѕР»РѕСЃС‹ РІРёРЅРѕ/РєСЂРµРј, РѕРіСЂРѕРјРЅС‹Р№ СЂСЋС€РµРІС‹Р№ РІРѕСЂРѕС‚РЅРёРє, С‚СЂРё РїСѓРіРѕРІРёС†С‹-РїРѕРјРїРѕРЅР° Рё РїРѕРјРїРѕРЅ "
-                "РЅР° РїР»РµС‡Рµ, РѕС‚РІРѕСЂРѕС‚С‹ С„Р°Р»Рґ, СЂСЋС€Рё РЅР° РјР°РЅР¶РµС‚Р°С… Рё С‰РёРєРѕР»РѕС‚РєР°С…; РіРёРіР°РЅС‚СЃРєРёРµ С‚СѓС„Р»Рё СЃ "
-                "РїРѕРјРїРѕРЅРѕРј. РЎР°РјС‹Р№ С€РёСЂРѕРєРёР№ СЃРёР»СѓСЌС‚ РёР· Р±РѕСЃСЃРѕРІ."),
+    silhouette=("Круглый клоунский силуэт: вздутый живот и бёдра, асимметричные выцветшие "
+                "полосы вино/крем, огромный рюшевый воротник, три пуговицы-помпона и помпон "
+                "на плече, отвороты фалд, рюши на манжетах и щиколотках; гигантские туфли с "
+                "помпоном. Самый широкий силуэт из боссов."),
     costume_id="boss_bonnie",
 )
 
 
 # ============================================================================
-# 4. shadow вЂ” РўРµРЅСЊ Р·Р° СЃРѕС„РёС‚Р°РјРё (boss.shadow)
+# 4. shadow — Тень за софитами (boss.shadow)
 # ============================================================================
 
 
@@ -1228,7 +1234,7 @@ def shadow_scarf(pal):
 
 register(
     id="shadow",
-    name_ru="РўРµРЅСЊ Р·Р° СЃРѕС„РёС‚Р°РјРё",
+    name_ru="Тень за софитами",
     name_en="The Shadow Behind the Spotlights",
     owner="boss",
     location="theatre",
@@ -1271,10 +1277,10 @@ register(
               foot=lambda im, p: foot_style(im, p, "wraith", seed=415)),
     scarf=shadow_scarf,
     with_scarf=True,
-    silhouette=("Р РІР°РЅС‹Р№ С‡С‘СЂРЅРѕ-С‡РµСЂРЅРёР»СЊРЅС‹Р№ РїР»Р°С‰-Р±Р°Р»Р°С…РѕРЅ: С€РёСЂРѕРєРёРµ РѕРїР°РґР°СЋС‰РёРµ РїР»РµС‡Рё, Р»РѕС…РјРѕС‚СЊСЏ "
-                "РјР°РЅР¶РµС‚ Рё РїРѕРґРѕР»Р°, РїСЂРѕСЂРµС…Рё, С‚РѕРЅРєРёРµ РЅРёС‚Рё Рё Р±Р°С…СЂРѕРјР°; РїРѕС‡С‚Рё Р±РµР· РґРµС‚Р°Р»РµР№ "
-                "РєРѕСЃС‚СЋРјР°, С‚РѕР»СЊРєРѕ С…РѕР»РѕРґРЅС‹Р№ СЃРµСЂРѕ-СЃРёРЅРёР№ РєР°РЅС‚. РЎР°РјС‹Р№ С‚С‘РјРЅС‹Р№ Рё В«Р±РµСЃС„РѕСЂРјРµРЅРЅС‹Р№В» "
-                "СЃРёР»СѓСЌС‚ вЂ” С‚РµРЅСЊ, Р° РЅРµ С‡РµР»РѕРІРµРє."),
+    silhouette=("Рваный чёрно-чернильный плащ-балахон: широкие опадающие плечи, лохмотья "
+                "манжет и подола, прорехи, тонкие нити и бахрома; почти без деталей "
+                "костюма, только холодный серо-синий кант. Самый тёмный и «бесформенный» "
+                "силуэт — тень, а не человек."),
     costume_id="shadow",
 )
 
@@ -1619,20 +1625,19 @@ def guard_arm_upper(img, pal):
 
 def guard_leg_upper(img, pal):
     lay = L.Layer(img.size)
-    # thigh plate: rounded top, pointed bottom, leather straps above and below
-    plate = [(20, 30), (30, 24), (44, 24), (52, 30), (53, 58), (50, 80),
-             (36, 90), (22, 80), (19, 58)]
-    lay.poly(plate, pal["metal"], smooth=True)
-    lay.poly([(22, 32), (31, 26), (43, 26), (50, 32), (50, 58), (47, 76),
-              (36, 84), (25, 76), (22, 58)], pal["metal_hi"], smooth=True)
-    lay.line([(36, 28), (36, 84)], L.mix(pal["metal"], L.CANDLE, 0.45), width=1.0)
-    for ry in (38, 54, 70):
-        for rx in (27, 45):
-            lay.ellipse(rx, ry, 1.3, 1.3, L.CANDLE)
-    lay.poly([(17, 16), (54, 14), (54, 24), (17, 26)], pal["leather"], smooth=True)
-    lay.poly([(16, 88), (54, 86), (54, 98), (16, 100)], pal["leather"], smooth=True)
-    lay.line([(18, 18), (53, 16)], L.mix(pal["leather"], L.CANDLE, 0.2), width=0.6)
-    return paint(img, lay, seed=704, outline=1.1, rim=pal["rim"], rim_strength=0.4)
+    # thigh: knee cop + two lames + leather straps (no big slab)
+    lay.ellipse(36, 96, 15, 11, pal["metal"], outline=L.mix(pal["metal"], INK, 0.4), width=0.8)
+    lay.ellipse(36, 94, 10, 7, pal["metal_hi"])
+    lay.line([(36, 34), (35, 86)], L.mix(pal["metal"], L.CANDLE, 0.4), width=1.0)
+    for (yy, w) in ((40, 30), (58, 32), (76, 30)):
+        lay.poly([(36 - w / 2, yy), (36 + w / 2, yy - 1), (36 + w / 2 - 1, yy + 9),
+                  (36 - w / 2 + 1, yy + 10)], pal["metal"], smooth=True)
+        lay.line([(36 - w / 2 + 2, yy + 2), (36 + w / 2 - 2, yy + 1)], pal["metal_hi"], width=0.7)
+    for (rx, ry) in ((26, 42), (46, 41), (25, 60), (47, 59), (28, 78), (44, 77)):
+        lay.ellipse(rx, ry, 1.2, 1.2, L.CANDLE)
+    lay.poly([(18, 22), (54, 20), (54, 30), (18, 32)], pal["leather"], smooth=True)
+    lay.line([(19, 24), (53, 22)], L.mix(pal["leather"], L.CANDLE, 0.2), width=0.6)
+    return paint(img, lay, seed=704, outline=1.0, rim=pal["rim"], rim_strength=0.4)
 
 
 register(
@@ -2156,18 +2161,22 @@ def juggler_torso(img, pal):
 
 def juggler_arm_upper(img, pal):
     lay = L.Layer(img.size)
-    # puff sleeve band + stripe
-    lay.poly([(8, 34), (56, 32), (56, 44), (8, 46)], pal["ivory"], smooth=True)
-    lay.line([(9, 35), (55, 33)], pal["trim"], width=0.8)
-    lay.line([(9, 44), (55, 42)], L.mix(pal["ivory"], INK, 0.3), width=0.6)
+    # puffed short sleeve (flares above the elbow, then tapers into the arm)
+    puff = [(15, 26), (25, 21), (41, 21), (50, 27), (51, 36), (47, 42), (41, 45),
+            (32, 46), (22, 44), (16, 39), (13, 33)]
+    lay.poly(puff, L.mix(pal["coat"], pal["ivory"], 0.62), smooth=True)
+    lay.line([(17, 29), (26, 24), (41, 24), (49, 30)], pal["trim"], width=0.9)
+    lay.line([(15, 39), (32, 45), (48, 39)], L.mix(pal["ivory"], pal["trim"], 0.5), width=0.7)
+    for i in range(3):
+        lay.line([(21 + i * 9, 26), (19 + i * 9, 42)], L.mix(pal["coat"], INK, 0.28), width=0.5)
     lay.line([(15, 100), (49, 98)], pal["trim"], width=1.0)
     return paint(img, lay, seed=1203, outline=1.1, rim=pal["rim"], rim_strength=0.4)
 
 
 def juggler_arm_lower(img, pal):
     lay = L.Layer(img.size)
-    trumpet_cuff(lay, 14, 42, 70, 83, pal["ivory"], L.mix(pal["ivory"], pal["trim"], 0.5),
-                 flare=5.0, n=5)
+    trumpet_cuff(lay, 15, 41, 71, 82, pal["ivory"], L.mix(pal["ivory"], pal["trim"], 0.5),
+                 flare=4.0, n=5)
     trumpet_cuff(lay, 16, 40, 81, 88, pal["trim"], pal["trim_hi"], flare=3.5, n=4)
     lay.line([(15, 46), (41, 44.5)], pal["trim"], width=0.9)
     return paint(img, lay, seed=1204, outline=1.1, rim=pal["rim"], rim_strength=0.4)
@@ -2374,12 +2383,13 @@ register(
 
 def clown_torso(img, pal):
     W, H = img.size
-    # polka dots + a check panel
-    img = dots_pass(img, [pal["ivory"]], spacing=12.0, radius=3.1, opacity=0.82)
+    # polka dots + one small check panel (faded, like an old clown suit)
+    img = dots_pass(img, [pal["ivory"]], spacing=14.5, radius=2.5, opacity=0.55)
     panel = L.Layer((W, H))
-    panel.poly([(90, 86), (124, 82), (128, 132), (94, 138)], (255, 255, 255, 255), smooth=True)
-    chk = L.pattern_checks((W, H), [pal["green"], pal["ivory"]], cell=8.0)
+    panel.poly([(92, 96), (120, 92), (124, 130), (96, 136)], (255, 255, 255, 255), smooth=True)
+    chk = L.pattern_checks((W, H), [pal["green"], pal["ivory"]], cell=10.0)
     chk = L.clip_to(chk, panel.image())
+    chk.putalpha(chk.getchannel("A").point(lambda v: int(v * 0.45)))
     img = L.over(img, L.clip_to(chk, img))
     top = L.Layer((W, H))
     # ruffle collar
@@ -2405,26 +2415,30 @@ def clown_arm_upper(img, pal):
     stripe_bands(lay, img.size, [(6, 20), (30, 42), (50, 58)], pal["green"])
     img = clipped_op(img, lay, opacity=0.55, seed=1404)
     lay2 = L.Layer(img.size)
-    # puffed sleeve band
-    lay2.poly([(6, 40), (58, 38), (58, 52), (6, 54)], pal["ivory"], smooth=True)
-    lay2.line([(7, 41), (57, 39)], pal["trim"], width=0.8)
-    lay2.line([(7, 51), (57, 49)], L.mix(pal["ivory"], INK, 0.3), width=0.6)
+    # puffed short sleeve
+    puff = [(13, 28), (25, 23), (41, 23), (50, 29), (51, 38), (47, 44), (41, 47),
+            (32, 48), (22, 46), (16, 41), (13, 35)]
+    lay2.poly(puff, L.mix(pal["coat"], pal["ivory"], 0.55), smooth=True)
+    lay2.line([(15, 31), (26, 26), (41, 26), (49, 32)], pal["trim"], width=0.9)
+    lay2.line([(14, 41), (32, 47), (48, 41)], L.mix(pal["green"], L.CANDLE, 0.3), width=0.8)
+    for i in range(3):
+        lay2.line([(20 + i * 10, 28), (18 + i * 10, 44)], L.mix(pal["coat"], INK, 0.28), width=0.5)
     return paint(img, lay2, seed=1405, outline=1.1, rim=pal["rim"], rim_strength=0.4)
 
 
 def clown_arm_lower(img, pal):
     lay = L.Layer(img.size)
-    trumpet_cuff(lay, 13, 43, 68, 82, pal["ivory"], L.mix(pal["ivory"], pal["trim"], 0.5),
-                 flare=6.5, n=5)
+    trumpet_cuff(lay, 14, 42, 69, 81, pal["ivory"], L.mix(pal["ivory"], pal["trim"], 0.5),
+                 flare=4.8, n=5)
     trumpet_cuff(lay, 15, 41, 80, 88, pal["green"], L.mix(pal["green"], L.CANDLE, 0.4),
                  flare=4.5, n=4)
     return paint(img, lay, seed=1406, outline=1.1, rim=pal["rim"], rim_strength=0.4)
 
 
 def clown_leg_upper(img, pal):
-    chk = L.pattern_checks(img.size, [pal["green"], pal["ivory"]], cell=9.0)
+    chk = L.pattern_checks(img.size, [pal["green"], pal["ivory"]], cell=11.0)
     chk = L.clip_to(chk, img)
-    chk.putalpha(chk.getchannel("A").point(lambda v: int(v * 0.55)))
+    chk.putalpha(chk.getchannel("A").point(lambda v: int(v * 0.38)))
     img = L.over(img, chk)
     lay = L.Layer(img.size)
     lay.line([(24, 30), (22, 74), (26, 120)], L.mix(pal["green"], INK, 0.3), width=0.7)

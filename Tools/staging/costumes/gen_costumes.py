@@ -39,6 +39,22 @@ PPU = 256.0
 BG_TOP = (44, 47, 56)
 BG_BOT = (24, 26, 32)
 
+# acceptance priority: bosses -> shadow -> foyer -> opera -> circus -> player
+PRIORITY = [
+    "boss_usher", "boss_richter", "boss_bonnie", "shadow",
+    "foyer_usher", "foyer_porter", "foyer_guard", "foyer_mirror",
+    "opera_conductor", "opera_violinist", "opera_chandelier",
+    "circus_juggler", "circus_strongman", "circus_clown",
+    "player",
+]
+
+
+def priority_key(spec):
+    try:
+        return PRIORITY.index(spec["id"])
+    except ValueError:
+        return len(PRIORITY)
+
 
 # ----------------------------------------------------------------------------
 # palette + build
@@ -365,12 +381,20 @@ def build_manifest(specs, all_parts, validation, preview_paths):
             "location": spec.get("location", ""),
             "costumeId": spec["id"],
             "palette": materials,
+            "materials": dict(pal),
             "parts": part_records(spec, parts),
             "hasScarf": "scarf" in parts,
             "withScarfRecommended": spec.get("with_scarf", True),
             "preview": "preview/%s_preview.png" % spec["id"],
             "previewHead": "Art/player/" + spec.get("head", "head.png"),
             "silhouette": spec.get("silhouette", ""),
+            "suggestedBalance": {
+                "field": "costumeId",
+                "value": spec["id"],
+                "withScarf": bool("scarf" in parts),
+                "tint": "#FFFFFF (costumes are pre-coloured; keep tint neutral)",
+                "headSprite": "unchanged (see previewHead)",
+            },
             "validation": {
                 "ok": ok,
                 "parts": rows,
@@ -398,6 +422,26 @@ def build_manifest(specs, all_parts, validation, preview_paths):
             "bosses": {"boss.usher": "boss_usher", "boss.richter": "boss_richter",
                        "boss.bonnie": "boss_bonnie", "boss.shadow": "shadow"},
             "player": "player",
+        },
+        "tintPolicy": {
+            "rule": "costume PNGs already carry their final colours, so EnemyBalance.tint / "
+                    "BossBalance.tint should be neutral (near #FFFFFF) when a costumeId is set; "
+                    "the tint channel remains useful for hit flashes and location mood.",
+            "neutral": "#FFFFFF",
+            "legacyTintsKeepWorking": True,
+        },
+        "suggestedIntegration": {
+            "rig": "PuppetRig.Create(..., string costumeId = null): all six paths become "
+                   "costumes/<costumeId>/<part> when the folder exists, else player/<part>.",
+            "art": "Art.GetCostume(costumeId, part, pivot) == Art.Get on "
+                   "'costumes/<id>/<part>' with fallback to 'player/<part>' (cache stays keyed "
+                   "by path|pivot|ppu, so nothing else changes).",
+            "enemyBalance": "add: public string costumeId = \"\"; public bool scarf;",
+            "bossBalance": "add: public string costumeId = \"\";",
+            "enemyFactory": "EnemyFactory.Spawn(kind, parent, feet, level) -> costumeId from "
+                            "level.id via enemyCostumeMap (fallback: player/... base look).",
+            "withScarf": "PuppetEnemy/BossPuppet currently pass withScarf=false; pass the flag "
+                         "from balance (true only for sets flagged hasScarf).",
         },
         "sets": sets,
     }
@@ -431,7 +475,8 @@ def main(argv):
             print("known ids:", ", ".join(s["id"] for s in D.COSTUMES))
             return 1
     else:
-        specs = D.COSTUMES
+        specs = list(D.COSTUMES)
+    specs = sorted(specs, key=priority_key)
     os.makedirs(PREVIEW_DIR, exist_ok=True)
 
     all_parts = {}
@@ -476,7 +521,7 @@ def main(argv):
         pv = os.path.join(PREVIEW_DIR, "%s_preview.png" % cid)
         previews[cid] = Image.open(pv).convert("RGBA") if os.path.exists(pv) else render_preview(spec, parts, pv)
 
-    ordered = [s for s in D.COSTUMES if s["id"] in all_parts]
+    ordered = sorted([s for s in D.COSTUMES if s["id"] in all_parts], key=priority_key)
     complete = len(ordered) == len(D.COSTUMES)
     if complete:
         build_contact_sheet(ordered, previews, os.path.join(PREVIEW_DIR, "contact_sheet.png"))
