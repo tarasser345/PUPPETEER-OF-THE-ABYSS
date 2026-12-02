@@ -315,10 +315,10 @@ def make_head_porter():
     draw_brow(d, 57, 69, half=16, tilt=4.6, width=2.4, alpha=225, arch=1.6)
     draw_brow(d, 103, 69, half=16, tilt=-4.6, width=2.4, alpha=225, arch=1.6)
     draw_nose(d, 80, 92, length=17, width=1.8)
-    draw_mouth(d, 80, 115, width=29, curve=-2.4, thickness=2.0, alpha=228)
-    line(d, [(73, 120), (80, 122), (88, 120)], mix(INK, WINE, 0.3), 1.0, 130)
-    line(d, [(80, 105), (80, 110)], mix(SLATE, WINE, 0.25), 0.8, 90)
-    line(d, [(62, 124), (72, 129), (80, 130), (90, 129), (99, 124)],
+    draw_mouth(d, 80, 112, width=27, curve=-2.2, thickness=2.0, alpha=228)
+    line(d, [(73, 117), (80, 119), (88, 117)], mix(INK, WINE, 0.3), 1.0, 130)
+    line(d, [(80, 102), (80, 107)], mix(SLATE, WINE, 0.25), 0.8, 90)
+    line(d, [(60, 122), (70, 128), (80, 130), (90, 128), (100, 122)],
          mix(SLATE, WINE, 0.2), 0.8, 55)
     # scar across the left cheek, stitched
     scar = [(44, 88), (52, 96), (57, 108), (63, 120)]
@@ -467,24 +467,37 @@ def make_head_conductor():
     for x, y in ((112.5, 97.5), (113.2, 102.5), (114.6, 107.5)):
         ellipse(d, x, y, 1.1, 1.1, fill=mix(GOLD, AMBER, 0.2))
 
-    # thin moustache and a dry mouth
-    line(d, [(80, 104), (72, 105), (64, 103), (60, 99)], mix(INK, WINE, 0.1),
-         1.6, 235)
-    line(d, [(80, 104), (88, 105), (96, 103), (100, 99)], mix(INK, WINE, 0.1),
-         1.6, 235)
-    draw_mouth(d, 80, 115, width=20, curve=-0.8, thickness=1.3, alpha=205)
-    line(d, [(77, 121), (80, 123)], mix(INK, WINE, 0.2), 0.7, 110)
+    # thin moustache, neat goatee and a dry mouth
+    line(d, [(80, 103), (72, 104), (64, 102), (59, 98)], mix(INK, WINE, 0.1),
+         2.4, 250)
+    line(d, [(80, 103), (88, 104), (96, 102), (101, 98)], mix(INK, WINE, 0.1),
+         2.4, 250)
+    line(d, [(59, 98), (56, 101)], mix(INK, WINE, 0.1), 1.4, 230)
+    line(d, [(101, 98), (104, 101)], mix(INK, WINE, 0.1), 1.4, 230)
+    goatee = [(72, 116), (80, 114), (88, 116), (86, 123), (80, 127), (74, 123)]
+    poly(d, goatee, mix(INK, WINE, 0.22), 225)
+    for x0, x1 in ((74, 77), (80, 80), (86, 83)):
+        line(d, [(x0, 118), (x1, 125)], mix(SLATE, BONE, 0.22), 0.5, 85)
+    draw_mouth(d, 80, 110, width=20, curve=-0.8, thickness=1.6, alpha=215)
+    line(d, [(77, 115), (80, 117)], mix(INK, WINE, 0.2), 0.7, 120)
 
-    # ivory shirt front + wine cravat + brass pin at the neck
-    shirt = [(63, 130), (80, 122), (97, 130), (95, 143), (80, 149), (65, 143)]
-    poly(d, shirt, mix(BONE, PORCELAIN, 0.35))
-    line(d, [(63, 130), (80, 122), (97, 130)], mix(INK, SLATE, 0.2), 0.9, 190)
-    line(d, [(66, 136), (80, 131), (94, 136)], mix(SLATE, BONE, 0.3), 0.6, 110)
-    knot = [(74, 128), (86, 128), (85, 138), (80, 143), (75, 138)]
-    poly(d, knot, mix(WINE, INK, 0.25))
-    line(d, [(75, 130), (80, 136), (85, 130)], mix(GOLD, AMBER, 0.2), 0.7, 170)
-    ellipse(d, 80, 137, 1.8, 1.8, fill=mix(GOLD, AMBER, 0.25))
-    ellipse(d, 79.6, 136.6, 0.6, 0.6, fill=CANDLE, alpha=170)
+    # ivory shirt front + a white tie (conductor's uniform) + brass pin
+    shirt = [(61, 130), (80, 121), (99, 130), (97, 144), (80, 150), (63, 144)]
+    poly(d, shirt, mix(BONE, PORCELAIN, 0.4))
+    line(d, [(61, 130), (80, 121), (99, 130)], mix(INK, SLATE, 0.2), 0.9, 195)
+    line(d, [(64, 136), (80, 131), (96, 136)], mix(SLATE, BONE, 0.3), 0.6, 110)
+    bow_l = [(63, 129), (75, 126), (78, 133), (72, 140), (63, 137)]
+    bow_r = [(97, 129), (85, 126), (82, 133), (88, 140), (97, 137)]
+    for wing in (bow_l, bow_r):
+        poly(d, wing, mix(PORCELAIN, BONE, 0.25))
+        line(d, wing + [wing[0]], mix(INK, SLATE, 0.25), 0.8, 210)
+        line(d, wing[1:4], mix(CANDLE, PORCELAIN, 0.3), 0.5, 90)
+    filled_ellipse(hi, 80, 133, 3.6, 4.2, mix(PORCELAIN, CANDLE, 0.2))
+    d = ImageDraw.Draw(hi)
+    ellipse(d, 80, 133, 3.6, 4.2, outline=mix(INK, SLATE, 0.25), width=0.7,
+            outline_alpha=210)
+    ellipse(d, 80, 133, 1.4, 1.6, fill=mix(GOLD, AMBER, 0.25))
+    ellipse(d, 79.6, 132.4, 0.5, 0.5, fill=CANDLE, alpha=170)
 
     # cracks / porcelain wear
     draw_crack(d, [(44, 58), (49, 54), (47, 48)], width=0.8, alpha=140,
@@ -607,9 +620,9 @@ def make_head_violinist():
 
     # wooden chin-rest tucked under the left jaw (the violin is off-frame)
     poly(d, [(51, 125), (60, 121), (63, 126), (58, 131), (52, 130)],
-         mix(AMBER, WINE, 0.35))
-    line(d, [(51, 125), (60, 121)], mix(CANDLE, GOLD, 0.25), 0.6, 120)
-    line(d, [(53, 128), (59, 125)], mix(INK, WINE, 0.2), 0.5, 120)
+         mix(AMBER, WINE, 0.55))
+    line(d, [(51, 125), (60, 121)], mix(CANDLE, GOLD, 0.2), 0.6, 110)
+    line(d, [(53, 128), (59, 125)], mix(INK, WINE, 0.2), 0.5, 130)
     line(d, [(61, 126), (64, 129)], mix(INK, WINE, 0.2), 0.7, 140)
 
     # worn cracks
@@ -869,8 +882,8 @@ def make_head_juggler():
     crack_pts = [(74, 101), (79, 107), (76, 112), (82, 117), (79, 121), (83, 126)]
     draw_crack(d, crack_pts, width=1.6, alpha=225,
                highlight=mix(PORCELAIN, CANDLE, 0.4), hl_alpha=85)
-    chip(d, [(80, 125), (86, 122), (89, 128), (83, 132), (79, 130)])
-    chip(d, [(48, 96), (54, 93), (56, 99), (51, 102)])
+    chip(d, [(82, 126), (86, 124), (85, 129), (82, 129)])
+    chip(d, [(50, 98), (53, 96), (54, 100), (51, 101)])
     # painted highlight flecks on the grin
     for x, y in ((60, 108), (86, 111), (98, 108)):
         ellipse(d, x, y, 1.0, 0.6, fill=mix(CANDLE, BONE, 0.3), alpha=95)
@@ -970,12 +983,12 @@ def make_head_clown():
     for sx in (-1, 1):
         hi = add_glow(hi, 80 + sx * 33, 99, 13, 7, mix(EMBER, WINE, 0.4), 65, 2.1)
     d = ImageDraw.Draw(hi)
-    # paint chips / faded patches: darker rubbed porcelain, not white stickers
-    chip(d, [(52, 49), (59, 46), (62, 52), (56, 55)])
-    for pts, a in (([(44, 96), (52, 93), (54, 99), (47, 102)], 70),
-                   ([(96, 101), (104, 99), (106, 105), (99, 107)], 60),
-                   ([(64, 60), (70, 58), (71, 63), (65, 65)], 55)):
-        poly(d, pts, mix(BONE, SLATE, 0.22), a)
+    # faded paint washes (no hard patches: they read as stickers at game scale)
+    for x, y, rx, ry in ((48, 54, 10, 6), (100, 103, 9, 6), (65, 63, 6, 4)):
+        hi = add_glow(hi, x, y, rx, ry, mix(BONE, SLATE, 0.25), 40, 2.2)
+    d = ImageDraw.Draw(hi)
+    draw_crack(d, [(112, 92), (108, 99), (111, 106)], width=0.7, alpha=105,
+               highlight=None)
     # soot smear on the jaw
     hi = add_glow(hi, 58, 118, 14, 8, mix(INK, SLATE, 0.4), 45, 2.0)
     d = ImageDraw.Draw(hi)
@@ -1014,17 +1027,22 @@ def make_head_warden():
     dense = smooth(helm, closed=True, samples=12)
     poly(d, dense, mix(SLATE, DEEP, 0.15))
     hmask = poly_mask(hi.size, dense)
-    hi = gradient_mask(hi, hmask, mix(DEEP, SLATE, 0.62),
-                       mix(SLATE, BONE, 0.40), "h", opacity=0.95)
+    hi = gradient_mask(hi, hmask, mix(SLATE, TEAL, 0.55),
+                       mix(SLATE, BONE, 0.82), "h", opacity=0.96)
     d = ImageDraw.Draw(hi)
     # top dome light / bottom shadow
-    hi = add_glow(hi, 92, 24, 34, 16, mix(AMBER, BONE, 0.28), 110, 2.0)
-    hi = add_glow(hi, 68, 100, 46, 18, mix(INK, TEAL, 0.3), 80, 2.0)
+    hi = add_glow(hi, 92, 24, 34, 16, mix(AMBER, BONE, 0.28), 130, 2.0)
+    hi = add_glow(hi, 94, 34, 38, 30, mix(BONE, AMBER, 0.2), 115, 2.2)
+    hi = add_glow(hi, 68, 100, 46, 18, mix(INK, TEAL, 0.3), 45, 2.0)
+    hi = add_glow(hi, 72, 24, 30, 15, mix(BONE, AMBER, 0.25), 60, 2.0)
+    hi = add_glow(hi, 106, 40, 18, 24, mix(AMBER, SLATE, 0.4), 38, 2.0)
     d = ImageDraw.Draw(hi)
-    # lit facets: the helm must not read as a black blob in the dark theatre
-    poly(d, [(60, 12), (80, 10), (80, 44), (58, 40)], mix(SLATE, BONE, 0.20), 115)
-    poly(d, [(102, 16), (118, 28), (122, 52), (106, 46)], mix(AMBER, SLATE, 0.35), 60)
-    poly(d, [(46, 24), (58, 14), (56, 40), (44, 46)], mix(SLATE, TEAL, 0.4), 55)
+    # polished streaks instead of hard facets: the helm must read as iron
+    for pts, a in (([(52, 22), (64, 16), (78, 14)], 90),
+                   ([(104, 22), (114, 30), (118, 44)], 75),
+                   ([(44, 40), (50, 54), (57, 66)], 55),
+                   ([(116, 52), (120, 66), (122, 78)], 45)):
+        line(d, catmull_rom(pts, samples=6), mix(BONE, SLATE, 0.35), 0.6, a)
     # polished edge highlights
     line(d, catmull_rom([(36, 32), (45, 17), (61, 10)], samples=8),
          mix(SLATE, BONE, 0.45), 1.0, 150)
@@ -1042,15 +1060,18 @@ def make_head_warden():
     line(d, [(40, 44), (62, 40), (80, 41), (98, 40), (120, 44)],
          mix(INK, SLATE, 0.2), 1.6, 220)
     line(d, [(40, 46.5), (62, 42.5), (80, 43.5), (98, 42.5), (120, 46.5)],
-         mix(SLATE, BONE, 0.22), 0.6, 90)
+         mix(SLATE, BONE, 0.45), 0.8, 165)
+    line(d, [(40, 42), (62, 38.2), (80, 39.2), (98, 38.2), (120, 42)],
+         mix(BONE, SLATE, 0.3), 0.5, 90)
     # vertical visor slit with an ember glow inside
     slit = [(76.6, 40), (83.4, 40), (82.6, 94), (77.4, 94)]
     poly(d, slit, mix(INK, DEEP, 0.2))
-    hi = add_glow(hi, 80, 68, 2.0, 14, mix(EMBER, AMBER, 0.35), 200, 1.6)
+    hi = add_glow(hi, 80, 68, 2.4, 15, mix(EMBER, AMBER, 0.35), 255, 1.5)
     d = ImageDraw.Draw(hi)
     line(d, [(79.4, 50), (80.4, 70), (79.6, 86)], mix(CANDLE, AMBER, 0.25),
-         0.8, 190)
-    ellipse(d, 80, 68, 1.3, 1.6, fill=mix(CANDLE, AMBER, 0.4), alpha=230)
+         1.0, 215)
+    ellipse(d, 80, 68, 1.5, 1.9, fill=mix(CANDLE, AMBER, 0.4), alpha=245)
+    line(d, [(80, 74), (80.5, 80)], mix(EMBER, CANDLE, 0.3), 0.5, 160)
     line(d, [(76.6, 41), (76.9, 93)], mix(SLATE, BONE, 0.3), 0.6, 120)
     line(d, [(83.4, 41), (83.1, 93)], mix(SLATE, BONE, 0.3), 0.6, 120)
     # breathing holes
@@ -1090,7 +1111,7 @@ def make_head_warden():
     ellipse(d, 80, 8, 4.2, 3.4, outline=mix(INK, SLATE, 0.2), width=0.7,
             outline_alpha=180)
     line(d, [(80, 5), (80, 10)], mix(INK, SLATE, 0.2), 0.6, 150)
-    return finish_head(hi, seed, neck_width=44, scratches=22, rim=110)
+    return finish_head(hi, seed, neck_width=44, scratches=22, rim=145)
 
 
 # ---------------------------------------------------------------------------
@@ -1117,44 +1138,51 @@ def make_head_judge():
     ellipse(d, 80, 141, 2.2, 2.0, fill=mix(INK, WINE, 0.2))
     ellipse(d, 79.4, 140.2, 0.7, 0.6, fill=CANDLE, alpha=160)
 
-    # wig: heavy barrister wig - shadow mass, puffy crown curls, side curls
-    wig_back = [(26, 132), (22, 80), (28, 40), (44, 16), (80, 8), (116, 16),
-                (132, 40), (138, 80), (134, 132), (120, 140), (112, 100),
-                (106, 44), (80, 30), (54, 44), (48, 100), (40, 140)]
-    poly(d, wig_back, mix(BONE, SLATE, 0.38))
-    line(d, [(30, 84), (32, 44), (46, 20), (80, 12), (114, 20), (128, 44),
-             (130, 84)], mix(CANDLE, PORCELAIN, 0.35), 1.1, 110)
-    # puffy crown curls across the top
-    crown = [(48, 26), (60, 18), (74, 15), (88, 15), (102, 19), (113, 27)]
-    for i, (cx, cy) in enumerate(crown):
-        rx = 9.0 if i % 2 == 0 else 8.0
-        ellipse(d, cx, cy, rx, 8.6, fill=mix(BONE, PORCELAIN, 0.4))
-        ellipse(d, cx, cy, rx, 8.6, outline=mix(SLATE, BONE, 0.32), width=0.65,
-                outline_alpha=190)
-        arc(d, cx, cy, rx * 0.7, 6.0, 200, 340, mix(CANDLE, PORCELAIN, 0.35),
-            0.55, 120)
-    # side curls, four rows per side, deliberately chunky
+    # wig: barrister wig - broad flat crown, tight horizontal curl rows, tails
+    wig_back = [(22, 132), (20, 76), (26, 36), (44, 14), (80, 6), (116, 14),
+                (134, 36), (140, 76), (138, 132), (124, 138), (112, 104),
+                (106, 40), (80, 28), (54, 40), (48, 104), (36, 138)]
+    poly(d, wig_back, mix(BONE, SLATE, 0.26))
+    crown = [(36, 34), (42, 18), (58, 10), (80, 8), (102, 10), (118, 18),
+             (124, 34), (112, 26), (80, 21), (48, 26)]
+    poly(d, crown, mix(BONE, PORCELAIN, 0.42))
+    line(d, [(80, 10), (80, 24)], mix(SLATE, BONE, 0.35), 0.8, 150)
+    line(d, [(40, 22), (56, 12), (80, 9)], mix(CANDLE, PORCELAIN, 0.35), 0.8, 110)
+    line(d, [(120, 22), (104, 12), (80, 9)], mix(CANDLE, PORCELAIN, 0.35), 0.8, 110)
+    # two puffy rolls on the crown
+    for cx, cy, rx, ry in ((62, 20, 15, 7.5), (98, 20, 15, 7.5), (80, 14, 14, 7.0)):
+        ellipse(d, cx, cy, rx, ry, fill=mix(BONE, PORCELAIN, 0.5))
+        ellipse(d, cx, cy, rx, ry, outline=mix(SLATE, BONE, 0.2), width=0.7,
+                outline_alpha=200)
+        arc(d, cx, cy, rx * 0.6, ry * 0.5, 200, 340, mix(SLATE, BONE, 0.3),
+            0.55, 110)
+    # horizontal curl rolls at the sides: three rows per side
     for sx in (-1, 1):
-        for row in range(4):
+        for row in range(3):
+            cy = 46 + row * 26
             for col in range(2):
-                cx = 80 + sx * (33.5 + col * 9.5)
-                cy = 42 + row * 23 + col * 8.0
-                rx = 10.6 - col * 1.6
-                ry = 12.0 - row * 0.9
-                ellipse(d, cx, cy, rx, ry, fill=mix(BONE, PORCELAIN, 0.42))
-                ellipse(d, cx, cy, rx, ry, outline=mix(SLATE, BONE, 0.28),
-                        width=0.7, outline_alpha=210)
-                arc(d, cx, cy, rx * 0.66, ry * 0.66, 195, 345,
-                    mix(CANDLE, PORCELAIN, 0.4), 0.6, 130)
-                arc(d, cx, cy, rx * 0.38, ry * 0.4, 15, 160,
-                    mix(SLATE, BONE, 0.4), 0.5, 90)
-    # crown seam
-    line(d, [(80, 13), (80, 30)], mix(SLATE, BONE, 0.45), 0.8, 160)
+                cx = 80 + sx * (31 + col * 10)
+                rx = 10.5 - col * 1.5
+                ry = 9.2 - row * 0.3
+                ellipse(d, cx, cy, rx, ry, fill=mix(BONE, PORCELAIN, 0.46))
+                ellipse(d, cx, cy, rx, ry, outline=mix(SLATE, BONE, 0.18),
+                        width=0.8, outline_alpha=225)
+                arc(d, cx, cy, rx * 0.62, ry * 0.6, 200, 345,
+                    mix(CANDLE, PORCELAIN, 0.35), 0.55, 120)
+                arc(d, cx, cy, rx * 0.38, ry * 0.4, 15, 170,
+                    mix(SLATE, BONE, 0.3), 0.55, 140)
+    # wig tails behind the jaw
+    for sx in (-1, 1):
+        tail = [(80 + sx * 50, 116), (80 + sx * 59, 124), (80 + sx * 57, 138),
+                (80 + sx * 46, 130)]
+        poly(d, tail, mix(BONE, SLATE, 0.32))
+        line(d, [(80 + sx * 50, 118), (80 + sx * 56, 126)],
+             mix(SLATE, BONE, 0.25), 0.5, 100)
     # stray wig hairs
-    for i in range(8):
+    for i in range(6):
         r = random.Random(seed + 20 + i)
-        x = r.uniform(30, 130)
-        y = r.uniform(12, 30)
+        x = r.uniform(34, 126)
+        y = r.uniform(10, 26)
         line(d, [(x, y), (x + r.uniform(-3, 3), y - r.uniform(2, 5))],
              mix(BONE, CANDLE, 0.35), 0.45, r.randint(40, 90))
 
@@ -1168,12 +1196,12 @@ def make_head_judge():
     for sx in (-1, 1):
         line(d, catmull_rom([(80 + sx * 37, 44), (80 + sx * 39.5, 72),
                              (80 + sx * 37, 98), (80 + sx * 30, 122)], samples=8),
-             mix(SLATE, INK, 0.32), 1.8, 55)
+             mix(SLATE, INK, 0.32), 2.2, 90)
 
-    # bandage across the eyes
+    # bandage across the eyes (dirty cloth, strong ink edges)
     band = [(28, 72), (50, 66), (80, 65), (112, 67), (132, 73), (131, 83),
             (110, 77), (80, 75), (50, 76), (29, 83)]
-    poly(d, band, mix(BONE, MOSS, 0.18))
+    poly(d, band, mix(BONE, MOSS, 0.32))
     line(d, band + [band[0]], mix(INK, SLATE, 0.12), 0.9, 215)
     line(d, [(32, 76), (54, 71), (80, 70), (110, 72), (128, 78)],
          mix(SLATE, INK, 0.3), 0.6, 135)
@@ -1187,31 +1215,31 @@ def make_head_judge():
     hi = add_glow(hi, 100, 74, 9, 4, mix(SLATE, MOSS, 0.3), 50, 2.0)
     d = ImageDraw.Draw(hi)
     # knot + tails at the right temple
-    filled_ellipse(hi, 133, 81, 3.2, 3.0, mix(BONE, MOSS, 0.25))
+    filled_ellipse(hi, 133, 81, 3.6, 3.2, mix(BONE, MOSS, 0.4))
     d = ImageDraw.Draw(hi)
-    ellipse(d, 133, 81, 3.2, 3.0, outline=mix(INK, BONE, 0.2), width=0.6,
-            outline_alpha=190)
+    ellipse(d, 133, 81, 3.6, 3.2, outline=mix(INK, BONE, 0.15), width=0.7,
+            outline_alpha=210)
     line(d, [(135, 84), (139, 90), (136, 96)], mix(BONE, GOLD, 0.2), 0.8, 135)
     line(d, [(132, 84), (134, 92), (130, 98)], mix(BONE, GOLD, 0.2), 0.8, 120)
 
     # gold seal of justice on the brow: filled medallion with engraved scales
-    sc_x, sc_y = 80, 54
-    ellipse(d, sc_x, sc_y, 9.6, 9.6, fill=mix(GOLD, INK, 0.18))
-    ellipse(d, sc_x, sc_y, 9.6, 9.6, outline=mix(GOLD, INK, 0.35), width=0.9,
-            outline_alpha=230)
-    ellipse(d, sc_x, sc_y, 7.4, 7.4, outline=mix(AMBER, CANDLE, 0.3), width=0.6,
-            outline_alpha=180)
-    etch = mix(INK, WINE, 0.15)
-    line(d, [(sc_x, sc_y - 4.4), (sc_x, sc_y + 4.0)], etch, 0.9, 225)
-    line(d, [(sc_x - 5.4, sc_y - 2.2), (sc_x + 5.4, sc_y - 2.2)], etch, 0.8, 225)
-    line(d, [(sc_x, sc_y - 4.4), (sc_x - 5.4, sc_y - 2.2)], etch, 0.5, 190)
-    line(d, [(sc_x, sc_y - 4.4), (sc_x + 5.4, sc_y - 2.2)], etch, 0.5, 190)
+    sc_x, sc_y = 80, 53
+    ellipse(d, sc_x, sc_y, 10.8, 10.8, fill=mix(GOLD, INK, 0.18))
+    ellipse(d, sc_x, sc_y, 10.8, 10.8, outline=mix(GOLD, INK, 0.3), width=1.0,
+            outline_alpha=235)
+    ellipse(d, sc_x, sc_y, 8.4, 8.4, outline=mix(AMBER, CANDLE, 0.3), width=0.7,
+            outline_alpha=190)
+    etch = mix(INK, WINE, 0.12)
+    line(d, [(sc_x, sc_y - 5.0), (sc_x, sc_y + 4.6)], etch, 1.1, 235)
+    line(d, [(sc_x - 6.2, sc_y - 2.6), (sc_x + 6.2, sc_y - 2.6)], etch, 1.0, 235)
+    line(d, [(sc_x, sc_y - 5.0), (sc_x - 6.2, sc_y - 2.6)], etch, 0.6, 200)
+    line(d, [(sc_x, sc_y - 5.0), (sc_x + 6.2, sc_y - 2.6)], etch, 0.6, 200)
     for sx in (-1, 1):
-        line(d, [(sc_x + sx * 5.4, sc_y - 2.2), (sc_x + sx * 5.4, sc_y + 1.0)],
-             etch, 0.5, 190)
-        arc(d, sc_x + sx * 5.4, sc_y + 1.0, 2.6, 1.3, 0, 180, etch, 0.6, 220)
-    ellipse(d, sc_x, sc_y - 5.4, 1.1, 1.1, fill=etch)
-    arc(d, sc_x, sc_y, 8.4, 8.4, 200, 335, mix(CANDLE, GOLD, 0.35), 0.5, 130)
+        line(d, [(sc_x + sx * 6.2, sc_y - 2.6), (sc_x + sx * 6.2, sc_y + 1.2)],
+             etch, 0.6, 200)
+        arc(d, sc_x + sx * 6.2, sc_y + 1.2, 3.0, 1.5, 0, 180, etch, 0.7, 230)
+    ellipse(d, sc_x, sc_y - 6.2, 1.3, 1.3, fill=etch)
+    arc(d, sc_x, sc_y, 9.4, 9.4, 200, 335, mix(CANDLE, GOLD, 0.35), 0.55, 140)
 
     # brow ridge above the bandage, stern mouth, chin
     draw_brow(d, 60, 62, half=12, tilt=3.0, width=1.6, alpha=150)
@@ -1301,10 +1329,10 @@ def make_head_trainee():
     line(d, [(100, 38), (94, 30)], mix(BONE, SLATE, 0.3), 0.4, 70)
 
     # split seam down the middle of the face: parted, stitched
-    seam_pts = [(91, 44), (88, 56), (83, 70), (87, 84), (80, 98), (84, 112),
-                (81, 126)]
+    seam_pts = [(88, 44), (87, 56), (85, 70), (87, 84), (84, 98), (86, 112),
+                (83, 126)]
     dense = catmull_rom(seam_pts, samples=12)
-    line(d, dense, mix(INK, DEEP, 0.1), 1.8, 235)
+    line(d, dense, mix(INK, DEEP, 0.1), 1.6, 235)
     line(d, [(x + 1.9, y) for x, y in dense], mix(PORCELAIN, CANDLE, 0.3),
          0.8, 190)
     line(d, [(x - 2.0, y - 0.3) for x, y in dense], mix(BONE, CANDLE, 0.25),
@@ -1377,6 +1405,16 @@ def make_head_boss():
                            base_light=mix(PORCELAIN, CANDLE, 0.12),
                            cool=0.36, warm=0.36, mottle=11)
     d = ImageDraw.Draw(hi)
+    # sculpted cheekbones / jaw, so the mask is not a white ball
+    for sx in (-1, 1):
+        line(d, catmull_rom([(80 + sx * 28, 94), (80 + sx * 39, 100),
+                             (80 + sx * 36, 112), (80 + sx * 26, 120)], samples=8),
+             mix(SLATE, WINE, 0.22), 0.9, 60)
+    line(d, [(64, 126), (72, 131), (80, 132), (88, 131), (96, 126)],
+         mix(SLATE, WINE, 0.2), 0.8, 55)
+    # the mask's old centre seam, gilded shut
+    line(d, [(82, 50), (83, 64), (81, 76)], mix(SLATE, INK, 0.28), 0.6, 85)
+    draw_kintsugi(d, [(81, 76), (80, 84)], width=0.9, alpha=190)
 
     # empty sockets with a candle pinpoint inside, and thin gold cracks
     hi = draw_eye(hi, 58, 84, "hollow", seed=seed + 1)
@@ -1393,8 +1431,10 @@ def make_head_boss():
     smile = [(56, 108), (66, 114), (80, 117), (94, 113), (106, 104)]
     dense = catmull_rom(smile, samples=14)
     draw_kintsugi(d, dense, width=2.7, alpha=255)
-    draw_kintsugi(d, [(106, 104), (111, 98), (114, 92)], width=1.6, alpha=240)
-    draw_kintsugi(d, [(56, 108), (50, 104), (47, 98)], width=1.4, alpha=230)
+    # a cheek crack keeps the "mask" reading; the smile itself stays clean
+    draw_kintsugi(d, [(112, 86), (108, 94), (112, 102)], width=1.0, alpha=200)
+    draw_crack(d, [(56, 108), (51, 114), (53, 120)], width=0.8, alpha=150,
+               highlight=None)
     # a thin ink lip line under the smile so it still reads as a mouth
     line(d, [(62, 111), (80, 114), (99, 109)], mix(INK, WINE, 0.2), 0.6, 110)
     # gold crack network on the mask
@@ -1441,6 +1481,12 @@ def make_head_boss():
     line(d, [(22, 43), (80, 48), (138, 43)], mix(GOLD, AMBER, 0.2), 1.3, 230)
     line(d, [(26, 52.4), (80, 57), (134, 52.4)], mix(INK, DEEP, 0.1), 1.0, 210)
     line(d, [(30, 45), (80, 50.4), (130, 45)], mix(SLATE, BONE, 0.3), 0.6, 95)
+    # brim shadow on the pale mask
+    brim_shadow = poly_mask(hi.size, [(28, 52), (80, 57), (132, 52), (124, 64),
+                                      (80, 68), (36, 64)])
+    hi = paint_mask(hi, imask(blur_mask(brim_shadow, 3.2), fmask),
+                    mix(SLATE, INK, 0.35), 0.45)
+    d = ImageDraw.Draw(hi)
 
     # gilded crack at the temple + soot at the neck
     draw_kintsugi(d, [(108, 60), (104, 68), (108, 74)], width=0.9, alpha=180)
@@ -1512,21 +1558,21 @@ def make_head_player_final():
                highlight=mix(PORCELAIN, CANDLE, 0.35), hl_alpha=50)
     # gold seams (kintsugi repairs): brow -> cheek, socket -> jaw, crown
     draw_kintsugi(d, [(48, 58), (52, 72), (49, 86), (55, 98), (53, 112)],
-                  width=2.8, alpha=255)
+                  width=2.1, alpha=255)
     draw_kintsugi(d, [(108, 88), (112, 100), (108, 112), (112, 122)],
-                  width=2.4, alpha=250)
-    draw_kintsugi(d, [(82, 24), (86, 30), (83, 38)], width=1.5, alpha=220)
-    draw_kintsugi(d, [(67, 124), (74, 130), (78, 136)], width=1.4, alpha=220)
+                  width=1.7, alpha=250)
+    draw_kintsugi(d, [(82, 24), (86, 30), (83, 38)], width=1.3, alpha=220)
+    draw_kintsugi(d, [(67, 124), (74, 130), (78, 136)], width=1.1, alpha=220)
     # the crown seam: the mask was broken in half and gilded back together
     draw_kintsugi(d, [(58, 30), (70, 26), (80, 27), (92, 24), (104, 28)],
-                  width=1.7, alpha=235)
-    draw_kintsugi(d, [(104, 28), (112, 34), (114, 42)], width=1.2, alpha=210)
+                  width=1.3, alpha=235)
+    draw_kintsugi(d, [(104, 28), (112, 34), (114, 42)], width=1.0, alpha=210)
     # gold rivets where the big seams cross
     for x, y in ((80, 27), (55, 98), (108, 112), (49, 86)):
-        ellipse(d, x, y, 1.5, 1.5, fill=mix(GOLD, AMBER, 0.3))
-        ellipse(d, x, y, 0.6, 0.6, fill=CANDLE, alpha=180)
+        ellipse(d, x, y, 1.4, 1.4, fill=mix(GOLD, AMBER, 0.3))
+        ellipse(d, x, y, 0.55, 0.55, fill=CANDLE, alpha=180)
     # gold drip from the empty socket: the last thread of the Puppeteer
-    draw_kintsugi(d, [(102, 88), (100, 96), (104, 103)], width=1.6, alpha=245)
+    draw_kintsugi(d, [(102, 88), (100, 96), (104, 103)], width=1.2, alpha=245)
     # cheek/temple cracks, chips
     draw_crack(d, [(120, 92), (116, 100), (119, 108), (114, 116)], width=1.2,
                alpha=190, highlight=mix(PORCELAIN, CANDLE, 0.4), hl_alpha=65)
@@ -1721,6 +1767,25 @@ HEAD_META = {
         "notesRu": "финальная версия базовой head.png; ставится как player head в финале/кат-сцене",
     },
 }
+
+# Which costume body each head is meant to sit on (for previews and integration).
+# Kept separate so the metadata above stays readable.
+COSTUME_BY_HEAD = {
+    "head_usher": "foyer_usher",
+    "head_porter": "foyer_porter",
+    "head_conductor": "opera_conductor",
+    "head_violinist": "opera_violinist",
+    "head_chandelier": "opera_chandelier",
+    "head_juggler": "circus_juggler",
+    "head_clown": "circus_clown",
+    "head_warden": "foyer_guard",
+    "head_judge": "shadow",
+    "head_trainee": "player",
+    "head_boss": "boss_usher",
+    "head_player_final": "player",
+}
+for _head_id, _costume_id in COSTUME_BY_HEAD.items():
+    HEAD_META[_head_id]["costumeId"] = _costume_id
 
 
 def main(argv):

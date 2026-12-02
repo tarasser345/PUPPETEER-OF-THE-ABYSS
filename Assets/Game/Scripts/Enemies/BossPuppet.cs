@@ -55,6 +55,7 @@ namespace Puppeteers
 
         string headSprite = "player/head_boss";
         string costumeId = "";
+        string weaponSprite = "player/blade";
         int comboLeft;
 
         BState state = BState.Idle;
@@ -167,6 +168,7 @@ namespace Puppeteers
                 Style = data.style;
                 NameKey = string.IsNullOrEmpty(data.nameKey) ? "boss.usher" : data.nameKey;
                 headSprite = BossHeadSprite(BossId, data.headSprite);
+                weaponSprite = BossWeaponSprite(BossId);
                 costumeId = string.IsNullOrEmpty(data.costumeId) ? PuppetCostume.ForBoss(BossId) : data.costumeId;
             }
             else
@@ -199,6 +201,22 @@ namespace Puppeteers
             return string.IsNullOrEmpty(dataHead) ? "player/head_boss" : dataHead;
         }
 
+        /// <summary>Своё оружие у каждого босса (нарисовано агентом-художником).</summary>
+        static string BossWeaponSprite(string bossId)
+        {
+            switch (bossId)
+            {
+                case "boss.usher":
+                    return "weapons/boss_usher_bell";
+                case "boss.richter":
+                    return "weapons/boss_richter_baton";
+                case "boss.bonnie":
+                    return "weapons/boss_bonnie_popper";
+                default:
+                    return "player/blade";
+            }
+        }
+
         void BuildVisuals()
         {
             if (body == null)
@@ -211,7 +229,7 @@ namespace Puppeteers
 
             bool withScarf = costumeId == PuppetCostume.Shadow;
             rig = PuppetRig.Create(transform, Vector3.zero, tint, scale, true, Sorting.Enemy,
-                headSprite, 1.15f, withScarf, "player/blade", costumeId);
+                headSprite, 1.15f, withScarf, weaponSprite, costumeId);
             renderers = GetComponentsInChildren<SpriteRenderer>(true);
 
             var shadow = Util.NewRenderer("Shadow", transform, Sorting.Level - 1);

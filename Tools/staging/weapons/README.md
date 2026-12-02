@@ -48,4 +48,9 @@
 
 Подробности и риски — в `manifest.json` (suggestedPatches) и отчёте агента.
 
-Проверка: `python Tools/staging/weapons/gen_weapons.py` (валидация встроена).
+- `INTEGRATION.md` — пошаговая схема правок кода (ResolvePart, GameBalance, BossBalance, shieldSprite).
+- `verify_weapons.py` — независимая проверка PNG/пивотов/альфы по `manifest.json`.
+- `preview/contact_sheet.png` — все предметы в ряд с подписями и линией пивота.
+
+Проверка: `python Tools/staging/weapons/gen_weapons.py` (валидация встроена),
+затем `python Tools/staging/weapons/verify_weapons.py`.

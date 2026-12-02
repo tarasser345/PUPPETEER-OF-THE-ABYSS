@@ -16,7 +16,8 @@
 [сюжетная библия](docs/12_STORY.md) · [канон афиш](docs/13_POSTERS.md) ·
 [бестиарий](docs/15_ENEMIES.md) · [диалоги](docs/16_DIALOGUES.md) ·
 [локации-карты LDtk](docs/17_LEVELS.md) · [музыка](docs/14_MUSIC.md) ·
-[костюмы персонажей](docs/18_COSTUMES.md)
+[костюмы персонажей](docs/18_COSTUMES.md) ·
+[головы и оружие](docs/20_HEADS_WEAPONS.md) · [идеи следующего батча](docs/19_IDEAS_NEXT.md)
 
 ---
 

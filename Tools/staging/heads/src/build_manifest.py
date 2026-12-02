@@ -156,6 +156,7 @@ def main() -> None:
             "owner": meta["owner"],
             "enemyKind": meta.get("enemyKind"),
             "bossId": meta.get("bossId"),
+            "costumeId": meta.get("costumeId"),
             "location": meta["location"],
             "palette": palette,
             "paletteHex": [PALETTE_HEX[p] for p in palette],

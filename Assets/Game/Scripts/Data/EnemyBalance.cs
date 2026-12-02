@@ -46,5 +46,6 @@ namespace Puppeteers
 
         [Header("Бутафор-щитоносец")]
         public bool shield;
+        public string shieldSprite = "";
     }
 }

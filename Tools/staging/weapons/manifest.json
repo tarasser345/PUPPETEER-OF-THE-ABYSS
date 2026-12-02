@@ -345,13 +345,13 @@
           ],
           "mode": "RGBA",
           "bbox": [
-            2,
-            0,
-            63,
+            3,
+            3,
+            61,
             191
           ],
-          "coverage16": 0.6242,
-          "coverage128": 0.5892,
+          "coverage16": 0.6095,
+          "coverage128": 0.5768,
           "alpha_min": 0,
           "alpha_max": 255
         }
@@ -390,11 +390,11 @@
           "bbox": [
             1,
             59,
-            63,
+            62,
             255
           ],
-          "coverage16": 0.3701,
-          "coverage128": 0.3482,
+          "coverage16": 0.3691,
+          "coverage128": 0.347,
           "alpha_min": 0,
           "alpha_max": 255
         }
@@ -476,13 +476,13 @@
           ],
           "mode": "RGBA",
           "bbox": [
-            0,
-            16,
-            95,
+            3,
+            19,
+            92,
             191
           ],
-          "coverage16": 0.3626,
-          "coverage128": 0.3451,
+          "coverage16": 0.33,
+          "coverage128": 0.3089,
           "alpha_min": 0,
           "alpha_max": 255
         }
@@ -521,11 +521,11 @@
           "bbox": [
             6,
             28,
-            63,
+            62,
             191
           ],
-          "coverage16": 0.4298,
-          "coverage128": 0.41,
+          "coverage16": 0.4224,
+          "coverage128": 0.4039,
           "alpha_min": 0,
           "alpha_max": 255
         }
@@ -564,11 +564,11 @@
           "bbox": [
             1,
             13,
-            31,
+            30,
             255
           ],
-          "coverage16": 0.3547,
-          "coverage128": 0.308,
+          "coverage16": 0.3511,
+          "coverage128": 0.3055,
           "alpha_min": 0,
           "alpha_max": 255
         }
@@ -605,13 +605,13 @@
           ],
           "mode": "RGBA",
           "bbox": [
-            0,
-            0,
-            94,
+            2,
+            3,
+            93,
             255
           ],
-          "coverage16": 0.5545,
-          "coverage128": 0.5296,
+          "coverage16": 0.5373,
+          "coverage128": 0.5146,
           "alpha_min": 0,
           "alpha_max": 255
         }
@@ -649,12 +649,12 @@
           "mode": "RGBA",
           "bbox": [
             10,
-            3,
+            4,
             57,
             255
           ],
-          "coverage16": 0.304,
-          "coverage128": 0.2809,
+          "coverage16": 0.309,
+          "coverage128": 0.284,
           "alpha_min": 0,
           "alpha_max": 255
         }
@@ -664,6 +664,25 @@
       "note": "тот же контракт 64x256/P.Blade; при замене файла имя sprite-пути можно оставить player/blade"
     }
   ],
+  "expectedIds": [
+    "usher_keycane",
+    "porter_suitcase",
+    "conductor_baton",
+    "violinist_bow",
+    "chandelier_chain",
+    "juggler_pin",
+    "strongman_barbell",
+    "clown_popper",
+    "warden_mace",
+    "warden_towershield",
+    "judge_gavel",
+    "boss_usher_bell",
+    "boss_richter_baton",
+    "boss_bonnie_popper",
+    "player_blade_v2"
+  ],
+  "integrationDoc": "Tools/staging/weapons/INTEGRATION.md",
+  "verifier": "python Tools/staging/weapons/verify_weapons.py",
   "shieldSlotProposal": {
     "field": "EnemyBalance.shieldSprite (string, пусто = текущая белая полоса Art.Solid)",
     "usage": "PuppetEnemy.BuildVisuals: shieldRenderer.sprite = Art.Get(shieldSprite, P.Center); масштаб ~1.0 (спрайт 0.75x1.0 юнита), позиция как сейчас (facing*0.42, 0.92)",
@@ -814,13 +833,13 @@
         ],
         "mode": "RGBA",
         "bbox": [
-          2,
-          0,
-          63,
+          3,
+          3,
+          61,
           191
         ],
-        "coverage16": 0.6242,
-        "coverage128": 0.5892,
+        "coverage16": 0.6095,
+        "coverage128": 0.5768,
         "alpha_min": 0,
         "alpha_max": 255
       },
@@ -833,11 +852,11 @@
         "bbox": [
           1,
           59,
-          63,
+          62,
           255
         ],
-        "coverage16": 0.3701,
-        "coverage128": 0.3482,
+        "coverage16": 0.3691,
+        "coverage128": 0.347,
         "alpha_min": 0,
         "alpha_max": 255
       },
@@ -865,13 +884,13 @@
         ],
         "mode": "RGBA",
         "bbox": [
-          0,
-          16,
-          95,
+          3,
+          19,
+          92,
           191
         ],
-        "coverage16": 0.3626,
-        "coverage128": 0.3451,
+        "coverage16": 0.33,
+        "coverage128": 0.3089,
         "alpha_min": 0,
         "alpha_max": 255
       },
@@ -884,11 +903,11 @@
         "bbox": [
           6,
           28,
-          63,
+          62,
           191
         ],
-        "coverage16": 0.4298,
-        "coverage128": 0.41,
+        "coverage16": 0.4224,
+        "coverage128": 0.4039,
         "alpha_min": 0,
         "alpha_max": 255
       },
@@ -901,11 +920,11 @@
         "bbox": [
           1,
           13,
-          31,
+          30,
           255
         ],
-        "coverage16": 0.3547,
-        "coverage128": 0.308,
+        "coverage16": 0.3511,
+        "coverage128": 0.3055,
         "alpha_min": 0,
         "alpha_max": 255
       },
@@ -916,13 +935,13 @@
         ],
         "mode": "RGBA",
         "bbox": [
-          0,
-          0,
-          94,
+          2,
+          3,
+          93,
           255
         ],
-        "coverage16": 0.5545,
-        "coverage128": 0.5296,
+        "coverage16": 0.5373,
+        "coverage128": 0.5146,
         "alpha_min": 0,
         "alpha_max": 255
       },
@@ -934,12 +953,12 @@
         "mode": "RGBA",
         "bbox": [
           10,
-          3,
+          4,
           57,
           255
         ],
-        "coverage16": 0.304,
-        "coverage128": 0.2809,
+        "coverage16": 0.309,
+        "coverage128": 0.284,
         "alpha_min": 0,
         "alpha_max": 255
       }

@@ -7,6 +7,7 @@ Never writes outside Tools/staging/heads/.
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -40,6 +41,14 @@ HEAD_BOTTOM_OVER_TORSO = (0.8125 - 0.74) * 256.0      # = 18.56 px overlap
 
 
 def label_font(size=11):
+    # Use a system font for Cyrillic labels (the staging pass ships no fonts).
+    for p in (r"C:\Windows\Fonts\segoeui.ttf", r"C:\Windows\Fonts\arial.ttf",
+              r"C:\Windows\Fonts\tahoma.ttf", r"C:\Windows\Fonts\DejaVuSans.ttf"):
+        if os.path.exists(p):
+            try:
+                return ImageFont.truetype(p, size)
+            except OSError:
+                continue
     try:
         return ImageFont.load_default(size=size)
     except TypeError:
@@ -158,9 +167,17 @@ def over_torso(head: Image.Image, torso: Image.Image, head_scale: float,
     return cell
 
 
+def load_torso(costume_id):
+    """Costume torso if staged, else the base player torso (same 160x208 canvas)."""
+    if costume_id:
+        p = ROOT / "Assets" / "Game" / "Resources" / "Art" / "costumes" / costume_id / "torso.png"
+        if p.exists():
+            return Image.open(p).convert("RGBA")
+    return Image.open(TORSO).convert("RGBA")
+
+
 def sheet_torso_join(manifest):
-    """Heads on the player torso, using the recommended headScale -> neck join QA."""
-    torso = Image.open(TORSO).convert("RGBA")
+    """Heads on their costume torsos, using the recommended headScale -> neck QA."""
     metas = {m["id"]: m for m in manifest.get("heads", [])}
     cols, cell_w, cell_h = 6, 118, 292
     rows = 2
@@ -169,7 +186,7 @@ def sheet_torso_join(manifest):
     h = 54 + rows * cell_h
     sheet = _dark_bg(w, h)
     d = ImageDraw.Draw(sheet)
-    d.text((pad, 10), "TORSO JOIN - head mounted over player/torso.png at recommended headScale",
+    d.text((pad, 10), "TORSO JOIN - head mounted over its costume torso at recommended headScale",
            font=label_font(12), fill=BONE)
     d.text((pad, 26), "neck stem overlaps the torso collar by 18.6 px (same pivot as player/head.png)",
            font=label_font(9), fill=(150, 142, 126, 255))
@@ -179,6 +196,7 @@ def sheet_torso_join(manifest):
             continue
         meta = metas.get("head_" + name, {})
         hs = float(meta.get("headScaleRecommendation", 1.0))
+        torso = load_torso(meta.get("costumeId"))
         cell = over_torso(head, torso, hs)
         view = cell.resize((99, 250), Image.Resampling.LANCZOS)
         col, row = i % cols, i // cols
@@ -191,10 +209,47 @@ def sheet_torso_join(manifest):
         sheet.alpha_composite(sh, (x, y + 236))
         sheet.alpha_composite(view, (x, y))
         d.text((x - 2, y + 252), "head_" + name, font=label_font(9), fill=AMBER)
-        d.text((x - 2, y + 263), f"headScale x{hs:.2f}", font=label_font(8),
-               fill=(150, 142, 126, 255))
+        d.text((x - 2, y + 263), f"x{hs:.2f}  {meta.get('costumeId', '')}",
+               font=label_font(8), fill=(150, 142, 126, 255))
     sheet.save(PREVIEW / "torso_join_lineup.png")
     print("wrote preview/torso_join_lineup.png", sheet.size)
+    return sheet
+
+
+def sheet_neck_closeup(manifest):
+    """4x zoom on the neck/collar junction of every head -> no gap, no seam."""
+    metas = {m["id"]: m for m in manifest.get("heads", [])}
+    cols, cell_w, cell_h = 6, 258, 250
+    rows = 2
+    pad = 12
+    w = pad * 2 + cols * cell_w
+    h = 50 + rows * cell_h
+    sheet = _dark_bg(w, h)
+    d = ImageDraw.Draw(sheet)
+    d.text((pad, 10), "NECK JOIN (2.2x zoom) - head bottom + costume collar",
+           font=label_font(12), fill=BONE)
+    d.text((pad, 26), "check: dark neck runs behind the collar, no transparent seam, no shift",
+           font=label_font(9), fill=(150, 142, 126, 255))
+    for i, name in enumerate(ORDER):
+        head = load_head(name)
+        if head is None:
+            continue
+        meta = metas.get("head_" + name, {})
+        hs = float(meta.get("headScaleRecommendation", 1.0))
+        torso = load_torso(meta.get("costumeId"))
+        cell = over_torso(head, torso, hs)
+        crop = cell.crop((22, TORSO_PASTE_Y - 26, 138, TORSO_PASTE_Y + 78))
+        crop = crop.resize((int(crop.width * 2.2), int(crop.height * 2.2)),
+                           Image.Resampling.LANCZOS)
+        col, row = i % cols, i // cols
+        x = pad + col * cell_w + (cell_w - crop.width) // 2
+        y = 46 + row * cell_h
+        sheet.alpha_composite(crop, (x, y))
+        d.text((x, y + crop.height + 4), "head_" + name, font=label_font(9), fill=AMBER)
+        d.text((x, y + crop.height + 15), f"x{hs:.2f} on {meta.get('costumeId', '')}",
+               font=label_font(8), fill=(150, 142, 126, 255))
+    sheet.save(PREVIEW / "neck_closeup.png")
+    print("wrote preview/neck_closeup.png", sheet.size)
     return sheet
 
 
@@ -204,6 +259,7 @@ def build_all():
     sheet_heads_row()
     sheet_readability()
     sheet_torso_join(manifest)
+    sheet_neck_closeup(manifest)
 
 
 if __name__ == "__main__":

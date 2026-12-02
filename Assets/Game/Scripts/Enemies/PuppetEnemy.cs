@@ -64,6 +64,7 @@ namespace Puppeteers
         public string WeaponSprite = "player/baton";
         public float HeadScale = 1f;
         public bool Shield;
+        public string ShieldSprite = "";
         public string LocationId;
         public string CostumeId = PuppetCostume.Player;
 
@@ -137,6 +138,7 @@ namespace Puppeteers
                 WeaponSprite = string.IsNullOrEmpty(data.weaponSprite) ? "player/baton" : data.weaponSprite;
                 HeadScale = data.headScale > 0f ? data.headScale : 1f;
                 Shield = data.shield;
+                ShieldSprite = data.shieldSprite;
                 RangedAttack = data.rangedAttack;
                 RangedRange = data.rangedRange > 0f ? data.rangedRange : 8f;
                 ProjectileSpeed = data.projectileSpeed > 0f ? data.projectileSpeed : 12f;
@@ -216,9 +218,24 @@ namespace Puppeteers
             if (Shield)
             {
                 shieldRenderer = Util.NewRenderer("Shield", transform, Sorting.Enemy + 2);
-                shieldRenderer.sprite = Art.Solid;
-                shieldRenderer.transform.localScale = new Vector3(0.16f, 0.62f, 1f);
-                shieldRenderer.color = new Color(0.42f, 0.46f, 0.52f);
+                if (!string.IsNullOrEmpty(ShieldSprite))
+                {
+                    shieldRenderer.sprite = Art.Get(ShieldSprite, P.Center);
+                    if (shieldRenderer.sprite == Art.Missing)
+                    {
+                        shieldRenderer.sprite = Art.Solid;
+                    }
+
+                    shieldRenderer.color = Color.white;
+                    shieldRenderer.transform.localScale = new Vector3(0.55f, 0.82f, 1f);
+                    shieldRenderer.transform.localPosition = new Vector3(0.34f, 1.05f, 0f);
+                }
+                else
+                {
+                    shieldRenderer.sprite = Art.Solid;
+                    shieldRenderer.transform.localScale = new Vector3(0.16f, 0.62f, 1f);
+                    shieldRenderer.color = new Color(0.42f, 0.46f, 0.52f);
+                }
             }
         }
 

@@ -1044,11 +1044,11 @@ def make_clown_popper():
 
     # --- серпантин из раструба ---
     streamers = [
-        ([(30, 27), (23, 14), (14, 7), (7, 12), (5, 22)], [4.0, 3.4, 2.8, 1.6, 0.6],
+        ([(30, 30), (23, 17), (14, 10), (8, 14), (6, 24)], [4.0, 3.4, 2.8, 1.6, 0.6],
          mix(wine, INK, 0.10)),
-        ([(34, 27), (40, 13), (49, 6), (56, 5), (61, 11)], [4.4, 3.6, 2.8, 1.6, 0.6],
+        ([(34, 30), (39, 16), (47, 9), (53, 8), (57, 13)], [4.4, 3.6, 2.8, 1.6, 0.6],
          mix(AMBER, GOLD, 0.30)),
-        ([(32, 26), (31, 13), (35, 5), (42, 2.5)], [3.4, 2.8, 1.8, 0.5],
+        ([(32, 29), (31, 16), (35, 8), (40, 6)], [3.4, 2.8, 1.8, 0.5],
          mix(cream, CANDLE, 0.30)),
     ]
     for ctrl, widths, col in streamers:
@@ -1062,8 +1062,8 @@ def make_clown_popper():
     # конфетти
     rng = random.Random(SEED + 183)
     for _ in range(16):
-        cx = rng.uniform(7, 57)
-        cy = rng.uniform(1, 30)
+        cx = rng.uniform(8, 56)
+        cy = rng.uniform(5, 32)
         col = rng.choice((mix(wine, INK, 0.05), mix(AMBER, GOLD, 0.3),
                           mix(cream, PORCELAIN, 0.4), mix(GOLD, AMBER, 0.3)))
         ang = rng.uniform(0, math.pi)
@@ -1134,11 +1134,11 @@ def make_warden_mace():
     head = round_rect_mask(p, 18.5, 102.0, 45.5, 172.0, 4.5)
     spikes = [
         ([(20, 136), (9, 132), (4.0, 126.5)], [14.0, 9.0, 1.6]),
-        ([(44, 136), (55, 132), (60.0, 126.5)], [14.0, 9.0, 1.6]),
+        ([(44, 136), (54.5, 132), (59.0, 126.5)], [14.0, 9.0, 1.6]),
         ([(22, 112), (12, 98), (8.0, 88.0)], [11.0, 7.0, 1.2]),
         ([(42, 112), (52, 98), (56.0, 88.0)], [11.0, 7.0, 1.2]),
         ([(22, 162), (12, 174), (8.5, 182.0)], [10.0, 6.5, 1.2]),
-        ([(42, 162), (52, 174), (55.5, 182.0)], [10.0, 6.5, 1.2]),
+        ([(42, 162), (51.5, 174), (54.8, 182.0)], [10.0, 6.5, 1.2]),
         ([(32, 106), (32, 88), (32.0, 62.0)], [15.0, 9.5, 1.4]),
     ]
     head_all = head
@@ -1291,9 +1291,9 @@ def make_warden_towershield():
 def make_judge_gavel():
     p = Paint((96, 192), seed=SEED + 211)
     # --- голова: горизонтальный барабан, справа ударная грань крупнее ---
-    head = p.mask_capsule([(22, 44), (74, 44)], 42.0)
-    head = p.union(head, p.mask_ellipse(20, 44, 6.5, 23.0))
-    head = p.union(head, p.mask_ellipse(76, 44, 8.0, 25.0))
+    head = p.mask_capsule([(26, 44), (70, 44)], 40.0)
+    head = p.union(head, p.mask_ellipse(24, 44, 5.0, 20.5))
+    head = p.union(head, p.mask_ellipse(72, 44, 5.6, 21.2))
     head = p.bite(head, SEED + 212, count=5, radius=(0.6, 1.5))
     p.paint(head, mix(WINE, INK, 0.62))
     p.hshade(head, [
@@ -1317,7 +1317,7 @@ def make_judge_gavel():
         p.line([(x0 + 0.5, 22), (x0 + 0.5, 66)], mix(GOLD, INK, 0.6), 0.4, alpha=150)
         p.line([(x1 - 0.5, 22), (x1 - 0.5, 66)], mix(GOLD, INK, 0.55), 0.4, alpha=140)
     # ударные торцы
-    for cx, rx, ry in ((19.0, 6.0, 22.0), (78.0, 7.2, 24.0)):
+    for cx, rx, ry in ((23.0, 5.2, 18.5), (73.0, 5.8, 19.5)):
         face = p.mask_ellipse(cx, 44, rx, ry)
         p.paint(L.ImageChops.multiply(face, head), mix(GOLD, INK, 0.36))
         p.hshade(L.ImageChops.multiply(face, head), BRASS_DARK)
@@ -1441,13 +1441,13 @@ def make_boss_usher_bell():
     p.ellipse(32, 82, 1.3, 1.3, mix(AMBER, GOLD, 0.3), alpha=180)
 
     # --- связка ключей на цепочке (визитная карточка швейцара) ---
-    chain = [(51.0, 43.5), (54.4, 47.6), (57.0, 52.4), (58.6, 57.4), (58.4, 61.6)]
+    chain = [(51.0, 43.5), (53.6, 47.6), (55.8, 52.4), (56.6, 57.4), (56.4, 61.6)]
     for i, (x, y) in enumerate(chain):
         ring = p.mask_ring(x, y, 2.3 if i % 2 == 0 else 1.4,
                            2.9 if i % 2 == 0 else 2.0, 0.8)
         p.paint(ring, mix(GOLD, INK, 0.38))
         p.hshade(ring, BRASS_DARK)
-    for kx, ky in ((57.6, 64.4), (56.4, 78.6)):
+    for kx, ky in ((52.4, 65.0), (51.6, 79.0)):
         # кольцо-ушко ключа
         bow = p.mask_ring(kx, ky, 3.2, 3.8, 1.5)
         p.paint(bow, mix(GOLD, INK, 0.28))
@@ -1545,7 +1545,7 @@ def make_boss_richter_baton():
     p.ellipse(16.0, 64.6, 2.0, 1.8, mix(GOLD, INK, 0.25))
     p.line([(14.6, 64.2), (17.4, 65.0)], mix(INK, GOLD, 0.3), 0.35, alpha=190)
     # цепочка от монокля к жезлу
-    for i, (x, y) in enumerate(((26.0, 56.0), (28.6, 62.0), (27.4, 69.0), (23.6, 74.0))):
+    for i, (x, y) in enumerate(((25.4, 56.0), (27.2, 62.0), (26.2, 69.0), (23.2, 74.0))):
         ring = p.mask_ring(x, y, 2.0 if i % 2 == 0 else 1.3, 2.6 if i % 2 == 0 else 1.8, 0.7)
         p.paint(ring, mix(GOLD, INK, 0.4))
         p.hshade(ring, BRASS_DARK)
@@ -1653,15 +1653,15 @@ def make_boss_bonnie_popper():
 
     # --- большой фонтан серпантина и конфетти ---
     streamers = [
-        ([(42, 41), (30, 22), (16, 10), (6, 14), (3, 28)], [6.0, 5.2, 4.0, 2.2, 0.7],
+        ([(44, 44), (33, 25), (19, 13), (10, 17), (7, 30)], [6.0, 5.2, 4.0, 2.2, 0.7],
          mix(wine, INK, 0.10)),
-        ([(46, 39), (40, 18), (28, 4), (16, 2)], [5.6, 4.6, 3.2, 1.2],
+        ([(46, 43), (42, 22), (31, 8), (21, 7)], [5.6, 4.6, 3.2, 1.2],
          mix(AMBER, GOLD, 0.3)),
-        ([(54, 40), (62, 20), (76, 8), (88, 6)], [6.2, 5.2, 4.0, 1.4],
+        ([(55, 43), (62, 24), (74, 12), (84, 10)], [6.2, 5.2, 4.0, 1.4],
          mix(cream, PORCELAIN, 0.3)),
-        ([(50, 38), (52, 16), (60, 4), (70, 2)], [5.0, 4.0, 2.6, 0.9],
+        ([(50, 42), (52, 20), (59, 9), (67, 7)], [5.0, 4.0, 2.6, 0.9],
          mix(GOLD, AMBER, 0.25)),
-        ([(38, 42), (26, 32), (14, 30)], [4.4, 3.0, 1.0], mix(wine, INK, 0.2)),
+        ([(39, 45), (29, 35), (18, 33)], [4.4, 3.0, 1.0], mix(wine, INK, 0.2)),
     ]
     for ctrl, widths, col in streamers:
         ribbon = p.mask_ribbon(ctrl, widths)
@@ -1673,8 +1673,8 @@ def make_boss_bonnie_popper():
         p.edge_specks(ribbon, SEED + 243 + len(ctrl), 4, INK, (20, 70), (0.3, 0.9))
     rng = random.Random(SEED + 244)
     for _ in range(26):
-        cx = rng.uniform(4, 92)
-        cy = rng.uniform(0, 44)
+        cx = rng.uniform(8, 86)
+        cy = rng.uniform(6, 46)
         col = rng.choice((mix(wine, INK, 0.05), mix(AMBER, GOLD, 0.3),
                           mix(cream, PORCELAIN, 0.35), mix(GOLD, AMBER, 0.3)))
         ang = rng.uniform(0, math.pi)
@@ -1685,7 +1685,7 @@ def make_boss_bonnie_popper():
                (cx + math.sin(ang) * h2 * 0.7, cy - math.cos(ang) * h2 * 0.7)]
         p.poly(pts, col)
     # блёстки-звёздочки
-    for cx, cy in ((20.0, 18.0), (34.0, 6.0), (66.0, 14.0), (80.0, 26.0)):
+    for cx, cy in ((20.0, 21.0), (34.0, 10.0), (66.0, 17.0), (78.0, 28.0)):
         p.poly(star_poly(cx, cy, 3.0, 1.1, 4), mix(CANDLE, PORCELAIN, 0.4))
 
     # потёртости
@@ -1706,16 +1706,17 @@ def make_boss_bonnie_popper():
 def make_player_blade_v2():
     p = Paint((64, 256), seed=SEED + 251)
     steel = mix(SLATE, TEAL, 0.42)
-    # --- клинок: узкое ножничное лезвие, остриё вверху, тупое ребро слева ---
-    blade_pts = [(28.4, 178.0), (27.6, 156.0), (28.4, 134.0), (27.6, 112.0),
-                 (28.2, 92.0), (29.6, 72.0), (31.2, 52.0), (32.8, 34.0),
-                 (34.0, 20.0), (35.4, 10.0), (36.8, 5.0),
-                 (38.4, 14.0), (39.6, 30.0), (40.8, 50.0), (41.8, 72.0),
-                 (42.4, 94.0), (41.8, 116.0), (42.6, 138.0), (42.2, 158.0),
-                 (43.0, 174.0), (41.2, 181.0)]
+    # --- клинок: длинное ножничное лезвие (пропорции как у player/blade: ~75% высоты),
+    #     остриё вверху, тупое ребро слева, яркая режущая кромка справа ---
+    blade_pts = [(28.4, 196.0), (27.6, 174.0), (28.4, 150.0), (27.6, 126.0),
+                 (28.2, 104.0), (29.6, 82.0), (31.2, 60.0), (32.8, 40.0),
+                 (34.0, 24.0), (35.4, 12.0), (36.8, 6.0),
+                 (38.4, 15.0), (39.6, 32.0), (40.8, 52.0), (41.7, 74.0),
+                 (42.2, 96.0), (41.7, 118.0), (42.4, 140.0), (42.1, 160.0),
+                 (42.9, 178.0), (41.6, 192.0), (40.6, 199.0)]
     blade = p.mask_poly(blade_pts)
     blade = p.bite(blade, SEED + 252, count=7, radius=(0.4, 1.2),
-                   where=lambda x, y: 10 < y < 175)
+                   where=lambda x, y: 10 < y < 193)
     p.paint(blade, mix(SLATE, BONE, 0.22))
     p.hshade(blade, [
         (0.00, mix(INK, SLATE, 0.55)),
@@ -1727,71 +1728,72 @@ def make_player_blade_v2():
         (1.00, mix(SLATE, INK, 0.58)),
     ])
     # тёмная кромка-спина слева
-    spine = p.mask_ribbon([(27.6, 180), (27.0, 152), (27.8, 122), (28.2, 96),
-                           (29.8, 72), (31.4, 50), (33.0, 28)],
-                          [3.6, 3.2, 2.9, 2.6, 2.4, 2.0, 1.4])
+    spine = p.mask_ribbon([(27.6, 198), (27.0, 170), (27.8, 140), (28.2, 112),
+                           (29.8, 84), (31.4, 58), (33.0, 32)],
+                          [3.8, 3.4, 3.0, 2.7, 2.4, 2.0, 1.4])
     p.paint(L.ImageChops.multiply(spine, blade), mix(INK, SLATE, 0.22), 140)
     # яркая режущая кромка справа
-    edge = p.mask_ribbon([(39.6, 178), (40.9, 152), (41.4, 126), (41.8, 100),
-                          (41.5, 74), (40.5, 52), (39.2, 32), (38.0, 16)],
-                         [2.8, 2.6, 2.5, 2.4, 2.3, 2.0, 1.7, 1.2])
+    edge = p.mask_ribbon([(40.0, 198), (41.0, 172), (41.5, 146), (41.9, 120),
+                          (42.0, 94), (41.4, 70), (40.4, 48), (38.9, 26), (37.8, 12)],
+                         [2.9, 2.7, 2.6, 2.5, 2.4, 2.2, 1.9, 1.5, 0.9])
     p.paint(L.ImageChops.multiply(edge, blade), mix(AMBER, BONE, 0.30), 215)
-    p.line([(40.2, 174), (41.4, 152), (41.8, 126), (42.2, 100), (41.9, 74),
-            (40.9, 52), (39.6, 32), (38.2, 16)],
+    p.line([(40.6, 194), (41.6, 172), (42.1, 146), (42.5, 120), (42.6, 94),
+            (42.0, 70), (41.0, 48), (39.4, 26), (38.0, 13)],
            mix(CANDLE, PORCELAIN, 0.35), 0.7, alpha=235)
     # центральное ребро
-    ridge = [(30.8, 172), (31.5, 140), (32.0, 108), (33.0, 76), (34.4, 46), (35.6, 20)]
+    ridge = [(30.8, 190), (31.5, 158), (32.0, 126), (33.0, 94), (34.4, 62),
+             (35.6, 30), (36.0, 18)]
     p.line(ridge, mix(BONE, AMBER, 0.35), 0.45, alpha=145)
     p.line([(x + 0.6, y) for x, y in ridge], mix(CANDLE, PORCELAIN, 0.35), 0.28, alpha=80)
     # зазубрины на кромке и трещина
-    p.poly([(29.6, 118.0), (33.0, 114.4), (30.4, 110.8), (28.4, 113.2)],
+    p.poly([(29.6, 136.0), (33.0, 132.4), (30.4, 128.8), (28.4, 131.2)],
            mix(INK, SLATE, 0.25))
-    p.line([(29.6, 118.0), (33.0, 114.4), (30.4, 110.8)],
+    p.line([(29.6, 136.0), (33.0, 132.4), (30.4, 128.8)],
            mix(BONE, AMBER, 0.3), 0.35, alpha=125)
-    p.line([(31.2, 96), (35.0, 100.6), (32.8, 106.0), (37.4, 110.8), (35.0, 114.4)],
+    p.line([(31.2, 114), (35.0, 118.6), (32.8, 124.0), (37.4, 128.8), (35.0, 132.4)],
            mix(INK, SLATE, 0.2), 0.55, alpha=180)
-    p.line([(31.9, 97.0), (34.8, 100.8), (33.0, 105.4)],
+    p.line([(31.9, 115.0), (34.8, 118.8), (33.0, 123.4)],
            mix(PORCELAIN, CANDLE, 0.4), 0.28, alpha=95)
-    for y in (66.0, 104.0, 142.0):
+    for y in (84.0, 122.0, 160.0):
         p.poly([(42.4, y), (40.2, y + 2.2), (42.0, y + 4.0)], mix(INK, TEAL, 0.2))
 
     # --- тонкая гарда-ножницы + сломанная правая ветвь ---
-    guard = p.mask_poly([(13.4, 182.2), (21.0, 179.4), (30.0, 181.0), (34.6, 179.8),
-                         (44.0, 180.8), (51.0, 183.4), (49.4, 188.6), (40.0, 186.0),
-                         (34.6, 187.8), (28.0, 186.2), (19.0, 189.2), (14.8, 187.4)])
+    guard = p.mask_poly([(13.4, 200.2), (21.0, 197.4), (30.0, 199.0), (34.6, 197.8),
+                         (44.0, 198.8), (51.0, 201.4), (49.4, 206.6), (40.0, 204.0),
+                         (34.6, 205.8), (28.0, 204.2), (19.0, 207.2), (14.8, 205.4)])
     p.paint(guard, mix(SLATE, INK, 0.58))
     p.hshade(guard, IRON)
     p.inner_rim(guard, mix(SLATE, BONE, 0.35), 110, 0.55)
-    p.line([(14.4, 183.0), (21.2, 180.4), (31.0, 182.0), (44.8, 181.4), (50.2, 184.0)],
+    p.line([(14.4, 201.0), (21.2, 198.4), (31.0, 200.0), (44.8, 199.4), (50.2, 202.0)],
            mix(SLATE, BONE, 0.3), 0.45, alpha=150)
     # сломанный кончик правой ветви
-    p.poly([(51.0, 183.4), (54.8, 181.2), (54.0, 186.4), (50.2, 188.4)],
+    p.poly([(51.0, 201.4), (54.8, 199.2), (54.0, 204.4), (50.2, 206.4)],
            mix(SLATE, INK, 0.35))
-    p.line([(51.2, 183.8), (54.0, 181.8)], mix(BONE, SLATE, 0.3), 0.32, alpha=140)
+    p.line([(51.2, 201.8), (54.0, 199.8)], mix(BONE, SLATE, 0.3), 0.32, alpha=140)
     # винт ножниц с прорезью
-    screw = p.mask_ellipse(34.4, 185.2, 4.3, 3.8)
+    screw = p.mask_ellipse(34.4, 203.2, 4.3, 3.8)
     p.paint(screw, mix(GOLD, INK, 0.26))
     p.hshade(screw, BRASS)
     p.inner_rim(screw, mix(CANDLE, AMBER, 0.3), 110, 0.45)
-    p.line([(31.8, 184.4), (37.0, 186.0)], mix(INK, GOLD, 0.3), 0.45, alpha=200)
+    p.line([(31.8, 202.4), (37.0, 204.0)], mix(INK, GOLD, 0.3), 0.45, alpha=200)
     # кольцо-петля ножниц слева
-    loop = p.mask_ring(21.0, 206.0, 6.6, 10.2, 3.0)
+    loop = p.mask_ring(20.8, 225.0, 6.8, 10.6, 3.0)
     loop = p.bite(loop, SEED + 253, count=3, radius=(0.4, 1.0))
     p.paint(loop, mix(SLATE, INK, 0.40))
     p.hshade(loop, IRON)
     p.inner_rim(loop, mix(SLATE, BONE, 0.35), 120, 0.5)
-    p.line([(14.2, 200.0), (17.4, 194.6)], mix(BONE, SLATE, 0.3), 0.32, alpha=120)
+    p.line([(15.2, 218.0), (18.2, 212.6)], mix(BONE, SLATE, 0.3), 0.32, alpha=120)
     # перемычка петли к рукояти
-    strap = p.mask_ribbon([(24.6, 194.0), (24.2, 202.0), (25.6, 212.0)],
+    strap = p.mask_ribbon([(24.8, 212.0), (24.4, 220.0), (25.6, 230.0)],
                           [3.8, 3.2, 2.8])
     p.paint(strap, mix(SLATE, INK, 0.38))
     p.hshade(strap, IRON)
 
     # --- рукоять: тёмная кожа, латунная пятка у пивота ---
-    grip = round_rect_mask(p, 27.0, 194.0, 37.0, 246.0, 2.4)
+    grip = round_rect_mask(p, 27.0, 212.0, 37.0, 246.0, 2.4)
     p.paint(grip, mix(LEATHER_BLACK[2][1], INK, 0.12))
     p.hshade(grip, LEATHER_BLACK)
-    add_wrap(p, 27.7, 197, 36.3, 243, n=6, color=mix(WINE, INK, 0.42),
+    add_wrap(p, 27.7, 214.5, 36.3, 243, n=5, color=mix(WINE, INK, 0.42),
              hi=mix(GOLD, AMBER, 0.28))
     p.inner_rim(grip, mix(AMBER, GOLD, 0.35), 80, 0.5)
     pom = round_rect_mask(p, 27.6, 242.0, 36.6, 256.0, 2.4)
@@ -1800,12 +1802,12 @@ def make_player_blade_v2():
     p.inner_rim(pom, mix(CANDLE, AMBER, 0.3), 110, 0.55)
     add_rivet(p, 32.0, 249.0, 1.0)
     # тёмное винное пятно-потёртость на коже у гарды
-    p.radial(grip, 31.0, 203.0, 4.2, 6.0, mix(WINE, INK, 0.40), 80, 1.8)
+    p.radial(grip, 31.0, 220.0, 4.2, 5.0, mix(WINE, INK, 0.40), 80, 1.8)
 
     # --- потёртости металла ---
     p.scratches_in(blade, SEED + 254, 30, color=mix(BONE, CANDLE, 0.3),
                    alpha=(16, 52), length=(3, 15), width=(0.3, 0.55))
-    for y in (52.0, 88.0, 126.0, 158.0):
+    for y in (70.0, 106.0, 144.0, 178.0):
         p.line([(41.4, y), (40.5, y + 5.0)], mix(CANDLE, PORCELAIN, 0.3), 0.35, alpha=150)
     p.edge_specks(blade, SEED + 255, 16, INK, (35, 110), (0.4, 1.2))
     p.speckle(blade, SEED + 256, 22, mix(INK, TEAL, 0.35), alpha=(14, 42),
@@ -2000,71 +2002,159 @@ def build(only=None, sheet=True):
     return results
 
 
+def load_font(size, bold=False):
+    """Arial/Segoe UI с Windows (кириллица для подписей); fallback — встроенный PIL."""
+    names = [r"C:\Windows\Fonts\arialbd.ttf" if bold else r"C:\Windows\Fonts\arial.ttf",
+             r"C:\Windows\Fonts\segoeuib.ttf" if bold else r"C:\Windows\Fonts\segoeui.ttf",
+             r"C:\Windows\Fonts\tahomabd.ttf" if bold else r"C:\Windows\Fonts\tahoma.ttf"]
+    for path in names:
+        try:
+            if os.path.exists(path):
+                return ImageFont.truetype(path, size)
+        except Exception:
+            pass
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()
+
+
+def _tw(d, text, font):
+    return int(d.textlength(text, font=font))
+
+
+def _dashed_line(d, x0, x1, y, color):
+    dash = 6
+    x = x0
+    while x < x1:
+        d.line([(x, y), (min(x + dash, x1), y)], fill=color, width=1)
+        x += dash * 2
+
+
 def make_contact_sheet():
-    """Все предметы в один ряд с подписями; низ спрайта = линия пивота."""
+    """Все предметы в ряд с подписями; низ спрайта = линия пивота."""
     if not all((STAGE / f"{sid}.png").is_file() for sid in EXPECTED_IDS):
         print("  contact sheet: пропущен (не все PNG готовы)")
         return
     specs = {spec["id"]: spec for spec in SPECS}
     ids = EXPECTED_IDS
-    pad = 20
-    label_h = 34
-    top = 46
-    try:
-        font = ImageFont.load_default(size=13)
-        font_small = ImageFont.load_default(size=11)
-        font_title = ImageFont.load_default(size=17)
-    except TypeError:  # старый Pillow
-        font = font_small = font_title = ImageFont.load_default()
-
     imgs = [Image.open(STAGE / f"{sid}.png").convert("RGBA") for sid in ids]
-    widths = [im.width for im in imgs]
-    max_h = max(im.height for im in imgs)
-    W = pad + sum(w + pad for w in widths)
-    H = top + max_h + label_h + pad
+    base_dir = ROOT / "Assets" / "Game" / "Resources" / "Art" / "player"
+    ref = [("player/blade.png", Image.open(base_dir / "blade.png").convert("RGBA"),
+            "эталон: базовый клинок героя (P.Blade)"),
+           ("player/baton.png", Image.open(base_dir / "baton.png").convert("RGBA"),
+            "эталон: дубинка прислуги (P.Blade)")]
+
+    f_title = load_font(19, bold=True)
+    f_sub = load_font(12)
+    f_label = load_font(13, bold=True)
+    f_small = load_font(11)
+    f_ref = load_font(12)
+
+    probe = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
+    pad = 26
+    label_block = 46
+    # --- ширины ячеек ряда 1 ---
+    cells1 = []
+    for sid, im in zip(ids, imgs):
+        t1 = sid.replace("_", " ")
+        t2 = f"{im.width}x{im.height}"
+        cells1.append(max(im.width + 10, _tw(probe, t1, f_label) + 12,
+                          _tw(probe, t2, f_small) + 12))
+    # --- ширины ячеек ряда 2 (эталоны) ---
+    ref_notes = ["базовый клинок героя", "дубинка прислуги"]
+    cells2 = []
+    for (name, im, _note), short in zip(ref, ref_notes):
+        t1 = f"{name}  {im.width}x{im.height}"
+        cells2.append(max(im.width + 10, _tw(probe, t1, f_ref) + 18,
+                          _tw(probe, short, f_small) + 18))
+    row1_w = sum(cells1)
+    row2_w = sum(cells2)
+    W = pad * 2 + max(row1_w, row2_w)
+    max_h1 = max(im.height for im in imgs)
+    max_h2 = max(im.height for _, im, _ in ref)
+    top1 = 86
+    baseline1 = top1 + max_h1
+    ref_title_y = baseline1 + label_block + 20
+    top2 = ref_title_y + 44
+    baseline2 = top2 + max_h2
+    H = baseline2 + label_block + pad
     sheet = Image.new("RGBA", (W, H), L.rgba(mix(L.DEEP, L.INK, 0.35)))
     d = ImageDraw.Draw(sheet)
-    # легкие панели под каждый предмет
+
+    d.text((pad, 10), "PUPPETEERS OF THE ABYSS — weapon sprites",
+           font=f_title, fill=L.rgba(L.PORCELAIN))
+    d.text((pad, 36), "PPU 256, P.Blade = (0.5, 0.0) / P.Center — щит; "
+                      "низ предмета = пивот (кисть руки), уголок — точка привязки; "
+                      "палитра Palette.cs, тёмная обводка, потёртости",
+           font=f_sub, fill=L.rgba(mix(L.BONE, L.INK, 0.30)))
+
+    def draw_row(ids_row, imgs_row, cells, baseline, top, f_name, f_cap,
+                 extra=None, show_size=True):
+        x = pad
+        _dashed_line(d, pad - 8, pad + sum(cells) + 8, baseline,
+                     L.rgba(mix(L.AMBER, L.INK, 0.45)))
+        for i, (sid, im, cw) in enumerate(zip(ids_row, imgs_row, cells)):
+            cx = x + cw // 2
+            left = cx - im.width // 2
+            panel_top = top - 20
+            panel_bot = baseline + (label_block - 2)
+            d.rounded_rectangle([x + 2, panel_top, x + cw - 2, panel_bot], radius=4,
+                                fill=L.rgba(mix(L.SLATE, L.INK, 0.52)),
+                                outline=L.rgba(mix(L.TEAL, L.INK, 0.22)))
+            sheet.alpha_composite(im, (left, baseline - im.height))
+            # маркер пивота
+            pivot = specs[sid]["pivot"] if extra is None else "blade"
+            px = left + im.width // 2
+            py = baseline if pivot == "blade" else baseline - im.height // 2
+            d.line([(px - 3, py), (px, py - 4), (px + 3, py)],
+                   fill=L.rgba(L.CANDLE), width=1)
+            d.line([(px, py), (px, py - 7)], fill=L.rgba(L.CANDLE), width=1)
+            # подписи
+            t1 = sid.replace("_", " ")
+            t2 = f"{im.width}x{im.height}"
+            d.text((x + cw // 2 - _tw(d, t1, f_name) // 2, baseline + 8), t1,
+                   font=f_name, fill=L.rgba(L.BONE))
+            if show_size:
+                d.text((x + cw // 2 - _tw(d, t2, f_cap) // 2, baseline + 24), t2,
+                       font=f_cap, fill=L.rgba(mix(L.BONE, L.INK, 0.40)))
+            x += cw
+
+    draw_row(ids, imgs, cells1, baseline1, top1, f_label, f_small)
+    d.text((pad, ref_title_y), "ЭТАЛОН — уже отгруженный базовый арт player/ "
+                               "(тот же стиль и масштаб; спрайты показаны 1:1)",
+           font=f_sub, fill=L.rgba(mix(L.BONE, L.INK, 0.20)))
+    ref_ids = [f"{name}  {im.width}x{im.height}" for name, im, _ in ref]
+    draw_row(ref_ids, [im for _, im, _ in ref], cells2, baseline2, top2,
+             f_ref, f_small, extra=True, show_size=False)
     x = pad
-    for sid, im in zip(ids, imgs):
-        pw = im.width + pad
-        d.rounded_rectangle([x - pad // 2, top - 22, x + im.width + pad // 2, top + max_h + 8],
-                            radius=4, fill=L.rgba(mix(L.SLATE, L.INK, 0.45)), outline=L.rgba(mix(L.TEAL, L.INK, 0.2)))
-        x += pw
-    # линия пивота (низ спрайта)
-    baseline = top + max_h
-    dash = 6
-    xx = pad - 10
-    while xx < W - pad:
-        d.line([(xx, baseline), (min(xx + dash, W - pad), baseline)],
-               fill=L.rgba(L.mix(L.AMBER, L.INK, 0.45)), width=1)
-        xx += dash * 2
-    # предметы + подписи
-    x = pad
-    for sid, im in zip(ids, imgs):
-        sheet.alpha_composite(im, (x, baseline - im.height))
-        label = sid.replace("_", " ")
-        d.text((x, baseline + 6), label, font=font, fill=L.rgba(L.BONE))
-        size = specs[sid]["size"]
-        d.text((x, baseline + 20), f"{size[0]}x{size[1]}", font=font_small,
-               fill=L.rgba(L.mix(L.BONE, L.INK, 0.45)))
-        # маркер пивота: янтарный уголок у точки привязки
-        cxp = x + im.width // 2 if specs[sid]["pivot"] == "blade" else x + im.width // 2
-        cyp = baseline if specs[sid]["pivot"] == "blade" else baseline - im.height // 2
-        d.line([(cxp - 3, cyp), (cxp, cyp - 4), (cxp + 3, cyp)],
-               fill=L.rgba(L.CANDLE), width=1)
-        d.line([(cxp, cyp), (cxp, cyp - 6)], fill=L.rgba(L.CANDLE), width=1)
-        x += im.width + pad
-    # заголовок
-    d.text((pad, 8), "PUPPETEERS OF THE ABYSS — weapon sprites (PPU 256, P.Blade / P.Center)",
-           font=font_title, fill=L.rgba(L.PORCELAIN))
-    d.text((pad, 28), "низ предмета = пивот (кисть руки); уголок — точка привязки; "
-                       "палитра Palette.cs, тёмная обводка, потёртости",
-           font=font_small, fill=L.rgba(L.mix(L.BONE, L.INK, 0.4)))
+    for i, short in enumerate(ref_notes):
+        cw = cells2[i]
+        d.text((x + cw // 2 - _tw(d, short, f_small) // 2, baseline2 + 24), short,
+               font=f_small, fill=L.rgba(mix(L.BONE, L.INK, 0.40)))
+        x += cw
+    # легенда в свободном месте рядом с эталоном
+    legend_x = pad + sum(cells2) + 56
+    legend_y = top2 + 6
+    for i, line in enumerate((
+            "КОНТРАКТ",
+            "• PNG RGBA, прозрачный фон, PPU = 256",
+            "• оружие: P.Blade — рукоять внизу по центру",
+            "• щит: P.Center — центр холста",
+            "• непрозрачная доля каждого спрайта 5–70%",
+            "• размеры — из ТЗ (см. manifest.json)",
+            "",
+            "ИНТЕГРАЦИЯ",
+            "• файлы -> Assets/Game/Resources/Art/weapons/<id>.png",
+            "• weaponSprite = \"weapons/<id>\" (после фикса ResolvePart)",
+            "• щит -> EnemyBalance.shieldSprite",
+            "• подробности: manifest.json -> suggestedPatches")):
+        d.text((legend_x, legend_y + i * 20), line, font=f_small,
+               fill=L.rgba(mix(L.BONE, L.INK, 0.15 if i in (0, 7) else 0.42)))
+
     out = PREVIEW / "contact_sheet.png"
-    sheet.convert("RGB").save(out, "PNG", optimize=True)
+    sheet.save(out, "PNG", optimize=True)
     print(f"  contact sheet -> {out} ({W}x{H})")
-    # альфа-версия на прозрачном фоне для переноса в движок
     sheet.save(PREVIEW / "contact_sheet_rgba.png", "PNG", optimize=True)
 
 
@@ -2085,6 +2175,9 @@ def write_manifest(results):
             "sizeNote": "размеры холстов из ТЗ; PPU 256 => 64px = 0.25 юнита, 256px = 1.0 юнита",
         },
         "items": results,
+        "expectedIds": EXPECTED_IDS,
+        "integrationDoc": "Tools/staging/weapons/INTEGRATION.md",
+        "verifier": "python Tools/staging/weapons/verify_weapons.py",
         "shieldSlotProposal": {
             "field": "EnemyBalance.shieldSprite (string, пусто = текущая белая полоса Art.Solid)",
             "usage": "PuppetEnemy.BuildVisuals: shieldRenderer.sprite = Art.Get(shieldSprite, P.Center); "
@@ -2172,7 +2265,12 @@ def write_readme(results):
         "",
         "Подробности и риски — в `manifest.json` (suggestedPatches) и отчёте агента.",
         "",
-        "Проверка: `python Tools/staging/weapons/gen_weapons.py` (валидация встроена).",
+        "- `INTEGRATION.md` — пошаговая схема правок кода (ResolvePart, GameBalance, BossBalance, shieldSprite).",
+        "- `verify_weapons.py` — независимая проверка PNG/пивотов/альфы по `manifest.json`.",
+        "- `preview/contact_sheet.png` — все предметы в ряд с подписями и линией пивота.",
+        "",
+        "Проверка: `python Tools/staging/weapons/gen_weapons.py` (валидация встроена),",
+        "затем `python Tools/staging/weapons/verify_weapons.py`.",
         "",
     ]
     (STAGE / "README.md").write_text("\n".join(lines), encoding="utf-8")
