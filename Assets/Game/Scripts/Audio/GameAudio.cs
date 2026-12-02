@@ -43,9 +43,13 @@ namespace Puppeteers
         AudioSource ambienceSource;
         AudioSource musicA;
         AudioSource musicB;
+        AudioSource stingerSource;
         string currentTheme = "";
         bool musicUsingA = true;
         Coroutine musicFade;
+        Coroutine duckRoutine;
+        float musicDuck = 1f;
+        float musicBaseVolume = 0.55f;
 
         public static string ThemeForLevel(string levelId)
         {
@@ -125,6 +129,12 @@ namespace Puppeteers
             ConfigureMusicSource(musicA);
             ConfigureMusicSource(musicB);
 
+            stingerSource = gameObject.AddComponent<AudioSource>();
+            stingerSource.playOnAwake = false;
+            stingerSource.loop = false;
+            stingerSource.spatialBlend = 0f;
+            stingerSource.volume = 0.85f;
+
             BuildClips();
 
             AudioClip amb = MakeAmbience();
@@ -169,6 +179,81 @@ namespace Puppeteers
             if (I != null && I.ambienceSource != null)
             {
                 I.ambienceSource.volume = Mathf.Clamp01(volume);
+            }
+        }
+
+        /// <summary>Короткий стингер (победа, секрет) поверх музыки.</summary>
+        public static void PlayStinger(string id, float volume = 0.85f)
+        {
+            if (I == null || I.stingerSource == null || string.IsNullOrEmpty(id))
+            {
+                return;
+            }
+
+            AudioClip clip = Resources.Load<AudioClip>("Audio/Music/" + id);
+            if (clip == null)
+            {
+                return;
+            }
+
+            I.stingerSource.PlayOneShot(clip, Mathf.Clamp01(volume));
+        }
+
+        /// <summary>Приглушает музыку на время (кат-сцены, пауза) и плавно возвращает.</summary>
+        public static void DuckMusic(float factor, float holdSeconds = 0f, float fade = 0.25f)
+        {
+            if (I == null)
+            {
+                return;
+            }
+
+            if (I.duckRoutine != null)
+            {
+                I.StopCoroutine(I.duckRoutine);
+            }
+
+            I.duckRoutine = I.StartCoroutine(I.DuckRoutine(Mathf.Clamp01(factor), holdSeconds, fade));
+        }
+
+        IEnumerator DuckRoutine(float factor, float holdSeconds, float fade)
+        {
+            float start = musicDuck;
+            float t = 0f;
+            while (t < fade)
+            {
+                t += Time.unscaledDeltaTime;
+                musicDuck = Mathf.Lerp(start, factor, Mathf.Clamp01(t / Mathf.Max(0.01f, fade)));
+                yield return null;
+            }
+
+            musicDuck = factor;
+            if (holdSeconds > 0f)
+            {
+                yield return new WaitForSecondsRealtime(holdSeconds);
+            }
+
+            t = 0f;
+            while (t < fade * 2f)
+            {
+                t += Time.unscaledDeltaTime;
+                musicDuck = Mathf.Lerp(factor, 1f, Mathf.Clamp01(t / Mathf.Max(0.01f, fade * 2f)));
+                yield return null;
+            }
+
+            musicDuck = 1f;
+            duckRoutine = null;
+        }
+
+        void Update()
+        {
+            if (musicA != null && musicA.isPlaying)
+            {
+                musicA.volume = musicBaseVolume * musicDuck;
+            }
+
+            if (musicB != null && musicB.isPlaying)
+            {
+                musicB.volume = musicBaseVolume * musicDuck;
             }
         }
 
@@ -225,7 +310,7 @@ namespace Puppeteers
                     from.volume = Mathf.Lerp(fromStart, 0f, k);
                 }
 
-                to.volume = Mathf.Lerp(0f, 0.55f, k);
+                to.volume = Mathf.Lerp(0f, musicBaseVolume * musicDuck, k);
                 yield return null;
             }
 
@@ -235,7 +320,7 @@ namespace Puppeteers
                 from.volume = 0f;
             }
 
-            to.volume = 0.55f;
+            to.volume = musicBaseVolume * musicDuck;
             musicFade = null;
         }
 

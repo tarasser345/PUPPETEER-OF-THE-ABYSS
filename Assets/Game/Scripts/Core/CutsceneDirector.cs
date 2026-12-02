@@ -342,6 +342,9 @@ namespace Puppeteers
                 Game.Hud.ShowSubtitle(BossKey(boss, "victory1"), 2.6f);
             }
 
+            GameAudio.PlayStinger("stinger_victory", 0.8f);
+            GameAudio.DuckMusic(0.45f, 2.4f, 0.2f);
+
             yield return new WaitForSecondsRealtime(1.2f);
 
             if (Game.Hud != null)

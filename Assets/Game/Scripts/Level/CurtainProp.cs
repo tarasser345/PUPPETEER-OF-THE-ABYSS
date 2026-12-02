@@ -4,8 +4,9 @@ using UnityEngine;
 namespace Puppeteers
 {
     /// <summary>
-    /// Интерактивный занавес (ГДД): пока цел — перекрывает проход и подсказывает «срезать».
-    /// Игрок срезает его рапирой (E), за занавесом — тайник с душами. Флаг реза сохраняется.
+    /// Интерактивный занавес: пока цел — перекрывает проход и подсказывает «срезать».
+    /// За занавесом спрятаны секреты, у каждой локации свой: ложа №13 (Фойе),
+    /// «Ложа для глухих» (Опера), «Клетка без номера» (Цирк). Флаги и срезы сохраняются.
     /// </summary>
     public class CurtainProp : MonoBehaviour, IInteractable
     {
@@ -21,11 +22,12 @@ namespace Puppeteers
 
         public bool IsCut { get; private set; }
 
+        string levelId = "foyer";
         BoxCollider2D blocker;
         readonly SpriteRenderer[] halves = new SpriteRenderer[2];
         float sway;
 
-        public static CurtainProp Create(Transform parent, Vector2 floor)
+        public static CurtainProp Create(Transform parent, Vector2 floor, string levelId)
         {
             var go = new GameObject("CurtainProp");
             go.transform.SetParent(parent, false);
@@ -38,6 +40,7 @@ namespace Puppeteers
 
             var curtain = go.AddComponent<CurtainProp>();
             curtain.blocker = col;
+            curtain.levelId = string.IsNullOrEmpty(levelId) ? "foyer" : levelId;
             curtain.Build();
             return curtain;
         }
@@ -86,7 +89,12 @@ namespace Puppeteers
             }
 
             IsCut = true;
-            GameSession.CurtainCut = true;
+            GameSession.CutCurtains.Add(levelId);
+            if (levelId == "foyer")
+            {
+                GameSession.CurtainCut = true;
+            }
+
             SaveManager.Save();
 
             if (blocker != null)
@@ -106,18 +114,66 @@ namespace Puppeteers
             }
 
             SoulPickup.Spawn((Vector2)transform.position + new Vector2(0f, 0.6f), 12);
+            OpenSecret();
+            StartCoroutine(CutRoutine());
+        }
 
-            // «Ложа №13»: за занавесом обнаруживается секретная ложа с запиской.
-            if (!GameSession.Box13Found)
+        /// <summary>Секрет за занавесом: у каждой локации свой лор, флаг и награда.</summary>
+        void OpenSecret()
+        {
+            string titleKey = null;
+            string bodyKey = null;
+            switch (levelId)
             {
-                GameSession.Box13Found = true;
-                GameSession.AddSouls(30);
-                SaveManager.Save();
-                LorePanel panel = LorePanel.Instance != null ? LorePanel.Instance : LorePanel.Create();
-                panel.Open("playbill.box13.title", "playbill.box13.body");
+                case "foyer":
+                    if (!GameSession.Box13Found)
+                    {
+                        GameSession.Box13Found = true;
+                        GameSession.AddSouls(30);
+                        titleKey = "playbill.box13.title";
+                        bodyKey = "playbill.box13.body";
+                    }
+
+                    break;
+
+                case "opera":
+                    if (!GameSession.OperaSecretFound)
+                    {
+                        GameSession.OperaSecretFound = true;
+                        GameSession.AddSouls(40);
+                        GameSession.HealPips(4);
+                        titleKey = "secret.opera.title";
+                        bodyKey = "secret.opera.body";
+                    }
+
+                    break;
+
+                case "circus":
+                    if (!GameSession.CircusSecretFound)
+                    {
+                        GameSession.CircusSecretFound = true;
+                        GameSession.AddSouls(60);
+                        GameSession.HealFull();
+                        titleKey = "secret.circus.title";
+                        bodyKey = "secret.circus.body";
+                    }
+
+                    break;
             }
 
-            StartCoroutine(CutRoutine());
+            if (titleKey == null)
+            {
+                return;
+            }
+
+            SaveManager.Save();
+            LorePanel panel = LorePanel.Instance != null ? LorePanel.Instance : LorePanel.Create();
+            panel.Open(titleKey, bodyKey);
+
+            if (Game.Hud != null)
+            {
+                Game.Hud.Popup("popup.secret_room");
+            }
         }
 
         IEnumerator CutRoutine()

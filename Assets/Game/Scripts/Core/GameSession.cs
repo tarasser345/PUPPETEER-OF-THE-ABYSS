@@ -53,6 +53,15 @@ namespace Puppeteers
         /// <summary>Найдена ли секретная «Ложа №13» за занавесом.</summary>
         public static bool Box13Found;
 
+        /// <summary>Найден ли секрет за занавесом в Оперном театре.</summary>
+        public static bool OperaSecretFound;
+
+        /// <summary>Найден ли секрет за занавесом в Цирке.</summary>
+        public static bool CircusSecretFound;
+
+        /// <summary>Срезанные занавесы по локациям (каждый занавес режется отдельно).</summary>
+        public static readonly HashSet<string> CutCurtains = new HashSet<string>();
+
         /// <summary>Побеждена ли «Тень за софитами» (секрет при выключенном свете).</summary>
         public static bool ShadowDefeated;
 
@@ -95,6 +104,9 @@ namespace Puppeteers
             TrialCleared = false;
             Bows = 0;
             Box13Found = false;
+            OperaSecretFound = false;
+            CircusSecretFound = false;
+            CutCurtains.Clear();
             ShadowDefeated = false;
             VisitedLevels.Clear();
             Progression.Reset();

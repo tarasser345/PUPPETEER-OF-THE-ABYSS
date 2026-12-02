@@ -928,6 +928,12 @@ namespace Puppeteers.EditorTools
                 return false;
             }
 
+            if (!GameSession.CutCurtains.Contains("foyer") || !GameSession.Box13Found)
+            {
+                Fail("foyer curtain secret did not register (box13/cut set)");
+                return false;
+            }
+
             SpotlightProp spot = FindFirst<SpotlightProp>();
             if (spot == null)
             {

@@ -379,10 +379,42 @@ namespace Puppeteers
             }
             else
             {
-                bool finale = GameSession.BossDefeated && GameSession.RichterDefeated && GameSession.BonnieDefeated;
-                bodyText.text = L.T(finale ? "kris.menu.greeting_final" : "kris.menu.greeting");
+                bodyText.text = L.T(GreetingKey());
                 hintText.text = L.T("kris.menu.hint");
             }
+        }
+
+        /// <summary>Приоритетное приветствие по прогрессу — хаб реагирует на путь игрока.</summary>
+        static string GreetingKey()
+        {
+            bool finale = GameSession.BossDefeated && GameSession.RichterDefeated && GameSession.BonnieDefeated;
+            if (finale)
+            {
+                return "kris.menu.greeting_final";
+            }
+
+            if (GameSession.RichterDefeated)
+            {
+                return "kris.greet.after_richter";
+            }
+
+            if (GameSession.BossDefeated)
+            {
+                return "kris.greet.after_usher";
+            }
+
+            if (GameSession.TrialCleared)
+            {
+                return "kris.greet.after_trial";
+            }
+
+            if (GameSession.Box13Found || GameSession.OperaSecretFound || GameSession.CircusSecretFound
+                || GameSession.ShadowDefeated)
+            {
+                return "kris.greet.relic";
+            }
+
+            return "kris.menu.greeting";
         }
 
         void Update()

@@ -310,7 +310,9 @@ namespace Puppeteers
             subtitleRoot.anchorMin = new Vector2(0.5f, 0f);
             subtitleRoot.anchorMax = new Vector2(0.5f, 0f);
             subtitleRoot.pivot = new Vector2(0.5f, 0f);
-            subtitleRoot.anchoredPosition = new Vector2(0f, 120f);
+            // Субтитр стоит НАД подсказкой взаимодействия (prompt at y=118, height 96),
+            // иначе длинная реплика перекрывает «E — …» у персонажей.
+            subtitleRoot.anchoredPosition = new Vector2(0f, 238f);
             subtitleRoot.sizeDelta = new Vector2(1400f, 96f);
 
             Image plate = NewImage("Plate", subtitleRoot, Palette.Ink.WithAlpha(0.72f));

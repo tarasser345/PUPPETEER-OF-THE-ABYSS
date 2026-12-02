@@ -27,6 +27,9 @@ namespace Puppeteers
         public bool trialCleared;
         public int bows;
         public bool box13Found;
+        public bool operaSecretFound;
+        public bool circusSecretFound;
+        public string[] cutCurtains = new string[0];
         public bool shadowDefeated;
         public int[] upgrades = new int[0];
     }
@@ -46,6 +49,8 @@ namespace Puppeteers
 
         public static SaveData Capture()
         {
+            var cutCurtains = new string[GameSession.CutCurtains.Count];
+            GameSession.CutCurtains.CopyTo(cutCurtains);
             var data = new SaveData
             {
                 levelId = GameSession.CurrentLevel,
@@ -66,6 +71,9 @@ namespace Puppeteers
                 trialCleared = GameSession.TrialCleared,
                 bows = GameSession.Bows,
                 box13Found = GameSession.Box13Found,
+                operaSecretFound = GameSession.OperaSecretFound,
+                circusSecretFound = GameSession.CircusSecretFound,
+                cutCurtains = cutCurtains,
                 shadowDefeated = GameSession.ShadowDefeated,
                 upgrades = Progression.Export()
             };
@@ -97,6 +105,20 @@ namespace Puppeteers
             GameSession.TrialCleared = data.trialCleared;
             GameSession.Bows = data.bows;
             GameSession.Box13Found = data.box13Found;
+            GameSession.OperaSecretFound = data.operaSecretFound;
+            GameSession.CircusSecretFound = data.circusSecretFound;
+            GameSession.CutCurtains.Clear();
+            if (data.cutCurtains != null)
+            {
+                for (int i = 0; i < data.cutCurtains.Length; i++)
+                {
+                    if (!string.IsNullOrEmpty(data.cutCurtains[i]))
+                    {
+                        GameSession.CutCurtains.Add(data.cutCurtains[i]);
+                    }
+                }
+            }
+
             GameSession.ShadowDefeated = data.shadowDefeated;
             Progression.Import(data.upgrades);
         }
