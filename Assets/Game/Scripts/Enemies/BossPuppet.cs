@@ -219,6 +219,11 @@ namespace Puppeteers
             if (aggro && Game.Hud != null)
             {
                 Game.Hud.SetBossBar(Health01);
+                if (GameSession.RelicMonocle)
+                {
+                    Game.Hud.ShowBossPoise();
+                    Game.Hud.SetBossPoise(Poise01);
+                }
             }
 
             FeedRig();
@@ -450,6 +455,11 @@ namespace Puppeteers
             if (aggro && Game.Hud != null)
             {
                 Game.Hud.SetBossBar(Health01);
+                if (GameSession.RelicMonocle)
+                {
+                    Game.Hud.ShowBossPoise();
+                    Game.Hud.SetBossPoise(Poise01);
+                }
             }
 
             if (Pips <= 0)

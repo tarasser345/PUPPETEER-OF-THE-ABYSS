@@ -254,6 +254,7 @@ namespace Puppeteers.EditorTools
                 else if (stage == 16 && elapsed >= 23.2)
                 {
                     Capture("10_spotlight");
+                    GameSession.RelicMonocle = true;
                     GameSession.BossDefeated = false;
                     GameBootstrap.GoToLevel("foyer");
                     stage = 17;
@@ -276,6 +277,11 @@ namespace Puppeteers.EditorTools
                 else if (stage == 18 && elapsed >= 29.2)
                 {
                     CaptureWithUI("11_cutscene");
+                    stage = 181;
+                }
+                else if (stage == 181 && elapsed >= 34.6)
+                {
+                    CaptureWithUI("11b_boss_poise");
                     stage = 19;
                 }
                 else if (stage == 19 && elapsed >= 35.0)

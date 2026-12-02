@@ -1311,8 +1311,31 @@ namespace Puppeteers
         void TakeDamage(HitInfo hit)
         {
             StandNormal();
-            GameSession.Damage(hit.Damage);
-            invulnTimer = InvulnAfterHit;
+
+            bool ticketSave = GameSession.RelicTicket && !GameSession.TicketUsed
+                              && GameSession.Pips - hit.Damage <= 0;
+            if (ticketSave)
+            {
+                // «Билет в никуда»: смертельный удар отработан, герой встаёт с одним сердцем.
+                GameSession.TicketUsed = true;
+                GameSession.Pips = GameSession.PipsPerHeart;
+                SaveManager.Save();
+                Vfx.Flash(Palette.Candle, 0.55f);
+                Vfx.HealBurst(transform.position);
+                if (Game.Hud != null)
+                {
+                    Game.Hud.Popup("popup.ticket_save");
+                    Game.Hud.PlayHealFx();
+                }
+
+                GameAudio.Play(Sfx.Parry, 0.9f);
+            }
+            else
+            {
+                GameSession.Damage(hit.Damage);
+            }
+
+            invulnTimer = ticketSave ? 2.2f : InvulnAfterHit;
             State = ActionState.Hurt;
             hurtTimer = 0f;
 

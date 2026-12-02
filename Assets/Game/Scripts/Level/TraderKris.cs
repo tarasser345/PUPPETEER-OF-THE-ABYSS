@@ -66,6 +66,11 @@ namespace Puppeteers
             AddProp("MaskStaff", "player/head_staff", new Vector3(1.95f, 3.3f, 0f), 0.32f,
                 new Color(0.85f, 0.8f, 0.72f), Sorting.DecorBack + 1);
 
+            // Афиши павших боссов: имя вывешивается, когда босс побеждён.
+            AddPosterLabel(-1.95f, 2.25f, "kris.name.christian", GameSession.BossDefeated);
+            AddPosterLabel(0.15f, 2.25f, "kris.name.richter", GameSession.RichterDefeated);
+            AddPosterLabel(2.7f, 2.25f, "kris.name.bonnie", GameSession.BonnieDefeated);
+
             // Граммофон на увеличенной стойке.
             AddSolid("GramophoneBase", new Vector3(0.55f, 1.18f, 0f), new Vector2(0.42f, 0.26f),
                 new Color(0.32f, 0.2f, 0.14f), Sorting.Enemy - 2);
@@ -127,6 +132,38 @@ namespace Puppeteers
             sr.transform.localPosition = localPos;
             sr.transform.localScale = new Vector3(scale, scale, 1f);
             sr.color = color;
+        }
+
+        void AddPosterLabel(float x, float y, string nameKey, bool defeated)
+        {
+            if (!defeated)
+            {
+                return;
+            }
+
+            var go = new GameObject("Poster_" + nameKey);
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = new Vector3(x, y, 0f);
+            var text = go.AddComponent<TextMeshPro>();
+            try
+            {
+                text.font = TMP_Settings.defaultFontAsset;
+            }
+            catch (System.Exception)
+            {
+                // Шрифт TMP по умолчанию.
+            }
+
+            text.text = L.T(nameKey) + L.T("kris.poster_fallen");
+            text.fontSize = 1.5f;
+            text.color = new Color(0.95f, 0.82f, 0.55f, 0.9f);
+            text.alignment = TextAlignmentOptions.Center;
+            text.rectTransform.sizeDelta = new Vector2(3.4f, 0.6f);
+            MeshRenderer mesh = text.GetComponent<MeshRenderer>();
+            if (mesh != null)
+            {
+                mesh.sortingOrder = Sorting.DecorBack + 6;
+            }
         }
 
         void AddSolid(string name, Vector3 localPos, Vector2 size, Color color, int order)

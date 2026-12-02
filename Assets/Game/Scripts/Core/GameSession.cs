@@ -40,6 +40,9 @@ namespace Puppeteers
         /// <summary>Получен ли «Билет в никуда» — реликвия Бонни.</summary>
         public static bool RelicTicket;
 
+        /// <summary>Потрачено ли второе дыхание билета с последнего костра.</summary>
+        public static bool TicketUsed;
+
         /// <summary>Пройдена ли комната испытаний в Фойе.</summary>
         public static bool TrialCleared;
 
@@ -65,6 +68,7 @@ namespace Puppeteers
             RelicMonocle = false;
             BonnieDefeated = false;
             RelicTicket = false;
+            TicketUsed = false;
             TrialCleared = false;
             Progression.Reset();
             CurrentLevel = "tutorial";
@@ -105,6 +109,7 @@ namespace Puppeteers
             RespawnLevel = levelId;
             RespawnPos = position;
             HasCheckpoint = true;
+            TicketUsed = false;
         }
 
         public static void RegisterDeath()

@@ -336,6 +336,11 @@ namespace Puppeteers.EditorTools
                         return;
                     }
 
+                    if (!ValidateTicketSave(ctx.Player))
+                    {
+                        return;
+                    }
+
                     Debug.Log(Marker + " hub checks done, entering opera");
                     GameBootstrap.GoToLevel("opera");
                     phase = 8;
@@ -873,6 +878,38 @@ namespace Puppeteers.EditorTools
         {
             T[] all = Object.FindObjectsByType<T>(FindObjectsSortMode.None);
             return all.Length > 0 ? all[0] : null;
+        }
+
+        /// <summary>«Билет в никуда»: смертельный удар оставляет героя с одним сердцем.</summary>
+        static bool ValidateTicketSave(PlayerController player)
+        {
+            bool hadTicket = GameSession.RelicTicket;
+            bool wasUsed = GameSession.TicketUsed;
+            int savedPips = GameSession.Pips;
+
+            GameSession.RelicTicket = true;
+            GameSession.TicketUsed = false;
+            GameSession.Pips = GameSession.PipsPerHeart;
+
+            Invoke(player, "TakeDamage",
+                HitInfo.Make(9999, player.Position, Vector2.right, 0f, HitKind.Enemy));
+
+            bool ok = !player.IsDead
+                      && GameSession.Pips == GameSession.PipsPerHeart
+                      && GameSession.TicketUsed;
+
+            GameSession.Pips = savedPips > 0 ? savedPips : GameSession.MaxPips;
+            GameSession.RelicTicket = hadTicket;
+            GameSession.TicketUsed = wasUsed;
+
+            if (!ok)
+            {
+                Fail("ticket second wind did not save the player");
+                return false;
+            }
+
+            Debug.Log(Marker + " ticket second wind ok");
+            return true;
         }
 
         /// <summary>Дальняя атака: каст без сильного удара стреляет и тратит патрон.</summary>

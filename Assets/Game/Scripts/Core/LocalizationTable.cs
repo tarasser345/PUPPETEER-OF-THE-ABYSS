@@ -85,6 +85,10 @@ namespace Puppeteers
             { "kris.talk.souls", "«Души — единственная валюта, которую здесь не подделаешь. Трать с умом: я принимаю их без сдачи, но с уважением.»" },
             { "kris.talk.soulless", "«Бездушный? Так тебя зовут нити. Но у тебя есть руки, сердце и очень некрасивый шрам на маске. Значит, ещё не всё потеряно.»" },
             { "kris.sign", "ЛАВКА КРИСТИАНА · ДУШИ · СОВЕТЫ" },
+            { "kris.name.christian", "КРИСТИАН" },
+            { "kris.name.richter", "РИХТЕР" },
+            { "kris.name.bonnie", "БОННИ" },
+            { "kris.poster_fallen", " · ПАЛ" },
 
             // --- Попапы ---
             { "popup.parried", "ПАРИРОВАНО" },
@@ -95,6 +99,7 @@ namespace Puppeteers
             { "popup.relic", "РЕЛИКВИЯ ПОЛУЧЕНА · РАЗБИТЫЙ МОНОКЛЬ" },
             { "popup.relic_ticket", "РЕЛИКВИЯ ПОЛУЧЕНА · БИЛЕТ В НИКУДА" },
             { "popup.trial_clear", "ИСПЫТАНИЕ ПРОЙДЕНО · +150 ДУШ" },
+            { "popup.ticket_save", "БРАВО! БИЛЕТ ОТРАБОТАН" },
             { "trial.wave", "ВОЛНА {0} / {1}" },
             { "popup.curtain_cut", "ЗАНАВЕС СРЕЗАН · ТАЙНИК НАЙДЕН" },
 
@@ -132,6 +137,7 @@ namespace Puppeteers
             { "boss.usher", "АДМИНИСТРАТОР КРИСТИАН" },
             { "boss.richter", "РИХТЕР, ХРАНИТЕЛЬ ТЕАТРА" },
             { "boss.bonnie", "ОМЕРЗИТЕЛЬНЫЙ БОННИ" },
+            { "boss.poise", "РАВНОВЕСИЕ" },
 
             // --- Финал ---
             { "end.title", "АНТРАКТ" },
@@ -217,6 +223,10 @@ namespace Puppeteers
             { "kris.talk.souls", "\"Souls are the only currency that cannot be faked here. Spend them wisely: I accept them without change, but with respect.\"" },
             { "kris.talk.soulless", "\"Soulless? That is what the strings call you. But you have hands, a heart and a very ugly crack in your mask. So not all is lost.\"" },
             { "kris.sign", "CHRISTIAN'S SHOP · SOULS · ADVICE" },
+            { "kris.name.christian", "CHRISTIAN" },
+            { "kris.name.richter", "RICHTER" },
+            { "kris.name.bonnie", "BONNIE" },
+            { "kris.poster_fallen", " · FELLED" },
 
             { "popup.parried", "PARRIED" },
             { "popup.riposte", "STRINGS TORN" },
@@ -226,6 +236,7 @@ namespace Puppeteers
             { "popup.relic", "RELIC ACQUIRED · CRACKED MONOCLE" },
             { "popup.relic_ticket", "RELIC ACQUIRED · TICKET TO NOWHERE" },
             { "popup.trial_clear", "TRIAL CLEARED · +150 SOULS" },
+            { "popup.ticket_save", "BRAVO! TICKET REDEEMED" },
             { "trial.wave", "WAVE {0} / {1}" },
             { "popup.curtain_cut", "CURTAIN CUT · CACHE FOUND" },
 
@@ -261,6 +272,7 @@ namespace Puppeteers
             { "boss.usher", "ADMINISTRATOR CHRISTIAN" },
             { "boss.richter", "RICHTER, KEEPER OF THE THEATRE" },
             { "boss.bonnie", "THE VILE BONNIE" },
+            { "boss.poise", "POISE" },
 
             { "end.title", "INTERMISSION" },
             { "end.body", "You survived the demonstration act.\nBeyond lie the workshop, the puppeteer, and whatever pulls the strings." },

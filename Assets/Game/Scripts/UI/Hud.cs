@@ -48,6 +48,9 @@ namespace Puppeteers
 
         RectTransform bossRoot;
         RectTransform bossFill;
+        RectTransform bossPoiseRoot;
+        RectTransform bossPoiseFill;
+        TMP_Text bossPoiseLabel;
         TMP_Text bossName;
 
         CanvasGroup deathGroup;
@@ -350,6 +353,37 @@ namespace Puppeteers
             nameRt.anchoredPosition = new Vector2(0f, 64f);
             nameRt.sizeDelta = new Vector2(900f, 36f);
 
+            // Полоса равновесия — видна только с реликвией-моноклем.
+            bossPoiseRoot = NewRect("BossPoise", root);
+            bossPoiseRoot.anchorMin = new Vector2(0.5f, 0f);
+            bossPoiseRoot.anchorMax = new Vector2(0.5f, 0f);
+            bossPoiseRoot.pivot = new Vector2(0.5f, 0f);
+            bossPoiseRoot.anchoredPosition = new Vector2(0f, 23f);
+            bossPoiseRoot.sizeDelta = new Vector2(920f, 9f);
+
+            Image poiseBack = NewImage("Back", bossPoiseRoot, Palette.Ink.WithAlpha(0.9f));
+            Stretch(poiseBack.rectTransform);
+
+            Image poiseFill = NewImage("Fill", bossPoiseRoot, new Color(1f, 0.84f, 0.46f));
+            bossPoiseFill = poiseFill.rectTransform;
+            bossPoiseFill.anchorMin = new Vector2(0f, 0f);
+            bossPoiseFill.anchorMax = new Vector2(0f, 1f);
+            bossPoiseFill.pivot = new Vector2(0f, 0.5f);
+            bossPoiseFill.anchoredPosition = Vector2.zero;
+            bossPoiseFill.sizeDelta = new Vector2(920f, 0f);
+
+            bossPoiseLabel = NewText("PoiseLabel", root, 15f, Palette.Gold, TextAlignmentOptions.Right);
+            RectTransform poiseLabelRt = bossPoiseLabel.rectTransform;
+            poiseLabelRt.anchorMin = new Vector2(0.5f, 0f);
+            poiseLabelRt.anchorMax = new Vector2(0.5f, 0f);
+            poiseLabelRt.pivot = new Vector2(0.5f, 0f);
+            poiseLabelRt.anchoredPosition = new Vector2(0f, 35f);
+            poiseLabelRt.sizeDelta = new Vector2(920f, 20f);
+            bossPoiseLabel.text = L.T("boss.poise");
+
+            bossPoiseRoot.gameObject.SetActive(false);
+            bossPoiseLabel.gameObject.SetActive(false);
+
             bossRoot.gameObject.SetActive(false);
             bossName.gameObject.SetActive(false);
         }
@@ -645,6 +679,32 @@ namespace Puppeteers
             }
         }
 
+        /// <summary>Показать полосу равновесия (доступно после реликвии-монокля).</summary>
+        public void ShowBossPoise()
+        {
+            if (bossPoiseRoot != null)
+            {
+                bossPoiseRoot.gameObject.SetActive(true);
+            }
+
+            if (bossPoiseLabel != null)
+            {
+                bossPoiseLabel.gameObject.SetActive(true);
+            }
+        }
+
+        public void SetBossPoise(float normalized)
+        {
+            if (bossPoiseFill == null || bossPoiseRoot == null)
+            {
+                return;
+            }
+
+            Vector2 size = bossPoiseFill.sizeDelta;
+            size.x = bossPoiseRoot.sizeDelta.x * Mathf.Clamp01(normalized);
+            bossPoiseFill.sizeDelta = size;
+        }
+
         public void SetBossBar(float normalized)
         {
             if (bossFill == null)
@@ -663,6 +723,16 @@ namespace Puppeteers
             {
                 bossRoot.gameObject.SetActive(false);
                 bossName.gameObject.SetActive(false);
+            }
+
+            if (bossPoiseRoot != null)
+            {
+                bossPoiseRoot.gameObject.SetActive(false);
+            }
+
+            if (bossPoiseLabel != null)
+            {
+                bossPoiseLabel.gameObject.SetActive(false);
             }
         }
 
