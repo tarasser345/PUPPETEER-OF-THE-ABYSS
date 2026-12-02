@@ -478,6 +478,22 @@ namespace Puppeteers
 
                             break;
 
+                        case 'Q':
+                            if (!GameSession.TrialCleared)
+                            {
+                                TrialGate.Create(entities.transform, floor);
+                            }
+
+                            break;
+
+                        case 'W':
+                            if (!GameSession.TrialCleared)
+                            {
+                                TrialArena.Create(entities.transform, floor, rt);
+                            }
+
+                            break;
+
                         case 'N':
                             if (GameSession.BossDefeated)
                             {

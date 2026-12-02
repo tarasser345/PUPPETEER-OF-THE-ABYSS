@@ -69,6 +69,7 @@ namespace Puppeteers
             { "interact.talk", "E — поговорить с Кристианом" },
             { "interact.curtain", "E — срезать занавес" },
             { "interact.spotlight", "E — переключить софит" },
+            { "interact.trial", "E — войти в комнату испытаний" },
 
             // --- Попапы ---
             { "popup.parried", "ПАРИРОВАНО" },
@@ -78,6 +79,8 @@ namespace Puppeteers
             { "popup.boss_defeated", "НИТИ ОБРЕЗАНЫ" },
             { "popup.relic", "РЕЛИКВИЯ ПОЛУЧЕНА · РАЗБИТЫЙ МОНОКЛЬ" },
             { "popup.relic_ticket", "РЕЛИКВИЯ ПОЛУЧЕНА · БИЛЕТ В НИКУДА" },
+            { "popup.trial_clear", "ИСПЫТАНИЕ ПРОЙДЕНО · +150 ДУШ" },
+            { "trial.wave", "ВОЛНА {0} / {1}" },
             { "popup.curtain_cut", "ЗАНАВЕС СРЕЗАН · ТАЙНИК НАЙДЕН" },
 
             // --- Магазин Кристиана ---
@@ -104,10 +107,13 @@ namespace Puppeteers
             { "level.foyer_relic", "ФОЙЕ · РЕЛИКВИЯ" },
             { "level.opera", "ОПЕРНЫЙ ТЕАТР" },
             { "level.circus", "ЦИРК" },
+            { "level.trial", "КОМНАТА ИСПЫТАНИЙ" },
+            { "level.foyer_trial", "ФОЙЕ · ИСПЫТАНИЕ ПРОЙДЕНО" },
             { "level.foyer_finale", "ФОЙЕ · АКТ I ПРОЙДЕН" },
             { "hint.talk_christian", "Кристиан ждёт у стойки регистрации" },
             { "hint.circus_next", "Разбитый монокль открывает путь в Цирк" },
             { "hint.final_door", "Финальная дверь акта открыта" },
+            { "hint.trial_done", "Комната испытаний пройдена" },
             { "boss.usher", "АДМИНИСТРАТОР КРИСТИАН" },
             { "boss.richter", "РИХТЕР, ХРАНИТЕЛЬ ТЕАТРА" },
             { "boss.bonnie", "ОМЕРЗИТЕЛЬНЫЙ БОННИ" },
@@ -181,6 +187,7 @@ namespace Puppeteers
             { "interact.talk", "E — talk to Christian" },
             { "interact.curtain", "E — cut the curtain" },
             { "interact.spotlight", "E — switch the spotlight" },
+            { "interact.trial", "E — enter the trial room" },
 
             { "popup.parried", "PARRIED" },
             { "popup.riposte", "STRINGS TORN" },
@@ -189,6 +196,8 @@ namespace Puppeteers
             { "popup.boss_defeated", "STRINGS CUT" },
             { "popup.relic", "RELIC ACQUIRED · CRACKED MONOCLE" },
             { "popup.relic_ticket", "RELIC ACQUIRED · TICKET TO NOWHERE" },
+            { "popup.trial_clear", "TRIAL CLEARED · +150 SOULS" },
+            { "trial.wave", "WAVE {0} / {1}" },
             { "popup.curtain_cut", "CURTAIN CUT · CACHE FOUND" },
 
             { "shop.title", "CHRISTIAN · TRADER" },
@@ -213,10 +222,13 @@ namespace Puppeteers
             { "level.foyer_relic", "THE FOYER · RELIC" },
             { "level.opera", "THE OPERA THEATRE" },
             { "level.circus", "THE CIRCUS" },
+            { "level.trial", "THE TRIAL ROOM" },
+            { "level.foyer_trial", "THE FOYER · TRIAL CLEARED" },
             { "level.foyer_finale", "THE FOYER · ACT I CLEARED" },
             { "hint.talk_christian", "Christian waits at the reception desk" },
             { "hint.circus_next", "The cracked monocle opens the way to the Circus" },
             { "hint.final_door", "The final door of the act is open" },
+            { "hint.trial_done", "The trial room is cleared" },
             { "boss.usher", "ADMINISTRATOR CHRISTIAN" },
             { "boss.richter", "RICHTER, KEEPER OF THE THEATRE" },
             { "boss.bonnie", "THE VILE BONNIE" },

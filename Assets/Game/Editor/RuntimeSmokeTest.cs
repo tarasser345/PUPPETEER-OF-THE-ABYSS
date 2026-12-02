@@ -442,15 +442,66 @@ namespace Puppeteers.EditorTools
                         return;
                     }
 
+                    Debug.Log(Marker + " final door unlocked, entering trial room");
+                    GameBootstrap.GoToLevel("trial");
+                    phase = 14;
+                    phaseStarted = now;
+                    return;
+                }
+
+                if (phase == 14 && now - phaseStarted >= 5.0)
+                {
+                    GameContext ctx = Game.Ctx;
+                    if (ctx == null || ctx.Level == null || ctx.Level.Def.Id != "trial")
+                    {
+                        Fail("trial level did not load: " +
+                             (ctx != null && ctx.Level != null ? ctx.Level.Def.Id : "no level"));
+                        return;
+                    }
+
+                    if (FindFirst<TrialArena>() == null)
+                    {
+                        Fail("trial arena missing on the trial level");
+                        return;
+                    }
+
+                    KillAllEnemies(ctx);
+                    phase = 15;
+                    phaseStarted = now;
+                    return;
+                }
+
+                if (phase == 15 && now - phaseStarted >= 1.8)
+                {
+                    GameContext ctx = Game.Ctx;
+                    if (ctx == null || ctx.Level == null)
+                    {
+                        Fail("level missing during trial");
+                        return;
+                    }
+
+                    if (ctx.Level.Def.Id == "trial")
+                    {
+                        KillAllEnemies(ctx);
+                        phaseStarted = now;
+                        return;
+                    }
+
+                    if (!GameSession.TrialCleared)
+                    {
+                        Fail("trial cleared flag not set");
+                        return;
+                    }
+
                     finished = true;
                     Debug.Log(Marker + " PASS in " + (now - startedAt).ToString("0.0") + "s | " + tutorialReport +
                               " | arena ok | " + foyerReport +
                               " | boss intro cutscene ok | victory + hub + trader + shop ok | movement kit ok" +
-                              " | opera + Richter + relic ok | circus + Bonnie + ticket ok");
+                              " | opera + Richter + relic ok | circus + Bonnie + ticket ok | trial room ok");
                     Finish(0);
                 }
 
-                if (phase >= 5 && elapsed > 130.0)
+                if (phase >= 5 && elapsed > 170.0)
                 {
                     Fail("act timeout (phase " + phase + ")");
                 }
@@ -698,6 +749,27 @@ namespace Puppeteers.EditorTools
             phase = 3;
             phaseStarted = EditorApplication.timeSinceStartup;
             Debug.Log(Marker + " foyer ok, checking boss intro cutscene");
+        }
+
+        /// <summary>Убивает всех живых врагов текущего уровня (для проверки волн испытания).</summary>
+        static void KillAllEnemies(GameContext ctx)
+        {
+            if (ctx == null || ctx.Level == null)
+            {
+                return;
+            }
+
+            List<IEnemy> enemies = ctx.Level.Enemies;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                IEnemy enemy = enemies[i];
+                if (enemy == null || !enemy.IsAlive)
+                {
+                    continue;
+                }
+
+                enemy.TryTakeHit(HitInfo.Make(9999, enemy.Position, Vector2.right, 0f, HitKind.Light));
+            }
         }
 
         /// <summary>Финальная дверь акта должна существовать и быть разблокирована после Бонни.</summary>

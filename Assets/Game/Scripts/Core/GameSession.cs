@@ -40,6 +40,9 @@ namespace Puppeteers
         /// <summary>Получен ли «Билет в никуда» — реликвия Бонни.</summary>
         public static bool RelicTicket;
 
+        /// <summary>Пройдена ли комната испытаний в Фойе.</summary>
+        public static bool TrialCleared;
+
         public static int MaxPips
         {
             get { return MaxHearts * PipsPerHeart; }
@@ -62,6 +65,7 @@ namespace Puppeteers
             RelicMonocle = false;
             BonnieDefeated = false;
             RelicTicket = false;
+            TrialCleared = false;
             Progression.Reset();
             CurrentLevel = "tutorial";
             RespawnLevel = "tutorial";

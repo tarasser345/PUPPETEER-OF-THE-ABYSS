@@ -343,10 +343,31 @@ namespace Puppeteers.EditorTools
                 else if (stage == 25 && elapsed >= 45.3)
                 {
                     Capture("15_bonnie");
+                    GameBootstrap.GoToLevel("trial");
+                    stage = 26;
+                }
+                else if (stage == 26 && elapsed >= 49.2)
+                {
+                    PlayerController player = Game.Player;
+                    if (player != null)
+                    {
+                        player.transform.position = new Vector3(30f, 4.2f, 0f);
+                    }
+
+                    if (Game.Camera != null)
+                    {
+                        Game.Camera.SnapToTarget();
+                    }
+
+                    stage = 27;
+                }
+                else if (stage == 27 && elapsed >= 50.0)
+                {
+                    Capture("16_trial");
                     Debug.Log(Marker + " PASS");
                     Finish(0);
                 }
-                else if (elapsed >= 58.0)
+                else if (elapsed >= 62.0)
                 {
                     Debug.LogError(Marker + " TIMEOUT");
                     Finish(2);

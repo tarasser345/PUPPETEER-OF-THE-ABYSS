@@ -23,6 +23,7 @@ namespace Puppeteers
         public bool relicMonocle;
         public bool bonnieDefeated;
         public bool relicTicket;
+        public bool trialCleared;
         public int[] upgrades = new int[0];
     }
 
@@ -57,6 +58,7 @@ namespace Puppeteers
                 relicMonocle = GameSession.RelicMonocle,
                 bonnieDefeated = GameSession.BonnieDefeated,
                 relicTicket = GameSession.RelicTicket,
+                trialCleared = GameSession.TrialCleared,
                 upgrades = Progression.Export()
             };
             return data;
@@ -83,6 +85,7 @@ namespace Puppeteers
             GameSession.RelicMonocle = data.relicMonocle;
             GameSession.BonnieDefeated = data.bonnieDefeated;
             GameSession.RelicTicket = data.relicTicket;
+            GameSession.TrialCleared = data.trialCleared;
             Progression.Import(data.upgrades);
         }
 
