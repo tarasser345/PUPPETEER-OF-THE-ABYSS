@@ -106,6 +106,17 @@ namespace Puppeteers
             }
 
             SoulPickup.Spawn((Vector2)transform.position + new Vector2(0f, 0.6f), 12);
+
+            // «Ложа №13»: за занавесом обнаруживается секретная ложа с запиской.
+            if (!GameSession.Box13Found)
+            {
+                GameSession.Box13Found = true;
+                GameSession.AddSouls(30);
+                SaveManager.Save();
+                LorePanel panel = LorePanel.Instance != null ? LorePanel.Instance : LorePanel.Create();
+                panel.Open("playbill.box13.title", "playbill.box13.body");
+            }
+
             StartCoroutine(CutRoutine());
         }
 

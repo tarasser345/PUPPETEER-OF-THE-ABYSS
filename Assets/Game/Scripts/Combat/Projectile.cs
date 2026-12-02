@@ -85,7 +85,7 @@ namespace Puppeteers
             if (enemy != null && enemy.IsAlive)
             {
                 Vector2 point = hit.point;
-                HitInfo info = HitInfo.Make(damage, point, new Vector2(facing, 0.1f), 4.5f, HitKind.Light);
+                HitInfo info = HitInfo.Make(damage, point, new Vector2(facing, 0.1f), 4.5f, HitKind.Ranged);
                 if (enemy.TryTakeHit(info))
                 {
                     Vfx.Sparks(point, new Vector2(facing, 0.2f), 14, Palette.Candle);

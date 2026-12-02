@@ -129,6 +129,7 @@ MonoBehaviour:
     headSprite: player/head_staff
     weaponSprite: player/baton
     headScale: 1
+    shield: 0
   - kind: 1
     maxPips: 32
     damage: 6
@@ -150,6 +151,29 @@ MonoBehaviour:
     headSprite: player/head_staff
     weaponSprite: player/baton
     headScale: 1
+    shield: 0
+  - kind: 3
+    maxPips: 26
+    damage: 4
+    moveSpeed: 1.6
+    detectRange: 7.5
+    attackRange: 2.1
+    windup: 0.75
+    strike: 0.18
+    recover: 0.7
+    cooldown: 1.2
+    staggerDuration: 1.6
+    knockbackMul: 0.7
+    hitboxOffset: {x: 0.85, y: 1.05}
+    hitboxSize: {x: 1.5, y: 1.4}
+    tint: {r: 0.52, g: 0.56, b: 0.62, a: 1}
+    scale: 1.1
+    souls: 4
+    elite: 0
+    headSprite: player/head_staff
+    weaponSprite: player/baton
+    headScale: 1
+    shield: 1
   bosses:
   - id: boss.usher
     nameKey: boss.usher
@@ -229,3 +253,29 @@ MonoBehaviour:
     parryPoiseDamage: 16
     scale: 0.95
     tint: {r: 0.85, g: 0.62, b: 0.72, a: 1}
+  - id: boss.shadow
+    nameKey: boss.shadow
+    maxPips: 45
+    damage: 7
+    souls: 25
+    style: 2
+    moveSpeed: 2.8
+    detectRange: 18
+    attackRange: 2.6
+    windup: 0.5
+    strike: 0.14
+    recover: 0.4
+    cooldown: 0.65
+    knockbackMul: 1
+    hitboxOffset: {x: 1.2, y: 1.05}
+    hitboxSize: {x: 2.4, y: 1.9}
+    headSprite: player/head_boss
+    poiseMax: 40
+    poiseStunDuration: 2.4
+    poiseDecayDelay: 2
+    poiseDecayPerSecond: 6
+    lightPoiseDamage: 6
+    heavyPoiseDamage: 15
+    parryPoiseDamage: 18
+    scale: 1.08
+    tint: {r: 0.32, g: 0.3, b: 0.42, a: 1}

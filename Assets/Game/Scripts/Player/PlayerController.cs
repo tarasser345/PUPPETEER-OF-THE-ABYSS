@@ -196,6 +196,11 @@ namespace Puppeteers
             get { return transform.position; }
         }
 
+        public float Facing
+        {
+            get { return facing; }
+        }
+
         public Vector2 Velocity
         {
             get { return velocity; }
@@ -1299,6 +1304,7 @@ namespace Puppeteers
 
             GameAudio.Play(Sfx.Parry, 0.9f);
             Game.Hud.Popup("popup.parried");
+            HallVoice.OnParry();
 
             if (source != null)
             {
@@ -1441,6 +1447,7 @@ namespace Puppeteers
             }
 
             Game.Hud.ShowDeath();
+            HallVoice.OnDeath();
 
             if (Game.Ctx != null && Game.Ctx.Boot != null)
             {

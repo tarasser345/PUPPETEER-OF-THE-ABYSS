@@ -46,6 +46,15 @@ namespace Puppeteers
         /// <summary>Пройдена ли комната испытаний в Фойе.</summary>
         public static bool TrialCleared;
 
+        /// <summary>Сколько раз герой поклонился пустому залу.</summary>
+        public static int Bows;
+
+        /// <summary>Найдена ли секретная «Ложа №13» за занавесом.</summary>
+        public static bool Box13Found;
+
+        /// <summary>Побеждена ли «Тень за софитами» (секрет при выключенном свете).</summary>
+        public static bool ShadowDefeated;
+
         public static int MaxPips
         {
             get { return MaxHearts * PipsPerHeart; }
@@ -70,6 +79,9 @@ namespace Puppeteers
             RelicTicket = false;
             TicketUsed = false;
             TrialCleared = false;
+            Bows = 0;
+            Box13Found = false;
+            ShadowDefeated = false;
             Progression.Reset();
             CurrentLevel = "tutorial";
             RespawnLevel = "tutorial";

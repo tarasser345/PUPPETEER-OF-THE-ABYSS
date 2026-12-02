@@ -85,6 +85,36 @@ namespace Puppeteers
                 });
             }
 
+            // Бутафор-щитоносец: не пробивается в лоб, только парирование/выстрел/удар в спину.
+            if (FindEnemy(EnemyKind.Guard) == null)
+            {
+                enemies.Add(new EnemyBalance
+                {
+                    kind = EnemyKind.Guard,
+                    maxPips = 26,
+                    damage = 4,
+                    moveSpeed = 1.6f,
+                    detectRange = 7.5f,
+                    attackRange = 2.1f,
+                    windup = 0.75f,
+                    strike = 0.18f,
+                    recover = 0.7f,
+                    cooldown = 1.2f,
+                    staggerDuration = 1.6f,
+                    knockbackMul = 0.7f,
+                    hitboxOffset = new Vector2(0.85f, 1.05f),
+                    hitboxSize = new Vector2(1.5f, 1.4f),
+                    tint = new Color(0.52f, 0.56f, 0.62f),
+                    scale = 1.1f,
+                    souls = 4,
+                    elite = false,
+                    headSprite = "player/head_staff",
+                    weaponSprite = "player/baton",
+                    headScale = 1f,
+                    shield = true
+                });
+            }
+
             // Миграция старых сохранённых ассетов: новые поля вида врага могли быть пустыми.
             for (int i = 0; i < enemies.Count; i++)
             {
@@ -185,6 +215,40 @@ namespace Puppeteers
                     scale = 0.95f,
                     tint = new Color(0.85f, 0.62f, 0.72f),
                     headSprite = "player/head_bonnie"
+                });
+            }
+
+            // Секретный босс «Тень за софитами» (появляется, когда погашены все софиты).
+            if (FindBoss("boss.shadow") == null)
+            {
+                bosses.Add(new BossBalance
+                {
+                    id = "boss.shadow",
+                    nameKey = "boss.shadow",
+                    maxPips = 45,
+                    damage = 7,
+                    souls = 25,
+                    style = 2,
+                    moveSpeed = 2.8f,
+                    detectRange = 18f,
+                    attackRange = 2.6f,
+                    windup = 0.5f,
+                    strike = 0.14f,
+                    recover = 0.4f,
+                    cooldown = 0.65f,
+                    knockbackMul = 1f,
+                    hitboxOffset = new Vector2(1.2f, 1.05f),
+                    hitboxSize = new Vector2(2.4f, 1.9f),
+                    poiseMax = 40f,
+                    poiseStunDuration = 2.4f,
+                    poiseDecayDelay = 2f,
+                    poiseDecayPerSecond = 6f,
+                    lightPoiseDamage = 6f,
+                    heavyPoiseDamage = 15f,
+                    parryPoiseDamage = 18f,
+                    scale = 1.08f,
+                    tint = new Color(0.32f, 0.3f, 0.42f),
+                    headSprite = "player/head_boss"
                 });
             }
 

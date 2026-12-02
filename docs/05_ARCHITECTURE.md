@@ -57,7 +57,7 @@ PuppetEnemy.DoStrike()
 ```
 
 `HitInfo` — единственный «контракт урона»: количество стежков, точка, направление, отбрасывание,
-тип (Light/Heavy/Riposte/Enemy/Hazard) и флаг парируемости.
+тип (Light/Heavy/Ranged/Riposte/Enemy/Hazard) и флаг парируемости.
 
 ## Здоровье
 
@@ -114,7 +114,7 @@ pivot и PPU 256. Спрайты кэшируются по ключу `path|pivo
 | Задача | Куда смотреть |
 |---|---|
 | Новый враг | `EnemyKind` + `PuppetEnemy.Setup()` + буква в ASCII + `LevelBuilder.BuildEntities` |
-| Новый тип атаки | массив `LightCombo` / `HeavyAttack` в `PlayerController` |
+| Новый тип атаки | массив `LightCombo` / `StartRanged` + `Projectile` в `PlayerController` |
 | Новая механика | новый `ActionState` + ветка в `FixedUpdate` и `FeedRig` |
 | Новый декор | `LevelBuilder.BuildDecor` + буква в карте |
 | Новый звук | `Sfx` + функция-синтезатор в `GameAudio` |

@@ -30,5 +30,8 @@ namespace Puppeteers
         public string headSprite = "player/head_staff";
         public string weaponSprite = "player/baton";
         public float headScale = 1f;
+
+        [Header("Бутафор-щитоносец")]
+        public bool shield;
     }
 }

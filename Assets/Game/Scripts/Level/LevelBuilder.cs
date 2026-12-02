@@ -21,6 +21,8 @@ namespace Puppeteers
             LevelRuntime rt = CreateRuntime(def, ctx.World);
 
             ParallaxBackdrop.Create(rt);
+            PosterWall.Create(rt);
+            ShadowSecret.BeginLevel();
 
             if (!TryAttachBaked(rt))
             {
@@ -447,6 +449,14 @@ namespace Puppeteers
                             rt.AddEnemy(EnemyFactory.Spawn(EnemyKind.Dummy, entities.transform, floor, rt));
                             break;
 
+                        case 'g':
+                            if (!GameSession.BossDefeated)
+                            {
+                                rt.AddEnemy(EnemyFactory.Spawn(EnemyKind.Guard, entities.transform, floor, rt));
+                            }
+
+                            break;
+
                         case 'K':
                             if (!GameSession.BossDefeated)
                             {
@@ -483,6 +493,30 @@ namespace Puppeteers
                             if (!GameSession.TrialCleared)
                             {
                                 TrialGate.Create(entities.transform, floor);
+                            }
+
+                            break;
+
+                        case 'Y':
+                            if (GameSession.BossDefeated)
+                            {
+                                BowSpot.Create(entities.transform, floor);
+                            }
+
+                            break;
+
+                        case 'G':
+                            if (rt.Def.Id == "foyer")
+                            {
+                                Playbill.Create(entities.transform, floor, "playbill.foyer.title", "playbill.foyer.body");
+                            }
+                            else if (rt.Def.Id == "opera")
+                            {
+                                Playbill.Create(entities.transform, floor, "playbill.opera.title", "playbill.opera.body");
+                            }
+                            else if (rt.Def.Id == "circus")
+                            {
+                                Playbill.Create(entities.transform, floor, "playbill.circus.title", "playbill.circus.body");
                             }
 
                             break;

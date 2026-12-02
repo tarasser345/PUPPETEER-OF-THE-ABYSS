@@ -7,7 +7,8 @@ namespace Puppeteers
     {
         Grunt,
         Executioner,
-        Dummy
+        Dummy,
+        Guard
     }
 
     /// <summary>
@@ -52,6 +53,8 @@ namespace Puppeteers
         public string HeadSprite = "player/head_staff";
         public string WeaponSprite = "player/baton";
         public float HeadScale = 1f;
+        public bool Shield;
+        SpriteRenderer shieldRenderer;
 
         EState state = EState.Idle;
         float timer;
@@ -109,6 +112,7 @@ namespace Puppeteers
                 HeadSprite = string.IsNullOrEmpty(data.headSprite) ? "player/head_staff" : data.headSprite;
                 WeaponSprite = string.IsNullOrEmpty(data.weaponSprite) ? "player/baton" : data.weaponSprite;
                 HeadScale = data.headScale > 0f ? data.headScale : 1f;
+                Shield = data.shield;
             }
 
             Pips = MaxPips;
@@ -148,6 +152,14 @@ namespace Puppeteers
             shadow.transform.localPosition = new Vector3(0f, 0.03f, 0f);
             shadow.transform.localScale = new Vector3(1.5f * Scale, 0.35f, 1f);
             shadow.color = new Color(0f, 0f, 0f, 0.45f);
+
+            if (Shield)
+            {
+                shieldRenderer = Util.NewRenderer("Shield", transform, Sorting.Enemy + 2);
+                shieldRenderer.sprite = Art.Solid;
+                shieldRenderer.transform.localScale = new Vector3(0.16f, 0.62f, 1f);
+                shieldRenderer.color = new Color(0.42f, 0.46f, 0.52f);
+            }
         }
 
         // ------------------------------------------------------------------ Update
@@ -339,6 +351,11 @@ namespace Puppeteers
             rig.VerticalSpeed = v.y;
             rig.Dead = !alive;
 
+            if (shieldRenderer != null)
+            {
+                shieldRenderer.transform.localPosition = new Vector3(facing * 0.42f * Scale, 0.92f * Scale, 0f);
+            }
+
             switch (state)
             {
                 case EState.Windup:
@@ -372,6 +389,30 @@ namespace Puppeteers
             if (!alive)
             {
                 return false;
+            }
+
+            // Бутафор-щитоносец: лобовые удары катаной блокируются.
+            if (Shield && state != EState.Stagger)
+            {
+                bool melee = hit.Kind == HitKind.Light || hit.Kind == HitKind.Heavy;
+                bool fromFront = (-hit.Direction.x) * facing > 0f;
+                if (melee && fromFront)
+                {
+                    Vfx.Sparks(hit.Point, new Vector2(facing, 0.2f), 10, new Color(0.7f, 0.75f, 0.85f));
+                    Vfx.Ring(hit.Point, 0.5f, new Color(0.75f, 0.8f, 0.9f));
+                    if (rig != null)
+                    {
+                        rig.Flash(new Color(0.8f, 0.85f, 0.95f), 0.07f);
+                    }
+
+                    if (Game.Camera != null)
+                    {
+                        Game.Camera.Shake(0.2f);
+                    }
+
+                    GameAudio.Play(Sfx.HitLight, 0.5f);
+                    return true;
+                }
             }
 
             Pips -= hit.Damage;

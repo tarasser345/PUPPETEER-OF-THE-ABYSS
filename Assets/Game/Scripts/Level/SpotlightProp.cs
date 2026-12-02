@@ -92,6 +92,7 @@ namespace Puppeteers
             State = (State + 1) % 3;
             Apply();
             GameAudio.Play(Sfx.Lantern, 0.7f);
+            ShadowSecret.Check();
         }
 
         void Apply()

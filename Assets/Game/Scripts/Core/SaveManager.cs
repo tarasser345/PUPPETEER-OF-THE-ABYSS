@@ -25,6 +25,9 @@ namespace Puppeteers
         public bool relicTicket;
         public bool ticketUsed;
         public bool trialCleared;
+        public int bows;
+        public bool box13Found;
+        public bool shadowDefeated;
         public int[] upgrades = new int[0];
     }
 
@@ -61,6 +64,9 @@ namespace Puppeteers
                 relicTicket = GameSession.RelicTicket,
                 ticketUsed = GameSession.TicketUsed,
                 trialCleared = GameSession.TrialCleared,
+                bows = GameSession.Bows,
+                box13Found = GameSession.Box13Found,
+                shadowDefeated = GameSession.ShadowDefeated,
                 upgrades = Progression.Export()
             };
             return data;
@@ -89,6 +95,9 @@ namespace Puppeteers
             GameSession.RelicTicket = data.relicTicket;
             GameSession.TicketUsed = data.ticketUsed;
             GameSession.TrialCleared = data.trialCleared;
+            GameSession.Bows = data.bows;
+            GameSession.Box13Found = data.box13Found;
+            GameSession.ShadowDefeated = data.shadowDefeated;
             Progression.Import(data.upgrades);
         }
 

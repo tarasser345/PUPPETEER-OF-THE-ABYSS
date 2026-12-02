@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -6,8 +7,8 @@ using UnityEngine.UI;
 namespace Puppeteers
 {
     /// <summary>
-    /// Меню Кристиана: выбор между темами разговора и магазином.
-    /// uGUI + TMP, управление клавиатурой (W/S/стрелки, E/Enter, Esc, цифры 1–5).
+    /// Меню Кристиана: контекстные темы разговора (открываются по прогрессу) и магазин.
+    /// uGUI + TMP, управление клавиатурой (W/S/стрелки, E/Enter, Esc, цифры 1–9).
     /// </summary>
     public class KrisMenu : MonoBehaviour
     {
@@ -20,20 +21,29 @@ namespace Puppeteers
 
         public bool InDialogue { get; private set; }
 
-        static readonly string[] OptionKeys =
+        enum OptionAction
         {
-            "kris.opt.theatre", "kris.opt.souls", "kris.opt.soulless", "kris.opt.shop", "kris.opt.leave"
-        };
+            Talk,
+            Shop,
+            Relics,
+            Leave
+        }
 
-        static readonly string[] TalkKeys =
+        sealed class Option
         {
-            "kris.talk.theatre", "kris.talk.souls", "kris.talk.soulless"
-        };
+            public string LabelKey;
+            public string TalkKey;
+            public OptionAction Action;
+        }
 
         static readonly Key[] DigitKeys =
         {
-            Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5
+            Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5,
+            Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9
         };
+
+        readonly List<Option> options = new List<Option>();
+        readonly TMP_Text[] optionTexts = new TMP_Text[12];
 
         bool open;
         float openedAt;
@@ -41,7 +51,6 @@ namespace Puppeteers
         TMP_Text titleText;
         TMP_Text bodyText;
         TMP_Text hintText;
-        readonly TMP_Text[] options = new TMP_Text[5];
         int index;
         string currentTalk;
 
@@ -78,27 +87,27 @@ namespace Puppeteers
             panelRt.anchorMin = new Vector2(0.5f, 0.5f);
             panelRt.anchorMax = new Vector2(0.5f, 0.5f);
             panelRt.pivot = new Vector2(0.5f, 0.5f);
-            panelRt.sizeDelta = new Vector2(980f, 640f);
+            panelRt.sizeDelta = new Vector2(1020f, 700f);
             panel.color = new Color(0.055f, 0.06f, 0.075f, 0.96f);
 
-            titleText = NewText("Title", panelRt, 42f, new Color(0.93f, 0.88f, 0.78f), TextAlignmentOptions.Center);
-            Place(titleText.rectTransform, new Vector2(0f, 275f), new Vector2(900f, 60f));
+            titleText = NewText("Title", panelRt, 40f, new Color(0.93f, 0.88f, 0.78f), TextAlignmentOptions.Center);
+            Place(titleText.rectTransform, new Vector2(0f, 305f), new Vector2(940f, 56f));
 
-            bodyText = NewText("Body", panelRt, 25f, new Color(0.85f, 0.8f, 0.73f), TextAlignmentOptions.Top);
-            Place(bodyText.rectTransform, new Vector2(0f, 175f), new Vector2(880f, 150f));
+            bodyText = NewText("Body", panelRt, 23f, new Color(0.85f, 0.8f, 0.73f), TextAlignmentOptions.Top);
+            Place(bodyText.rectTransform, new Vector2(0f, 230f), new Vector2(920f, 110f));
 
-            for (int i = 0; i < options.Length; i++)
+            for (int i = 0; i < optionTexts.Length; i++)
             {
-                options[i] = NewText("Option" + i, panelRt, 28f, new Color(1f, 0.89f, 0.69f),
+                optionTexts[i] = NewText("Option" + i, panelRt, 24f, new Color(1f, 0.89f, 0.69f),
                     TextAlignmentOptions.Left);
-                Place(options[i].rectTransform, new Vector2(0f, 70f - i * 52f), new Vector2(860f, 46f));
+                Place(optionTexts[i].rectTransform, new Vector2(0f, 120f - i * 36f), new Vector2(900f, 32f));
+                optionTexts[i].gameObject.SetActive(false);
             }
 
             hintText = NewText("Hint", panelRt, 21f, new Color(0.82f, 0.8f, 0.74f), TextAlignmentOptions.Center);
-            Place(hintText.rectTransform, new Vector2(0f, -275f), new Vector2(900f, 40f));
+            Place(hintText.rectTransform, new Vector2(0f, -315f), new Vector2(940f, 40f));
 
             titleText.text = L.T("kris.menu.title");
-            hintText.text = L.T("kris.menu.hint");
         }
 
         Image NewImage(string name, Transform parent)
@@ -148,6 +157,70 @@ namespace Puppeteers
             rt.sizeDelta = size;
         }
 
+        void BuildOptions()
+        {
+            options.Clear();
+            AddTalk("kris.opt.theatre", "kris.talk.theatre");
+            AddTalk("kris.opt.souls", "kris.talk.souls");
+            AddTalk("kris.opt.soulless", "kris.talk.soulless");
+
+            if (GameSession.Deaths >= 3)
+            {
+                AddTalk("kris.opt.deaths", "kris.talk.deaths");
+            }
+
+            if (GameSession.RichterDefeated)
+            {
+                AddTalk("kris.opt.stability", "kris.talk.stability");
+            }
+
+            if (GameSession.BonnieDefeated)
+            {
+                AddTalk("kris.opt.after_circus", "kris.talk.after_circus");
+            }
+
+            if (GameSession.TrialCleared)
+            {
+                AddTalk("kris.opt.trial", "kris.talk.trial");
+            }
+
+            if (GameSession.BossDefeated && GameSession.RichterDefeated && GameSession.BonnieDefeated)
+            {
+                AddTalk("kris.opt.puppeteer", "kris.talk.puppeteer");
+            }
+
+            if (GameSession.RelicMonocle || GameSession.RelicTicket || GameSession.Box13Found
+                || GameSession.ShadowDefeated)
+            {
+                options.Add(new Option
+                {
+                    LabelKey = "kris.opt.relics",
+                    Action = OptionAction.Relics
+                });
+            }
+
+            options.Add(new Option
+            {
+                LabelKey = "kris.opt.shop",
+                Action = OptionAction.Shop
+            });
+            options.Add(new Option
+            {
+                LabelKey = "kris.opt.leave",
+                Action = OptionAction.Leave
+            });
+        }
+
+        void AddTalk(string labelKey, string talkKey)
+        {
+            options.Add(new Option
+            {
+                LabelKey = labelKey,
+                TalkKey = talkKey,
+                Action = OptionAction.Talk
+            });
+        }
+
         public void Open()
         {
             if (open)
@@ -160,6 +233,7 @@ namespace Puppeteers
             index = 0;
             currentTalk = null;
             openedAt = Time.unscaledTime;
+            BuildOptions();
             canvas.gameObject.SetActive(true);
             TimeFx.Suspended = true;
             if (Game.Hud != null)
@@ -191,30 +265,75 @@ namespace Puppeteers
             shop.Open();
         }
 
-        /// <summary>Выбор пункта (общий и для автотеста).</summary>
+        /// <summary>Выбор пункта (общий API и для автотеста).</summary>
         public void Choose(int i)
         {
-            if (i < 0 || i >= OptionKeys.Length)
+            if (i < 0 || i >= options.Count)
             {
                 return;
             }
 
-            if (i < TalkKeys.Length)
+            Option option = options[i];
+            if (option.Action == OptionAction.Talk)
             {
                 InDialogue = true;
-                currentTalk = TalkKeys[i];
+                currentTalk = option.TalkKey;
                 Refresh();
                 return;
             }
 
-            if (i == 3)
+            if (option.Action == OptionAction.Shop)
             {
                 OpenShop();
+                return;
             }
-            else
+
+            if (option.Action == OptionAction.Relics)
             {
-                Close();
+                OpenRelics();
+                return;
             }
+
+            Close();
+        }
+
+        void OpenRelics()
+        {
+            var body = new System.Text.StringBuilder();
+            if (GameSession.RelicMonocle)
+            {
+                body.Append(L.T("relics.monocle")).Append("\n\n");
+            }
+
+            if (GameSession.RelicTicket)
+            {
+                body.Append(L.T(GameSession.TicketUsed ? "relics.ticket_used" : "relics.ticket")).Append("\n\n");
+            }
+
+            if (GameSession.ShadowDefeated)
+            {
+                body.Append(L.T("relics.shadow")).Append("\n\n");
+            }
+
+            if (GameSession.Box13Found)
+            {
+                body.Append(L.T("relics.box13")).Append("\n\n");
+            }
+
+            if (GameSession.Bows > 0)
+            {
+                body.Append(string.Format(L.T("relics.bows"), GameSession.Bows)).Append('\n');
+            }
+
+            if (body.Length == 0)
+            {
+                body.Append(L.T("relics.empty"));
+            }
+
+            Close();
+            LorePanel panel = LorePanel.Instance != null ? LorePanel.Instance : LorePanel.Create();
+            panel.Open("relics.title", "relics.title");
+            panel.SetBody(body.ToString());
         }
 
         public void Back()
@@ -243,12 +362,13 @@ namespace Puppeteers
             }
 
             bool dialogue = InDialogue;
-            for (int i = 0; i < options.Length; i++)
+            for (int i = 0; i < optionTexts.Length; i++)
             {
-                options[i].gameObject.SetActive(!dialogue && i < OptionKeys.Length);
-                if (!dialogue)
+                bool visible = !dialogue && i < options.Count;
+                optionTexts[i].gameObject.SetActive(visible);
+                if (visible)
                 {
-                    options[i].text = (index == i ? "> " : "  ") + (i + 1) + ". " + L.T(OptionKeys[i]);
+                    optionTexts[i].text = (index == i ? "> " : "  ") + (i + 1) + ". " + L.T(options[i].LabelKey);
                 }
             }
 
@@ -259,7 +379,8 @@ namespace Puppeteers
             }
             else
             {
-                bodyText.text = L.T("kris.menu.greeting");
+                bool finale = GameSession.BossDefeated && GameSession.RichterDefeated && GameSession.BonnieDefeated;
+                bodyText.text = L.T(finale ? "kris.menu.greeting_final" : "kris.menu.greeting");
                 hintText.text = L.T("kris.menu.hint");
             }
         }
@@ -301,12 +422,12 @@ namespace Puppeteers
 
             if (keyboard[Key.W].wasPressedThisFrame || keyboard[Key.UpArrow].wasPressedThisFrame)
             {
-                index = (index + OptionKeys.Length - 1) % OptionKeys.Length;
+                index = (index + options.Count - 1) % options.Count;
                 Refresh();
             }
             else if (keyboard[Key.S].wasPressedThisFrame || keyboard[Key.DownArrow].wasPressedThisFrame)
             {
-                index = (index + 1) % OptionKeys.Length;
+                index = (index + 1) % options.Count;
                 Refresh();
             }
             else if (keyboard[Key.E].wasPressedThisFrame || keyboard[Key.Enter].wasPressedThisFrame)
@@ -315,7 +436,8 @@ namespace Puppeteers
             }
             else
             {
-                for (int i = 0; i < OptionKeys.Length; i++)
+                int count = Mathf.Min(DigitKeys.Length, options.Count);
+                for (int i = 0; i < count; i++)
                 {
                     if (keyboard[DigitKeys[i]].wasPressedThisFrame)
                     {

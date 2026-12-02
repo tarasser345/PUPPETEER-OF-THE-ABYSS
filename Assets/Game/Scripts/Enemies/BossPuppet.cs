@@ -19,6 +19,7 @@ namespace Puppeteers
             Strike,
             Recover,
             Broken,
+            Intermission,
             Dead
         }
 
@@ -63,6 +64,7 @@ namespace Puppeteers
         bool hitApplied;
         bool aggro;
         bool introPlayed;
+        bool intermissionPlayed;
         bool dead;
         float facing = -1f;
 
@@ -214,6 +216,23 @@ namespace Puppeteers
                 }
             }
 
+            // «Антракт»: на половине здоровья босс объявляет паузу и на время становится уязвим.
+            if (!intermissionPlayed && aggro && !dead && Pips > 0 && Pips <= MaxPips / 2)
+            {
+                intermissionPlayed = true;
+                state = BState.Intermission;
+                timer = 2.4f;
+                StopMoving();
+                hitApplied = true;
+                if (Game.Hud != null)
+                {
+                    Game.Hud.Popup("popup.intermission");
+                    Game.Hud.ShowSubtitle("cutscene." + (BossId == "boss.richter" ? "richter" : BossId == "boss.bonnie" ? "bonnie" : "usher") + ".intermission", 2.4f);
+                }
+
+                GameAudio.Play(Sfx.Alert, 0.8f);
+            }
+
             Think();
 
             if (aggro && Game.Hud != null)
@@ -248,6 +267,14 @@ namespace Puppeteers
                     if (!introPlayed && dist < 9.5f)
                     {
                         introPlayed = true;
+
+                        // Секретный теневой босс выходит без кат-сцены — сразу в бой.
+                        if (BossId == "boss.shadow")
+                        {
+                            EnterAggro();
+                            return;
+                        }
+
                         if (CutsceneDirector.Instance != null)
                         {
                             CutsceneDirector.Instance.PlayBossIntro(this, OnIntroFinished);
@@ -363,6 +390,20 @@ namespace Puppeteers
                     {
                         state = BState.Chase;
                         cooldownTimer = cooldownTime;
+                    }
+
+                    break;
+
+                case BState.Intermission:
+                    StopMoving();
+                    if (timer <= 0f)
+                    {
+                        state = BState.Chase;
+                        cooldownTimer = cooldownTime * 0.6f;
+                        if (Game.Hud != null)
+                        {
+                            Game.Hud.HideSubtitle();
+                        }
                     }
 
                     break;
@@ -544,6 +585,10 @@ namespace Puppeteers
                 GameSession.BonnieDefeated = true;
                 GameSession.RelicTicket = true;
             }
+            else if (BossId == "boss.shadow")
+            {
+                GameSession.ShadowDefeated = true;
+            }
             else
             {
                 GameSession.BossDefeated = true;
@@ -554,9 +599,13 @@ namespace Puppeteers
             {
                 Game.Hud.SetSouls(GameSession.Souls);
                 Game.Hud.HideBossBar();
+                if (BossId == "boss.shadow")
+                {
+                    Game.Hud.Popup("popup.shadow_win");
+                }
             }
 
-            if (CutsceneDirector.Instance != null)
+            if (BossId != "boss.shadow" && CutsceneDirector.Instance != null)
             {
                 CutsceneDirector.Instance.PlayVictory(this);
             }
@@ -643,6 +692,10 @@ namespace Puppeteers
                 case BState.Broken:
                     rig.Action = RigAction.Stagger;
                     rig.ActionPhase = Mathf.Clamp01(timer / Mathf.Max(0.01f, poiseStunDuration));
+                    break;
+                case BState.Intermission:
+                    rig.Action = RigAction.Stagger;
+                    rig.ActionPhase = Mathf.Clamp01(timer / 2.4f);
                     break;
                 case BState.Dead:
                     rig.Action = RigAction.Dead;

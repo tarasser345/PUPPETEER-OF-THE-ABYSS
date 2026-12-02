@@ -6,6 +6,7 @@ namespace Puppeteers
     {
         Light,
         Heavy,
+        Ranged,
         Riposte,
         Enemy,
         Hazard

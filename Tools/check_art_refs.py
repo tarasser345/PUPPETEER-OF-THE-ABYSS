@@ -1,4 +1,4 @@
-﻿"""РџСЂРѕРІРµСЂРєР°, С‡С‚Рѕ РІСЃРµ РїСѓС‚Рё СЃРїСЂР°Р№С‚РѕРІ РёР· РєРѕРґР° СЃСѓС‰РµСЃС‚РІСѓСЋС‚ РІ Resources/Art."""
+"""РџСЂРѕРІРµСЂРєР°, С‡С‚Рѕ РІСЃРµ РїСѓС‚Рё СЃРїСЂР°Р№С‚РѕРІ РёР· РєРѕРґР° СЃСѓС‰РµСЃС‚РІСѓСЋС‚ РІ Resources/Art."""
 import os
 import re
 import sys
@@ -19,8 +19,8 @@ for dirpath, _, files in os.walk(SCRIPTS):
 
 missing = []
 for p in sorted(paths):
-    if p.endswith('_'):
-        continue  # динамический путь (ui/heart_ + pips)
+    if p.endswith('_') or p.endswith('/'):
+        continue  # динамический путь (ui/heart_ + pips, posters/ + id)
     full = os.path.join(ART, p.replace("/", os.sep) + ".png")
     if not os.path.exists(full):
         missing.append(p)
