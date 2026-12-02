@@ -80,8 +80,34 @@ namespace Puppeteers
                     attackRange = 2.5f, windup = 0.8f, strike = 0.18f, recover = 0.9f, cooldown = 1.5f,
                     staggerDuration = 2.1f, knockbackMul = 1.35f,
                     hitboxOffset = new Vector2(1.05f, 1.2f), hitboxSize = new Vector2(1.9f, 1.6f),
-                    tint = new Color(0.5f, 0.42f, 0.46f), scale = 1.22f, souls = 3, elite = true
+                    tint = new Color(0.5f, 0.42f, 0.46f), scale = 1.22f, souls = 3, elite = true,
+                    headSprite = "player/head_brute", weaponSprite = "player/baton", headScale = 1.05f
                 });
+            }
+
+            // Миграция старых сохранённых ассетов: новые поля вида врага могли быть пустыми.
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                EnemyBalance enemy = enemies[i];
+                if (enemy == null)
+                {
+                    continue;
+                }
+
+                if (string.IsNullOrEmpty(enemy.headSprite))
+                {
+                    enemy.headSprite = enemy.kind == EnemyKind.Executioner ? "player/head_brute" : "player/head_staff";
+                }
+
+                if (string.IsNullOrEmpty(enemy.weaponSprite))
+                {
+                    enemy.weaponSprite = "player/baton";
+                }
+
+                if (enemy.headScale <= 0f)
+                {
+                    enemy.headScale = 1f;
+                }
             }
 
             if (bosses == null)

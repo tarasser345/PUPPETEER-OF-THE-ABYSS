@@ -301,7 +301,7 @@ namespace Puppeteers
             yield return new WaitForSecondsRealtime(0.5f);
 
             playing = false;
-            GameBootstrap.GoToLevel("end");
+            GameBootstrap.OnBossDefeated();
         }
     }
 }

@@ -69,7 +69,8 @@ namespace Puppeteers
         float curScarf;
 
         public static PuppetRig Create(Transform parent, Vector3 localPos, Color tint, float scale, bool withWeapon,
-            int sortingBase, string headSprite = "player/head")
+            int sortingBase, string headSprite = "player/head", float headScale = 1f, bool withScarf = true,
+            string weaponSprite = "player/blade")
         {
             var go = new GameObject("PuppetRig");
             go.transform.SetParent(parent, false);
@@ -78,12 +79,12 @@ namespace Puppeteers
 
             var rig = go.AddComponent<PuppetRig>();
             rig.SortingBase = sortingBase;
-            rig.Build(withWeapon, headSprite);
+            rig.Build(withWeapon, headSprite, headScale, withScarf, weaponSprite);
             rig.SetTint(tint);
             return rig;
         }
 
-        void Build(bool withWeapon, string headSprite)
+        void Build(bool withWeapon, string headSprite, float headScale, bool withScarf, string weaponSprite)
         {
             Pivot = Util.NewChild("Pivot", transform, new Vector3(0f, HipsHeight, 0f)).transform;
 
@@ -99,8 +100,12 @@ namespace Puppeteers
             // --- Торс ---
             torso = Part("Torso", Pivot, Vector3.zero, "player/torso", P.Torso, SortingBase);
             head = Part("Head", torso, new Vector3(0f, NeckY, 0f), headSprite, P.Head, SortingBase + 2);
+            head.localScale = new Vector3(headScale, headScale, 1f);
             HeadTransform = head;
-            scarf = Part("Scarf", torso, new Vector3(0.02f, NeckY - 0.12f, 0f), "player/scarf", P.Scarf, SortingBase + 3);
+            if (withScarf)
+            {
+                scarf = Part("Scarf", torso, new Vector3(0.02f, NeckY - 0.12f, 0f), "player/scarf", P.Scarf, SortingBase + 3);
+            }
 
             // --- Руки ---
             shoulderL = Part("ShoulderL", torso, new Vector3(-ShoulderX, ShoulderY, 0f), "player/arm_upper", P.Limb, SortingBase - 5);
@@ -111,7 +116,7 @@ namespace Puppeteers
 
             if (withWeapon)
             {
-                weapon = Part("Blade", elbowR, new Vector3(0f, -HandDrop, 0f), "player/blade", P.Blade, SortingBase + 5);
+                weapon = Part("Blade", elbowR, new Vector3(0f, -HandDrop, 0f), weaponSprite, P.Blade, SortingBase + 5);
                 weapon.localRotation = Quaternion.Euler(0f, 0f, 118f);
             }
 
@@ -448,7 +453,10 @@ namespace Puppeteers
 
             torso.localRotation = Quaternion.Euler(0f, 0f, curTorsoLean);
             head.localRotation = Quaternion.Euler(0f, 0f, curHeadTilt);
-            scarf.localRotation = Quaternion.Euler(0f, 0f, -curScarf);
+            if (scarf != null)
+            {
+                scarf.localRotation = Quaternion.Euler(0f, 0f, -curScarf);
+            }
 
             squash = Mathf.MoveTowards(squash, 0f, dt * 4f);
             float bob = bodyBob - squash * 0.18f;

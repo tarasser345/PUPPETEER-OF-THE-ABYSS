@@ -1,17 +1,17 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace Puppeteers
 {
     /// <summary>
-    /// Точка входа: собирает подсистемы, загружает уровень из ASCII и управляет переходами/смертью.
-    /// Сцена содержит только этот объект — весь мир создаётся кодом.
+    /// РўРѕС‡РєР° РІС…РѕРґР°: СЃРѕР±РёСЂР°РµС‚ РїРѕРґСЃРёСЃС‚РµРјС‹, Р·Р°РіСЂСѓР¶Р°РµС‚ СѓСЂРѕРІРµРЅСЊ РёР· ASCII Рё СѓРїСЂР°РІР»СЏРµС‚ РїРµСЂРµС…РѕРґР°РјРё/СЃРјРµСЂС‚СЊСЋ.
+    /// РЎС†РµРЅР° СЃРѕРґРµСЂР¶РёС‚ С‚РѕР»СЊРєРѕ СЌС‚РѕС‚ РѕР±СЉРµРєС‚ вЂ” РІРµСЃСЊ РјРёСЂ СЃРѕР·РґР°С‘С‚СЃСЏ РєРѕРґРѕРј.
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public class GameBootstrap : MonoBehaviour
     {
-        [Tooltip("Пусто = определить по имени сцены (arena/tutorial)")]
+        [Tooltip("РџСѓСЃС‚Рѕ = РѕРїСЂРµРґРµР»РёС‚СЊ РїРѕ РёРјРµРЅРё СЃС†РµРЅС‹ (arena/tutorial)")]
         public string levelId = "";
 
         public static GameBootstrap Instance { get; private set; }
@@ -67,7 +67,7 @@ namespace Puppeteers
 
             StartCoroutine(FadeInRoutine(1.1f));
 
-            // Режим съёмки кадров для презентации (только с аргументом -shots).
+            // Р РµР¶РёРј СЃСЉС‘РјРєРё РєР°РґСЂРѕРІ РґР»СЏ РїСЂРµР·РµРЅС‚Р°С†РёРё (С‚РѕР»СЊРєРѕ СЃ Р°СЂРіСѓРјРµРЅС‚РѕРј -shots).
             AutoShots.ParseCommandLine();
             if (AutoShots.Requested)
             {
@@ -116,7 +116,7 @@ namespace Puppeteers
             }
         }
 
-        // ------------------------------------------------------------------ Уровни
+        // ------------------------------------------------------------------ РЈСЂРѕРІРЅРё
         void LoadLevelInternal(string id, Vector2? spawn)
         {
             LevelDef def = LevelCatalog.Get(id);
@@ -165,8 +165,8 @@ namespace Puppeteers
             }
             catch (System.Exception e)
             {
-                // Не оставляем игрока с чёрным экраном: пишем понятную ошибку и продолжаем.
-                Debug.LogError("[Puppeteers] Не удалось собрать уровень '" + def.Id + "': " + e);
+                // РќРµ РѕСЃС‚Р°РІР»СЏРµРј РёРіСЂРѕРєР° СЃ С‡С‘СЂРЅС‹Рј СЌРєСЂР°РЅРѕРј: РїРёС€РµРј РїРѕРЅСЏС‚РЅСѓСЋ РѕС€РёР±РєСѓ Рё РїСЂРѕРґРѕР»Р¶Р°РµРј.
+                Debug.LogError("[Puppeteers] РќРµ СѓРґР°Р»РѕСЃСЊ СЃРѕР±СЂР°С‚СЊ СѓСЂРѕРІРµРЅСЊ '" + def.Id + "': " + e);
                 if (ctx.Fade != null)
                 {
                     ctx.Fade.SetAlpha(0f);
@@ -176,6 +176,7 @@ namespace Puppeteers
             if (ctx.Hud != null)
             {
                 ctx.Hud.HideDeath();
+                ctx.Hud.HideBossBar();
                 ctx.Hud.SetHint(null);
                 ctx.Hud.SetPrompt(null);
                 ctx.Hud.ShowTitle(def.NameKey);
@@ -236,13 +237,13 @@ namespace Puppeteers
             transitioning = false;
         }
 
-        /// <summary>Финал акта: карточка «Антракт», затем возврат в начало (демо-цикл).</summary>
+        /// <summary>Р¤РёРЅР°Р» Р°РєС‚Р°: РєР°СЂС‚РѕС‡РєР° В«РђРЅС‚СЂР°РєС‚В», Р·Р°С‚РµРј РІРѕР·РІСЂР°С‚ РІ РЅР°С‡Р°Р»Рѕ (РґРµРјРѕ-С†РёРєР»).</summary>
         IEnumerator ActEndRoutine()
         {
             GameSession.BossDefeated = true;
             SaveManager.Save();
 
-            // Кат-сцена уже вывела игрока в чёрный экран: показываем карточку поверх.
+            // РљР°С‚-СЃС†РµРЅР° СѓР¶Рµ РІС‹РІРµР»Р° РёРіСЂРѕРєР° РІ С‡С‘СЂРЅС‹Р№ СЌРєСЂР°РЅ: РїРѕРєР°Р·С‹РІР°РµРј РєР°СЂС‚РѕС‡РєСѓ РїРѕРІРµСЂС….
             if (ctx.Fade != null)
             {
                 ctx.Fade.SetAlpha(0f);
@@ -267,6 +268,49 @@ namespace Puppeteers
             LoadLevelInternal("tutorial", null);
             yield return new WaitForSecondsRealtime(0.2f);
             yield return ctx.Fade.FadeIn(0.8f);
+        }
+
+        /// <summary>РџРѕСЃР»Рµ РїРѕР±РµРґС‹ РЅР°Рґ Р±РѕСЃСЃРѕРј РІРѕР·РІСЂР°С‰Р°РµРјСЃСЏ РІ Р¤РѕР№Рµ: РљСЂРёСЃС‚РёР°РЅ С‚РµРїРµСЂСЊ РґСЂСѓРі Рё С‚РѕСЂРіРѕРІРµС†.</summary>
+        public static void OnBossDefeated()
+        {
+            if (Instance == null)
+            {
+                return;
+            }
+
+            Instance.StartCoroutine(Instance.AfterBossRoutine());
+        }
+
+        IEnumerator AfterBossRoutine()
+        {
+            if (transitioning)
+            {
+                yield break;
+            }
+
+            transitioning = true;
+
+            if (ctx.Pause != null)
+            {
+                ctx.Pause.SetPaused(false);
+            }
+
+            GameSession.BossDefeated = true;
+            SaveManager.Save();
+
+            yield return ctx.Fade.FadeOut(0.7f);
+
+            LoadLevelInternal("foyer", new Vector2(6f, 4.1f));
+
+            if (ctx.Hud != null)
+            {
+                ctx.Hud.ShowTitle("level.foyer_restored");
+                ctx.Hud.SetHint(L.T("hint.talk_christian"));
+            }
+
+            yield return new WaitForSecondsRealtime(0.2f);
+            yield return ctx.Fade.FadeIn(0.8f);
+            transitioning = false;
         }
 
         IEnumerator RestartRoutine()
@@ -302,7 +346,7 @@ namespace Puppeteers
             yield return ctx.Fade.FadeIn(duration);
         }
 
-        // ------------------------------------------------------------------ Смерть
+        // ------------------------------------------------------------------ РЎРјРµСЂС‚СЊ
         public void OnPlayerDied()
         {
             StartCoroutine(DeathRoutine());
@@ -328,8 +372,8 @@ namespace Puppeteers
             yield return ctx.Fade.FadeIn(0.9f);
         }
 
-        // ------------------------------------------------------------------ Фолбэк
-        /// <summary>Если открыть пустую сцену и нажать Play — мир соберётся сам.</summary>
+        // ------------------------------------------------------------------ Р¤РѕР»Р±СЌРє
+        /// <summary>Р•СЃР»Рё РѕС‚РєСЂС‹С‚СЊ РїСѓСЃС‚СѓСЋ СЃС†РµРЅСѓ Рё РЅР°Р¶Р°С‚СЊ Play вЂ” РјРёСЂ СЃРѕР±РµСЂС‘С‚СЃСЏ СЃР°Рј.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void AutoBoot()
         {
@@ -343,3 +387,4 @@ namespace Puppeteers
         }
     }
 }
+

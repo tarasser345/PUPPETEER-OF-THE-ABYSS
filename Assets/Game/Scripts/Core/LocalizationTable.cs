@@ -42,6 +42,7 @@ namespace Puppeteers
             { "interact.rest", "Софит горит. Кукла собрана заново" },
             { "interact.door", "E — пройти дальше" },
             { "interact.locked", "Пока рано" },
+            { "interact.talk", "E — поговорить с Кристианом" },
 
             // --- Попапы ---
             { "popup.parried", "ПАРИРОВАНО" },
@@ -50,10 +51,28 @@ namespace Puppeteers
             { "popup.souls", "ДУШИ ВОЗВРАЩЕНЫ" },
             { "popup.boss_defeated", "НИТИ ОБРЕЗАНЫ" },
 
+            // --- Магазин Кристиана ---
+            { "shop.title", "КРИСТИАН · ТОРГОВЕЦ" },
+            { "shop.greeting", "«Рад видеть тебя целым, мой безмолвный друг. Нити больше не тянут меня — теперь я сам по себе. Души при тебе? Тогда посмотрим, что можно улучшить.»" },
+            { "shop.hint", "1–6 — купить   ·   E — закончить разговор" },
+            { "shop.no_souls", "Душ не хватает" },
+            { "shop.level", "ур." },
+            { "shop.souls", "душ" },
+            { "shop.souls_count", "Души: {0}" },
+            { "shop.maxed", "макс." },
+            { "upgrade.melee_damage", "Урон ближних атак" },
+            { "upgrade.ranged_damage", "Урон дальних атак" },
+            { "upgrade.ammo", "Боезапас" },
+            { "upgrade.dodge", "Дальность уклонения" },
+            { "upgrade.stamina", "Запас выносливости" },
+            { "upgrade.heals", "Вместимость хилок" },
+
             // --- Уровни ---
             { "level.tutorial", "ЗА КУЛИСАМИ" },
             { "level.arena", "ПУСТАЯ СЦЕНА" },
             { "level.foyer", "ФОЙЕ" },
+            { "level.foyer_restored", "ФОЙЕ · ПОСЛЕ БОЯ" },
+            { "hint.talk_christian", "Кристиан ждёт у стойки регистрации" },
             { "boss.usher", "АДМИНИСТРАТОР КРИСТИАН" },
 
             // --- Финал ---
@@ -99,6 +118,7 @@ namespace Puppeteers
             { "interact.rest", "The spotlight burns. The puppet is whole again" },
             { "interact.door", "E — go on" },
             { "interact.locked", "Not yet" },
+            { "interact.talk", "E — talk to Christian" },
 
             { "popup.parried", "PARRIED" },
             { "popup.riposte", "STRINGS TORN" },
@@ -106,9 +126,26 @@ namespace Puppeteers
             { "popup.souls", "SOULS RECOVERED" },
             { "popup.boss_defeated", "STRINGS CUT" },
 
+            { "shop.title", "CHRISTIAN · TRADER" },
+            { "shop.greeting", "\"Good to see you whole, my silent friend. The strings no longer pull me — I am my own now. Got souls? Then let's see what we can improve.\"" },
+            { "shop.hint", "1–6 — buy   ·   E — end the talk" },
+            { "shop.no_souls", "Not enough souls" },
+            { "shop.level", "lvl" },
+            { "shop.souls", "souls" },
+            { "shop.souls_count", "Souls: {0}" },
+            { "shop.maxed", "max" },
+            { "upgrade.melee_damage", "Melee damage" },
+            { "upgrade.ranged_damage", "Ranged damage" },
+            { "upgrade.ammo", "Ammo capacity" },
+            { "upgrade.dodge", "Dodge distance" },
+            { "upgrade.stamina", "Stamina pool" },
+            { "upgrade.heals", "Heal capacity" },
+
             { "level.tutorial", "BEHIND THE CURTAIN" },
             { "level.arena", "THE EMPTY STAGE" },
             { "level.foyer", "THE FOYER" },
+            { "level.foyer_restored", "THE FOYER · AFTER THE FIGHT" },
+            { "hint.talk_christian", "Christian waits at the reception desk" },
             { "boss.usher", "ADMINISTRATOR CHRISTIAN" },
 
             { "end.title", "INTERMISSION" },

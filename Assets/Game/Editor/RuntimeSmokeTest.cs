@@ -220,32 +220,76 @@ namespace Puppeteers.EditorTools
                     return;
                 }
 
-                if (phase == 6 && now - phaseStarted >= 13.0)
+                if (phase == 6 && now - phaseStarted >= 9.0)
                 {
                     if (CutsceneDirector.IsPlaying)
                     {
-                        Fail("act end sequence stuck");
+                        Fail("victory cutscene stuck");
                         return;
                     }
 
                     GameContext ctx = Game.Ctx;
-                    if (ctx == null || ctx.Level == null || ctx.Level.Def.Id != "tutorial")
+                    if (ctx == null || ctx.Level == null || ctx.Level.Def.Id != "foyer")
                     {
-                        Fail("act end did not return to tutorial: " +
+                        Fail("hub did not load after victory: " +
                              (ctx != null && ctx.Level != null ? ctx.Level.Def.Id : "no level"));
                         return;
                     }
 
+                    if (!GameSession.BossDefeated)
+                    {
+                        Fail("boss defeated flag not set");
+                        return;
+                    }
+
+                    TraderKris trader = TraderKris.Current;
+                    if (trader == null)
+                    {
+                        Fail("Christian NPC missing at the desk");
+                        return;
+                    }
+
+                    if (ctx.Player == null)
+                    {
+                        Fail("player missing in hub");
+                        return;
+                    }
+
+                    GameSession.AddSouls(100);
+                    trader.Interact(ctx.Player);
+                    if (!ShopUI.IsOpen)
+                    {
+                        Fail("shop did not open");
+                        return;
+                    }
+
+                    int before = Progression.Level(0);
+                    bool bought = ShopUI.Instance != null && ShopUI.Instance.TryBuy(0);
+                    if (!bought || Progression.Level(0) != before + 1)
+                    {
+                        Fail("shop upgrade purchase failed");
+                        return;
+                    }
+
+                    ShopUI.Instance.Close();
+                    phase = 7;
+                    phaseStarted = now;
+                    Debug.Log(Marker + " hub + trader + shop ok");
+                    return;
+                }
+
+                if (phase == 7 && now - phaseStarted >= 1.0)
+                {
                     finished = true;
                     Debug.Log(Marker + " PASS in " + (now - startedAt).ToString("0.0") + "s | " + tutorialReport +
                               " | arena ok | " + foyerReport +
-                              " | boss intro cutscene ok | victory + act end ok");
+                              " | boss intro cutscene ok | victory + hub + trader + shop ok");
                     Finish(0);
                 }
 
-                if (phase >= 5 && elapsed > 40.0)
+                if (phase >= 5 && elapsed > 60.0)
                 {
-                    Fail("act end timeout (phase " + phase + ")");
+                    Fail("hub/trader timeout (phase " + phase + ")");
                 }
             }
             catch (System.Exception e)

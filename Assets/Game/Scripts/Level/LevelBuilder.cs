@@ -372,11 +372,19 @@ namespace Puppeteers
                             break;
 
                         case 'a':
-                            rt.AddEnemy(EnemyFactory.Spawn(EnemyKind.Grunt, entities.transform, floor, rt));
+                            if (!GameSession.BossDefeated)
+                            {
+                                rt.AddEnemy(EnemyFactory.Spawn(EnemyKind.Grunt, entities.transform, floor, rt));
+                            }
+
                             break;
 
                         case 'b':
-                            rt.AddEnemy(EnemyFactory.Spawn(EnemyKind.Executioner, entities.transform, floor, rt));
+                            if (!GameSession.BossDefeated)
+                            {
+                                rt.AddEnemy(EnemyFactory.Spawn(EnemyKind.Executioner, entities.transform, floor, rt));
+                            }
+
                             break;
 
                         case 'd':
@@ -384,7 +392,19 @@ namespace Puppeteers
                             break;
 
                         case 'K':
-                            rt.AddEnemy(BossPuppet.Spawn(entities.transform, floor));
+                            if (!GameSession.BossDefeated)
+                            {
+                                rt.AddEnemy(BossPuppet.Spawn(entities.transform, floor));
+                            }
+
+                            break;
+
+                        case 'N':
+                            if (GameSession.BossDefeated)
+                            {
+                                TraderKris.Create(entities.transform, floor);
+                            }
+
                             break;
 
                         case 'm':

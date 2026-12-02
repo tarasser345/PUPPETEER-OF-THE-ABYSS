@@ -218,7 +218,7 @@ namespace Puppeteers
 
         public int MaxAmmo
         {
-            get { return P.rangedAmmoMax; }
+            get { return P.rangedAmmoMax + Progression.AmmoBonus; }
         }
 
         public int Heals
@@ -228,7 +228,12 @@ namespace Puppeteers
 
         public int MaxHeals
         {
-            get { return P.healCharges; }
+            get { return P.healCharges + Progression.HealBonus; }
+        }
+
+        public float MaxStamina
+        {
+            get { return P.maxStamina + Progression.StaminaBonus; }
         }
 
         // ------------------------------------------------------------------ Инициализация
@@ -256,15 +261,16 @@ namespace Puppeteers
         {
             rb = GetComponent<Rigidbody2D>();
             col = GetComponent<BoxCollider2D>();
-            Rig = PuppetRig.Create(transform, Vector3.zero, Color.white, 1f, true, Sorting.Player);
+            Rig = PuppetRig.Create(transform, Vector3.zero, Color.white, 1f, true, Sorting.Player,
+                "player/head", 1.4f, true, "player/blade");
             GameSession.MaxHearts = MaxHearts;
-            stamina = P.maxStamina;
-            ammo = P.rangedAmmoMax;
-            heals = P.healCharges;
+            stamina = MaxStamina;
+            ammo = MaxAmmo;
+            heals = MaxHeals;
             if (Game.Hud != null)
             {
-                Game.Hud.SetAmmo(ammo, P.rangedAmmoMax);
-                Game.Hud.SetHeals(heals, P.healCharges);
+                Game.Hud.SetAmmo(ammo, MaxAmmo);
+                Game.Hud.SetHeals(heals, MaxHeals);
                 Game.Hud.SetSouls(GameSession.Souls);
             }
 
@@ -686,7 +692,8 @@ namespace Puppeteers
             dodgeDir = dir;
             facing = dir;
             heavyCharging = false;
-            velocity = new Vector2(dir * DodgeSpeed, 0f);
+            float dodgeSpeed = DodgeSpeed * Progression.DodgeDistanceMul;
+            velocity = new Vector2(dir * dodgeSpeed, 0f);
             Vfx.Ghost(transform.position, facing);
             GameAudio.Play(Sfx.Dodge, 0.55f);
         }
@@ -695,7 +702,8 @@ namespace Puppeteers
         {
             dodgeTimer += dt;
             float t = Mathf.Clamp01(dodgeTimer / DodgeDuration);
-            velocity.x = dodgeDir * Mathf.Lerp(DodgeSpeed, DodgeSpeed * 0.22f, t * t);
+            float dodgeSpeed = DodgeSpeed * Progression.DodgeDistanceMul;
+            velocity.x = dodgeDir * Mathf.Lerp(dodgeSpeed, dodgeSpeed * 0.22f, t * t);
             velocity.y *= 0.85f;
 
             if (dodgeTimer >= DodgeDuration)
@@ -795,7 +803,7 @@ namespace Puppeteers
                 bool staggered = enemy.IsStaggered;
 
                 HitInfo hit = HitInfo.Make(
-                    currentAttack.Damage,
+                    Mathf.Max(1, Mathf.RoundToInt(currentAttack.Damage * Progression.MeleeDamageMul)),
                     c.bounds.center,
                     new Vector2(facing, 0.12f),
                     currentAttack.Knockback,
@@ -904,13 +912,13 @@ namespace Puppeteers
 
             ammo--;
             int lightDamage = LightCombo.Length > 0 ? LightCombo[0].Damage : 4;
-            int damage = Mathf.Max(1, Mathf.RoundToInt(P.rangedDamageMultiplier * lightDamage));
+            int damage = Mathf.Max(1, Mathf.RoundToInt(P.rangedDamageMultiplier * lightDamage * Progression.RangedDamageMul));
             Vector2 spawn = (Vector2)transform.position + new Vector2(facing * 0.95f, 1.05f);
             Projectile.Spawn(spawn, facing, damage);
 
             if (Game.Hud != null)
             {
-                Game.Hud.SetAmmo(ammo, P.rangedAmmoMax);
+                Game.Hud.SetAmmo(ammo, MaxAmmo);
             }
 
             if (Game.Camera != null)
@@ -924,7 +932,7 @@ namespace Puppeteers
         /// <summary>Удар ближнего боя попал по цели: копим удары на восстановление патрона.</summary>
         void RegisterMeleeHit()
         {
-            if (ammo >= P.rangedAmmoMax)
+            if (ammo >= MaxAmmo)
             {
                 meleeHitsToAmmo = 0;
                 return;
@@ -937,7 +945,7 @@ namespace Puppeteers
                 ammo++;
                 if (Game.Hud != null)
                 {
-                    Game.Hud.SetAmmo(ammo, P.rangedAmmoMax);
+                    Game.Hud.SetAmmo(ammo, MaxAmmo);
                 }
             }
         }
@@ -967,7 +975,7 @@ namespace Puppeteers
                 GameSession.HealPips(GameSession.PipsPerHeart * P.healPerUse);
                 if (Game.Hud != null)
                 {
-                    Game.Hud.SetHeals(heals, P.healCharges);
+                    Game.Hud.SetHeals(heals, MaxHeals);
                 }
 
                 Vfx.Glow((Vector2)transform.position + new Vector2(0f, 1.35f), 2.2f, Palette.Candle, 0.5f);
@@ -975,18 +983,19 @@ namespace Puppeteers
             }
         }
 
-        /// <summary>Костёр/чекпоинт: восстановить хилки, патроны и выносливость.</summary>
+        /// <summary>Костёр/чекпоинт: восстанавливает всё — здоровье, хилки, патроны, выносливость.</summary>
         public void RestoreResources()
         {
-            ammo = P.rangedAmmoMax;
-            heals = P.healCharges;
-            stamina = P.maxStamina;
+            GameSession.HealFull();
+            ammo = MaxAmmo;
+            heals = MaxHeals;
+            stamina = MaxStamina;
             staminaRegenTimer = 0f;
 
             if (Game.Hud != null)
             {
-                Game.Hud.SetAmmo(ammo, P.rangedAmmoMax);
-                Game.Hud.SetHeals(heals, P.healCharges);
+                Game.Hud.SetAmmo(ammo, MaxAmmo);
+                Game.Hud.SetHeals(heals, MaxHeals);
                 Game.Hud.SetStamina(1f);
             }
         }
@@ -1008,7 +1017,7 @@ namespace Puppeteers
 
         public float Stamina01
         {
-            get { return P.maxStamina > 0f ? Mathf.Clamp01(stamina / P.maxStamina) : 1f; }
+            get { return MaxStamina > 0f ? Mathf.Clamp01(stamina / MaxStamina) : 1f; }
         }
 
         void RegenStamina(float dt)
@@ -1019,9 +1028,9 @@ namespace Puppeteers
                 return;
             }
 
-            if (stamina < P.maxStamina)
+            if (stamina < MaxStamina)
             {
-                stamina = Mathf.Min(P.maxStamina, stamina + P.staminaRegenPerSecond * dt);
+                stamina = Mathf.Min(MaxStamina, stamina + P.staminaRegenPerSecond * dt);
             }
         }
 

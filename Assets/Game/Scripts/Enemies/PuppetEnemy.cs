@@ -49,6 +49,9 @@ namespace Puppeteers
         public Vector2 HitboxSize = new Vector2(1.3f, 1.2f);
         public Color Tint = new Color(0.62f, 0.6f, 0.66f);
         public float Scale = 1f;
+        public string HeadSprite = "player/head_staff";
+        public string WeaponSprite = "player/baton";
+        public float HeadScale = 1f;
 
         EState state = EState.Idle;
         float timer;
@@ -103,6 +106,9 @@ namespace Puppeteers
                 Scale = data.scale;
                 Souls = data.souls;
                 Elite = data.elite;
+                HeadSprite = string.IsNullOrEmpty(data.headSprite) ? "player/head_staff" : data.headSprite;
+                WeaponSprite = string.IsNullOrEmpty(data.weaponSprite) ? "player/baton" : data.weaponSprite;
+                HeadScale = data.headScale > 0f ? data.headScale : 1f;
             }
 
             Pips = MaxPips;
@@ -132,7 +138,8 @@ namespace Puppeteers
             rb.interpolation = RigidbodyInterpolation2D.Interpolate;
             rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
 
-            rig = PuppetRig.Create(transform, Vector3.zero, Tint, Scale, true, Sorting.Enemy);
+            rig = PuppetRig.Create(transform, Vector3.zero, Tint, Scale, true, Sorting.Enemy,
+                HeadSprite, HeadScale, false, WeaponSprite);
             renderers = GetComponentsInChildren<SpriteRenderer>(true);
 
             // Тень под куклой для читаемости силуэта.

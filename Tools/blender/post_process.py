@@ -25,6 +25,10 @@ ASSETS = (
     ("player", "head"),
     ("player", "head_boss"),
     ("player", "blade"),
+    ("player", "head_staff"),
+    ("player", "head_brute"),
+    ("player", "baton"),
+    ("npc", "christian_sitting"),
 )
 INK = (10, 12, 16)
 SEED = 0x50505445

@@ -166,7 +166,8 @@ namespace Puppeteers
             body.size = new Vector2(0.72f * scale, 1.9f * scale);
             body.offset = new Vector2(0f, 0.95f * scale);
 
-            rig = PuppetRig.Create(transform, Vector3.zero, tint, scale, true, Sorting.Enemy, "player/head_boss");
+            rig = PuppetRig.Create(transform, Vector3.zero, tint, scale, true, Sorting.Enemy,
+                "player/head_boss", 1.15f, false, "player/blade");
             renderers = GetComponentsInChildren<SpriteRenderer>(true);
 
             var shadow = Util.NewRenderer("Shadow", transform, Sorting.Level - 1);

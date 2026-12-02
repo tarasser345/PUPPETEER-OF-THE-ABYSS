@@ -25,5 +25,10 @@ namespace Puppeteers
         public float scale = 1f;
         public int souls = 1;
         public bool elite;
+
+        [Header("Вид")]
+        public string headSprite = "player/head_staff";
+        public string weaponSprite = "player/baton";
+        public float headScale = 1f;
     }
 }

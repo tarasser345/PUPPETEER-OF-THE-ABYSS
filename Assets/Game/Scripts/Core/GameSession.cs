@@ -42,6 +42,7 @@ namespace Puppeteers
             Deaths = 0;
             Souls = 0;
             BossDefeated = false;
+            Progression.Reset();
             CurrentLevel = "tutorial";
             RespawnLevel = "tutorial";
             HasCheckpoint = false;

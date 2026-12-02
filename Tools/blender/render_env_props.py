@@ -161,6 +161,9 @@ def fit_to_frame(world_height, align="bottom", margin=0.02):
     aspect = bpy.context.scene.render.resolution_x / float(bpy.context.scene.render.resolution_y)
     world_width = world_height * aspect
 
+    # Обновляем матрицы: часть мешей получила scale после создания.
+    bpy.context.view_layer.update()
+
     xs = []
     zs = []
     meshes = [o for o in bpy.data.objects if o.type == "MESH"]
@@ -522,6 +525,127 @@ def build_rapier():
     render(os.path.join(RAW_DIR, "blade.png"))
 
 
+def build_enemy_head_staff():
+    """Голова служащего Фойе: униформа, накладные усы, пустые глаза."""
+    reset_scene()
+    setup_stage(160, 160, 0.625)
+
+    face = material("Face", (0.82, 0.8, 0.78, 1.0), rough=0.5)
+    hair = material("Hair", (0.12, 0.1, 0.1, 1.0), rough=0.8)
+    cap = material("Cap", rgb("SLATE"), rough=0.6)
+    gold = material("Gold", rgb("GOLD"), rough=0.35, metallic=0.9)
+    ink = material("Ink", rgb("INK"), rough=0.9)
+    mustache = material("Mustache", (0.08, 0.06, 0.05, 1.0), rough=0.9)
+
+    add_sphere(0.17, (0, 0, 0.28), face)
+    bpy.context.active_object.scale = (1.0, 0.45, 1.1)
+    add_cylinder(0.05, 0.12, (0, 0, 0.06), ink, verts=14)
+
+    # волосы и фуражка служащего
+    for sx in (-1, 1):
+        add_sphere(0.05, (sx * 0.15, 0.0, 0.36), hair)
+    add_cylinder(0.15, 0.07, (0, 0, 0.48), cap, verts=20)
+    add_cylinder(0.16, 0.03, (0, 0, 0.44), gold, verts=20)
+    add_cube((0.18, 0.12, 0.015), (0, -0.1, 0.43), cap)
+
+    # глаза-щёлки и накладные усы
+    for sx in (-1, 1):
+        add_sphere(0.028, (sx * 0.065, -0.085, 0.3), ink)
+    add_cube((0.07, 0.02, 0.022), (-0.045, -0.09, 0.23), mustache, rot=(0, 0, math.radians(-12)))
+    add_cube((0.07, 0.02, 0.022), (0.045, -0.09, 0.23), mustache, rot=(0, 0, math.radians(12)))
+
+    fit_to_frame(0.625, align="bottom", margin=0.01)
+    render(os.path.join(RAW_DIR, "head_staff.png"))
+
+
+def build_enemy_head_brute():
+    """Голова силача: тяжёлая челюсть, стальной обруч, злые брови."""
+    reset_scene()
+    setup_stage(160, 160, 0.625)
+
+    face = material("Face", (0.7, 0.66, 0.63, 1.0), rough=0.6)
+    metal = material("Metal", rgb("SLATE"), rough=0.4, metallic=0.6)
+    gold = material("Gold", rgb("GOLD"), rough=0.35, metallic=0.9)
+    ink = material("Ink", rgb("INK"), rough=0.9)
+    eye = material("Eye", (0.9, 0.35, 0.2, 1.0), rough=0.4, emission=1.6)
+
+    add_sphere(0.19, (0, 0, 0.27), face)
+    bpy.context.active_object.scale = (1.05, 0.5, 1.0)
+    add_sphere(0.11, (0, -0.02, 0.16), face)
+    bpy.context.active_object.scale = (1.15, 0.6, 0.7)
+    add_cylinder(0.07, 0.14, (0, 0, 0.05), ink, verts=16)
+
+    # стальной обруч и брови
+    add_cylinder(0.175, 0.04, (0, 0, 0.4), metal, verts=20)
+    add_torus(0.175, 0.01, (0, 0, 0.42), gold)
+    for sx in (-1, 1):
+        add_cube((0.07, 0.02, 0.02), (sx * 0.075, -0.1, 0.34), ink, rot=(0, 0, math.radians(sx * 18)))
+        add_sphere(0.026, (sx * 0.07, -0.095, 0.29), eye)
+
+    fit_to_frame(0.625, align="bottom", margin=0.01)
+    render(os.path.join(RAW_DIR, "head_brute.png"))
+
+
+def build_baton():
+    """Дубинка/жезл прислуги: дерево, кожаная обмотка, золотое навершие."""
+    reset_scene()
+    setup_stage(64, 192, 0.75)
+
+    wood = material("Wood", (0.28, 0.12, 0.07, 1.0), rough=0.8)
+    leather = material("Leather", (0.1, 0.06, 0.05, 1.0), rough=0.9)
+    gold = material("Gold", rgb("GOLD"), rough=0.35, metallic=0.9)
+
+    add_cylinder(0.035, 0.58, (0, 0, 0.33), wood, verts=14)
+    add_cylinder(0.038, 0.1, (0, 0, 0.13), leather, verts=14)
+    add_cylinder(0.045, 0.03, (0, 0, 0.62), gold, verts=16)
+    add_sphere(0.05, (0, 0, 0.66), gold)
+
+    fit_to_frame(0.75, align="bottom", margin=0.01)
+    render(os.path.join(RAW_DIR, "baton.png"))
+
+
+def build_christian_sitting():
+    """Кристиан за стойкой: сюртук швейцара, руки на столе, картуз. Для хаба после боя."""
+    reset_scene()
+    setup_stage(256, 320, 1.25)
+
+    coat = material("Coat", rgb("SLATE"), rough=0.7)
+    shirt = material("Shirt", rgb("PORCELAIN"), rough=0.6)
+    wine = material("Wine", rgb("WINE"), rough=0.7)
+    gold = material("Gold", rgb("GOLD"), rough=0.35, metallic=0.9)
+    ink = material("Ink", rgb("INK"), rough=0.9)
+    face = material("Face", rgb("PORCELAIN"), rough=0.4)
+    hair = material("Hair", rgb("BONE"), rough=0.6)
+
+    # плечи и сюртук (сидит, нижняя часть скрыта стойкой)
+    add_cube((0.62, 0.3, 0.55), (0, 0, 0.36), coat)
+    add_cube((0.5, 0.32, 0.12), (0, -0.02, 0.66), coat)
+    add_cube((0.16, 0.02, 0.34), (0, -0.14, 0.5), shirt)
+    for i in (-1, 0, 1):
+        add_sphere(0.02, (i * 0.06, -0.15, 0.42 + i * 0.04), gold)
+    add_cube((0.2, 0.02, 0.08), (0, -0.145, 0.63), wine)
+
+    # руки на столе (к зрителю)
+    for sx in (-1, 1):
+        add_cylinder(0.05, 0.3, (sx * 0.3, -0.1, 0.42), coat, verts=10, rot=(math.radians(55), 0, 0))
+        add_sphere(0.045, (sx * 0.3, -0.24, 0.36), face)
+
+    # шея, голова, волосы, картуз
+    add_cylinder(0.05, 0.1, (0, 0, 0.74), ink, verts=12)
+    add_sphere(0.16, (0, 0, 0.91), face)
+    bpy.context.active_object.scale = (1.0, 0.42, 1.1)
+    for sx in (-1, 1):
+        add_sphere(0.05, (sx * 0.13, 0.0, 0.97), hair)
+    for sx in (-1, 1):
+        add_sphere(0.03, (sx * 0.065, -0.07, 0.93), ink)
+    add_cylinder(0.145, 0.08, (0, 0, 1.07), coat, verts=20)
+    add_cylinder(0.155, 0.03, (0, 0, 1.02), gold, verts=20)
+    add_cube((0.18, 0.12, 0.015), (0, -0.1, 1.0), coat)
+
+    fit_to_frame(1.25, align="bottom", margin=0.01)
+    render(os.path.join(RAW_DIR, "christian_sitting.png"))
+
+
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     os.makedirs(RAW_DIR, exist_ok=True)
@@ -534,6 +658,10 @@ def main():
     build_player_head()
     build_boss_head()
     build_rapier()
+    build_enemy_head_staff()
+    build_enemy_head_brute()
+    build_baton()
+    build_christian_sitting()
     print("ALL DONE")
 
 

@@ -18,6 +18,7 @@ namespace Puppeteers
         public int maxHearts = 5;
         public int deaths;
         public bool bossDefeated;
+        public int[] upgrades = new int[0];
     }
 
     /// <summary>
@@ -45,7 +46,8 @@ namespace Puppeteers
                 souls = GameSession.Souls,
                 maxHearts = GameSession.MaxHearts,
                 deaths = GameSession.Deaths,
-                bossDefeated = GameSession.BossDefeated
+                bossDefeated = GameSession.BossDefeated,
+                upgrades = Progression.Export()
             };
             return data;
         }
@@ -66,6 +68,7 @@ namespace Puppeteers
             GameSession.Pips = Mathf.Min(GameSession.Pips, GameSession.MaxPips);
             GameSession.Deaths = data.deaths;
             GameSession.BossDefeated = data.bossDefeated;
+            Progression.Import(data.upgrades);
         }
 
         public static void Save()
@@ -163,7 +166,8 @@ namespace Puppeteers
                     souls = 42,
                     maxHearts = 6,
                     deaths = 3,
-                    bossDefeated = true
+                    bossDefeated = true,
+                    upgrades = new[] { 1, 0, 2, 0, 0, 1 }
                 };
 
                 if (!SaveTo(path, sample))
@@ -183,6 +187,9 @@ namespace Puppeteers
                        && loaded.maxHearts == sample.maxHearts
                        && loaded.deaths == sample.deaths
                        && loaded.bossDefeated == sample.bossDefeated
+                       && loaded.upgrades != null
+                       && loaded.upgrades.Length == sample.upgrades.Length
+                       && loaded.upgrades[2] == sample.upgrades[2]
                        && Mathf.Abs(loaded.checkpointX - sample.checkpointX) < 0.001f;
             }
             finally
