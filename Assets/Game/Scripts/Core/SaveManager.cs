@@ -30,6 +30,7 @@ namespace Puppeteers
         public bool operaSecretFound;
         public bool circusSecretFound;
         public string[] cutCurtains = new string[0];
+        public bool puppeteerRevealed;
         public bool shadowDefeated;
         public int[] upgrades = new int[0];
     }
@@ -74,6 +75,7 @@ namespace Puppeteers
                 operaSecretFound = GameSession.OperaSecretFound,
                 circusSecretFound = GameSession.CircusSecretFound,
                 cutCurtains = cutCurtains,
+                puppeteerRevealed = GameSession.PuppeteerRevealed,
                 shadowDefeated = GameSession.ShadowDefeated,
                 upgrades = Progression.Export()
             };
@@ -120,6 +122,7 @@ namespace Puppeteers
             }
 
             GameSession.ShadowDefeated = data.shadowDefeated;
+            GameSession.PuppeteerRevealed = data.puppeteerRevealed;
             Progression.Import(data.upgrades);
         }
 

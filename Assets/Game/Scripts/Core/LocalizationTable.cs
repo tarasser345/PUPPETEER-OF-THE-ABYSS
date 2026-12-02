@@ -209,6 +209,9 @@ namespace Puppeteers
             { "secret.circus.title", "КЛЕТКА БЕЗ НОМЕРА" },
             { "secret.circus.body", "За занавесом — клетка без номера. Решётки выгнуты наружу, будто кто-то выходил, а не входил. На полу мелом нарисован круг и билет № 000013, надорванный ровно пополам. На пруте — табличка: «Не кормить. Не считать». Под клеткой — души и детский смех, который стихает, стоит обернуться. Бонни, кажется, до сих пор не знает, кто жил здесь." },
             { "popup.secret_room", "СЕКРЕТ ЗА ЗАНАВЕСОМ" },
+            { "popup.puppeteer_reveal", "НИТИ НАД СТОЙКОЙ НАТЯНУЛИСЬ" },
+            { "relics.opera_secret", "• «Ложа для глухих» — за занавесом Оперы. Одно сердце навсегда и партитура из пауз." },
+            { "relics.circus_secret", "• «Клетка без номера» — за занавесом Цирка. Полбилета № 000013 и детский смех, который стихает." },
 
             // --- Диалоги: приветствия Кристиана ---
             { "kris.greet.after_usher", "«Ну вот, нити обрезаны, а руки остались. Заходи, друг: теперь я за стойкой, а не за кулисами. До Цирка ещё далеко — сначала Опера. Что интересует?»" },
@@ -483,6 +486,9 @@ namespace Puppeteers
             { "secret.circus.title", "THE CAGE WITHOUT A NUMBER" },
             { "secret.circus.body", "Behind the curtain there is a cage without a number. The bars are bent outward, as if someone was leaving rather than entering. On the floor, chalk draws a circle and ticket No. 000013, torn exactly in half. On the bar hangs a sign: 'Do not feed. Do not count.' Under the cage — souls and a child's laughter that fades the moment you turn around. Bonnie, it seems, still does not know who lived here." },
             { "popup.secret_room", "A SECRET BEHIND THE CURTAIN" },
+            { "popup.puppeteer_reveal", "THE STRINGS ABOVE THE COUNTER TIGHTENED" },
+            { "relics.opera_secret", "• 'The Box for the Deaf' — behind the Opera curtain. One heart forever and a score of rests." },
+            { "relics.circus_secret", "• 'The Cage Without a Number' — behind the Circus curtain. Half of ticket No. 000013 and a child's laughter that fades." },
 
             { "kris.greet.after_usher", "\"So the strings are cut and the hands remain. Come in, friend: I am behind the counter now, not behind the curtain. The Circus is still far — the Opera comes first. What interests you?\"" },
             { "kris.greet.after_richter", "\"The monocle is yours — which means the Opera has lost its last eye. A fair exchange: the hall dislikes being stared at. Now it is your turn to look. What next?\"" },

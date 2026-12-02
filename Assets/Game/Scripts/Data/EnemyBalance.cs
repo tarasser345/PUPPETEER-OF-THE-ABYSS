@@ -44,6 +44,14 @@ namespace Puppeteers
         public float projectileInterval = 0.12f;
         public float keepDistance;
 
+        [Header("Рывок (силач/смотритель)")]
+        public bool chargeAttack;
+        public float chargeRangeMin = 3f;
+        public float chargeRangeMax = 9f;
+        public float chargeSpeed = 8f;
+        public int chargeDamage = 6;
+        public float chargeWallStun = 1f;
+
         [Header("Бутафор-щитоносец")]
         public bool shield;
         public string shieldSprite = "";

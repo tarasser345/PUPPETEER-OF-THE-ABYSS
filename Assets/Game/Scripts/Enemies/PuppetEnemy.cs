@@ -37,6 +37,7 @@ namespace Puppeteers
             Strike,
             Recover,
             Stagger,
+            Charge,
             Dead
         }
 
@@ -76,6 +77,13 @@ namespace Puppeteers
         public int ProjectileCount = 1;
         public float ProjectileInterval = 0.12f;
         public float KeepDistance;
+        public bool ChargeAttack;
+        public float ChargeRangeMin = 3f;
+        public float ChargeRangeMax = 9f;
+        public float ChargeSpeed = 8f;
+        public int ChargeDamage = 6;
+        public float ChargeWallStun = 1f;
+        bool charging;
         Color projectileColor = new Color(0.85f, 0.7f, 0.45f);
         bool firingRanged;
         float lastDist;
@@ -146,6 +154,12 @@ namespace Puppeteers
                 ProjectileCount = data.projectileCount > 0 ? data.projectileCount : 1;
                 ProjectileInterval = data.projectileInterval > 0f ? data.projectileInterval : 0.12f;
                 KeepDistance = data.keepDistance;
+                ChargeAttack = data.chargeAttack;
+                ChargeRangeMin = data.chargeRangeMin;
+                ChargeRangeMax = data.chargeRangeMax;
+                ChargeSpeed = data.chargeSpeed;
+                ChargeDamage = data.chargeDamage;
+                ChargeWallStun = data.chargeWallStun;
                 CostumeId = string.IsNullOrEmpty(data.costumeId)
                     ? PuppetCostume.ForEnemy(kind, LocationId)
                     : data.costumeId;
@@ -171,6 +185,26 @@ namespace Puppeteers
             if (kind == EnemyKind.Warden && string.IsNullOrEmpty(ShieldSprite))
             {
                 ShieldSprite = "weapons/warden_towershield";
+            }
+
+            // P1: рывок силача и смотрителя (даже если в старом ассете нет полей).
+            if (kind == EnemyKind.Strongman)
+            {
+                ChargeAttack = true;
+                ChargeRangeMin = 4f;
+                ChargeRangeMax = 9f;
+                ChargeSpeed = 9f;
+                ChargeDamage = 7;
+                ChargeWallStun = 1.2f;
+            }
+            else if (kind == EnemyKind.Warden)
+            {
+                ChargeAttack = true;
+                ChargeRangeMin = 3f;
+                ChargeRangeMax = 7f;
+                ChargeSpeed = 6f;
+                ChargeDamage = 6;
+                ChargeWallStun = 0.8f;
             }
 
             switch (kind)
@@ -372,6 +406,15 @@ namespace Puppeteers
                         firingRanged = true;
                         GameAudio.Play(Sfx.EnemyWindup, 0.7f);
                     }
+                    else if (ChargeAttack && cooldown <= 0f && dist >= ChargeRangeMin && dist <= ChargeRangeMax
+                             && Mathf.Abs(dy) < 2.2f)
+                    {
+                        state = EState.Windup;
+                        timer = 0.55f;
+                        firingRanged = false;
+                        charging = true;
+                        GameAudio.Play(Sfx.Alert, 0.7f);
+                    }
 
                     break;
 
@@ -386,6 +429,14 @@ namespace Puppeteers
                             state = EState.Recover;
                             timer = RecoverTime * 0.6f;
                             cooldown = Cooldown;
+                        }
+                        else if (charging)
+                        {
+                            charging = false;
+                            state = EState.Charge;
+                            timer = 0.55f;
+                            hitApplied = false;
+                            GameAudio.Play(Sfx.Swing, 0.7f);
                         }
                         else
                         {
@@ -426,6 +477,31 @@ namespace Puppeteers
                     {
                         state = EState.Chase;
                         cooldown = Cooldown * 0.6f;
+                    }
+
+                    break;
+
+                case EState.Charge:
+                    facing = Mathf.Sign(dx);
+                    if (!hitApplied)
+                    {
+                        Vector2 center = (Vector2)transform.position + new Vector2(0.8f * facing, 1.0f);
+                        Collider2D hit = Physics2D.OverlapBox(center, new Vector2(1.6f, 1.6f), 0f, Layers.PlayerMask);
+                        if (hit != null)
+                        {
+                            hitApplied = true;
+                            HitInfo info = HitInfo.Make(ChargeDamage, hit.bounds.center,
+                                new Vector2(facing, 0.15f), 8f * KnockbackMul, HitKind.Enemy);
+                            info.Parryable = true;
+                            player.ReceiveAttack(info, this);
+                        }
+                    }
+
+                    if (timer <= 0f || !HasGroundAhead(facing))
+                    {
+                        state = timer <= 0f ? EState.Recover : EState.Stagger;
+                        timer = timer <= 0f ? RecoverTime : ChargeWallStun;
+                        cooldown = Cooldown;
                     }
 
                     break;
@@ -492,6 +568,10 @@ namespace Puppeteers
                 {
                     targetX = 0f;
                 }
+            }
+            else if (state == EState.Charge)
+            {
+                targetX = facing * ChargeSpeed;
             }
 
             Vector2 current = PhysicsCompat.GetVelocity(rb);

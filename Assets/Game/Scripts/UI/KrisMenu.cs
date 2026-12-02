@@ -278,6 +278,22 @@ namespace Puppeteers
             {
                 InDialogue = true;
                 currentTalk = option.TalkKey;
+                if (option.TalkKey == "kris.talk.puppeteer" && !GameSession.PuppeteerRevealed)
+                {
+                    GameSession.PuppeteerRevealed = true;
+                    SaveManager.Save();
+                    if (Game.Hud != null)
+                    {
+                        Game.Hud.Popup("popup.puppeteer_reveal");
+                    }
+
+                    if (Game.Player != null)
+                    {
+                        Vfx.Glow(Game.Player.transform.position + Vector3.up * 2.2f, 2.4f,
+                            new Color(0.85f, 0.72f, 0.4f), 1.4f);
+                    }
+                }
+
                 Refresh();
                 return;
             }
@@ -318,6 +334,16 @@ namespace Puppeteers
             if (GameSession.Box13Found)
             {
                 body.Append(L.T("relics.box13")).Append("\n\n");
+            }
+
+            if (GameSession.OperaSecretFound)
+            {
+                body.Append(L.T("relics.opera_secret")).Append("\n\n");
+            }
+
+            if (GameSession.CircusSecretFound)
+            {
+                body.Append(L.T("relics.circus_secret")).Append("\n\n");
             }
 
             if (GameSession.Bows > 0)

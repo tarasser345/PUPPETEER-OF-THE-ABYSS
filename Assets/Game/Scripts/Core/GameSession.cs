@@ -62,6 +62,9 @@ namespace Puppeteers
         /// <summary>Срезанные занавесы по локациям (каждый занавес режется отдельно).</summary>
         public static readonly HashSet<string> CutCurtains = new HashSet<string>();
 
+        /// <summary>Кристиан рассказал правду о Кукловоде (мини-сцена один раз за забег).</summary>
+        public static bool PuppeteerRevealed;
+
         /// <summary>Побеждена ли «Тень за софитами» (секрет при выключенном свете).</summary>
         public static bool ShadowDefeated;
 
@@ -107,6 +110,7 @@ namespace Puppeteers
             OperaSecretFound = false;
             CircusSecretFound = false;
             CutCurtains.Clear();
+            PuppeteerRevealed = false;
             ShadowDefeated = false;
             VisitedLevels.Clear();
             Progression.Reset();
