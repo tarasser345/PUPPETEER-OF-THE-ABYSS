@@ -370,17 +370,89 @@ namespace Puppeteers.EditorTools
                         return;
                     }
 
+                    Debug.Log(Marker + " opera + Richter + relic ok, entering circus");
+                    GameBootstrap.GoToLevel("circus");
+                    phase = 11;
+                    phaseStarted = now;
+                    return;
+                }
+
+                if (phase == 11 && now - phaseStarted >= 5.0)
+                {
+                    GameContext ctx = Game.Ctx;
+                    if (ctx == null || ctx.Level == null || ctx.Level.Def.Id != "circus")
+                    {
+                        Fail("circus level did not load: " +
+                             (ctx != null && ctx.Level != null ? ctx.Level.Def.Id : "no level"));
+                        return;
+                    }
+
+                    BossPuppet boss = BossPuppet.Active;
+                    if (boss == null || !boss.IsAlive || boss.BossId != "boss.bonnie")
+                    {
+                        Fail("Bonnie is not present: " + (boss != null ? boss.BossId : "none"));
+                        return;
+                    }
+
+                    Debug.Log(Marker + " circus loaded, killing Bonnie");
+                    boss.TryTakeHit(HitInfo.Make(9999, boss.Position, Vector2.right, 0f, HitKind.Light));
+                    phase = 12;
+                    phaseStarted = now;
+                    return;
+                }
+
+                if (phase == 12 && now - phaseStarted >= 1.0)
+                {
+                    if (!CutsceneDirector.IsPlaying)
+                    {
+                        Fail("Bonnie victory cutscene did not start");
+                        return;
+                    }
+
+                    phase = 13;
+                    phaseStarted = now;
+                    return;
+                }
+
+                if (phase == 13 && now - phaseStarted >= 10.0)
+                {
+                    if (CutsceneDirector.IsPlaying)
+                    {
+                        Fail("Bonnie victory cutscene stuck");
+                        return;
+                    }
+
+                    GameContext ctx = Game.Ctx;
+                    if (ctx == null || ctx.Level == null || ctx.Level.Def.Id != "foyer")
+                    {
+                        Fail("hub did not load after Bonnie: " +
+                             (ctx != null && ctx.Level != null ? ctx.Level.Def.Id : "no level"));
+                        return;
+                    }
+
+                    if (!GameSession.BonnieDefeated || !GameSession.RelicTicket)
+                    {
+                        Fail("ticket relic flags not set after Bonnie");
+                        return;
+                    }
+
+                    if (!FinalDoorUnlocked(ctx))
+                    {
+                        Fail("final door is not unlocked in the hub");
+                        return;
+                    }
+
                     finished = true;
                     Debug.Log(Marker + " PASS in " + (now - startedAt).ToString("0.0") + "s | " + tutorialReport +
                               " | arena ok | " + foyerReport +
                               " | boss intro cutscene ok | victory + hub + trader + shop ok | movement kit ok" +
-                              " | opera + Richter + relic ok");
+                              " | opera + Richter + relic ok | circus + Bonnie + ticket ok");
                     Finish(0);
                 }
 
-                if (phase >= 5 && elapsed > 90.0)
+                if (phase >= 5 && elapsed > 130.0)
                 {
-                    Fail("opera/hub timeout (phase " + phase + ")");
+                    Fail("act timeout (phase " + phase + ")");
                 }
             }
             catch (System.Exception e)
@@ -626,6 +698,22 @@ namespace Puppeteers.EditorTools
             phase = 3;
             phaseStarted = EditorApplication.timeSinceStartup;
             Debug.Log(Marker + " foyer ok, checking boss intro cutscene");
+        }
+
+        /// <summary>Финальная дверь акта должна существовать и быть разблокирована после Бонни.</summary>
+        static bool FinalDoorUnlocked(GameContext ctx)
+        {
+            Door[] doors = Object.FindObjectsByType<Door>(FindObjectsSortMode.None);
+            for (int i = 0; i < doors.Length; i++)
+            {
+                Door door = doors[i];
+                if (door != null && door.NextLevel == "end")
+                {
+                    return door.CanInteract(ctx.Player);
+                }
+            }
+
+            return false;
         }
 
         /// <summary>Проверка интерактивных декораций: срезаемый занавес и переключаемый софит.</summary>

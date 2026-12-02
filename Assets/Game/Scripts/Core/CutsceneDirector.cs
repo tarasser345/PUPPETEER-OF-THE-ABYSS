@@ -215,7 +215,16 @@ namespace Puppeteers
         /// <summary>Ключ реплики кат-сцены для конкретного босса (у каждого своя раскадровка).</summary>
         static string BossKey(BossPuppet boss, string part)
         {
-            string id = boss != null && boss.BossId == "boss.richter" ? "richter" : "usher";
+            string id = "usher";
+            if (boss != null && boss.BossId == "boss.richter")
+            {
+                id = "richter";
+            }
+            else if (boss != null && boss.BossId == "boss.bonnie")
+            {
+                id = "bonnie";
+            }
+
             return "cutscene." + id + "." + part;
         }
 
@@ -355,6 +364,10 @@ namespace Puppeteers
             if (boss != null && boss.BossId == "boss.richter")
             {
                 GameBootstrap.OnRichterDefeated();
+            }
+            else if (boss != null && boss.BossId == "boss.bonnie")
+            {
+                GameBootstrap.OnBonnieDefeated();
             }
             else
             {

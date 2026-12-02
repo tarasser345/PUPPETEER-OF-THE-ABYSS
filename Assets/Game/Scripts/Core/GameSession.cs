@@ -34,6 +34,12 @@ namespace Puppeteers
         /// <summary>Получен ли разбитый монокль Рихтера (реликвия).</summary>
         public static bool RelicMonocle;
 
+        /// <summary>Побеждён ли Омерзительный Бонни (Цирк), финальный босс акта I.</summary>
+        public static bool BonnieDefeated;
+
+        /// <summary>Получен ли «Билет в никуда» — реликвия Бонни.</summary>
+        public static bool RelicTicket;
+
         public static int MaxPips
         {
             get { return MaxHearts * PipsPerHeart; }
@@ -54,6 +60,8 @@ namespace Puppeteers
             CurtainCut = false;
             RichterDefeated = false;
             RelicMonocle = false;
+            BonnieDefeated = false;
+            RelicTicket = false;
             Progression.Reset();
             CurrentLevel = "tutorial";
             RespawnLevel = "tutorial";

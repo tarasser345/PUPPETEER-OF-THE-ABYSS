@@ -40,6 +40,11 @@ namespace Puppeteers
             { "cutscene.richter.line2", "Монокль — не трофей. Это последний глаз театра." },
             { "cutscene.richter.victory1", "…партитура оборвалась… Как тихо." },
             { "cutscene.richter.victory2", "Возьми монокль. Он — ключ к Цирку." },
+            { "cutscene.bonnie.player", "Ещё одна кукла на моей арене! Сейчас будет смешно." },
+            { "cutscene.bonnie.line1", "Цирк не отпускает тех, кто вышел на манеж. Особенно мёртвых." },
+            { "cutscene.bonnie.line2", "Билет в никуда — мой лучший номер. Хочешь попробовать?" },
+            { "cutscene.bonnie.victory1", "…аплодисментов… нет? Как обидно…" },
+            { "cutscene.bonnie.victory2", "Забирай билет. Дверь за манежем уже открыта." },
 
             // --- Смерть ---
             { "death.title", "ЗАНАВЕС ОПУЩЕН" },
@@ -72,6 +77,7 @@ namespace Puppeteers
             { "popup.souls", "ДУШИ ВОЗВРАЩЕНЫ" },
             { "popup.boss_defeated", "НИТИ ОБРЕЗАНЫ" },
             { "popup.relic", "РЕЛИКВИЯ ПОЛУЧЕНА · РАЗБИТЫЙ МОНОКЛЬ" },
+            { "popup.relic_ticket", "РЕЛИКВИЯ ПОЛУЧЕНА · БИЛЕТ В НИКУДА" },
             { "popup.curtain_cut", "ЗАНАВЕС СРЕЗАН · ТАЙНИК НАЙДЕН" },
 
             // --- Магазин Кристиана ---
@@ -97,10 +103,14 @@ namespace Puppeteers
             { "level.foyer_restored", "ФОЙЕ · ПОСЛЕ БОЯ" },
             { "level.foyer_relic", "ФОЙЕ · РЕЛИКВИЯ" },
             { "level.opera", "ОПЕРНЫЙ ТЕАТР" },
+            { "level.circus", "ЦИРК" },
+            { "level.foyer_finale", "ФОЙЕ · АКТ I ПРОЙДЕН" },
             { "hint.talk_christian", "Кристиан ждёт у стойки регистрации" },
             { "hint.circus_next", "Разбитый монокль открывает путь в Цирк" },
+            { "hint.final_door", "Финальная дверь акта открыта" },
             { "boss.usher", "АДМИНИСТРАТОР КРИСТИАН" },
             { "boss.richter", "РИХТЕР, ХРАНИТЕЛЬ ТЕАТРА" },
+            { "boss.bonnie", "ОМЕРЗИТЕЛЬНЫЙ БОННИ" },
 
             // --- Финал ---
             { "end.title", "АНТРАКТ" },
@@ -145,6 +155,11 @@ namespace Puppeteers
             { "cutscene.richter.line2", "The monocle is no trophy. It is the theatre's last eye." },
             { "cutscene.richter.victory1", "...the score breaks off... How quiet." },
             { "cutscene.richter.victory2", "Take the monocle. It is the key to the Circus." },
+            { "cutscene.bonnie.player", "Another puppet for my arena! This will be funny." },
+            { "cutscene.bonnie.line1", "The circus never lets go of those who step into the ring. Especially the dead." },
+            { "cutscene.bonnie.line2", "A ticket to nowhere is my best trick. Care to try?" },
+            { "cutscene.bonnie.victory1", "...applause... none? How sad..." },
+            { "cutscene.bonnie.victory2", "Take the ticket. The door behind the ring is already open." },
 
             { "death.title", "THE CURTAIN FALLS" },
             { "death.hint", "The orchestra falls silent. The puppet will rise again." },
@@ -173,6 +188,7 @@ namespace Puppeteers
             { "popup.souls", "SOULS RECOVERED" },
             { "popup.boss_defeated", "STRINGS CUT" },
             { "popup.relic", "RELIC ACQUIRED · CRACKED MONOCLE" },
+            { "popup.relic_ticket", "RELIC ACQUIRED · TICKET TO NOWHERE" },
             { "popup.curtain_cut", "CURTAIN CUT · CACHE FOUND" },
 
             { "shop.title", "CHRISTIAN · TRADER" },
@@ -196,10 +212,14 @@ namespace Puppeteers
             { "level.foyer_restored", "THE FOYER · AFTER THE FIGHT" },
             { "level.foyer_relic", "THE FOYER · RELIC" },
             { "level.opera", "THE OPERA THEATRE" },
+            { "level.circus", "THE CIRCUS" },
+            { "level.foyer_finale", "THE FOYER · ACT I CLEARED" },
             { "hint.talk_christian", "Christian waits at the reception desk" },
             { "hint.circus_next", "The cracked monocle opens the way to the Circus" },
+            { "hint.final_door", "The final door of the act is open" },
             { "boss.usher", "ADMINISTRATOR CHRISTIAN" },
             { "boss.richter", "RICHTER, KEEPER OF THE THEATRE" },
+            { "boss.bonnie", "THE VILE BONNIE" },
 
             { "end.title", "INTERMISSION" },
             { "end.body", "You survived the demonstration act.\nBeyond lie the workshop, the puppeteer, and whatever pulls the strings." },

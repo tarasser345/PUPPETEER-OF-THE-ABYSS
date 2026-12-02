@@ -419,6 +419,22 @@ namespace Puppeteers
 
                             break;
 
+                        case 'B':
+                            if (!GameSession.BonnieDefeated)
+                            {
+                                rt.AddEnemy(BossPuppet.Spawn(entities.transform, floor, "boss.bonnie"));
+                            }
+
+                            break;
+
+                        case 'X':
+                            if (GameSession.BonnieDefeated && GameSession.RelicTicket)
+                            {
+                                Door.Create(entities.transform, floor, "end");
+                            }
+
+                            break;
+
                         case 'N':
                             if (GameSession.BossDefeated)
                             {

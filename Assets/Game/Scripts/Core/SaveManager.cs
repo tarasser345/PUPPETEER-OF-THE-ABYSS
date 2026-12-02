@@ -21,6 +21,8 @@ namespace Puppeteers
         public bool curtainCut;
         public bool richterDefeated;
         public bool relicMonocle;
+        public bool bonnieDefeated;
+        public bool relicTicket;
         public int[] upgrades = new int[0];
     }
 
@@ -53,6 +55,8 @@ namespace Puppeteers
                 curtainCut = GameSession.CurtainCut,
                 richterDefeated = GameSession.RichterDefeated,
                 relicMonocle = GameSession.RelicMonocle,
+                bonnieDefeated = GameSession.BonnieDefeated,
+                relicTicket = GameSession.RelicTicket,
                 upgrades = Progression.Export()
             };
             return data;
@@ -77,6 +81,8 @@ namespace Puppeteers
             GameSession.CurtainCut = data.curtainCut;
             GameSession.RichterDefeated = data.richterDefeated;
             GameSession.RelicMonocle = data.relicMonocle;
+            GameSession.BonnieDefeated = data.bonnieDefeated;
+            GameSession.RelicTicket = data.relicTicket;
             Progression.Import(data.upgrades);
         }
 

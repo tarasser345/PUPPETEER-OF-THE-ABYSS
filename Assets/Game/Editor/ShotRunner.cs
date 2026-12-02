@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -306,10 +306,47 @@ namespace Puppeteers.EditorTools
                 else if (stage == 22 && elapsed >= 40.0)
                 {
                     Capture("13_richter");
+                    GameBootstrap.GoToLevel("circus");
+                    stage = 23;
+                }
+                else if (stage == 23 && elapsed >= 43.8)
+                {
+                    PlayerController player = Game.Player;
+                    if (player != null)
+                    {
+                        player.transform.position = new Vector3(120f, 4.2f, 0f);
+                    }
+
+                    if (Game.Camera != null)
+                    {
+                        Game.Camera.SnapToTarget();
+                    }
+
+                    stage = 24;
+                }
+                else if (stage == 24 && elapsed >= 44.5)
+                {
+                    Capture("14_circus");
+                    PlayerController player = Game.Player;
+                    if (player != null)
+                    {
+                        player.transform.position = new Vector3(142f, 4.2f, 0f);
+                    }
+
+                    if (Game.Camera != null)
+                    {
+                        Game.Camera.SnapToTarget();
+                    }
+
+                    stage = 25;
+                }
+                else if (stage == 25 && elapsed >= 45.3)
+                {
+                    Capture("15_bonnie");
                     Debug.Log(Marker + " PASS");
                     Finish(0);
                 }
-                else if (elapsed >= 52.0)
+                else if (elapsed >= 58.0)
                 {
                     Debug.LogError(Marker + " TIMEOUT");
                     Finish(2);

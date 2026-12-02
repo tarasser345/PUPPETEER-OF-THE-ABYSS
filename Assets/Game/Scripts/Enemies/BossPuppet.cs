@@ -277,16 +277,17 @@ namespace Puppeteers
 
                     if (dist < attackRange && Mathf.Abs(dy) < 2.6f && cooldownTimer <= 0f)
                     {
-                        comboLeft = Style == 1 ? 1 : 0;
+                        comboLeft = Style == 0 ? 0 : (Style == 1 ? 1 : 2);
                         state = BState.Windup;
-                        timer = windupTime * (Style == 1 ? 0.85f : 1f);
+                        timer = windupTime * (Style == 0 ? 1f : Style == 1 ? 0.85f : 0.7f);
                         StopMoving();
                         GameAudio.Play(Sfx.EnemyWindup, 0.7f);
                     }
-                    else if (Style == 1 && dist > 4.5f && dist < 10f && Mathf.Abs(dy) < 2.2f && cooldownTimer <= 0f)
+                    else if (Style >= 1 && dist > (Style == 2 ? 3.5f : 4.5f) && dist < (Style == 2 ? 12f : 10f)
+                             && Mathf.Abs(dy) < 2.2f && cooldownTimer <= 0f)
                     {
                         state = BState.Dash;
-                        timer = 0.32f;
+                        timer = Style == 2 ? 0.26f : 0.32f;
                         facing = dx > 0f ? 1f : -1f;
                         GameAudio.Play(Sfx.EnemyWindup, 0.5f);
                     }
@@ -294,11 +295,11 @@ namespace Puppeteers
                     break;
 
                 case BState.Dash:
-                    MoveHorizontally(facing * 15f);
+                    MoveHorizontally(facing * (Style == 2 ? 18f : 15f));
                     if (timer <= 0f)
                     {
                         state = BState.Windup;
-                        timer = windupTime * 0.7f;
+                        timer = windupTime * (Style == 2 ? 0.55f : 0.7f);
                         StopMoving();
                     }
 
@@ -335,11 +336,11 @@ namespace Puppeteers
 
                     if (timer <= 0f)
                     {
-                        if (Style == 1 && comboLeft > 0 && Mathf.Abs(player.transform.position.x - transform.position.x) < attackRange * 1.6f)
+                        if (Style >= 1 && comboLeft > 0 && Mathf.Abs(player.transform.position.x - transform.position.x) < attackRange * 1.6f)
                         {
                             comboLeft--;
                             state = BState.Windup;
-                            timer = windupTime * 0.55f;
+                            timer = windupTime * (Style == 2 ? 0.4f : 0.55f);
                             GameAudio.Play(Sfx.EnemyWindup, 0.6f);
                         }
                         else
@@ -527,6 +528,11 @@ namespace Puppeteers
             {
                 GameSession.RichterDefeated = true;
                 GameSession.RelicMonocle = true;
+            }
+            else if (BossId == "boss.bonnie")
+            {
+                GameSession.BonnieDefeated = true;
+                GameSession.RelicTicket = true;
             }
             else
             {

@@ -25,6 +25,7 @@ ASSETS = (
     ("player", "head"),
     ("player", "head_boss"),
     ("player", "head_richter"),
+    ("player", "head_bonnie"),
     ("player", "blade"),
     ("player", "head_staff"),
     ("player", "head_brute"),

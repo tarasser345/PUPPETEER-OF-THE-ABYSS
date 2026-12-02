@@ -29,6 +29,11 @@ namespace Puppeteers
                     return !GameSession.RelicMonocle;
                 }
 
+                if (NextLevel == "end")
+                {
+                    return !(GameSession.BonnieDefeated && GameSession.RelicTicket);
+                }
+
                 return false;
             }
         }

@@ -154,6 +154,40 @@ namespace Puppeteers
                 });
             }
 
+            // Третий босс: Омерзительный Бонни (Цирк).
+            if (FindBoss("boss.bonnie") == null)
+            {
+                bosses.Add(new BossBalance
+                {
+                    id = "boss.bonnie",
+                    nameKey = "boss.bonnie",
+                    maxPips = 80,
+                    damage = 9,
+                    souls = 40,
+                    style = 2,
+                    moveSpeed = 3.0f,
+                    detectRange = 20f,
+                    attackRange = 2.8f,
+                    windup = 0.45f,
+                    strike = 0.13f,
+                    recover = 0.35f,
+                    cooldown = 0.55f,
+                    knockbackMul = 1.1f,
+                    hitboxOffset = new Vector2(1.2f, 1.0f),
+                    hitboxSize = new Vector2(2.5f, 2.0f),
+                    poiseMax = 80f,
+                    poiseStunDuration = 2.4f,
+                    poiseDecayDelay = 2f,
+                    poiseDecayPerSecond = 6f,
+                    lightPoiseDamage = 5f,
+                    heavyPoiseDamage = 14f,
+                    parryPoiseDamage = 16f,
+                    scale = 0.95f,
+                    tint = new Color(0.85f, 0.62f, 0.72f),
+                    headSprite = "player/head_bonnie"
+                });
+            }
+
             for (int i = 0; i < bosses.Count; i++)
             {
                 BossBalance boss = bosses[i];
@@ -169,7 +203,9 @@ namespace Puppeteers
 
                 if (string.IsNullOrEmpty(boss.headSprite))
                 {
-                    boss.headSprite = boss.id == "boss.richter" ? "player/head_richter" : "player/head_boss";
+                    boss.headSprite = boss.id == "boss.richter"
+                        ? "player/head_richter"
+                        : boss.id == "boss.bonnie" ? "player/head_bonnie" : "player/head_boss";
                 }
 
                 if (boss.style < 0)

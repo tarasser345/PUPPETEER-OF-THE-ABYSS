@@ -359,6 +359,52 @@ namespace Puppeteers
             transitioning = false;
         }
 
+        /// <summary>Финальная победа акта I: Бонни повержен, «Билет в никуда» получен, финальная дверь открыта.</summary>
+        public static void OnBonnieDefeated()
+        {
+            if (Instance == null)
+            {
+                return;
+            }
+
+            Instance.StartCoroutine(Instance.AfterBonnieRoutine());
+        }
+
+        IEnumerator AfterBonnieRoutine()
+        {
+            if (transitioning)
+            {
+                yield break;
+            }
+
+            transitioning = true;
+
+            if (ctx.Pause != null)
+            {
+                ctx.Pause.SetPaused(false);
+            }
+
+            GameSession.BonnieDefeated = true;
+            GameSession.RelicTicket = true;
+            SaveManager.Save();
+
+            yield return ctx.Fade.FadeOut(0.7f);
+
+            LoadLevelInternal("foyer", new Vector2(6f, 4.1f));
+
+            if (ctx.Hud != null)
+            {
+                ctx.Hud.ShowTitle("level.foyer_finale");
+                ctx.Hud.Popup("popup.relic_ticket");
+                ctx.Hud.SetHint(L.T("hint.final_door"));
+                ctx.Hud.SetSouls(GameSession.Souls);
+            }
+
+            yield return new WaitForSecondsRealtime(0.2f);
+            yield return ctx.Fade.FadeIn(0.8f);
+            transitioning = false;
+        }
+
         IEnumerator RestartRoutine()
         {
             if (transitioning)

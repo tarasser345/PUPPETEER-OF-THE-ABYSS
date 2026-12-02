@@ -686,6 +686,46 @@ def build_richter_head():
     render(os.path.join(RAW_DIR, "head_richter.png"))
 
 
+def build_bonnie_head():
+    """Голова Омерзительного Бонни: шутовской колпак с бубенцами, красный нос, ухмылка."""
+    reset_scene()
+    setup_stage(160, 160, 0.625)
+
+    face = material("Face", (0.9, 0.88, 0.84, 1.0), rough=0.4)
+    paint = material("Paint", rgb("WINE"), rough=0.5)
+    ink = material("Ink", rgb("INK"), rough=0.9)
+    red = material("Red", (0.7, 0.1, 0.08, 1.0), rough=0.4)
+    gold = material("Gold", rgb("GOLD"), rough=0.3, metallic=0.9)
+    hat = material("Hat", (0.35, 0.08, 0.16, 1.0), rough=0.6)
+    hat2 = material("Hat2", rgb("SLATE"), rough=0.6)
+
+    add_sphere(0.17, (0, 0, 0.26), face)
+    bpy.context.active_object.scale = (1.05, 0.42, 1.05)
+    add_cylinder(0.05, 0.1, (0, 0, 0.05), ink, verts=12)
+
+    # ромбы грима на щеках
+    for sx in (-1, 1):
+        add_cube((0.06, 0.02, 0.06), (sx * 0.13, -0.08, 0.25), paint, rot=(0, math.radians(45), 0))
+
+    # глаза и ухмылка
+    for sx in (-1, 1):
+        add_sphere(0.035, (sx * 0.07, -0.09, 0.31), ink)
+        add_cube((0.06, 0.02, 0.015), (sx * 0.065, -0.09, 0.35), ink, rot=(0, 0, math.radians(sx * -20)))
+    add_sphere(0.035, (0, -0.11, 0.23), red)
+    for i in range(4):
+        add_cube((0.045, 0.015, 0.012), (-0.05 + i * 0.033, -0.095, 0.18 - (i % 2) * 0.015), ink)
+
+    # шутовской колпак: три рога с бубенцами
+    add_cylinder(0.16, 0.05, (0, 0, 0.44), hat2, verts=18)
+    for sx in (-1, 0, 1):
+        horn = add_cylinder(0.05, 0.22, (sx * 0.12, 0, 0.56), hat, verts=10,
+                            rot=(0, math.radians(sx * 28), math.radians(sx * -20)))
+        add_sphere(0.04, (sx * 0.2, 0, 0.68 + abs(sx) * 0.02), gold)
+
+    fit_to_frame(0.625, align="bottom", margin=0.01)
+    render(os.path.join(RAW_DIR, "head_bonnie.png"))
+
+
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     os.makedirs(RAW_DIR, exist_ok=True)
@@ -698,6 +738,7 @@ def main():
     build_player_head()
     build_boss_head()
     build_richter_head()
+    build_bonnie_head()
     build_rapier()
     build_enemy_head_staff()
     build_enemy_head_brute()
