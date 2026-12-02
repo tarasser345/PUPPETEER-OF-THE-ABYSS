@@ -51,8 +51,13 @@
 
 ## Реализация в игре
 
+- **Арт готов** (агент-художник): 10 листов + 2 «сильно оборванных» варианта лежат в
+  `Assets/Game/Resources/Art/posters/` — `kris.png`, `richter.png`, `bonnie.png`, `soulless.png`,
+  `box13.png`, `intermission.png`, `workshop.png`, `shadow.png`, `bow.png`, `voice.png`
+  (+ `kris_torn.png`, `bonnie_torn.png`). Исходный генератор — `Tools/staging/posters/gen_posters.py`
+  (сырые PNG не коммитятся, в `.gitignore`).
 - `PosterWall` (`Assets/Game/Scripts/Level/PosterWall.cs`) вешает афиши на **задний план**:
-  Фойе — 9 листов по всей стене, Опера — 3, Цирк — 3; сортировка `BackdropMid + 6` (за геймплеем,
+  Фойе — 10 листов по всей стене, Опера — 3, Цирк — 3; сортировка `BackdropMid + 6` (за геймплеем,
   перед painted-фоном), лёгкие повороты и выцветание. Афиша «Кукольная мастерская» появляется
   только после победы над Бонни (тизер Акта II).
 - Под каждой афишей — `PosterReader` (E): открывает `LorePanel` с заголовком и лором

@@ -86,6 +86,12 @@ namespace Puppeteers
             get { return state == BState.Broken; }
         }
 
+        /// <summary>Босс объявил «Антракт» и на время уязвим.</summary>
+        public bool InIntermission
+        {
+            get { return state == BState.Intermission; }
+        }
+
         public Vector2 Position
         {
             get { return transform.position; }

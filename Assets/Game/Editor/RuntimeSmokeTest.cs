@@ -200,7 +200,37 @@ namespace Puppeteers.EditorTools
                         return;
                     }
 
-                    Debug.Log(Marker + " boss intro ok, killing boss to check victory flow");
+                    // «Антракт»: на половине HP босс объявляет паузу и становится уязвим.
+                    boss.TryTakeHit(HitInfo.Make(30, boss.Position, Vector2.right, 0f, HitKind.Light));
+                    phase = 45;
+                    phaseStarted = now;
+                    return;
+                }
+
+                if (phase == 45 && now - phaseStarted >= 0.6)
+                {
+                    BossPuppet boss = BossPuppet.Active;
+                    if (boss == null || !boss.InIntermission)
+                    {
+                        Fail("boss intermission was not triggered at half HP");
+                        return;
+                    }
+
+                    phase = 46;
+                    phaseStarted = now;
+                    return;
+                }
+
+                if (phase == 46 && now - phaseStarted >= 3.0)
+                {
+                    BossPuppet boss = BossPuppet.Active;
+                    if (boss == null || boss.InIntermission)
+                    {
+                        Fail("boss intermission did not end");
+                        return;
+                    }
+
+                    Debug.Log(Marker + " boss intermission ok, killing boss to check victory flow");
                     boss.TryTakeHit(HitInfo.Make(9999, boss.Position, Vector2.right, 0f, HitKind.Light));
                     phase = 5;
                     phaseStarted = now;
@@ -337,6 +367,11 @@ namespace Puppeteers.EditorTools
                     }
 
                     if (!ValidateTicketSave(ctx.Player))
+                    {
+                        return;
+                    }
+
+                    if (!ValidateInteractables(ctx))
                     {
                         return;
                     }
@@ -878,6 +913,49 @@ namespace Puppeteers.EditorTools
         {
             T[] all = Object.FindObjectsByType<T>(FindObjectsSortMode.None);
             return all.Length > 0 ? all[0] : null;
+        }
+
+        /// <summary>Поклон и программки-лор в хабе: интерактив меняет состояние и открывает LorePanel.</summary>
+        static bool ValidateInteractables(GameContext ctx)
+        {
+            BowSpot bow = FindFirst<BowSpot>();
+            if (bow == null)
+            {
+                Fail("bow spot missing in the hub");
+                return false;
+            }
+
+            int bowsBefore = GameSession.Bows;
+            bow.Interact(ctx.Player);
+            if (GameSession.Bows != bowsBefore + 1)
+            {
+                Fail("bow interaction did not count");
+                return false;
+            }
+
+            Playbill bill = FindFirst<Playbill>();
+            if (bill == null)
+            {
+                Fail("playbill missing in the hub");
+                return false;
+            }
+
+            bill.Interact(ctx.Player);
+            if (!LorePanel.IsOpen)
+            {
+                Fail("playbill did not open the lore panel");
+                return false;
+            }
+
+            LorePanel.Instance.Close();
+            if (LorePanel.IsOpen)
+            {
+                Fail("lore panel did not close");
+                return false;
+            }
+
+            Debug.Log(Marker + " bow + playbill ok");
+            return true;
         }
 
         /// <summary>«Билет в никуда»: смертельный удар оставляет героя с одним сердцем.</summary>
