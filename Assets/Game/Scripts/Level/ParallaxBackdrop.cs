@@ -36,18 +36,34 @@ namespace Puppeteers
             back.transform.localScale = new Vector3(w, h / 16f, 1f);
             back.color = new Color(0.9f, 0.9f, 1f, 1f);
 
-            // Дальняя галерея театра: одна полоса арок, тайлится только по горизонтали.
-            var hall = Art.Tiled("env/backdrop", transform, new Vector2(w, 5f),
-                new Vector3(center.x, rt.Bounds.min.y + rt.Bounds.size.y * 0.58f, 0f),
-                Sorting.BackdropFar, new Color(0.8f, 0.79f, 0.86f, 0.85f));
-            far = hall.transform;
-            farBase = far.position;
+            Sprite painted = Art.Get(PaintedKey(rt.Def), P.Center, 64f);
+            if (painted != Art.Missing)
+            {
+                // Финальная живопись: painted-задник локации, бесшовный по горизонтали.
+                var sr = Util.NewRenderer("PaintedBackdrop", transform, Sorting.BackdropFar);
+                sr.sprite = painted;
+                Art.SetTiled(sr, new Vector2(w, h));
+                sr.transform.position = new Vector3(center.x, center.y, 0f);
+                sr.color = new Color(0.96f, 0.93f, 0.99f, 1f);
+                far = sr.transform;
+                farBase = far.position;
+                mid = null;
+            }
+            else
+            {
+                // Дальняя галерея театра: одна полоса арок, тайлится только по горизонтали.
+                var hall = Art.Tiled("env/backdrop", transform, new Vector2(w, 5f),
+                    new Vector3(center.x, rt.Bounds.min.y + rt.Bounds.size.y * 0.58f, 0f),
+                    Sorting.BackdropFar, new Color(0.8f, 0.79f, 0.86f, 0.85f));
+                far = hall.transform;
+                farBase = far.position;
 
-            var lower = Art.Tiled("env/curtain", transform, new Vector2(w, 6f),
-                new Vector3(center.x, rt.Bounds.min.y + 2.5f, 0f),
-                Sorting.BackdropFar + 6, new Color(0.55f, 0.5f, 0.55f, 0.55f));
-            mid = lower.transform;
-            midBase = mid.position;
+                var lower = Art.Tiled("env/curtain", transform, new Vector2(w, 6f),
+                    new Vector3(center.x, rt.Bounds.min.y + 2.5f, 0f),
+                    Sorting.BackdropFar + 6, new Color(0.55f, 0.5f, 0.55f, 0.55f));
+                mid = lower.transform;
+                midBase = mid.position;
+            }
 
             // Пятна света сверху — «софиты, которые ещё горят».
             for (int i = 0; i < 5; i++)
@@ -59,6 +75,25 @@ namespace Puppeteers
                 glow.transform.localScale = new Vector3(9f, 9f, 1f);
                 glow.color = new Color(1f, 0.78f, 0.5f, 0.05f + 0.02f * (i % 3));
                 glow.sharedMaterial = Art.AdditiveMaterial();
+            }
+        }
+
+        /// <summary>Выбор финальной живописи задника по локации.</summary>
+        static string PaintedKey(LevelDef def)
+        {
+            string id = def != null ? def.Id : "";
+            switch (id)
+            {
+                case "foyer":
+                    return "env/painted_foyer";
+                case "opera":
+                    return "env/painted_opera";
+                case "circus":
+                    return "env/painted_circus";
+                case "trial":
+                    return "env/painted_trial";
+                default:
+                    return "env/painted_backstage";
             }
         }
 
@@ -85,7 +120,7 @@ namespace Puppeteers
 
         void LateUpdate()
         {
-            if (far == null || mid == null)
+            if (far == null)
             {
                 return;
             }
@@ -101,7 +136,10 @@ namespace Puppeteers
 
             Vector3 delta = cam.transform.position - center;
             far.position = farBase + new Vector3(delta.x * 0.06f, delta.y * 0.03f, 0f);
-            mid.position = midBase + new Vector3(delta.x * 0.12f, delta.y * 0.05f, 0f);
+            if (mid != null)
+            {
+                mid.position = midBase + new Vector3(delta.x * 0.12f, delta.y * 0.05f, 0f);
+            }
         }
     }
 }

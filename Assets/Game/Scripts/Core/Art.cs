@@ -74,7 +74,7 @@ namespace Puppeteers
             }
 
             tex.filterMode = FilterMode.Bilinear;
-            if (TilingPaths.Contains(path) && tex.wrapMode != TextureWrapMode.Repeat)
+            if ((TilingPaths.Contains(path) || path.StartsWith("env/painted_")) && tex.wrapMode != TextureWrapMode.Repeat)
             {
                 // wrapMode — состояние сэмплера, Apply() не нужен (и упал бы: текстура не readable).
                 tex.wrapMode = TextureWrapMode.Repeat;
