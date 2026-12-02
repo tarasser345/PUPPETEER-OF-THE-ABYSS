@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Puppeteers
 {
@@ -144,10 +145,55 @@ namespace Puppeteers
         public Color ScreenFlash;
 
         Material additiveMaterial;
+        Image flashImage;
 
         void Awake()
         {
             additiveMaterial = Art.AdditiveMaterial();
+            BuildFlashOverlay();
+        }
+
+        /// <summary>Вспышка на весь экран — uGUI Image вместо IMGUI.</summary>
+        void BuildFlashOverlay()
+        {
+            var canvasGo = new GameObject("VfxFlash", typeof(Canvas), typeof(CanvasScaler));
+            canvasGo.transform.SetParent(transform, false);
+            var canvas = canvasGo.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 95;
+
+            var scaler = canvasGo.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            var imageGo = new GameObject("Flash", typeof(RectTransform), typeof(Image));
+            imageGo.transform.SetParent(canvasGo.transform, false);
+            flashImage = imageGo.GetComponent<Image>();
+            flashImage.raycastTarget = false;
+            flashImage.color = new Color(1f, 1f, 1f, 0f);
+            var rt = flashImage.rectTransform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+        }
+
+        void ApplyFlash()
+        {
+            if (flashImage == null)
+            {
+                return;
+            }
+
+            Color c = ScreenFlash;
+            c.a = Mathf.Clamp01(c.a);
+            flashImage.color = c;
+            bool visible = c.a > 0.001f;
+            if (flashImage.gameObject.activeSelf != visible)
+            {
+                flashImage.gameObject.SetActive(visible);
+            }
         }
 
         public void Spawn(Sprite sprite, Vector2 pos, Vector2 velocity, float life, Color color, float scaleFrom, float scaleTo, bool add, float gravity)
@@ -235,6 +281,8 @@ namespace Puppeteers
                 ScreenFlash = flash;
             }
 
+            ApplyFlash();
+
             for (int i = 0; i < particles.Count; i++)
             {
                 Particle p = particles[i];
@@ -301,18 +349,9 @@ namespace Puppeteers
             }
         }
 
-        void OnGUI()
+        void OnDestroy()
         {
-            if (ScreenFlash.a <= 0.001f)
-            {
-                return;
-            }
-
-            GUI.depth = 90;
-            Color prev = GUI.color;
-            GUI.color = ScreenFlash;
-            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
-            GUI.color = prev;
+            // Оверлей живёт вместе с VfxRunner (DontDestroyOnLoad).
         }
     }
 }

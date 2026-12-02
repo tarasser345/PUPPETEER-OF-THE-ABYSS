@@ -1,23 +1,51 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Puppeteers
 {
-    /// <summary>Затемнение экрана. Живёт на отдельном объекте и переживает пересборку уровня.</summary>
+    /// <summary>
+    /// Затемнение экрана на uGUI (без IMGUI): живёт на отдельном объекте, переживает пересборку уровня.
+    /// Canvas Overlay с чёрным Image, альфа управляется корутинами фейдов.
+    /// </summary>
     public class ScreenFade : MonoBehaviour
     {
         public static ScreenFade I { get; private set; }
 
         float alpha;
-        Texture2D black;
+        Image image;
 
         void Awake()
         {
             I = this;
-            black = new Texture2D(1, 1, TextureFormat.RGBA32, false);
-            black.SetPixel(0, 0, Color.black);
-            black.Apply();
+            Build();
             alpha = 1f;
+            Apply();
+        }
+
+        void Build()
+        {
+            var canvasGo = new GameObject("FadeCanvas", typeof(Canvas), typeof(CanvasScaler));
+            canvasGo.transform.SetParent(transform, false);
+            var canvas = canvasGo.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 400;
+
+            var scaler = canvasGo.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            var imageGo = new GameObject("Fade", typeof(RectTransform), typeof(Image));
+            imageGo.transform.SetParent(canvasGo.transform, false);
+            image = imageGo.GetComponent<Image>();
+            image.color = Color.black;
+            image.raycastTarget = false;
+            var rt = image.rectTransform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
         }
 
         void OnDestroy()
@@ -26,16 +54,34 @@ namespace Puppeteers
             {
                 I = null;
             }
+        }
 
-            if (black != null)
+        void Update()
+        {
+            Apply();
+        }
+
+        void Apply()
+        {
+            if (image == null)
             {
-                Destroy(black);
+                return;
+            }
+
+            Color c = image.color;
+            c.a = Mathf.Clamp01(alpha);
+            image.color = c;
+            bool visible = alpha > 0.001f;
+            if (image.gameObject.activeSelf != visible)
+            {
+                image.gameObject.SetActive(visible);
             }
         }
 
         public void SetAlpha(float a)
         {
             alpha = Mathf.Clamp01(a);
+            Apply();
         }
 
         public IEnumerator FadeIn(float duration)
@@ -55,6 +101,7 @@ namespace Puppeteers
             if (duration <= 0f)
             {
                 alpha = target;
+                Apply();
                 yield break;
             }
 
@@ -62,24 +109,12 @@ namespace Puppeteers
             {
                 t += Time.unscaledDeltaTime;
                 alpha = Mathf.Lerp(start, target, Mathf.Clamp01(t / duration));
+                Apply();
                 yield return null;
             }
 
             alpha = target;
-        }
-
-        void OnGUI()
-        {
-            if (alpha <= 0.001f)
-            {
-                return;
-            }
-
-            GUI.depth = 100;
-            Color prev = GUI.color;
-            GUI.color = new Color(0f, 0f, 0f, alpha);
-            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), black);
-            GUI.color = prev;
+            Apply();
         }
     }
 }

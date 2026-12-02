@@ -102,7 +102,14 @@ namespace Puppeteers
         void PlacePoster(Spot spot)
         {
             var sr = Util.NewRenderer("Poster_" + spot.Id, transform, Sorting.BackdropMid + 6);
-            Sprite poster = Art.Get("posters/" + spot.Id, P.Center);
+            string basePath = "posters/" + spot.Id;
+            string path = (spot.Id == "kris" || spot.Id == "bonnie") ? basePath + "_torn" : basePath;
+            Sprite poster = Art.Get(path, P.Center);
+            if (poster == Art.Missing)
+            {
+                poster = Art.Get(basePath, P.Center);
+            }
+
             if (poster == Art.Missing)
             {
                 // Заглушка до генерации арта: выцветший лист пергамента.
