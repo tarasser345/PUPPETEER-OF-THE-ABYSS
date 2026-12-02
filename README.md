@@ -11,7 +11,8 @@
 [арт-пайплайн](docs/03_ART_PIPELINE.md) · [роадмап](docs/04_ROADMAP.md) ·
 [архитектура](docs/05_ARCHITECTURE.md) · [чек-лист приёмки](docs/06_TESTPLAN.md) ·
 [GDD-механики](docs/07_GDD_MECHANICS.md) · [техстек и миграция](docs/08_TECH.md) ·
-[арт-пайплайн Blender](docs/09_ART_BLENDER.md) · [приёмка вертикального среза](docs/10_ACCEPTANCE.md)
+[арт-пайплайн Blender](docs/09_ART_BLENDER.md) · [приёмка вертикального среза](docs/10_ACCEPTANCE.md) ·
+[roadmap](docs/ROADMAP.md) · [идеи агента-идеолога](docs/11_IDEAS.md)
 
 ---
 

@@ -60,3 +60,22 @@ powershell -ExecutionPolicy Bypass -File Tools\verify_shots.ps1
 - Торговец и магазин прокачки за души реализованы (6 улучшений, сохранение уровней).
   Реликвии/дверь-хаб и комнаты испытаний описаны в GDD и подготовлены данными, но в срез не входят.
 - Кат-сцены — рамки + фокус камеры без полноценной анимированной раскадровки.
+
+## Итерация «как в готовой игре» (02.12.2026)
+
+Проверено в Unity batchmode, скриншоты — `Tools/shots` (20 кадров) и `Presentation/shots/v0.9_*`.
+
+| Пункт заказчика | Реализация | Проверка |
+|---|---|---|
+| Убрать сильный удар, вместо него дальняя атака | `PlayerController`: heavy-заряд и `StartHeavy` удалены; `ПКМ`/`F` → `StartRanged`; `HitKind.Heavy` остался только для атаки вниз | smoke: `ranged attack ok (shot from under the cloak)` |
+| Выстрел из-под плаща свободной рукой | `PuppetRig.RigAction.Ranged` (левая рука из-под полы, катана опущена), дуло/вспышка у бедра, снаряд из свободной руки | скриншот `17_ranged`, smoke |
+| Голова героя меньше | `headScale` 1.4 → 1.28 | скриншоты, smoke |
+| Увеличенная стойка + другой фон с диковинками | Стойка ×1.5; `TraderKris.BuildReceptionCorner`: painted-стена, афиши, 2 маски, граммофон, книги, чайник, кот, TMP-вывеска «ЛАВКА КРИСТИАНА» | скриншот `05_foyer_hub` |
+| Выбор: поговорить или магазин | `KrisMenu` (uGUI+TMP): 3 темы + магазин + выход; W/S/цифры, E/Enter, Esc | smoke: меню/тема/магазин, скриншот `06_kris_menu` |
+| Софиты заметнее | `SpotlightProp`: корпус ×1.7, ореол, конус света, парящий индикатор, свет 12 ед.; чекпоинты-софиты крупнее и ярче | скриншот `10_spotlight` |
+| Анимация пополнения здоровья | `Vfx.HealBurst` (кольцо/свечение/искры) + `Hud.PlayHealFx` (сердца подпрыгивают и вспыхивают) на хилке и костре | скриншоты `18_heal`, `19_heal_burst` |
+| Агент-идеолог и roadmap | `docs/11_IDEAS.md`, `docs/ROADMAP.md` с отметками | документы в репозитории |
+
+Команды проверки этой итерации: `verify_unity` (0 ошибок, BATCH OK), `verify_play`
+(`PASS in 76.8s ... victory + hub + trader + shop ok | movement kit ok | ranged attack ok | opera + Richter + relic ok | circus + Bonnie + ticket ok | trial room ok`),
+`verify_shots` (20 скриншотов).
