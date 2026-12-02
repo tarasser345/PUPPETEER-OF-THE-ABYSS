@@ -155,6 +155,24 @@ namespace Puppeteers
                 CostumeId = PuppetCostume.ForEnemy(kind, LocationId);
             }
 
+            // Уникальные голова/оружие новых видов (даже если в старом ассете легаси-пути).
+            string uniqueHead = UniqueHead(kind);
+            if (!string.IsNullOrEmpty(uniqueHead))
+            {
+                HeadSprite = uniqueHead;
+            }
+
+            string uniqueWeapon = UniqueWeapon(kind);
+            if (!string.IsNullOrEmpty(uniqueWeapon))
+            {
+                WeaponSprite = uniqueWeapon;
+            }
+
+            if (kind == EnemyKind.Warden && string.IsNullOrEmpty(ShieldSprite))
+            {
+                ShieldSprite = "weapons/warden_towershield";
+            }
+
             switch (kind)
             {
                 case EnemyKind.Usher:
@@ -185,6 +203,40 @@ namespace Puppeteers
         {
             rb = GetComponent<Rigidbody2D>();
             body = GetComponent<BoxCollider2D>();
+        }
+
+        static string UniqueHead(EnemyKind kind)
+        {
+            switch (kind)
+            {
+                case EnemyKind.Usher: return "heads/head_usher";
+                case EnemyKind.Porter: return "heads/head_porter";
+                case EnemyKind.Conductor: return "heads/head_conductor";
+                case EnemyKind.Violinist: return "heads/head_violinist";
+                case EnemyKind.Juggler: return "heads/head_juggler";
+                case EnemyKind.Clown: return "heads/head_clown";
+                case EnemyKind.Warden: return "heads/head_warden";
+                case EnemyKind.Judge: return "heads/head_judge";
+                case EnemyKind.Trainee: return "heads/head_trainee";
+                default: return "";
+            }
+        }
+
+        static string UniqueWeapon(EnemyKind kind)
+        {
+            switch (kind)
+            {
+                case EnemyKind.Usher: return "weapons/usher_keycane";
+                case EnemyKind.Porter: return "weapons/porter_suitcase";
+                case EnemyKind.Conductor: return "weapons/conductor_baton";
+                case EnemyKind.Violinist: return "weapons/violinist_bow";
+                case EnemyKind.Juggler: return "weapons/juggler_pin";
+                case EnemyKind.Strongman: return "weapons/strongman_barbell";
+                case EnemyKind.Clown: return "weapons/clown_popper";
+                case EnemyKind.Warden: return "weapons/warden_mace";
+                case EnemyKind.Judge: return "weapons/judge_gavel";
+                default: return "";
+            }
         }
 
         void BuildVisuals()

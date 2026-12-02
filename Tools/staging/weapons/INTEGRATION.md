@@ -3,6 +3,31 @@
 Staging-прогон агента-оружейника. PNG лежат рядом с этим файлом; в `Assets/` **ничего не скопировано**.
 Ниже — минимальный набор правок, чтобы оружие появилось в игре и «белые круги» у врагов/боссов исчезли.
 
+> ## ⚠ СТАТУС НА 2026-12-03 (проверено по текущему HEAD)
+>
+> Коммит `a4c0242` уже включил в игру PNG (`Assets/Game/Resources/Art/weapons/`), новые значения
+> `weaponSprite` в `GameBalance.EnsureDefaults`, `BossPuppet.BossWeaponSprite`, `EnemyBalance.shieldSprite`
+> и отрисовку щита в `PuppetEnemy`. **Но остались два блокера:**
+>
+> 1. **`PuppetRig.ResolvePart` не исправлен** (`PuppetRig.cs:155-167`). Поэтому
+>    `"weapons/usher_keycane"` превращается в `Art.Get("player/weapons/usher_keycane")` → `Art.Missing`
+>    (белый кружок). Это видно на приложенных скриншотах `Presentation/shots/v0.16_heads_weapons_foyer.png`
+>    и `..._opera.png`: у врагов/боссов белые круги вместо оружия. Тот же баг бьёт по новым головам
+>    (`heads/...`), т.к. они идут через тот же `ResolvePart` → из голов тоже рендерится `Missing`.
+>    **Нужен фикс §1 ниже — один метод, 5 строк.**
+> 2. **Сохранённый `Assets/Game/Resources/Data/GameBalance.asset` не мигрирован**: у всех 13 врагов
+>    в YAML стоит `weaponSprite: player/baton`. `EnsureDefaults` не перезаписывает непустые строки,
+>    поэтому после фикса ResolvePart они получат старую дубинку, а не новое оружие. Нужна миграция
+>    из §2 (или ручная правка YAML/инспектора).
+>
+> Ещё: копии PNG в `Assets/.../weapons/` — из более ранней итерации. Финал staging отличается у 7 файлов
+> (`boss_bonnie_popper`, `boss_richter_baton`, `boss_usher_bell`, `clown_popper`, `judge_gavel`,
+> `player_blade_v2`, `warden_mace` — подтянуты кромки/пропорции, убраны срезы по краю холста).
+> Перед приёмкой скопировать **все 15** PNG из этой папки заново.
+>
+> Щит при этом уже работает без фикса ResolvePart: `PuppetEnemy` грузит `shieldSprite` через
+> `Art.Get(ShieldSprite, P.Center)` напрямую — после перекопирования PNG его можно проверять.
+
 ## 0. Итоговая схема
 
 ```

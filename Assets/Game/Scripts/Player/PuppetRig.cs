@@ -151,9 +151,25 @@ namespace Puppeteers
             return sr.transform;
         }
 
-        /// <summary>Спрайт части костюма с откатом на базовую player-часть.</summary>
+        /// <summary>
+        /// Спрайт части: полные пути (голова/оружие вида "heads/head_usher") используются как есть,
+        /// «короткие» части тела (torso/arm_*) сначала ищутся в костюме, затем в player/.
+        /// </summary>
         Sprite ResolvePart(string part, Vector2 pivot)
         {
+            if (!string.IsNullOrEmpty(part) && part.IndexOf('/') >= 0)
+            {
+                Sprite direct = Art.Get(part, pivot);
+                if (direct != Art.Missing)
+                {
+                    return direct;
+                }
+
+                int slash = part.LastIndexOf('/');
+                string leaf = slash >= 0 ? part.Substring(slash + 1) : part;
+                return Art.Get("player/" + leaf, pivot);
+            }
+
             if (PuppetCostume.Exists(CostumeId))
             {
                 Sprite costume = Art.Get(PuppetCostume.PartPath(CostumeId, part), pivot);
