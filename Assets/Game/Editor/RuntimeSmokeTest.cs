@@ -294,6 +294,12 @@ namespace Puppeteers.EditorTools
                         return;
                     }
 
+                    if (KrisMenu.Instance.GreetingKeyForTest != "kris.greet.after_usher")
+                    {
+                        Fail("Kris greeting is not contextual: " + KrisMenu.Instance.GreetingKeyForTest);
+                        return;
+                    }
+
                     KrisMenu.Instance.Choose(0);
                     if (!KrisMenu.Instance.InTopicMenu)
                     {

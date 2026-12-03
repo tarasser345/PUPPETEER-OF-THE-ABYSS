@@ -83,6 +83,7 @@ namespace Puppeteers
         public float ChargeSpeed = 8f;
         public int ChargeDamage = 6;
         public float ChargeWallStun = 1f;
+        bool hearing;
         bool charging;
         Color projectileColor = new Color(0.85f, 0.7f, 0.45f);
         bool firingRanged;
@@ -206,6 +207,9 @@ namespace Puppeteers
                 ChargeDamage = 6;
                 ChargeWallStun = 0.8f;
             }
+
+            // P1: слух слепого судьи — цель выдаёт только шум.
+            hearing = kind == EnemyKind.Judge;
 
             switch (kind)
             {
@@ -373,7 +377,7 @@ namespace Puppeteers
             {
                 case EState.Idle:
                     facing = Mathf.Abs(dx) > 0.2f ? Mathf.Sign(dx) : facing;
-                    if (dist < DetectRange && Mathf.Abs(dy) < 3.5f)
+                    if (dist < DetectRange && Mathf.Abs(dy) < 3.5f && (!hearing || IsNoisy(player)))
                     {
                         state = EState.Chase;
                         GameAudio.Play(Sfx.Alert, 0.5f);
@@ -387,7 +391,12 @@ namespace Puppeteers
                         facing = Mathf.Sign(dx);
                     }
 
-                    if (dist > DetectRange * 1.5f)
+                    if (hearing && !IsNoisy(player))
+                    {
+                        state = EState.Idle;
+                        cooldown = 0.6f;
+                    }
+                    else if (dist > DetectRange * 1.5f)
                     {
                         state = EState.Idle;
                     }
@@ -506,6 +515,20 @@ namespace Puppeteers
 
                     break;
             }
+        }
+
+        /// <summary>Шумит ли игрок: бег, прыжок, атака, уклонение. Присед — тишина.</summary>
+        static bool IsNoisy(PlayerController player)
+        {
+            if (player.State == ActionState.Crouch)
+            {
+                return false;
+            }
+
+            Vector2 v = player.Velocity;
+            return Mathf.Abs(v.x) > 0.7f || Mathf.Abs(v.y) > 1.2f
+                   || player.State == ActionState.Attack || player.State == ActionState.Ranged
+                   || player.State == ActionState.Dodge || player.State == ActionState.Slide;
         }
 
         void FireRanged(PlayerController player)

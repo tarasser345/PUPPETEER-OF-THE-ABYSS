@@ -65,21 +65,22 @@ BRASS_DARK = [
 ]
 
 WAX = [
-    (0.00, mix(BONE, INK, 0.55)),
-    (0.30, mix(BONE, INK, 0.20)),
-    (0.60, mix(BONE, PORCELAIN, 0.30)),
-    (0.82, mix(PORCELAIN, CANDLE, 0.55)),
-    (1.00, mix(BONE, INK, 0.45)),
+    (0.00, mix(BONE, AMBER, 0.34)),
+    (0.22, mix(BONE, PORCELAIN, 0.30)),
+    (0.50, mix(PORCELAIN, CANDLE, 0.42)),
+    (0.72, mix(CANDLE, PORCELAIN, 0.38)),
+    (0.88, mix(BONE, CANDLE, 0.28)),
+    (1.00, mix(BONE, AMBER, 0.38)),
 ]
 
 LEATHER = [
-    (0.00, mix(WINE, INK, 0.86)),
-    (0.18, mix(WINE, INK, 0.50)),
-    (0.40, mix(WINE, INK, 0.20)),
-    (0.58, mix(WINE, EMBER, 0.10)),
-    (0.72, mix(WINE, AMBER, 0.14)),
-    (0.86, mix(WINE, EMBER, 0.08)),
-    (1.00, mix(WINE, INK, 0.84)),
+    (0.00, mix(WINE, INK, 0.90)),
+    (0.18, mix(WINE, INK, 0.56)),
+    (0.40, mix(WINE, INK, 0.26)),
+    (0.58, mix(WINE, EMBER, 0.08)),
+    (0.72, mix(WINE, AMBER, 0.10)),
+    (0.86, mix(WINE, EMBER, 0.06)),
+    (1.00, mix(WINE, INK, 0.86)),
 ]
 
 SILK = [
@@ -307,7 +308,7 @@ def build_score() -> Image.Image:
     clip_rot = L.rotate_rgba(clip, -12.0)
     clip_rot = L.resize_rgba(clip_rot, (int(round(clip_rot.width * 0.88)),
                                         int(round(clip_rot.height * 0.88))))
-    canvas = L.paste_center(canvas, clip_rot, 149, 34)
+    canvas = L.paste_center(canvas, clip_rot, 161, 31)
     canvas = L.apply_watercolor(canvas, SEED + 6, grain=0.016, blotch=0.030,
                                 speckle=0.0012, edge_jitter=0.6)
     arr = np.asarray(canvas).astype(np.uint8).copy()
@@ -449,16 +450,21 @@ def teardrop(cx: float, bottom: float, height: float, width: float,
 
 
 def candle_flame(p, cx: float, bottom: float, height: float, width: float) -> None:
-    outer = p.mask_poly(teardrop(cx, bottom, height, width, lean=1.1))
-    p.paint(outer, mix(EMBER, WINE, 0.28), alpha=225)
-    p.vshade(outer, [(0.0, mix(EMBER, WINE, 0.35)), (0.45, EMBER),
-                     (0.72, mix(AMBER, EMBER, 0.55)), (0.90, mix(CANDLE, AMBER, 0.5)),
-                     (1.0, mix(AMBER, EMBER, 0.3))])
-    inner = p.mask_poly(teardrop(cx + 0.3, bottom - 1.5, height * 0.68, width * 0.58, lean=0.9))
+    outer = p.mask_poly(teardrop(cx, bottom, height, width, lean=0.9))
+    p.paint(outer, mix(EMBER, WINE, 0.30), alpha=235)
+    p.vshade(outer, [(0.0, mix(EMBER, WINE, 0.32)), (0.40, mix(EMBER, AMBER, 0.25)),
+                     (0.66, mix(AMBER, EMBER, 0.55)), (0.86, mix(CANDLE, AMBER, 0.55)),
+                     (1.0, mix(AMBER, EMBER, 0.28))])
+    inner = p.mask_poly(teardrop(cx + 0.2, bottom - 1.2, height * 0.70, width * 0.60,
+                                 lean=0.8))
     p.paint(inner, mix(AMBER, CANDLE, 0.35), alpha=240)
-    core = p.mask_poly(teardrop(cx + 0.4, bottom - 3.2, height * 0.38, width * 0.30, lean=0.7))
-    p.paint(core, mix(CANDLE, PORCELAIN, 0.45), alpha=250)
-    tip = p.mask_poly(teardrop(cx + 1.4, bottom - height * 0.28, height * 0.30, width * 0.26, lean=1.2))
+    p.vshade(inner, [(0.0, mix(AMBER, EMBER, 0.25)), (0.5, mix(AMBER, CANDLE, 0.55)),
+                     (1.0, mix(CANDLE, PORCELAIN, 0.35))])
+    core = p.mask_poly(teardrop(cx + 0.3, bottom - 3.0, height * 0.40, width * 0.30,
+                                lean=0.6))
+    p.paint(core, mix(CANDLE, PORCELAIN, 0.40), alpha=252)
+    tip = p.mask_poly(teardrop(cx + 1.1, bottom - height * 0.24, height * 0.26,
+                               width * 0.22, lean=1.0))
     p.paint(tip, mix(CANDLE, PORCELAIN, 0.6), alpha=235)
 
 
@@ -468,119 +474,171 @@ def build_candle() -> Image.Image:
     p = Paint((W, H), seed)
     rng = random.Random(seed + 1)
     cx = 48.0
-    top = 44.0
-    body_bottom = 108.0
+    top = 34.0
+    body_bottom = 95.0
+    x0, x1 = 39.0, 57.0
 
-    # --- воск: корпус с оплавленной кромкой и потёками ---
+    # --- свеча: корпус, оплавленная кромка, потёки ---
     body = p.blank()
     bd = ImageDraw.Draw(body)
-    x0, x1 = 37.5, 58.5
     top_pts = []
-    for i in range(13):
-        x = x0 + (x1 - x0) * i / 12.0
-        y = top + 1.2 * math.sin(i * 1.9 + 0.6) + rng.uniform(-0.35, 0.35)
+    for i in range(15):
+        x = x0 + (x1 - x0) * i / 14.0
+        y = top + 0.75 * math.sin(i * 1.55 + 0.4) + rng.uniform(-0.25, 0.25)
         top_pts.append((x, y))
-    poly = [(x1, body_bottom), (x0, body_bottom)] + list(reversed(top_pts))
-    bd.polygon(L.P(poly), fill=255)
-    # потёки воска по стенкам
+    bd.polygon(L.P([(x1, body_bottom), (x0, body_bottom)] + top_pts), fill=255)
     drips = [
-        (39.0, top + 2.0, 11.0, 2.9),
-        (43.5, top + 3.0, 17.0, 3.4),
-        (49.0, top + 1.5, 8.0, 2.4),
-        (55.5, top + 2.5, 14.0, 3.1),
-        (57.5, top + 5.0, 6.0, 2.0),
+        (40.2, 8.5, 2.7), (43.6, 16.0, 3.2), (46.6, 7.0, 2.3),
+        (51.3, 13.0, 2.9), (55.2, 21.0, 3.3), (56.6, 6.5, 2.1),
     ]
-    for dx, dy, ln, wd in drips:
-        pts = [(dx, dy), (dx + rng.uniform(-0.5, 0.5), dy + ln * 0.55),
-               (dx + rng.uniform(-0.4, 0.4), dy + ln)]
-        p_drip = p.mask_ribbon(pts, [wd, wd * 0.92, wd * 0.55])
-        body = ImageChops.lighter(body, p_drip)
-        # капля на конце
+    drip_paths = []
+    for dx, ln, wd in drips:
+        dy = top + 1.1
+        pts = [(dx, dy), (dx + rng.uniform(-0.3, 0.3), dy + ln * 0.5),
+               (dx + rng.uniform(-0.25, 0.25), dy + ln)]
+        drip_paths.append((pts, wd, ln))
+        body = ImageChops.lighter(body, p.mask_ribbon(pts, [wd * 0.8, wd, wd * 0.5]))
         end = pts[-1]
-        body = ImageChops.lighter(body, p.mask_ellipse(end[0], end[1] + wd * 0.25,
-                                                       wd * 0.62, wd * 0.72))
-    body = body.filter(ImageFilter.GaussianBlur(0.10 * L.SS))
+        body = ImageChops.lighter(body, p.mask_ellipse(end[0], end[1] + wd * 0.18,
+                                                       wd * 0.52, wd * 0.62))
+    body = body.filter(ImageFilter.GaussianBlur(0.09 * L.SS))
     p.paint(body, mix(PORCELAIN, CANDLE, 0.30))
     p.hshade(body, WAX)
-    # тёплый свет от пламени сверху
-    p.radial(body, cx, top + 6.0, 16.0, 14.0, mix(CANDLE, PORCELAIN, 0.3), alpha=95, power=2.0)
-    # талый верх и лужица воска
-    p.paint(p.mask_ellipse(cx, top + 1.2, 9.6, 2.6), mix(BONE, AMBER, 0.30), alpha=235)
-    p.paint(p.mask_ellipse(cx + 1.2, top + 1.4, 7.0, 1.7), mix(CANDLE, PORCELAIN, 0.4), alpha=210)
-    p.paint(p.mask_ellipse(cx - 2.6, top + 2.0, 2.2, 0.9), mix(INK, AMBER, 0.55), alpha=120)
+    p.radial(body, cx, top + 10.0, 12.0, 12.0, mix(CANDLE, PORCELAIN, 0.35),
+             alpha=80, power=1.9)
+    p.radial(body, cx, body_bottom - 6.0, 14.0, 8.0, mix(AMBER, BONE, 0.35),
+             alpha=34, power=2.0)
+    # объёмные потёки поверх воска: светлый жёлоб, тень, блик и капля
+    for pts, wd, ln in drip_paths:
+        sx, sy = pts[0]
+        ex, ey = pts[-1]
+        dm = p.mask_ribbon(pts, [wd * 0.78, wd * 0.95, wd * 0.55])
+        dm = ImageChops.lighter(dm, p.mask_ellipse(ex, ey + wd * 0.15,
+                                                   wd * 0.5, wd * 0.6))
+        p.paint(dm, mix(PORCELAIN, CANDLE, 0.48), alpha=150)
+        p.hshade(dm, [(0.0, mix(BONE, AMBER, 0.32)), (0.3, mix(PORCELAIN, CANDLE, 0.4)),
+                      (0.7, mix(CANDLE, PORCELAIN, 0.5)), (1.0, mix(BONE, AMBER, 0.30))])
+        L.soft_line(p, [(sx - wd * 0.42, sy + 0.8), (ex - wd * 0.36, ey - 0.3)],
+                    mix(BONE, INK, 0.28), width=0.6, alpha=125, blur=0.35)
+        L.soft_line(p, [(sx + wd * 0.36, sy + 0.8), (ex + wd * 0.30, ey - 0.5)],
+                    mix(CANDLE, PORCELAIN, 0.6), width=0.5, alpha=190, blur=0.3)
+        p.paint(p.mask_ellipse(ex + wd * 0.12, ey + wd * 0.08, wd * 0.26, wd * 0.26),
+                mix(CANDLE, PORCELAIN, 0.55), alpha=170)
+    # цилиндрический блик и затенение корпуса
+    L.soft_line(p, [(52.6, top + 4.0), (53.3, top + 22.0), (52.9, body_bottom - 6.0)],
+                mix(CANDLE, PORCELAIN, 0.5), width=1.0, alpha=105, blur=0.7)
+    L.soft_line(p, [(42.0, top + 5.0), (41.4, top + 24.0), (41.8, body_bottom - 8.0)],
+                mix(BONE, AMBER, 0.32), width=1.1, alpha=95, blur=0.8)
+    # талая кромка: неровные наплывы и лужица воска
+    for lx, ly, rx, ry in ((40.8, top + 0.6, 2.8, 1.5), (46.4, top - 0.2, 3.2, 1.6),
+                           (51.6, top + 0.2, 2.7, 1.4), (55.6, top + 1.0, 2.5, 1.3)):
+        p.paint(p.mask_ellipse(lx, ly, rx, ry), mix(BONE, CANDLE, 0.35), alpha=232)
+    p.paint(p.mask_ellipse(cx, top + 0.9, 8.8, 2.1),
+            mix(BONE, CANDLE, 0.42), alpha=238)
+    p.paint(p.mask_ellipse(cx + 0.8, top + 1.1, 6.5, 1.25),
+            mix(CANDLE, PORCELAIN, 0.42), alpha=220)
+    p.paint(p.mask_ellipse(cx + 2.2, top + 1.4, 2.2, 0.6),
+            mix(AMBER, INK, 0.40), alpha=95)
+    p.line(top_pts, mix(CANDLE, PORCELAIN, 0.45), width=0.45, alpha=185)
     # фитиль
-    p.line([(cx, top + 1.0), (cx + 0.6, top - 2.6), (cx - 0.8, top - 4.2)],
-           mix(INK, WINE, 0.25), width=1.15, alpha=245)
-    p.line([(cx - 0.6, top - 4.2), (cx - 1.4, top - 5.4)],
-           mix(INK, EMBER, 0.25), width=0.8, alpha=220)
-    # блики на потёках
-    for dx, dy, ln, wd in drips:
-        L.soft_line(p, [(dx + wd * 0.28, dy + 1.5), (dx + wd * 0.24, dy + ln * 0.8)],
-                    mix(PORCELAIN, CANDLE, 0.55), width=0.55, alpha=180, blur=0.35)
-    # винтажная лента с латунной биркой
-    band = p.mask_rect(x0 - 0.8, 82.0, x1 + 0.8, 89.0, radius=0.6)
-    p.paint(band, mix(WINE, INK, 0.22))
+    p.line([(cx, top + 0.6), (cx + 0.4, top - 2.6), (cx - 0.8, top - 4.2)],
+           mix(INK, WINE, 0.25), width=1.25, alpha=245)
+    p.line([(cx - 0.7, top - 4.2), (cx - 1.6, top - 5.4)],
+           mix(INK, EMBER, 0.25), width=0.85, alpha=205)
+    # тлеющий уголёк у основания пламени (связка фитиль-пламя)
+    p.paint(p.mask_ellipse(cx + 0.1, top - 4.8, 1.7, 1.1),
+            mix(EMBER, AMBER, 0.45), alpha=215)
+    p.paint(p.mask_ellipse(cx + 0.1, top - 4.8, 0.8, 0.55),
+            mix(CANDLE, AMBER, 0.5), alpha=225)
+    # блик на капле-бирке и винный бант
+    band = p.mask_rect(x0 - 0.9, 62.0, x1 + 0.9, 68.4, radius=0.45)
+    p.paint(band, mix(WINE, INK, 0.26))
     p.hshade(band, SILK)
-    p.line([(x0 - 0.8, 82.5), (x1 + 0.8, 82.5)], mix(GOLD, WINE, 0.45),
-           width=0.3, alpha=150)
-    p.line([(x0 - 0.8, 88.5), (x1 + 0.8, 88.5)], mix(GOLD, WINE, 0.45),
-           width=0.3, alpha=140)
-    tag = p.mask_capsule([(60.6, 89.4), (61.6, 96.0)], 3.1)
-    p.paint(tag, mix(GOLD, INK, 0.34))
+    p.line([(x0 - 0.9, 62.35), (x1 + 0.9, 62.35)], mix(GOLD, WINE, 0.45),
+           width=0.26, alpha=160)
+    p.line([(x0 - 0.9, 68.05), (x1 + 0.9, 68.05)], mix(GOLD, WINE, 0.45),
+           width=0.26, alpha=150)
+    L.soft_line(p, [(41.0, 62.8), (42.2, 67.6)], mix(INK, WINE, 0.5), width=0.4,
+                alpha=65, blur=0.3)
+    L.soft_line(p, [(54.0, 62.8), (52.8, 67.6)], mix(INK, WINE, 0.5), width=0.4,
+                alpha=65, blur=0.3)
+    tag = p.mask_capsule([(58.3, 68.7), (58.9, 74.0)], 2.5)
+    p.paint(tag, mix(GOLD, INK, 0.36))
     p.hshade(tag, BRASS)
-    p.paint(p.mask_ellipse(61.4, 95.2, 0.75, 0.75), INK, alpha=225)
-    L.paint_text(p, 61.0, 94.2, "13", "georgia_b", 2.4, mix(INK, GOLD, 0.2),
-                 align="center", alpha=210)
+    p.paint(p.mask_ellipse(58.7, 73.4, 0.56, 0.56), INK, alpha=225)
 
     # --- латунный подсвечник ---
-    # чаша-капельница
-    cup = p.mask_ellipse(cx, 111.0, 22.0, 6.2)
-    cup = ImageChops.lighter(cup, p.mask_rect(26.5, 111.0, 69.5, 117.0, radius=3.5))
-    cup = ImageChops.lighter(cup, p.mask_ellipse(cx, 117.0, 20.5, 4.8))
-    p.paint(cup, mix(GOLD, INK, 0.42))
+    # тарелка-капельница
+    cup_top = p.mask_ellipse(cx, 97.0, 19.6, 4.6)
+    cup = ImageChops.lighter(cup_top, p.mask_rect(30.0, 97.0, 66.0, 102.2, radius=3.0))
+    cup = ImageChops.lighter(cup, p.mask_ellipse(cx, 102.2, 17.2, 3.6))
+    p.paint(cup, mix(GOLD, INK, 0.48))
     p.hshade(cup, BRASS)
-    p.ring(cx, 111.0, 22.0, 6.2, mix(CANDLE, AMBER, 0.35), width=0.7, alpha=155)
-    p.ring(cx, 111.0, 19.6, 5.2, mix(GOLD, INK, 0.55), width=0.45, alpha=160)
-    # гнездо
-    socket = p.mask_rect(41.0, 97.0, 55.0, 111.0, radius=1.2)
-    p.paint(socket, mix(GOLD, INK, 0.50))
+    p.paint(cup_top, mix(GOLD, AMBER, 0.22), alpha=235)
+    p.hshade(cup_top, [(0.0, mix(GOLD, INK, 0.42)), (0.35, mix(GOLD, AMBER, 0.30)),
+                       (0.62, mix(AMBER, GOLD, 0.45)), (0.85, mix(CANDLE, AMBER, 0.42)),
+                       (1.0, mix(GOLD, INK, 0.55))])
+    p.ring(cx, 97.0, 19.6, 4.6, mix(CANDLE, AMBER, 0.40), width=0.55, alpha=170)
+    p.ring(cx, 97.0, 17.2, 3.6, mix(GOLD, INK, 0.55), width=0.4, alpha=140)
+    p.ring(cx, 102.2, 17.2, 3.6, mix(INK, GOLD, 0.45), width=0.35, alpha=120)
+    # гнездо под свечу
+    socket = p.mask_rect(41.2, 90.0, 54.8, 97.6, radius=0.9)
+    p.paint(socket, mix(GOLD, INK, 0.54))
     p.hshade(socket, BRASS_DARK)
-    p.paint(p.mask_ellipse(cx, 98.2, 7.4, 1.9), mix(GOLD, INK, 0.38), alpha=240)
-    # стойка
-    stem = p.mask_ribbon([(cx, 115.0), (cx, 121.0), (cx, 127.0), (cx, 134.0)],
-                         [7.5, 10.0, 5.2, 9.5])
-    p.paint(stem, mix(GOLD, INK, 0.40))
+    p.paint(p.mask_ellipse(cx, 90.2, 7.6, 1.7), mix(GOLD, INK, 0.34), alpha=240)
+    p.paint(p.mask_ellipse(cx, 90.2, 6.2, 1.0), mix(INK, WINE, 0.35), alpha=185)
+    # стойка-балясина
+    stem = p.mask_ribbon([(cx, 102.0), (cx, 107.0), (cx, 112.0), (cx, 118.0),
+                          (cx, 124.0), (cx, 130.0), (cx, 137.0)],
+                         [7.0, 9.0, 5.4, 8.6, 5.6, 8.0, 10.5])
+    p.paint(stem, mix(GOLD, INK, 0.46))
     p.hshade(stem, BRASS)
-    knob = p.mask_ellipse(cx, 128.0, 6.6, 4.6)
-    p.paint(knob, mix(GOLD, INK, 0.36))
-    p.hshade(knob, BRASS)
-    # основание
-    base = p.mask_ellipse(cx, 142.0, 32.0, 6.6)
-    base = ImageChops.lighter(base, p.mask_ellipse(cx, 147.0, 29.0, 6.8))
-    base = ImageChops.lighter(base, p.mask_rect(20.0, 142.0, 76.0, 147.5, radius=3.5))
-    p.paint(base, mix(GOLD, INK, 0.46))
-    p.hshade(base, BRASS)
-    p.vshade(base, [(0.0, mix(CANDLE, AMBER, 0.35)), (0.45, mix(GOLD, AMBER, 0.28)),
-                    (1.0, mix(GOLD, INK, 0.62))])
-    p.ring(cx, 142.0, 32.0, 6.6, mix(CANDLE, AMBER, 0.40), width=0.65, alpha=150)
-    p.paint(p.mask_ellipse(cx, 150.0, 28.0, 2.2), mix(INK, GOLD, 0.45), alpha=120)
-    # ручка-кольцо (шейм-стик)
-    handle = p.mask_ring(83.5, 141.0, 7.6, 7.2, width=2.75)
-    conn = p.mask_capsule([(75.5, 144.0), (80.0, 142.0)], 2.75)
+    L.soft_line(p, [(cx + 2.0, 104.0), (cx + 2.2, 118.0), (cx + 2.6, 134.0)],
+                mix(CANDLE, AMBER, 0.40), width=0.6, alpha=175, blur=0.3)
+    L.soft_line(p, [(cx - 2.2, 104.0), (cx - 2.4, 118.0), (cx - 2.9, 134.0)],
+                mix(INK, GOLD, 0.5), width=0.55, alpha=130, blur=0.3)
+    # основание: широкая тарелка одним силуэтом
+    base_top = p.mask_ellipse(cx, 138.5, 30.0, 6.2)
+    base = ImageChops.lighter(base_top, p.mask_rect(19.0, 138.5, 77.0, 144.5, radius=4.0))
+    base = ImageChops.lighter(base, p.mask_ellipse(cx, 142.8, 26.5, 4.2))
+    base = ImageChops.lighter(base, p.mask_ellipse(cx, 145.6, 20.5, 2.4))
+    p.paint(base, mix(GOLD, INK, 0.50))
+    p.hshade(base, BRASS_DARK)
+    p.paint(base_top, mix(GOLD, AMBER, 0.22), alpha=235)
+    p.hshade(base_top, [(0.0, mix(GOLD, INK, 0.40)), (0.28, mix(GOLD, AMBER, 0.30)),
+                        (0.55, mix(AMBER, GOLD, 0.45)), (0.80, mix(CANDLE, AMBER, 0.42)),
+                        (1.0, mix(GOLD, INK, 0.52))])
+    p.ring(cx, 138.5, 30.0, 6.2, mix(CANDLE, AMBER, 0.42), width=0.58, alpha=165)
+    p.ring(cx, 138.5, 23.4, 4.6, mix(INK, GOLD, 0.42), width=0.35, alpha=125)
+    p.ring(cx, 138.5, 15.2, 3.1, mix(CANDLE, AMBER, 0.30), width=0.3, alpha=105)
+    p.ring(cx, 142.8, 25.9, 3.8, mix(GOLD, INK, 0.58), width=0.38, alpha=140)
+    # свет на переднем ободе тарелки и тень под ним
+    p.paint(p.mask_arc(cx, 138.5, 29.4, 5.8, 18.0, 162.0, 0.9),
+            mix(CANDLE, AMBER, 0.40), alpha=170)
+    p.paint(p.mask_arc(cx, 142.8, 25.7, 3.7, 198.0, 342.0, 0.8),
+            mix(INK, GOLD, 0.55), alpha=115)
+    p.paint(p.mask_ellipse(cx, 145.7, 18.6, 1.3), mix(INK, GOLD, 0.42), alpha=110)
+    # ручка-кольцо
+    handle = p.mask_ring(84.5, 137.0, 5.3, 5.0, width=2.3)
+    conn = p.mask_capsule([(75.0, 142.0), (81.0, 139.4)], 2.3)
     handle = ImageChops.lighter(handle, conn)
-    p.paint(handle, mix(GOLD, INK, 0.40))
+    p.paint(handle, mix(GOLD, INK, 0.42))
     p.hshade(handle, BRASS)
-    L.soft_line(p, [(84.5, 134.2), (88.6, 136.0), (90.2, 139.0)],
-                mix(CANDLE, AMBER, 0.4), width=0.7, alpha=190, blur=0.3)
-    # царапины/патина на латуни
-    p.scratches_in(cup, seed + 3, count=7, color=mix(AMBER, CANDLE, 0.3),
-                   alpha=(25, 70), length=(2.5, 9), width=(0.25, 0.45))
+    L.soft_line(p, [(82.6, 132.9), (86.6, 134.4), (88.2, 136.8)],
+                mix(CANDLE, AMBER, 0.42), width=0.5, alpha=185, blur=0.25)
+    # патина и царапины на латуни
+    p.scratches_in(cup, seed + 3, count=8, color=mix(AMBER, CANDLE, 0.3),
+                   alpha=(22, 62), length=(2.0, 7.0), width=(0.22, 0.4))
+    p.scratches_in(base, seed + 5, count=10, color=mix(CANDLE, AMBER, 0.35),
+                   alpha=(20, 55), length=(2.0, 8.0), width=(0.22, 0.4))
     p.speckle(base, seed + 4, count=26, color=mix(INK, WINE, 0.35),
-              alpha=(18, 55), radius=(0.35, 1.0), blur=0.25)
+              alpha=(16, 50), radius=(0.3, 0.9), blur=0.25)
+    p.speckle(stem, seed + 6, count=10, color=mix(INK, WINE, 0.35),
+              alpha=(16, 45), radius=(0.25, 0.7), blur=0.2)
     # пламя
-    candle_flame(p, cx, top - 3.0, 22.5, 11.5)
+    candle_flame(p, cx, top - 5.2, 21.8, 10.3)
 
-    img = p.finish(contour=2, rim=True, rim_color=AMBER, rim_strength=130,
+    img = p.finish(contour=2, rim=True, rim_color=AMBER, rim_strength=120,
                    rim_width=2, rim_side="right", scratches=0, edge_wear=6,
                    grain=True, grain_strength=0.55)
 
@@ -588,31 +646,31 @@ def build_candle() -> Image.Image:
     canvas = img
     glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    cxg, cyg = 49.0, 27.0
-    for rad, col, al, pw in ((25.0, CANDLE, 62, 2.2), (13.0, AMBER, 82, 2.0),
-                             (6.0, CANDLE, 90, 1.8)):
+    cxg, cyg = 48.6, 20.4
+    for rad, col, al, pw in ((23.0, CANDLE, 54, 2.3), (12.0, AMBER, 70, 2.1),
+                             (5.2, CANDLE, 78, 1.9)):
         d = np.sqrt(((xx - cxg) / rad) ** 2 + ((yy - cyg) / (rad * 1.15)) ** 2)
         a = np.clip(1.0 - d, 0, 1) ** pw * al
         layer = Image.new("RGBA", (W, H), (col[0], col[1], col[2], 0))
         layer.putalpha(Image.fromarray(a.astype(np.uint8), "L"))
         glow = Image.alpha_composite(glow, layer)
     canvas = Image.alpha_composite(glow, canvas)
-    # искры
+    # пара искр над пламенем
     rng2 = random.Random(seed + 7)
     sparks = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     sd = ImageDraw.Draw(sparks)
-    for _ in range(4):
-        sx = 48.0 + rng2.uniform(-7, 8)
-        sy = rng2.uniform(7, 22)
-        r = rng2.uniform(0.4, 0.8)
-        sd.ellipse([(sx - r) * 1, (sy - r) * 1, (sx + r) * 1, (sy + r) * 1],
-                   fill=(CANDLE[0], CANDLE[1], CANDLE[2], rng2.randint(70, 120)))
+    for _ in range(3):
+        sx = 48.0 + rng2.uniform(-4.5, 5.5)
+        sy = rng2.uniform(5.5, 13.0)
+        r = rng2.uniform(0.35, 0.6)
+        sd.ellipse([sx - r, sy - r, sx + r, sy + r],
+                   fill=(CANDLE[0], CANDLE[1], CANDLE[2], rng2.randint(50, 90)))
     canvas = Image.alpha_composite(canvas, sparks)
     # контактная тень
     shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(shadow)
-    sd.ellipse([15, 151, 81, 158], fill=(INK[0], INK[1], INK[2], 90))
-    shadow = shadow.filter(ImageFilter.GaussianBlur(2.2))
+    ImageDraw.Draw(shadow).ellipse([20, 145.0, 76, 152.0],
+                                   fill=(INK[0], INK[1], INK[2], 85))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(2.0))
     canvas = Image.alpha_composite(shadow, canvas)
     arr = np.asarray(canvas).astype(np.uint8).copy()
     arr[..., 3][arr[..., 3] < 4] = 0
@@ -657,19 +715,35 @@ def build_book() -> Image.Image:
 
     # --- блок страниц ---
     pm = p.mask_rect(*pages, radius=1.4)
-    p.paint(pm, mix(BONE, PORCELAIN, 0.42))
+    # волнистые, потрёпанные кромки страниц справа и снизу
+    rngp = random.Random(seed + 2)
+    cutp = p.blank()
+    cpd = ImageDraw.Draw(cutp)
+    for yy in np.arange(pages[1] + 2.0, pages[3] - 2.0, 2.7):
+        r = rngp.uniform(0.35, 0.95)
+        cpd.ellipse(L.B(pages[2] + 0.1, float(yy), r * 1.35, r), fill=255)
+    for xx in np.arange(pages[0] + 2.0, pages[2] - 2.0, 3.3):
+        r = rngp.uniform(0.3, 0.9)
+        cpd.ellipse(L.B(float(xx), pages[3] + 0.1, r, r * 1.35), fill=255)
+    pm = ImageChops.subtract(pm, cutp.filter(ImageFilter.GaussianBlur(0.12 * L.SS)))
+    p.paint(pm, mix(BONE, PORCELAIN, 0.35))
     p.hshade(pm, PAGE)
-    p.radial(pm, 200.0, 250.0, 26.0, 34.0, mix(AMBER, INK, 0.35), alpha=60, power=1.8)
-    for yy in np.arange(pages[1] + 1.5, pages[3] - 1.0, 2.35):
-        p.line([(pages[0] + 2, float(yy)), (pages[2] - 1.5, float(yy))],
-               mix(INK, BONE, 0.42), width=0.28, alpha=70)
-    # грязная кромка страниц
-    p.paint(p.mask_rect(pages[2] - 7.0, pages[1], pages[2], pages[3]),
-            mix(AMBER, INK, 0.30), alpha=45)
-    p.paint(p.mask_rect(pages[0], pages[3] - 13.0, pages[2], pages[3]),
-            mix(AMBER, INK, 0.30), alpha=50)
-    p.edge_specks(pm, seed + 2, count=26, color=mix(INK, AMBER, 0.3),
-                  alpha=(24, 80), radius=(0.4, 1.3))
+    p.radial(pm, 200.0, 250.0, 26.0, 34.0, mix(AMBER, INK, 0.38), alpha=62, power=1.8)
+    p.radial(pm, 60.0, 250.0, 30.0, 30.0, mix(AMBER, INK, 0.32), alpha=36, power=1.9)
+    for i, yy in enumerate(np.arange(pages[1] + 1.3, pages[3] - 0.8, 2.15)):
+        p.line([(pages[0] + 1.5, float(yy)), (pages[2] - 1.2, float(yy))],
+               mix(INK, BONE, 0.40), width=0.26,
+               alpha=72 if i % 3 == 0 else (52 if i % 2 else 38))
+    # утолщённая пачка страниц: тень и грязь по кромкам
+    p.paint(p.mask_rect(pages[2] - 6.5, pages[1], pages[2], pages[3]),
+            mix(AMBER, INK, 0.34), alpha=44)
+    p.paint(p.mask_rect(pages[0], pages[3] - 12.0, pages[2], pages[3]),
+            mix(AMBER, INK, 0.34), alpha=48)
+    for xx in np.arange(pages[0] + 2.0, pages[2] - 2.0, 4.6):
+        p.line([(float(xx), pages[3] - 12.5), (float(xx), pages[3] - 0.5)],
+               mix(INK, AMBER, 0.25), width=0.35, alpha=48)
+    p.edge_specks(pm, seed + 2, count=34, color=mix(INK, AMBER, 0.3),
+                  alpha=(24, 84), radius=(0.4, 1.3))
 
     # --- закладка (под крышкой, поверх страниц) ---
     bm_x = 150.0

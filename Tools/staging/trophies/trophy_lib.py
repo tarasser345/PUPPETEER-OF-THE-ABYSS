@@ -1006,50 +1006,58 @@ def paper_paint(p, mask, seed: int, y0: float = 0.0, y1: float = 1.0,
         return
     x0, x1 = int(xs.min()) / SS, int(xs.max()) / SS
     yy0, yy1 = int(ys.min()) / SS, int(ys.max()) / SS
-    # 1) базовая слоновая кость с живописным моттлингом
-    base = mix(BONE, PORCELAIN, 0.42)
+    # 1) базовая пожелтевшая бумага с живописным моттлингом
+    base = mix(BONE, AMBER, 0.18)
     p.paint(mask, base)
-    p.paint(mask, mix(PORCELAIN, CANDLE, 0.35), alpha=35)
+    p.paint(mask, mix(PORCELAIN, CANDLE, 0.32), alpha=34)
     h, w = p.hi_size[1], p.hi_size[0]
     low = _smooth_noise(seed + 101, w, h, max(6.0, min(w, h) / 14.0), octaves=4)
-    alpha_map = np.clip((low - 0.28) ** 1.35 * 150.0, 0, 90)
-    layer = Image.new("RGBA", p.hi_size, rgba(mix(AMBER, INK, 0.36), 0))
+    alpha_map = np.clip(np.maximum(low - 0.24, 0.0) ** 1.25 * 190.0, 0, 118)
+    layer = Image.new("RGBA", p.hi_size, rgba(mix(AMBER, INK, 0.40), 0))
     layer.putalpha(Image.fromarray(alpha_map.astype(np.uint8), "L"))
     layer.putalpha(ImageChops.multiply(
         layer.getchannel("A"), mask.point(lambda v: 255 if v > 96 else 0)))
     p._blit(layer)
+    # мелкий моттлинг (второй масштаб)
+    fine = _smooth_noise(seed + 102, w, h, max(2.0, min(w, h) / 44.0), octaves=2)
+    alpha_fine = np.clip(np.maximum(fine - 0.30, 0.0) ** 1.2 * 120.0, 0, 52)
+    layer = Image.new("RGBA", p.hi_size, rgba(mix(AMBER, INK, 0.22), 0))
+    layer.putalpha(Image.fromarray(alpha_fine.astype(np.uint8), "L"))
+    layer.putalpha(ImageChops.multiply(
+        layer.getchannel("A"), mask.point(lambda v: 255 if v > 96 else 0)))
+    p._blit(layer)
     # 2) тёплый свет сверху-справа и холодная тень снизу-слева
-    p.radial(mask, x0 + (x1 - x0) * 0.72, yy0 + (yy1 - yy0) * 0.24,
+    p.radial(mask, x0 + (x1 - x0) * 0.72, yy0 + (yy1 - yy0) * 0.20,
              (x1 - x0) * 0.52, (yy1 - yy0) * 0.52,
-             mix(CANDLE, PORCELAIN, 0.25), alpha=58, power=1.9)
+             mix(CANDLE, PORCELAIN, 0.25), alpha=44, power=1.9)
     p.radial(mask, x0 + (x1 - x0) * 0.22, yy0 + (yy1 - yy0) * 0.84,
              (x1 - x0) * 0.46, (yy1 - yy0) * 0.44,
-             mix(SLATE, INK, 0.35), alpha=26, power=2.0)
+             mix(SLATE, INK, 0.35), alpha=34, power=2.0)
     # 3) крупные водяные разводы
     for _ in range(stain_count):
         cx = rng.uniform(x0 + (x1 - x0) * 0.10, x1 - (x1 - x0) * 0.10)
         cy = rng.uniform(yy0 + (yy1 - yy0) * 0.10, yy1 - (yy1 - yy0) * 0.10)
         rx = rng.uniform(0.10, 0.27) * (x1 - x0)
         ry = rng.uniform(0.10, 0.30) * (yy1 - yy0)
-        p.radial(mask, cx, cy, rx, ry, mix(AMBER, INK, rng.uniform(0.24, 0.50)),
-                 alpha=rng.randint(28, 58), power=1.7)
-        p.radial(mask, cx, cy, rx * 1.06, ry * 1.06, mix(AMBER, INK, 0.60),
-                 alpha=rng.randint(10, 22), power=5.0, inner=0.78)
+        p.radial(mask, cx, cy, rx, ry, mix(AMBER, INK, rng.uniform(0.24, 0.52)),
+                 alpha=rng.randint(34, 72), power=1.7)
+        p.radial(mask, cx, cy, rx * 1.06, ry * 1.06, mix(AMBER, INK, 0.62),
+                 alpha=rng.randint(12, 26), power=5.0, inner=0.78)
     # 4) лёгкие холодные затеки (плесень/пыль заброшенного театра)
     for _ in range(2):
         cx = rng.uniform(x0, x1)
         cy = rng.uniform(yy0, yy1)
         p.radial(mask, cx, cy, (x1 - x0) * 0.18, (yy1 - yy0) * 0.20,
-                 mix(MOSS, SLATE, 0.45), alpha=rng.randint(8, 18), power=2.2)
+                 mix(MOSS, SLATE, 0.45), alpha=rng.randint(10, 22), power=2.2)
     # 5) кромка: тёмная и затёртая
     k = max(5, int(round(2.2 * SS)) * 2 + 1)
     ring = ImageChops.subtract(mask, mask.filter(ImageFilter.MinFilter(k)))
     ring = ring.filter(ImageFilter.GaussianBlur(0.9 * SS))
-    p.paint(ring, mix(INK, BONE, 0.34), alpha=140)
+    p.paint(ring, mix(INK, BONE, 0.30), alpha=165)
     # светлая кромка-потёртость с правой/верхней стороны
     er = mask.filter(ImageFilter.MinFilter(k * 2 + 1))
     ring2 = ImageChops.subtract(mask.filter(ImageFilter.MinFilter(k)), er)
-    p.paint(ring2, mix(BONE, PORCELAIN, 0.4), alpha=34)
+    p.paint(ring2, mix(BONE, PORCELAIN, 0.4), alpha=30)
     # бумажные прожилки
     p.scratches_in(mask, seed + 1, count=22, color=mix(BONE, INK, 0.35),
                    alpha=(8, 22), length=(5, 26), width=(0.3, 0.55))
