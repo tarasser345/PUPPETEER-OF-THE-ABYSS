@@ -88,7 +88,16 @@ def main():
     ap.add_argument("--keep-desk-layout", action="store_true",
                     help="не масштабировать/центрировать стойку, сохранить кадр генератора")
     ap.add_argument("--desk-height", type=float, default=0.28,
-                    help="целевая высота стойки как доля кадра (по умолчанию 28%%)")
+                    help="целевая высота стойки как доля кадра (если не задана --desk-width)")
+    ap.add_argument("--desk-width", type=float, default=0.0,
+                    help="целевая ШИРИНА стойки как доля кадра (приоритетнее --desk-height)")
+    ap.add_argument("--desk-height-frac", type=float, default=0.0,
+                    help="дополнительно задать высоту стойки как долю кадра (вертикальный squash)")
+    ap.add_argument("--feather", type=int, default=28, help="радиус feather краёв фона, px")
+    ap.add_argument("--no-sharpen", action="store_true",
+                    help="не применять unsharp после апскейла")
+    ap.add_argument("--bg-y", type=float, default=0.0,
+                    help="вертикальный сдвиг фона в юнитах (для подгонки рам/вывески)")
     args = ap.parse_args()
 
     out = args.out
@@ -96,8 +105,10 @@ def main():
 
     back = Image.open(args.back).convert("RGB")
     back = center_crop_2x1(back).resize((W, H), Image.LANCZOS)
+    if not args.no_sharpen:
+        back = back.filter(ImageFilter.UnsharpMask(radius=2, percent=70, threshold=2))
     if not args.no_feather:
-        back = feather_alpha(back, edge=36)
+        back = feather_alpha(back, edge=args.feather)
     back_path = os.path.join(out, "reception_back.png")
     back.save(back_path)
 
@@ -125,11 +136,19 @@ def main():
         if bbox:
             desk = desk.crop(bbox)
             if not args.keep_desk_layout:
-                # Приводим стойку к единому масштабу/положению: по центру, низ на нижней кромке.
-                target_h = max(1, int(round(args.desk_height * H)))
-                scale = target_h / desk.size[1]
-                target_w = max(1, min(W, int(round(desk.size[0] * scale))))
+                if args.desk_width > 0:
+                    target_w = max(1, min(W, int(round(args.desk_width * W))))
+                    scale = target_w / desk.size[0]
+                    target_h = max(1, int(round(desk.size[1] * scale)))
+                    if args.desk_height_frac > 0:
+                        target_h = max(1, int(round(args.desk_height_frac * H)))
+                else:
+                    target_h = max(1, int(round(args.desk_height * H)))
+                    scale = target_h / desk.size[1]
+                    target_w = max(1, min(W, int(round(desk.size[0] * scale))))
                 desk = desk.resize((target_w, target_h), Image.LANCZOS)
+                if not args.no_sharpen:
+                    desk = desk.filter(ImageFilter.UnsharpMask(radius=1.2, percent=60, threshold=2))
             canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
             x = (W - desk.size[0]) // 2
             y = H - desk.size[1]

@@ -20,7 +20,6 @@ namespace Puppeteers
 
         static readonly Spot[] FoyerSpots =
         {
-            new Spot { Id = "kris", X = 13f, Y = 8.6f, Scale = 0.66f, Rotation = -1.6f },
             new Spot { Id = "richter", X = 23f, Y = 9.1f, Scale = 0.6f, Rotation = 1.2f },
             new Spot { Id = "bonnie", X = 33f, Y = 8.4f, Scale = 0.64f, Rotation = -0.8f },
             new Spot { Id = "soulless", X = 43f, Y = 9.2f, Scale = 0.58f, Rotation = 2.2f },

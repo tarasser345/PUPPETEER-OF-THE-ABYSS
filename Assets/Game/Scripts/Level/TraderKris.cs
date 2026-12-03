@@ -48,8 +48,7 @@ namespace Puppeteers
             sr.transform.localPosition = Vector3.zero;
             if (paintedReceptionV2)
             {
-                // Под новым 12×6-полотном Кристиан должен читаться крупнее и стоять за передней стойкой.
-                sr.transform.localScale = new Vector3(1.6f, 1.6f, 1f);
+                sr.transform.localScale = new Vector3(1.8f, 1.8f, 1f);
                 sr.transform.localPosition = new Vector3(0f, 0.05f, 0f);
             }
 
@@ -58,6 +57,7 @@ namespace Puppeteers
 
         bool paintedReceptionV2;
         const float ReceptionPpu = 170.6667f;
+        const float ReceptionBgY = 0.5f;
 
         /// <summary>
         /// «Прикольный» уголок за стойкой: painted-стена с афишами и диковинками,
@@ -73,7 +73,7 @@ namespace Puppeteers
             {
                 var wall = Util.NewRenderer("ReceptionWallV2", transform, Sorting.DecorBack);
                 wall.sprite = receptionBack;
-                wall.transform.localPosition = new Vector3(-0.1f, 0f, 0f);
+                wall.transform.localPosition = new Vector3(-0.1f, ReceptionBgY, 0f);
                 wall.color = Color.white;
                 BuildReceptionForeground();
             }
@@ -91,9 +91,18 @@ namespace Puppeteers
             }
 
             // Афиши павших боссов: имя вывешивается, когда босс побеждён.
-            AddPosterLabel(-1.95f, 2.25f, "kris.name.christian", GameSession.BossDefeated);
-            AddPosterLabel(0.15f, 2.25f, "kris.name.richter", GameSession.RichterDefeated);
-            AddPosterLabel(2.7f, 2.25f, "kris.name.bonnie", GameSession.BonnieDefeated);
+            if (paintedReceptionV2)
+            {
+                AddPosterLabel(-0.99f, 2.3f, "kris.name.christian", GameSession.BossDefeated);
+                AddPosterLabel(0.54f, 2.3f, "kris.name.richter", GameSession.RichterDefeated);
+                AddPosterLabel(1.92f, 2.3f, "kris.name.bonnie", GameSession.BonnieDefeated);
+            }
+            else
+            {
+                AddPosterLabel(-1.95f, 2.25f, "kris.name.christian", GameSession.BossDefeated);
+                AddPosterLabel(0.15f, 2.25f, "kris.name.richter", GameSession.RichterDefeated);
+                AddPosterLabel(2.7f, 2.25f, "kris.name.bonnie", GameSession.BonnieDefeated);
+            }
 
             if (paintedReceptionV2)
             {
@@ -107,7 +116,9 @@ namespace Puppeteers
 
             var signGo = new GameObject("Sign");
             signGo.transform.SetParent(transform, false);
-            signGo.transform.localPosition = new Vector3(0f, 4.25f, 0f);
+            signGo.transform.localPosition = paintedReceptionV2
+                ? new Vector3(0.28f, 5.33f, 0f)
+                : new Vector3(0f, 4.25f, 0f);
             var sign = signGo.AddComponent<TextMeshPro>();
             try
             {
@@ -119,10 +130,17 @@ namespace Puppeteers
             }
 
             sign.text = L.T("kris.sign");
-            sign.fontSize = paintedReceptionV2 ? 2.2f : 2.6f;
+            sign.fontSize = paintedReceptionV2 ? 0.5f : 2.6f;
             sign.color = new Color(1f, 0.84f, 0.52f);
             sign.alignment = TextAlignmentOptions.Center;
-            sign.rectTransform.sizeDelta = paintedReceptionV2 ? new Vector2(8f, 1.35f) : new Vector2(8f, 0.8f);
+            sign.rectTransform.sizeDelta = paintedReceptionV2 ? new Vector2(2.6f, 0.9f) : new Vector2(8f, 0.8f);
+            if (paintedReceptionV2)
+            {
+                sign.enableAutoSizing = true;
+                sign.fontSizeMin = 0.3f;
+                sign.fontSizeMax = 0.75f;
+                sign.rectTransform.sizeDelta = new Vector2(2.6f, 0.9f);
+            }
             MeshRenderer mesh = sign.GetComponent<MeshRenderer>();
             if (mesh != null)
             {
@@ -135,17 +153,25 @@ namespace Puppeteers
             // Обложка «Книги зала» на стойке после твиста/побед (И6.2).
             if (GameSession.PuppeteerRevealed || GameSession.BonnieDefeated)
             {
-                AddTrophy("BookCover", "trophies/book_cover", new Vector3(-1.35f, 1.45f, 0f), 0.55f,
-                    "book.title");
+                if (paintedReceptionV2)
+                {
+                    AddTrophy("BookCover", "trophies/book_cover", new Vector3(-3.5f, 2.4f, 0f), 0.4f,
+                        "book.title", Sorting.DecorBack + 4);
+                }
+                else
+                {
+                    AddTrophy("BookCover", "trophies/book_cover", new Vector3(-1.35f, 1.45f, 0f), 0.55f,
+                        "book.title");
+                }
             }
         }
 
         /// <summary>Настоящие афиши павших боссов в пустых рамах живописного фона.</summary>
         void BuildReceptionPosters()
         {
-            AddReceptionPoster(-2.2f, 3.35f, "posters/kris_torn", GameSession.BossDefeated);
-            AddReceptionPoster(0.15f, 3.35f, "posters/richter", GameSession.RichterDefeated);
-            AddReceptionPoster(2.5f, 3.35f, "posters/bonnie", GameSession.BonnieDefeated);
+            AddReceptionPoster(-0.99f, 3.65f, "posters/kris_torn", GameSession.BossDefeated);
+            AddReceptionPoster(0.54f, 3.65f, "posters/richter", GameSession.RichterDefeated);
+            AddReceptionPoster(1.92f, 3.65f, "posters/bonnie", GameSession.BonnieDefeated);
         }
 
         void AddReceptionPoster(float x, float y, string path, bool show)
@@ -165,7 +191,7 @@ namespace Puppeteers
             sr.sprite = poster;
             sr.color = new Color(0.92f, 0.88f, 0.8f, 0.98f);
             sr.transform.localPosition = new Vector3(x, y, 0f);
-            sr.transform.localScale = new Vector3(0.58f, 0.58f, 1f);
+            sr.transform.localScale = new Vector3(0.40f, 0.40f, 1f);
         }
 
         /// <summary>Старые процедурные диковинки — только пока нет живописного арта.</summary>
@@ -215,6 +241,12 @@ namespace Puppeteers
 
         void BuildTrophyShelf()
         {
+            if (paintedReceptionV2)
+            {
+                BuildTrophyShelfV2();
+                return;
+            }
+
             if (GameSession.Box13Found)
             {
                 AddTrophy("TrophyBox13", "trophies/trophy_box13", new Vector3(-2.75f, 1.5f, 0f), 0.5f,
@@ -240,9 +272,39 @@ namespace Puppeteers
             }
         }
 
-        void AddTrophy(string name, string spritePath, Vector3 localPos, float scale, string labelKey)
+        /// <summary>Витрина трофеев на полках живописного фона (по бокам от стойки).</summary>
+        void BuildTrophyShelfV2()
         {
-            var sr = Util.NewRenderer(name, transform, Sorting.Enemy - 1);
+            int order = Sorting.DecorBack + 3;
+            if (GameSession.Box13Found)
+            {
+                AddTrophy("TrophyBox13", "trophies/trophy_box13", new Vector3(-3.85f, 2.15f, 0f), 0.38f,
+                    "playbill.box13.title", order);
+            }
+
+            if (GameSession.OperaSecretFound)
+            {
+                AddTrophy("TrophyScore", "trophies/trophy_score", new Vector3(-3.15f, 2.1f, 0f), 0.44f,
+                    "trophy.score.title", order);
+            }
+
+            if (GameSession.CircusSecretFound)
+            {
+                AddTrophy("TrophyTicket", "trophies/trophy_ticket", new Vector3(3.15f, 2.2f, 0f), 0.42f,
+                    "trophy.ticket.title", order);
+            }
+
+            if (GameSession.ShadowDefeated)
+            {
+                AddTrophy("TrophyCandle", "trophies/trophy_candle", new Vector3(3.85f, 2.15f, 0f), 0.4f,
+                    "boss.shadow", order);
+            }
+        }
+
+        void AddTrophy(string name, string spritePath, Vector3 localPos, float scale, string labelKey,
+            int order = Sorting.Enemy - 1)
+        {
+            var sr = Util.NewRenderer(name, transform, order);
             sr.sprite = Art.Get(spritePath, P.Center);
             if (sr.sprite == Art.Missing)
             {
@@ -278,7 +340,7 @@ namespace Puppeteers
             MeshRenderer mesh = text.GetComponent<MeshRenderer>();
             if (mesh != null)
             {
-                mesh.sortingOrder = Sorting.DecorBack + 6;
+                mesh.sortingOrder = order + 3;
             }
         }
 
@@ -291,7 +353,7 @@ namespace Puppeteers
             sr.color = color;
         }
 
-        void AddPosterLabel(float x, float y, string nameKey, bool defeated)
+        void AddPosterLabel(float x, float y, string nameKey, bool defeated, int order = Sorting.DecorBack + 6)
         {
             if (!defeated)
             {
@@ -312,14 +374,14 @@ namespace Puppeteers
             }
 
             text.text = L.T(nameKey) + L.T("kris.poster_fallen");
-            text.fontSize = 1.5f;
-            text.color = new Color(0.95f, 0.82f, 0.55f, 0.9f);
+            text.fontSize = 0.85f;
+            text.color = new Color(0.95f, 0.82f, 0.55f, 0.92f);
             text.alignment = TextAlignmentOptions.Center;
-            text.rectTransform.sizeDelta = new Vector2(3.4f, 0.6f);
+            text.rectTransform.sizeDelta = new Vector2(1.7f, 0.35f);
             MeshRenderer mesh = text.GetComponent<MeshRenderer>();
             if (mesh != null)
             {
-                mesh.sortingOrder = Sorting.DecorBack + 6;
+                mesh.sortingOrder = order;
             }
         }
 
