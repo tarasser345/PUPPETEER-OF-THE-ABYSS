@@ -9,15 +9,30 @@ param(
 $ErrorActionPreference = 'Stop'
 
 if (-not $UnityExe) {
-    $roots = @('C:\Program Files\Unity\Hub\Editor')
-    foreach ($root in $roots) {
-        if (-not (Test-Path $root)) { continue }
-        $candidate = Get-ChildItem $root -Directory -ErrorAction SilentlyContinue |
-            Sort-Object Name -Descending |
-            ForEach-Object { Join-Path $_.FullName 'Editor\Unity.exe' } |
-            Where-Object { Test-Path $_ } |
-            Select-Object -First 1
-        if ($candidate) { $UnityExe = $candidate; break }
+    # Сначала — точная версия из ProjectVersion.txt (не самая новая в Hub: API/пакеты могут не совпасть).
+    $wanted = ''
+    $versionFile = Join-Path $ProjectPath 'ProjectSettings\ProjectVersion.txt'
+    if (Test-Path $versionFile) {
+        $m = Select-String -Path $versionFile -Pattern 'm_EditorVersion:\s*(\S+)' | Select-Object -First 1
+        if ($m) { $wanted = $m.Matches[0].Groups[1].Value }
+    }
+
+    if ($wanted) {
+        $exact = "C:\Program Files\Unity\Hub\Editor\$wanted\Editor\Unity.exe"
+        if (Test-Path $exact) { $UnityExe = $exact }
+    }
+
+    if (-not $UnityExe) {
+        $roots = @('C:\Program Files\Unity\Hub\Editor')
+        foreach ($root in $roots) {
+            if (-not (Test-Path $root)) { continue }
+            $candidate = Get-ChildItem $root -Directory -ErrorAction SilentlyContinue |
+                Sort-Object Name -Descending |
+                ForEach-Object { Join-Path $_.FullName 'Editor\Unity.exe' } |
+                Where-Object { Test-Path $_ } |
+                Select-Object -First 1
+            if ($candidate) { $UnityExe = $candidate; break }
+        }
     }
 }
 
