@@ -95,19 +95,96 @@ def build_world(cam):
     return scene
 
 
-def place_christian(scene, cam):
+def place_christian(scene, cam, clip_below=None, effects=True):
     spr = asset("npc/christian_sitting.png")
     h = 1.65 * 1.25          # scale 1.65 по схеме → рост ~2.06 юнита
-    top = 4.46               # верх шляпы; над стойкой видно ~1.16 юнита (голова+плечи)
+    top = 4.34               # верх шляпы; над стойкой видно ~1.04 юнита (голова+плечи)
     wy = top - h
-    cast_shadow(scene, spr, cam, 13.50, wy, dx=cam.L(0.13), dy=-cam.L(0.02),
-                blur_r=cam.L(0.11), opacity=0.6, color=INK, h_units=h)
+    cast_shadow(scene, spr, cam, 13.50, wy, dx=cam.L(0.14), dy=-cam.L(0.03),
+                blur_r=cam.L(0.12), opacity=0.62, color=INK, h_units=h)
+
+    if clip_below is not None:
+        # вариант A: низ спрайта жёстко обрезан по линии стойки (маска альфы)
+        k = cam.L(h) / spr.height
+        nw, nh = int(spr.width * k), int(spr.height * k)
+        x0 = int(cam.X(13.50) - nw / 2)
+        y0 = int(cam.Y(wy) - nh)
+        s = tint_sprite(spr.resize((nw, nh), Image.LANCZOS),
+                        mul=(1.12, 0.92, 0.86), add=(9, 4, 2))
+        a = np.asarray(s.getchannel("A"), np.float32) / 255.0
+        yy = np.arange(nh, dtype=np.float32)[:, None] + y0
+        cut = (yy < cam.Y(clip_below)).astype(np.float32)
+        m = (a * cut * 255).astype(np.uint8)
+        s.putalpha(Image.fromarray(m, "L"))
+        paste_rgba(scene, s, x0, y0)
+        # тонкая жёсткая линия среза на кромке стойки
+        d = ImageDraw.Draw(scene)
+        d.line((cam.X(12.55), cam.Y(clip_below) - 1, cam.X(14.45), cam.Y(clip_below) - 1),
+               fill=(8, 5, 6, 220), width=2)
+        return
+
     paste_units(scene, spr, cam, 13.50, wy, h_units=h,
-                mul=(0.96, 0.92, 0.88), add=(2, 1, 1))
-    d = ImageDraw.Draw(scene, "RGBA")
-    # «нить» куклы над шляпой (намёк на канон, не перегружая)
-    d.line((cam.X(13.50), cam.Y(top) - cam.L(0.02), cam.X(13.50),
-            cam.Y(top) - cam.L(0.34)), fill=(44, 34, 26, 150), width=1)
+                mul=(1.12, 0.92, 0.86), add=(9, 4, 2))
+    if not effects:
+        return
+
+    # --- эффекты по альфе спрайта: тень по низу тела + тёплый контровой кант
+    k = cam.L(h) / spr.height
+    nw, nh = int(spr.width * k), int(spr.height * k)
+    x0 = int(cam.X(13.50) - nw / 2)
+    y0 = int(cam.Y(wy) - nh)
+    a = spr.getchannel("A").resize((nw, nh), Image.LANCZOS)
+    al = np.asarray(a, np.float32) / 255.0
+
+    dark = Image.new("RGBA", (nw, nh), (0, 0, 0, 0))
+    ramp = np.clip((np.arange(nh, dtype=np.float32) - nh * 0.29) / (nh * 0.20), 0, 1)
+    garr = np.repeat(ramp[:, None], nw, axis=1)
+    dark.putalpha(Image.fromarray((al * garr * 255 * 1.05).astype(np.uint8), "L"))
+    scene.paste(dark, (x0, y0), dark)
+
+    edge = ImageChops.subtract(a, ImageChops.offset(a, 5, 0))
+    edge = edge.filter(ImageFilter.GaussianBlur(cam.L(0.012)))
+    warm = Image.new("RGBA", (nw, nh), (255, 214, 156, 0))
+    warm.putalpha(Image.fromarray((np.asarray(edge, np.float32) * 0.85)
+                                  .astype(np.uint8), "L"))
+    scene.paste(warm, (x0, y0), warm)
+    hat = Image.new("RGBA", (nw, nh), (255, 226, 178, 0))
+    mh = radial_L(nw * 0.36, nh * 0.05, nw * 0.55, power=2.0, w=nw, h=nh)
+    hat.putalpha(Image.fromarray((np.asarray(mh, np.float32) * 0.30 * al)
+                                 .astype(np.uint8), "L"))
+    scene.paste(hat, (x0, y0), hat)
+
+    # объём: слева тёплый свет (свеча), справа мягкая тень
+    xarr = np.linspace(0.0, 1.0, nw, dtype=np.float32)[None, :]
+    warm_a = (np.clip(1.0 - xarr * 1.4, 0, 1) ** 1.4) * al * 0.22
+    warm = Image.new("RGBA", (nw, nh), (255, 214, 158, 0))
+    warm.putalpha(Image.fromarray((warm_a * 255).astype(np.uint8), "L"))
+    scene.paste(warm, (x0, y0), warm)
+    sh_a = (np.clip((xarr - 0.42) / 0.58, 0, 1) ** 1.2) * al * 0.42
+    shd = Image.new("RGBA", (nw, nh), (6, 3, 4, 0))
+    shd.putalpha(Image.fromarray((sh_a * 255).astype(np.uint8), "L"))
+    scene.paste(shd, (x0, y0), shd)
+
+
+def place_hands(scene, cam):
+    """кисти Кристиана на стойке (из его же спрайта: перчатки-кружки) + рукава."""
+    spr = asset("npc/christian_sitting.png")
+    for box, wx, rot in [((18, 190, 62, 254), 13.06, -7), ((194, 190, 238, 254), 13.94, 7)]:
+        hand = spr.crop(box)
+        ellipse_shadow(scene, cam, wx, 3.305, 0.13, 0.028, opacity=0.5, blur_r=0.015)
+        d = ImageDraw.Draw(scene)
+        cw = cam.L(0.20)
+        chh = cam.L(0.11)
+        cx_ = cam.X(wx)
+        y0 = cam.Y(3.30)
+        d.rounded_rectangle((cx_ - cw / 2, y0 - chh * 0.2, cx_ + cw / 2, y0 + chh * 0.8),
+                            radius=int(cam.L(0.02)), fill=hx("241820"))
+        d.rounded_rectangle((cx_ - cw / 2, y0 - chh * 0.2, cx_ + cw / 2, y0 + chh * 0.8),
+                            radius=int(cam.L(0.02)), outline=hx("0C080A"), width=1)
+        d.line((cx_ - cw * 0.45, y0 + chh * 0.32, cx_ + cw * 0.45, y0 + chh * 0.32),
+               fill=hx("B08A3E"), width=max(1, int(cam.L(0.012))))
+        paste_units(scene, hand, cam, wx, 3.30, h_units=0.215, rot=rot,
+                    mul=(1.12, 0.98, 0.92), add=(8, 4, 2))
 
 
 def place_desk(scene, cam, layer=None):
@@ -152,6 +229,9 @@ def atmosphere(scene, cam):
     # правый умирающий огарок
     img = glow(img, cam.X(17.95), cam.Y(6.15), u * 2.4, AMBER, 0.17, power=2.3)
     img = glow(img, cam.X(17.95), cam.Y(6.12), u * 0.58, CANDLE, 0.30, power=2.2)
+    # свеча у места Кристиана (слева) — подсвечивает лицо
+    img = glow(img, cam.X(12.34), cam.Y(3.52), u * 1.05, AMBER, 0.22, power=2.2)
+    img = glow(img, cam.X(12.34), cam.Y(3.50), u * 0.30, CANDLE, 0.42, power=2.0)
     # свеча на стойке
     img = glow(img, cam.X(15.92), cam.Y(3.98), u * 1.45, AMBER, 0.30, power=2.2)
     img = glow(img, cam.X(15.92), cam.Y(3.96), u * 0.40, CANDLE, 0.48, power=2.0)
@@ -159,18 +239,38 @@ def atmosphere(scene, cam):
     img = glow(img, cam.X(17.55), cam.Y(4.66), u * 1.00, AMBER, 0.20, power=2.2)
     img = glow(img, cam.X(17.55), cam.Y(4.64), u * 0.28, CANDLE, 0.34, power=2.0)
     # общий тёплый фокус на рамах/вывеске
-    img = glow(img, cam.X(13.40), cam.Y(5.95), u * 3.1, AMBER, 0.12, power=2.4,
+    img = glow(img, cam.X(13.40), cam.Y(5.95), u * 3.1, AMBER, 0.14, power=2.4,
                aspect=1.5)
+    # мягкий ореол за Кристианом (голова читается на светлом)
+    img = glow(img, cam.X(13.50), cam.Y(4.62), u * 1.30, (255, 206, 150), 0.16,
+               power=2.0, aspect=1.5)
     # латунь граммофона
     img = glow(img, cam.X(18.40), cam.Y(4.75), u * 0.55, BRASS, 0.20, power=2.0)
     # отсвет на столешнице и полу
-    img = glow(img, cam.X(13.40), cam.Y(3.42), u * 2.6, AMBER, 0.14, power=2.4,
+    img = glow(img, cam.X(13.40), cam.Y(3.42), u * 2.6, AMBER, 0.15, power=2.4,
                aspect=2.4)
-    img = glow(img, cam.X(13.40), cam.Y(2.0), u * 3.2, AMBER, 0.09, power=2.8,
-               aspect=2.4)
-    # свет из-под мезонина сверху
-    img = glow(img, cam.X(13.40), cam.Y(8.15), u * 3.6, (220, 170, 120), 0.10,
+    img = glow(img, cam.X(13.40), cam.Y(2.0), u * 3.4, AMBER, 0.17, power=2.6,
+               aspect=2.6)
+    # вертикальные отражения на полу под источниками
+    img = glow(img, cam.X(13.40), cam.Y(2.02), u * 1.9, AMBER, 0.09, power=2.2,
+               aspect=0.85)
+    img = glow(img, cam.X(15.62), cam.Y(2.05), u * 0.9, AMBER, 0.12, power=2.2,
+               aspect=0.45)
+    # отражения на полу: свеча на стойке, граммофон, гардероб
+    img = glow(img, cam.X(15.92), cam.Y(2.0), u * 1.15, AMBER, 0.11, power=2.4,
+               aspect=2.0)
+    img = glow(img, cam.X(18.40), cam.Y(2.0), u * 0.95, (180, 140, 90), 0.07,
                power=2.4, aspect=2.0)
+    img = glow(img, cam.X(8.45), cam.Y(2.0), u * 1.0, (150, 120, 92), 0.05,
+               power=2.4, aspect=2.0)
+    # свет из-под мезонина сверху
+    img = glow(img, cam.X(13.40), cam.Y(8.25), u * 4.0, (220, 170, 120), 0.12,
+               power=2.4, aspect=2.0)
+    img = glow(img, cam.X(9.25), cam.Y(7.9), u * 2.0, (200, 150, 100), 0.06,
+               power=2.2)
+    img = glow(img, cam.X(15.10), cam.Y(7.9), u * 2.0, (200, 150, 100), 0.05,
+               power=2.2)
+
 
     # холодная дымка в арках слева/справа
     cool = (74, 88, 116)
@@ -232,13 +332,13 @@ def atmosphere(scene, cam):
     yy = np.arange(HH, dtype=np.float32)[:, None]
     d = np.sqrt(((xx - cam.X(13.4)) / (WW * 0.70)) ** 2 +
                 ((yy - cam.Y(5.2)) / (HH * 0.80)) ** 2)
-    vig = np.clip(1.0 - 0.60 * np.clip((d - 0.52) / 0.72, 0, 1) ** 1.30, 0.26, 1.0)
+    vig = np.clip(1.0 - 0.52 * np.clip((d - 0.54) / 0.74, 0, 1) ** 1.30, 0.32, 1.0)
     arr = arr * vig[:, :, None]
 
     # верх/низ
     ys = np.arange(HH, dtype=np.float32)[:, None] / HH
-    top_dark = 1.0 - 0.45 * np.clip((0.15 - ys) / 0.15, 0, 1) ** 1.4
-    bot_dark = 1.0 - 0.58 * np.clip((ys - 0.79) / 0.21, 0, 1) ** 1.5
+    top_dark = 1.0 - 0.36 * np.clip((0.14 - ys) / 0.14, 0, 1) ** 1.4
+    bot_dark = 1.0 - 0.46 * np.clip((ys - 0.82) / 0.18, 0, 1) ** 1.5
     arr = arr * (top_dark * bot_dark)[:, :, None]
 
     # цветокоррекция
@@ -246,11 +346,11 @@ def atmosphere(scene, cam):
     warm_t = np.array([1.045, 1.0, 0.935], np.float32)
     cool_t = np.array([0.93, 0.98, 1.065], np.float32)
     arr = np.clip(arr * (warm_t * lum + cool_t * (1.0 - lum)), 0, 1)
-    arr = arr ** np.array([1.02, 1.0, 1.03], np.float32)
+    arr = arr ** np.array([0.95, 0.94, 0.97], np.float32)
     arr = arr * arr * (3.0 - 2.0 * arr) * 0.28 + arr * 0.72
     g = (arr * np.array([0.299, 0.587, 0.114], np.float32)).sum(axis=2, keepdims=True)
     arr = g + (arr - g) * 0.91
-    arr = 0.020 + arr * (0.958 - 0.020)
+    arr = 0.026 + arr * (0.962 - 0.026)
     arr = np.clip(arr, 0, 1)
 
     # зерно/лён
@@ -288,12 +388,12 @@ def draw_caption(img, line1, line2):
     text_tracked(d, (x, y1), line1, f1, (232, 217, 189, 238), 2.8, "lm")
     text_tracked(d, (x, y2), line2, f2, (199, 180, 150, 216), 0.4, "lm")
     f3 = font(F_SEGOE_L, 10.5)
-    text_tracked(d, (W - 58, 38),
+    text_tracked(d, (W - 58, H - 34),
                  "PUPPETEERS OF THE ABYSS  ·  RECEPTION / FOYER  ·  STAGING MOCKUP  ·  "
                  "1600×900  ·  НЕ ФИНАЛЬНЫЙ АРТ",
-                 f3, (198, 182, 154, 130), 2.2, "rm")
-    d.polygon([(W - 42, 34), (W - 35, 39), (W - 42, 44), (W - 49, 39)],
-              outline=(176, 138, 62, 165))
+                 f3, (186, 170, 144, 138), 2.2, "rm")
+    d.polygon([(W - 42, H - 38), (W - 35, H - 33), (W - 42, H - 28), (W - 49, H - 33)],
+              outline=(176, 138, 62, 150))
 
 
 def save(img, name):
@@ -304,17 +404,20 @@ def save(img, name):
 
 
 # ================================================================ рендеры
-CAM_AB = dict(U=100.0, floor=688.0, cx=13.4)
-CAM_C = dict(U=152.0, floor=700.0, cx=13.30)
+CAM_AB = dict(U=100.0, floor=736.0, cx=13.4)
+CAM_C = dict(U=152.0, floor=742.0, cx=13.30)
 
 
 def render_AB(variant):
     cam = Cam(**CAM_AB)
     scene = build_world(cam)
-    place_christian(scene, cam)
     desk = build_desk_layer(cam)
-    place_desk(scene, cam, desk)
-    place_player(scene, cam, 9.95)
+    if variant == "A":
+        place_desk(scene, cam, desk)
+        place_christian(scene, cam, clip_below=3.30)
+    else:
+        place_christian(scene, cam)
+        place_desk(scene, cam, desk)
     fin = atmosphere(scene, cam).resize((W, H), Image.LANCZOS)
     if variant == "A":
         draw_caption(fin,

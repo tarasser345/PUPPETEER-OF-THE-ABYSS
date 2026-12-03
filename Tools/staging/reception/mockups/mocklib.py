@@ -537,51 +537,68 @@ def draw_foyer_bg(base, cam):
 
 
 def draw_floor(base, cam):
-    """пол: латунная линия плинтуса, тёмный ковёр с бордовым узором, паркет-перспектива."""
+    """пол: латунный кант у стены, тёмный ковёр с бордовым узором, глубина и контактные тени."""
     fy = int(cam.Y(2.0))
     d = ImageDraw.Draw(base)
-    # база
-    fl = vgrad([(0.0, hx("191316")), (0.10, hx("201A1F")), (0.30, hx("191520")),
-                (0.62, hx("14121A")), (1.0, hx("0A080C"))],
+    # база пола
+    fl = vgrad([(0.0, hx("3A2A30")), (0.08, hx("45313A")), (0.30, hx("372C3C")),
+                (0.62, hx("2A2130")), (0.86, hx("1A1420")), (1.0, hx("0C0910"))],
                w=WW, h=HH - fy)
     base.paste(fl, (0, fy))
     d = ImageDraw.Draw(base)
 
-    # узор ковра (как в фойе: тёмный сланец + бордовые ромбы, еле читаемо)
+    # узор ковра: тёмный сланец + бордовые ромбы + латунные точки
     rng = random.Random(21)
-    step = cam.L(0.46)
+    step = cam.L(0.30)
     row = 0
-    y = fy + cam.L(0.16)
-    while y < HH - cam.L(0.15):
+    y = fy + cam.L(0.18)
+    while y < HH:
         x = (-step * 0.5 if row % 2 else 0.0)
         while x < WW:
             cxp = x + step * 0.5
-            rh = step * 0.34
-            rw = step * 0.24
+            rh = step * 0.30
+            rw = step * 0.38
             d.polygon([(cxp, y - rh), (cxp + rw, y), (cxp, y + rh), (cxp - rw, y)],
-                      outline=(84, 34, 44))
-            d.polygon([(cxp, y - rh * 0.55), (cxp + rw * 0.55, y),
-                       (cxp, y + rh * 0.55), (cxp - rw * 0.55, y)],
-                      fill=(58, 26, 33))
-            d.ellipse((cxp - cam.L(0.018), y - cam.L(0.018), cxp + cam.L(0.018),
-                       y + cam.L(0.018)), fill=(110, 82, 46))
+                      fill=(104, 38, 52), outline=(156, 68, 84))
+            d.polygon([(cxp, y - rh * 0.58), (cxp + rw * 0.58, y),
+                       (cxp, y + rh * 0.58), (cxp - rw * 0.58, y)],
+                      fill=(126, 46, 60), outline=(58, 24, 32))
+            d.ellipse((cxp - cam.L(0.011), y - cam.L(0.011), cxp + cam.L(0.011),
+                       y + cam.L(0.011)), fill=(170, 132, 76))
             x += step * 2.0
-        y += step * 1.25
+        y += step * 0.95
         row += 1
+    # горизонтальные полосы узора (ковровые дорожки)
+    for k in range(12):
+        yy = fy + cam.L(0.55) * (k + 1)
+        if yy > HH:
+            break
+        d.line((0, yy, WW, yy), fill=(112, 52, 64), width=max(1, int(cam.L(0.008))))
+        d.line((0, yy + cam.L(0.010), WW, yy + cam.L(0.010)), fill=(44, 26, 30),
+               width=max(1, int(cam.L(0.006))))
+
     # линия у стены: латунный кант + тень
-    d.rectangle((0, fy, WW, fy + cam.L(0.055)), fill=hx("2A1C16"))
-    d.line((0, fy + cam.L(0.012), WW, fy + cam.L(0.012)), fill=hx("A87E3C"),
+    d.rectangle((0, fy, WW, fy + cam.L(0.06)), fill=hx("2E2018"))
+    d.line((0, fy + cam.L(0.014), WW, fy + cam.L(0.014)), fill=hx("C09A5C"),
+           width=max(1, int(cam.L(0.014))))
+    d.line((0, fy + cam.L(0.048), WW, fy + cam.L(0.048)), fill=hx("0E090A"),
            width=max(1, int(cam.L(0.012))))
-    d.line((0, fy, WW, fy), fill=hx("070507"), width=max(1, int(cam.L(0.012))))
-    # мягкая тень от стены на пол
+    d.line((0, fy, WW, fy), fill=hx("080507"), width=max(1, int(cam.L(0.012))))
+
+    # тень от стены на пол
     sh = Image.new("RGBA", (WW, HH), (0, 0, 0, 0))
     ds = ImageDraw.Draw(sh)
-    ds.rectangle((0, fy + cam.L(0.05), WW, fy + cam.L(0.62)), fill=(0, 0, 0, 150))
-    sh = sh.filter(ImageFilter.GaussianBlur(cam.L(0.22)))
+    ds.rectangle((0, fy + cam.L(0.06), WW, fy + cam.L(0.70)), fill=(0, 0, 0, 160))
+    sh = sh.filter(ImageFilter.GaussianBlur(cam.L(0.24)))
     base.paste(sh, (0, 0), sh)
-    d = ImageDraw.Draw(base)
-    # тёмный передний план (нижние ~80 px) для подписи
-    d.rectangle((0, HH - cam.L(0.80), WW, HH), fill=(8, 6, 9))
+
+    # передний тёмный край (подпись) — мягким градиентом
+    edge = Image.new("RGBA", (WW, int(cam.L(1.9))), (0, 0, 0, 0))
+    de = ImageDraw.Draw(edge)
+    for i in range(edge.height):
+        a = int(228 * (i / float(edge.height)) ** 1.4)
+        de.rectangle((0, i, WW, i + 1), fill=(6, 4, 7, a))
+    base.paste(edge, (0, HH - edge.height), edge)
 
 
 def draw_mezzanine(base, cam):
@@ -599,10 +616,37 @@ def draw_mezzanine(base, cam):
     ds.rectangle((0, y0 - cam.L(0.02), WW, y0 + cam.L(0.95)), fill=(0, 0, 0, 205))
     sh = sh.filter(ImageFilter.GaussianBlur(cam.L(0.20)))
     base.paste(sh, (0, 0), sh)
-    # тёмная верхняя галерея
-    base.paste(vgrad([(0.0, hx("07060A")), (0.55, hx("0C090D")),
-                      (0.85, hx("1A1014")), (1.0, hx("2A1518"))],
-                     w=WW, h=int(y0 - cam.L(0.055))), (0, 0))
+    # тёмная верхняя галерея: затемняем живопись фойе, а не заливаем чёрным
+    galh = int(y0 - cam.L(0.055))
+    if galh > 4:
+        reg = base.crop((0, 0, WW, galh)).convert("RGB")
+        arr = np.asarray(reg, np.float32)
+        fac = np.linspace(0.34, 0.88, galh, dtype=np.float32)[:, None, None]
+        tint = np.array([1.06, 0.86, 0.84], np.float32)
+        arr = arr * fac * tint + np.linspace(0, 8, galh, dtype=np.float32)[:, None, None]
+        base.paste(Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGB"), (0, 0))
+    d = ImageDraw.Draw(base)
+    # тёплый карниз-софит под галереей
+    d.rectangle((0, galh, WW, y0 - cam.L(0.055)), fill=hx("3A1A18"))
+    d.line((0, galh, WW, galh), fill=hx("8A5A38"), width=max(1, int(cam.L(0.012))))
+    d.line((0, y0 - cam.L(0.055), WW, y0 - cam.L(0.055)), fill=hx("C08A4A"),
+           width=max(1, int(cam.L(0.016))))
+    d.line((0, y0 - cam.L(0.085), WW, y0 - cam.L(0.085)), fill=hx("5E3A20"),
+           width=max(1, int(cam.L(0.010))))
+    # свисающая бархатная драпировка-фестон у галереи
+    fest_n = 16
+    fw = WW / fest_n
+    shade = Image.new("RGBA", (WW, HH), (0, 0, 0, 0))
+    df = ImageDraw.Draw(shade)
+    for i in range(fest_n):
+        x0f = i * fw
+        df.polygon([(x0f, y0 - cam.L(0.42)), (x0f + fw, y0 - cam.L(0.42)),
+                    (x0f + fw, y0 - cam.L(0.16)), (x0f, y0 - cam.L(0.16))],
+                   fill=(58, 12, 18, 120))
+        df.arc((x0f - fw * 0.1, y0 - cam.L(0.30), x0f + fw * 1.1, y0 - cam.L(0.10)),
+               0, 180, fill=(74, 18, 24, 150), width=max(2, int(cam.L(0.03))))
+    shade = shade.filter(ImageFilter.GaussianBlur(cam.L(0.03)))
+    base.paste(shade, (0, 0), shade)
     d = ImageDraw.Draw(base)
     # световой кант под мезонином + сама доска
     grad = vgrad([(0.0, hx("120A0C")), (0.25, hx("3A1218")), (0.55, hx("4A161C")),
@@ -651,9 +695,9 @@ def draw_niche_wall(base, cam):
     g = np.zeros((nh, nw, 3), np.float32)
     yy = np.linspace(0, 1, nh, dtype=np.float32)[:, None]
     xx = np.linspace(0, 1, nw, dtype=np.float32)[None, :]
-    top = np.array([22, 11, 15], np.float32)
-    mid = np.array([64, 28, 36], np.float32)
-    bot = np.array([44, 22, 28], np.float32)
+    top = np.array([26, 13, 15], np.float32)
+    mid = np.array([78, 36, 36], np.float32)
+    bot = np.array([54, 26, 26], np.float32)
     t = np.clip((yy - 0.05) / 0.55, 0, 1)[:, :, None]
     base_col = top + (mid - top) * t
     t2 = np.clip((yy - 0.55) / 0.45, 0, 1)[:, :, None]
@@ -661,22 +705,23 @@ def draw_niche_wall(base, cam):
     # теплое пятно в центре (от ламп)
     cx = 0.52
     lens = np.exp(-(((xx - cx) / 0.36) ** 2 + ((yy - 0.36) / 0.42) ** 2))[:, :, None]
-    base_col = base_col + lens * np.array([30, 20, 10], np.float32)
+    base_col = base_col + lens * np.array([34, 20, 8], np.float32)
     # затемнить края
     edge = (np.abs(xx - 0.5) * 2.0) ** 2.2
-    base_col = base_col * (1.0 - 0.35 * edge)[:, :, None]
+    base_col = base_col * (1.0 - 0.33 * edge)[:, :, None]
     g = base_col
     base.paste(Image.fromarray(np.clip(g, 0, 255).astype(np.uint8), "RGB"), (int(X0), int(YT)))
     d = ImageDraw.Draw(base)
 
-    # фактура: смесь painted_reception (шум) + фрактальный шум
-    tex = asset("env/painted_reception.png").convert("RGB")
-    tex = tex.resize((nw, nh), Image.LANCZOS).filter(ImageFilter.GaussianBlur(2.5))
-    tg = np.asarray(tex.convert("L"), np.float32) / 255.0
-    fb = np.asarray(noise_L(nw, nh, 30, 4, seed=3), np.float32) / 255.0
-    mod = 0.80 + 0.30 * tg + 0.16 * (fb - 0.5)
-    reg = np.asarray(base.crop((int(X0), int(YT), int(X0) + nw, int(YT) + nh)),
-                     np.float32) * mod[:, :, None]
+    # фактура: мягкая живопись фойе (painted_foyer, сильно размытая) + фрактальный шум
+    tex = asset("env/painted_foyer.png").convert("L")
+    tex = tex.resize((nw, nh), Image.LANCZOS).filter(
+        ImageFilter.GaussianBlur(max(6, cam.L(0.14))))
+    tg = np.asarray(tex, np.float32) / 255.0
+    fb = np.asarray(noise_L(nw, nh, 34, 4, seed=3), np.float32) / 255.0
+    mod = 0.86 + 0.22 * tg + 0.14 * (fb - 0.5)
+    reg = np.asarray(base.convert("RGB").crop(
+        (int(X0), int(YT), int(X0) + nw, int(YT) + nh)), np.float32) * mod[:, :, None]
     base.paste(Image.fromarray(np.clip(reg, 0, 255).astype(np.uint8), "RGB"),
                (int(X0), int(YT)))
     d = ImageDraw.Draw(base)
@@ -686,10 +731,8 @@ def draw_niche_wall(base, cam):
     xs = X0
     k = 0
     while xs < X1:
-        if k % 2 == 0:
-            d.rectangle((xs, YT, xs + stripe, YF), fill=None)
-        d.line((xs, YT, xs, YF), fill=hx("2A1017"), width=max(1, int(cam.L(0.008))))
-        d.line((xs + cam.L(0.012), YT, xs + cam.L(0.012), YF), fill=hx("3E1A22"),
+        d.line((xs, YT, xs, YF), fill=hx("241016"), width=max(1, int(cam.L(0.006))))
+        d.line((xs + cam.L(0.010), YT, xs + cam.L(0.010), YF), fill=hx("52242A"),
                width=1)
         xs += stripe
         k += 1
@@ -698,11 +741,11 @@ def draw_niche_wall(base, cam):
     while yb < YF - cam.L(0.5):
         xb = X0 + (stripe * 0.5 if row % 2 else 0.0)
         while xb < X1:
-            rr = cam.L(0.055)
+            rr = cam.L(0.052)
             d.polygon([(xb, yb - rr * 1.7), (xb + rr, yb), (xb, yb + rr * 1.7),
-                       (xb - rr, yb)], outline=hx("3E1922"))
-            d.ellipse((xb - rr * 0.28, yb - rr * 0.28, xb + rr * 0.28,
-                       yb + rr * 0.28), fill=hx("461F27"))
+                       (xb - rr, yb)], outline=hx("4E2029"))
+            d.ellipse((xb - rr * 0.26, yb - rr * 0.26, xb + rr * 0.26,
+                       yb + rr * 0.26), fill=hx("5A2830"))
             xb += stripe
         yb += cam.L(0.62)
         row += 1
@@ -799,27 +842,36 @@ def draw_wardrobe(base, cam):
     cast_shadow(base, spr, cam, 8.45, 2.0, dx=cam.L(0.05), dy=-cam.L(0.01),
                 blur_r=cam.L(0.05), opacity=0.75, color=INK, h_units=1.55)
     paste_units(base, spr, cam, 8.45, 2.00, h_units=1.55,
-                mul=(0.72, 0.62, 0.60), add=(6, 3, 4))
+                mul=(0.46, 0.37, 0.37), add=(5, 2, 3))
     d = ImageDraw.Draw(base)
     # блик лампы по левой кромке шкафа
     x0 = cam.X(8.45) - cam.L(0.93) / 2
     d.line((x0 + 2, cam.Y(3.50), x0 + 2, cam.Y(2.08)), fill=hx("8A5A38"),
            width=max(1, int(cam.L(0.012))))
-    # шляпные коробки на шкафу
-    top = 3.55
-    for k, (dxx, hh, ww) in enumerate([(-0.09, 0.27, 0.42), (0.16, 0.21, 0.33)]):
-        bx = cam.X(8.45 + dxx)
-        by = cam.Y(top + hh * (k + 1) * 0.92)
+    # шляпные коробки на шкафу (2 шт со сдвигом, с крышками)
+    for dxx, wy0, hh, ww in [(-0.10, 3.55, 0.23, 0.42), (0.13, 3.55 + 0.23, 0.18, 0.32)]:
         bw = cam.L(ww)
-        bh = cam.L(hh)
-        bevel(base, (bx - bw / 2, by, bx + bw / 2, by + bh), hx("33221C"),
-              hx("6A5040"), hx("150C08"), r=int(cam.L(0.01)),
-              light=1, dark=max(1, int(cam.L(0.008))))
+        bx0 = cam.X(8.45 + dxx) - bw / 2
+        by_top = cam.Y(wy0 + hh)
+        by_bot = cam.Y(wy0)
+        base.paste(vgrad([(0.0, hx("4A3A2E")), (0.5, hx("36281E")),
+                          (1.0, hx("1C130E"))], w=int(bw), h=int(by_bot - by_top)),
+                   (int(bx0), int(by_top)))
         d = ImageDraw.Draw(base)
-        d.arc((bx - bw / 2, by, bx + bw / 2, by + bh * 1.5), 180, 360,
-              fill=hx("7A5E4E"), width=max(1, int(cam.L(0.012))))
-        d.line((bx, by, bx, by + bh), fill=hx("5E4436"),
-               width=max(1, int(cam.L(0.012))))
+        d.rectangle((bx0, by_top, bx0 + bw, by_bot), outline=hx("100A07"), width=1)
+        d.line((bx0 + 2, by_top + 2, bx0 + bw - 2, by_top + 2), fill=hx("7A6250"), width=1)
+        d.rectangle((bx0 + bw * 0.42, by_top + 2, bx0 + bw * 0.58, by_bot),
+                    fill=hx("57412F"))
+        # крышка
+        d.ellipse((bx0 - cam.L(0.012), by_top - cam.L(0.055), bx0 + bw + cam.L(0.012),
+                   by_top + cam.L(0.022)), fill=hx("3A2C22"), outline=hx("100A07"))
+        d.arc((bx0 - cam.L(0.010), by_top - cam.L(0.052), bx0 + bw + cam.L(0.010),
+               by_top + cam.L(0.018)), 185, 330, fill=hx("8A7060"),
+              width=max(1, int(cam.L(0.010))))
+        # крышка-кружок сверху
+        d.ellipse((cam.X(8.45 + dxx) - cam.L(0.075), by_top - cam.L(0.075),
+                   cam.X(8.45 + dxx) + cam.L(0.075), by_top - cam.L(0.035)),
+                  fill=hx("2C211A"), outline=hx("0E0906"))
     # чемоданы на полу слева от шкафа
     for k, (dxx, ww, hh) in enumerate([(-0.78, 0.52, 0.30), (-0.76, 0.46, 0.24)]):
         bx = cam.X(8.45 + dxx)
@@ -870,35 +922,49 @@ def draw_key_rack(base, cam, x0, y0, x1, y1):
 
 
 def draw_sconce(base, cam, wx, wy, candles=3, lit=1.0):
+    """настенный подсвечник: латунная накладка на стене, изогнутые рожки, свечи, пламя."""
     cx, cy = cam.X(wx), cam.Y(wy)
-    w = cam.L(0.60)
-    # тень на стене
-    sh = Image.new("RGBA", (int(w * 2.4), int(cam.L(1.4))), (0, 0, 0, 0))
+    # мягкая тень на стене за подсвечником
+    sh = Image.new("RGBA", (int(cam.L(1.6)), int(cam.L(1.5))), (0, 0, 0, 0))
     ds = ImageDraw.Draw(sh)
-    ds.ellipse((w * 0.45, cam.L(0.25), w * 1.95, cam.L(1.25)), fill=(0, 0, 0, 130))
-    sh = sh.filter(ImageFilter.GaussianBlur(cam.L(0.07)))
-    base.paste(sh, (int(cx - w), int(cy - cam.L(1.1))), sh)
+    ds.ellipse((cam.L(0.25), cam.L(0.20), cam.L(1.35), cam.L(1.30)), fill=(0, 0, 0, 135))
+    sh = sh.filter(ImageFilter.GaussianBlur(cam.L(0.08)))
+    base.paste(sh, (int(cx - cam.L(0.8)), int(cy - cam.L(0.55))), sh)
     d = ImageDraw.Draw(base)
-    # настенный кронштейн
-    d.rectangle((cx - cam.L(0.028), cy - cam.L(0.09), cx + cam.L(0.028),
-                 cy + cam.L(0.30)), fill=hx("2E2312"))
-    d.rectangle((cx - cam.L(0.028), cy - cam.L(0.09), cx + cam.L(0.028),
-                 cy + cam.L(0.30)), outline=hx("8C6A2C"), width=max(1, int(cam.L(0.008))))
-    d.polygon([(cx - cam.L(0.055), cy + cam.L(0.30)), (cx + cam.L(0.055), cy + cam.L(0.30)),
-               (cx + cam.L(0.085), cy + cam.L(0.40)), (cx - cam.L(0.085), cy + cam.L(0.40))],
-              fill=hx("4A3818"))
-    # рожки подсвечника
+
+    # накладка на стене (латунь, вертикальная)
+    bp_w = cam.L(0.115)
+    bp_top = cy + cam.L(0.02)
+    bp_bot = cy + cam.L(0.52)
+    base.paste(vgrad([(0.0, hx("C9A45C")), (0.3, hx("8C6A2C")),
+                      (0.85, hx("4A3816")), (1.0, hx("2A1E0C"))],
+                     w=int(bp_w), h=int(bp_bot - bp_top)),
+               (int(cx - bp_w / 2), int(bp_top)))
+    d = ImageDraw.Draw(base)
+    d.rounded_rectangle((cx - bp_w / 2, bp_top, cx + bp_w / 2, bp_bot),
+                        radius=int(cam.L(0.02)), outline=hx("241806"),
+                        width=max(1, int(cam.L(0.010))))
+    d.ellipse((cx - cam.L(0.045), bp_bot - cam.L(0.02), cx + cam.L(0.045),
+               bp_bot + cam.L(0.07)), fill=hx("8C6A2C"), outline=hx("241806"))
+    d.line((cx - cam.L(0.028), bp_top + cam.L(0.03), cx - cam.L(0.028),
+            bp_bot - cam.L(0.05)), fill=hx("EBD196"), width=1)
+
+    # рожки (дуги от накладки к чашам)
     for k in range(candles):
         offs = (k - (candles - 1) / 2.0) * cam.L(0.20)
-        d.arc((cx - cam.L(0.10) + offs, cy - cam.L(0.10), cx + cam.L(0.10) + offs,
-               cy + cam.L(0.12)), 200, 340, fill=hx("8C6A2C"),
-              width=max(1, int(cam.L(0.012))))
-        d.ellipse((cx + offs - cam.L(0.055), cy - cam.L(0.03),
-                   cx + offs + cam.L(0.055), cy + cam.L(0.03)),
-                  fill=hx("8C6A2C"), outline=hx("2A1F08"))
-        d.ellipse((cx + offs - cam.L(0.040), cy - cam.L(0.026),
-                   cx + offs + cam.L(0.040), cy + cam.L(0.014)), fill=hx("6E5424"))
-        ch = cam.L(0.19 + 0.03 * (k % 2))
+        ax0 = min(cx, cx + offs) - cam.L(0.02)
+        ax1 = max(cx, cx + offs) + cam.L(0.02)
+        d.arc((ax0, cy + cam.L(0.02), ax1, cy + cam.L(0.34)),
+              180, 360, fill=hx("8C6A2C"), width=max(1, int(cam.L(0.014))))
+        # чаша
+        d.ellipse((cx + offs - cam.L(0.062), cy - cam.L(0.028),
+                   cx + offs + cam.L(0.062), cy + cam.L(0.032)),
+                  fill=hx("8C6A2C"), outline=hx("241806"))
+        d.ellipse((cx + offs - cam.L(0.046), cy - cam.L(0.022),
+                   cx + offs + cam.L(0.046), cy + cam.L(0.016)),
+                  fill=hx("6E5424"))
+        # свеча
+        ch = cam.L(0.20 + 0.03 * (k % 2))
         d.rectangle((cx + offs - cam.L(0.026), cy - ch, cx + offs + cam.L(0.026), cy),
                     fill=hx("E9DCC0"))
         d.rectangle((cx + offs - cam.L(0.026), cy - ch, cx + offs - cam.L(0.012), cy),
@@ -906,25 +972,23 @@ def draw_sconce(base, cam, wx, wy, candles=3, lit=1.0):
         d.rectangle((cx + offs + cam.L(0.012), cy - ch, cx + offs + cam.L(0.026), cy),
                     fill=hx("B4A184"))
         if k == 0 or lit > 0.9:
-            fl = cam.L(0.075)
-            # ореол пламени
-            d.ellipse((cx + offs - fl * 0.75, cy - ch - fl * 1.5,
-                       cx + offs + fl * 0.75, cy - ch + fl * 0.4),
+            fl = cam.L(0.078)
+            d.ellipse((cx + offs - fl * 0.80, cy - ch - fl * 1.55,
+                       cx + offs + fl * 0.80, cy - ch + fl * 0.40),
                       fill=hx("7A4A1A"))
-            d.ellipse((cx + offs - fl * 0.42, cy - ch - fl * 1.1,
+            d.ellipse((cx + offs - fl * 0.42, cy - ch - fl * 1.15,
                        cx + offs + fl * 0.42, cy - ch + fl * 0.15),
                       fill=hx("FFD79A"))
-            d.ellipse((cx + offs - fl * 0.18, cy - ch - fl * 0.85,
-                       cx + offs + fl * 0.18, cy - ch + fl * 0.02),
+            d.ellipse((cx + offs - fl * 0.17, cy - ch - fl * 0.88,
+                       cx + offs + fl * 0.17, cy - ch + fl * 0.02),
                       fill=hx("FFF9EA"))
-            # блик на чаше
-            d.arc((cx + offs - cam.L(0.05), cy - cam.L(0.03),
-                   cx + offs + cam.L(0.05), cy + cam.L(0.03)), 190, 320,
+            d.arc((cx + offs - cam.L(0.055), cy - cam.L(0.024),
+                   cx + offs + cam.L(0.055), cy + cam.L(0.030)), 190, 320,
                   fill=hx("E4C784"), width=max(1, int(cam.L(0.008))))
     # сажа над лампами
     soot = Image.new("RGBA", (int(cam.L(1.5)), int(cam.L(1.1))), (0, 0, 0, 0))
     dso = ImageDraw.Draw(soot)
-    dso.ellipse((cam.L(0.15), cam.L(0.02), cam.L(1.35), cam.L(0.85)), fill=(6, 4, 5, 90))
+    dso.ellipse((cam.L(0.15), cam.L(0.02), cam.L(1.35), cam.L(0.85)), fill=(6, 4, 5, 95))
     soot = soot.filter(ImageFilter.GaussianBlur(cam.L(0.14)))
     base.paste(soot, (int(cx - cam.L(0.75)), int(cy - cam.L(1.05))), soot)
 
@@ -1050,55 +1114,98 @@ def draw_wall_masks(base, cam, spots):
 
 
 def draw_shelves(base, cam):
+    """две витринные полки с трофеями: дуб, латунь, пустые латунные плашки, пыль."""
     for side in ("L", "R"):
         if side == "L":
             x0, x1 = 8.95, 10.95
-            items = [("trophies/trophy_box13.png", 9.38, 0.42),
-                     ("trophies/trophy_score.png", 10.24, 0.36)]
+            items = [("trophies/trophy_box13.png", 9.36, 0.44, 0.44),
+                     ("trophies/trophy_score.png", 10.22, 0.38, 0.62)]
         else:
             x0, x1 = 16.05, 18.15
-            items = [("trophies/trophy_ticket.png", 16.52, 0.34),
-                     ("trophies/trophy_candle.png", 17.55, 0.48)]
+            items = [("trophies/trophy_ticket.png", 16.50, 0.36, 0.62),
+                     ("trophies/trophy_candle.png", 17.55, 0.50, 0.40)]
         X0, X1 = cam.X(x0), cam.X(x1)
-        Y0, Y1 = cam.YB(4.15, 3.95)
-        # тень полки
+        Y0, Y1 = cam.YB(4.15, 3.93)
+        bw = X1 - X0
+        bh = Y1 - Y0
+
+        # тень полки на стене
         sh = Image.new("RGBA", (WW, HH), (0, 0, 0, 0))
         ds = ImageDraw.Draw(sh)
-        ds.rectangle((X0, Y1, X1, Y1 + cam.L(0.20)), fill=(0, 0, 0, 115))
+        ds.rectangle((X0 + cam.L(0.03), Y1, X1 + cam.L(0.05), Y1 + cam.L(0.24)),
+                     fill=(0, 0, 0, 125))
         sh = sh.filter(ImageFilter.GaussianBlur(cam.L(0.05)))
         base.paste(sh, (0, 0), sh)
-        bevel(base, (X0, Y0, X1, Y1), hx("382214"), hx("7A5636"), hx("120A06"),
-              r=int(cam.L(0.008)), light=max(1, int(cam.L(0.010))),
-              dark=max(1, int(cam.L(0.012))))
+
+        # кронштейны
         d = ImageDraw.Draw(base)
-        d.line((X0, Y1, X1, Y1), fill=hx("A87F3D"), width=max(1, int(cam.L(0.012))))
-        for bx in (X0 + cam.L(0.16), X1 - cam.L(0.20)):
-            d.polygon([(bx, Y1), (bx + cam.L(0.19), Y1), (bx + cam.L(0.04), Y1 + cam.L(0.20))],
-                      fill=hx("221208"))
+        for bx in (X0 + cam.L(0.14), X1 - cam.L(0.26)):
+            d.polygon([(bx, Y1), (bx + cam.L(0.22), Y1), (bx + cam.L(0.05), Y1 + cam.L(0.26))],
+                      fill=hx("1E1109"))
+            d.line((bx, Y1, bx + cam.L(0.05), Y1 + cam.L(0.26)), fill=hx("6E4A2A"),
+                   width=max(1, int(cam.L(0.010))))
+            d.line((bx + cam.L(0.05), Y1 + cam.L(0.26), bx + cam.L(0.22), Y1),
+                   fill=hx("3A2414"), width=max(1, int(cam.L(0.008))))
+
+        # доска полки
+        base.paste(vgrad([(0.0, hx("6E4A2E")), (0.35, hx("4A2E1A")),
+                          (1.0, hx("2A1810"))], w=int(bw), h=int(bh)),
+                   (int(X0), int(Y0)))
+        d = ImageDraw.Draw(base)
+        d.line((X0, Y0, X1, Y0), fill=hx("9C7444"), width=max(1, int(cam.L(0.010))))
+        d.line((X0, Y0 + bh * 0.30, X1, Y0 + bh * 0.30), fill=hx("6E4A2E"), width=1)
+        d.line((X0, Y1, X1, Y1), fill=hx("0C0705"), width=max(1, int(cam.L(0.010))))
+        # латунная кромка спереди
+        d.line((X0 + cam.L(0.02), Y0 + cam.L(0.035), X1 - cam.L(0.02),
+                Y0 + cam.L(0.035)), fill=hx("B08A3E"), width=max(1, int(cam.L(0.010))))
+        # носилки/выступы по краям доски
+        d.rectangle((X0 - cam.L(0.02), Y0 - cam.L(0.012), X0 + cam.L(0.10), Y1),
+                    fill=hx("2E1B12"))
+        d.rectangle((X1 - cam.L(0.10), Y0 - cam.L(0.012), X1 + cam.L(0.02), Y1),
+                    fill=hx("2E1B12"))
+        d.line((X0 - cam.L(0.02), Y0 - cam.L(0.012), X0 + cam.L(0.10), Y0 - cam.L(0.012)),
+               fill=hx("8C6A3C"), width=1)
+        d.line((X1 - cam.L(0.10), Y0 - cam.L(0.012), X1 + cam.L(0.02), Y0 - cam.L(0.012)),
+               fill=hx("8C6A3C"), width=1)
+
         # трофеи
-        for rel, wx, hgt in items:
+        for rel, wx, hgt, wid in items:
             spr = asset(rel)
-            cast_shadow(base, spr, cam, wx, 4.155, dx=cam.L(0.02), dy=cam.L(0.012),
-                        blur_r=cam.L(0.02), opacity=0.55, color=INK, h_units=hgt)
+            cast_shadow(base, spr, cam, wx, 4.155, dx=cam.L(0.025), dy=cam.L(0.015),
+                        blur_r=cam.L(0.025), opacity=0.6, color=INK, h_units=hgt)
             paste_units(base, spr, cam, wx, 4.155, h_units=hgt,
-                        mul=(1.02, 0.94, 0.84), add=(6, 3, 0))
+                        mul=(1.10, 1.00, 0.90), add=(10, 5, 0))
+            # тёплый блик на металле
             by = cam.Y(4.155) - cam.L(hgt) * 0.62
             d = ImageDraw.Draw(base, "RGBA")
-            d.ellipse((cam.X(wx) - cam.L(0.022), by - cam.L(0.022),
-                       cam.X(wx) + cam.L(0.022), by + cam.L(0.022)),
-                      fill=(255, 230, 176, 70))
-        # пустые гнёзда: гвоздики
-        for gx in (X0 + cam.L(0.10), X1 - cam.L(0.10)):
+            d.ellipse((cam.X(wx) - cam.L(0.026), by - cam.L(0.026),
+                       cam.X(wx) + cam.L(0.026), by + cam.L(0.026)),
+                      fill=(255, 234, 182, 90))
+            # тень-контакт на полке
+            d.ellipse((cam.X(wx) - cam.L(wid) * 0.45, Y0 - cam.L(0.012),
+                       cam.X(wx) + cam.L(wid) * 0.42, Y0 + cam.L(0.030)),
+                      fill=(0, 0, 0, 120))
+            # латунная плашка под трофеем (пустая, TMP на интеграции)
+            pw = cam.L(wid) * 0.62
+            py = Y1 + cam.L(0.035)
+            ph = cam.L(0.085)
+            m = Image.new("L", (int(pw), int(ph)), 0)
+            ImageDraw.Draw(m).rounded_rectangle((0, 0, pw - 1, ph - 1),
+                                                radius=max(1, int(ph * 0.3)), fill=255)
+            base.paste(vgrad([(0.0, hx("C9A45C")), (0.5, hx("8A6A2C")),
+                              (1.0, hx("5E4520"))], w=int(pw), h=int(ph)),
+                       (int(cam.X(wx) - pw / 2), int(py)), m)
             d = ImageDraw.Draw(base)
-            d.ellipse((gx - cam.L(0.010), Y0 - cam.L(0.024), gx + cam.L(0.010),
-                       Y0 - cam.L(0.004)), fill=hx("0A0607"))
+            d.line((cam.X(wx) - pw / 2 + ph * 0.4, py + 1,
+                    cam.X(wx) + pw / 2 - ph * 0.4, py + 1), fill=hx("EBD196"), width=1)
+
         # пыль на полке
-        dust = Image.new("RGBA", (int(X1 - X0), int(cam.L(0.14))), (0, 0, 0, 0))
+        dust = Image.new("RGBA", (int(bw), int(cam.L(0.14))), (0, 0, 0, 0))
         dd = ImageDraw.Draw(dust)
-        for k in range(70):
+        for k in range(80):
             px = random.uniform(2, dust.width - 2)
             py = random.uniform(0, dust.height)
-            dd.point((px, py), fill=(200, 184, 158, 34))
+            dd.point((px, py), fill=(206, 190, 164, 38))
         dust = dust.filter(ImageFilter.GaussianBlur(1))
         base.paste(dust, (int(X0), int(Y0 - dust.height)), dust)
 
@@ -1106,216 +1213,305 @@ def draw_shelves(base, cam):
 # ---------------------------------------------------------------- стойка
 def build_desk_layer(cam):
     """Стойка регистрации (передний слой, RGBA full canvas): тёмный дуб, латунь,
-    звонок, Книга зала на пюпитре, касса, счёты, свеча, кот."""
+    звонок на подносе, Книга зала на пюпитре, касса, счёты, свеча, кот."""
     layer = Image.new("RGBA", (WW, HH), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     x_l, x_r = 9.8, 17.0
     top, bot = 3.30, 2.0
     X0, X1 = cam.X(x_l), cam.X(x_r)
     YT, YB = cam.Y(top), cam.Y(bot)
-    stile = cam.L(0.30)
-    slab = cam.L(0.155)
-    nosing = cam.L(0.040)
-    plinth = cam.L(0.17)
+    wpx = X1 - X0
+    stile = cam.L(0.29)
+    slab = cam.L(0.205)
+    nosing = cam.L(0.034)
+    plinth = cam.L(0.155)
+    frieze = cam.L(0.255)
 
-    # контактная тень на полу + отражение
-    ellipse_shadow(layer, cam, 13.4, 2.0, 3.85, 0.16, opacity=0.85, blur_r=0.08)
+    # контактная тень на полу
+    ellipse_shadow(layer, cam, 13.4, 2.0, 3.7, 0.135, opacity=0.72, blur_r=0.075)
     d = ImageDraw.Draw(layer)
 
-    # корпус
-    d.rectangle((X0, YT, X1, YB), fill=hx("1E120E"))
-    body_x0, body_x1 = X0 + stile, X1 - stile
+    # --- корпус
+    d.rectangle((X0, YT, X1, YB), fill=hx("1A100C"))
     body_top = YT + slab + nosing
     body_bot = YB - plinth
+    frieze_bot = body_top + frieze
+
+    # --- фриз с ящиками (под столешницей)
+    bevel(layer, (X0 + stile, body_top, X1 - stile, frieze_bot), hx("2C1A11"),
+          hx("6E4C33"), hx("0C0705"), r=int(cam.L(0.006)),
+          light=max(1, int(cam.L(0.010))), dark=max(1, int(cam.L(0.012))))
+    d = ImageDraw.Draw(layer)
+    for cx_draw in (11.30, 15.70):
+        dw = cam.L(1.34)
+        dx0 = cam.X(cx_draw) - dw / 2
+        dx1 = dx0 + dw
+        dy0 = body_top + cam.L(0.035)
+        dy1 = frieze_bot - cam.L(0.035)
+        bevel(layer, (dx0, dy0, dx1, dy1), hx("3A2416"), hx("7A5636"), hx("140C06"),
+              r=int(cam.L(0.004)), light=1, dark=1)
+        d = ImageDraw.Draw(layer)
+        d.rectangle((dx0, dy0, dx1, dy1), outline=hx("0E0806"), width=1)
+        # латунная ручка
+        hx_ = (dx0 + dx1) / 2
+        hy_ = dy0 + (dy1 - dy0) * 0.55
+        d.line((hx_ - cam.L(0.19), hy_, hx_ + cam.L(0.19), hy_), fill=hx("7E5C24"),
+               width=max(2, int(cam.L(0.028))))
+        d.line((hx_ - cam.L(0.19), hy_ - cam.L(0.008), hx_ + cam.L(0.19),
+                hy_ - cam.L(0.008)), fill=hx("EBD196"), width=max(1, int(cam.L(0.010))))
+        for mx_ in (hx_ - cam.L(0.19), hx_ + cam.L(0.19)):
+            d.ellipse((mx_ - cam.L(0.030), hy_ - cam.L(0.030), mx_ + cam.L(0.030),
+                       hy_ + cam.L(0.030)), fill=hx("8C6A2C"), outline=hx("2A1D08"))
+        # замочная скважина
+        d.ellipse((hx_ - cam.L(0.020), hy_ + cam.L(0.045), hx_ + cam.L(0.020),
+                   hy_ + cam.L(0.085)), fill=hx("0A0705"))
+        d.rectangle((hx_ - cam.L(0.008), hy_ + cam.L(0.075), hx_ + cam.L(0.008),
+                     hy_ + cam.L(0.115)), fill=hx("0A0705"))
+    # центральный резной картуш фриза (латунный ромб)
+    ccx = cam.X(13.5)
+    ccy = (body_top + frieze_bot) / 2
+    rw, rh = cam.L(0.30), (frieze_bot - body_top) * 0.30
+    d.polygon([(ccx, ccy - rh), (ccx + rw, ccy), (ccx, ccy + rh), (ccx - rw, ccy)],
+              fill=hx("3E2614"), outline=hx("8C6A2C"))
+    d.polygon([(ccx, ccy - rh * 0.55), (ccx + rw * 0.55, ccy), (ccx, ccy + rh * 0.55),
+               (ccx - rw * 0.55, ccy)], fill=hx("523420"), outline=hx("B08A3E"))
+    d.ellipse((ccx - cam.L(0.035), ccy - cam.L(0.035), ccx + cam.L(0.035),
+               ccy + cam.L(0.035)), fill=hx("C9A45C"))
+
+    # --- 4 филёнки-двери
+    body_x0, body_x1 = X0 + stile, X1 - stile
     n_pan = 4
     gap = cam.L(0.105)
     pw = (body_x1 - body_x0 - gap * (n_pan - 1)) / n_pan
     for i in range(n_pan):
         px0 = body_x0 + i * (pw + gap)
         px1 = px0 + pw
-        # профиль панели
-        bevel(layer, (px0, body_top + cam.L(0.055), px1, body_bot - cam.L(0.055)),
-              hx("2E1B13"), hx("6E4C33"), hx("0E0806"), r=int(cam.L(0.010)),
+        bevel(layer, (px0, frieze_bot + cam.L(0.045), px1, body_bot - cam.L(0.045)),
+              hx("2E1B13"), hx("6E4C33"), hx("0C0705"), r=int(cam.L(0.010)),
               light=max(1, int(cam.L(0.014))), dark=max(1, int(cam.L(0.016))))
         ix0, ix1 = px0 + cam.L(0.075), px1 - cam.L(0.075)
-        iy0, iy1 = body_top + cam.L(0.145), body_bot - cam.L(0.145)
-        # винная филёнка
-        layer.paste(vgrad([(0.0, hx("3A121B")), (0.45, hx("4A1721")), (1.0, hx("2A0D13"))],
-                         w=int(ix1 - ix0), h=int(iy1 - iy0)), (int(ix0), int(iy0)))
+        iy0, iy1 = frieze_bot + cam.L(0.135), body_bot - cam.L(0.135)
+        layer.paste(vgrad([(0.0, hx("43131C")), (0.42, hx("521824")),
+                           (1.0, hx("2C0B12"))], w=int(ix1 - ix0),
+                          h=int(iy1 - iy0)), (int(ix0), int(iy0)))
         d = ImageDraw.Draw(layer)
-        d.rectangle((ix0, iy0, ix1, iy1), outline=hx("120A08"),
+        d.rectangle((ix0, iy0, ix1, iy1), outline=hx("100A08"),
                     width=max(1, int(cam.L(0.010))))
-        d.line((ix0 + 1, iy0 + 1, ix1 - 1, iy0 + 1), fill=hx("6E3A3A"),
+        d.line((ix0 + 1, iy0 + 1, ix1 - 1, iy0 + 1), fill=hx("7E4046"),
                width=max(1, int(cam.L(0.008))))
-        d.line((ix0 + 1, iy1 - 1, ix1 - 1, iy1 - 1), fill=hx("150A0A"),
+        d.line((ix0 + 1, iy1 - 1, ix1 - 1, iy1 - 1), fill=hx("160A0A"),
                width=max(1, int(cam.L(0.008))))
-        # ромб-картуш с латунной обводкой
+        # ромб-картуш с латунью
         mx, my = (ix0 + ix1) / 2, (iy0 + iy1) / 2
-        rw, rh = (ix1 - ix0) * 0.20, (iy1 - iy0) * 0.24
+        rw, rh = (ix1 - ix0) * 0.20, (iy1 - iy0) * 0.25
         d.polygon([(mx, my - rh), (mx + rw, my), (mx, my + rh), (mx - rw, my)],
-                  fill=hx("3E141C"), outline=hx("8C6A2C"))
-        d.polygon([(mx, my - rh * 0.60), (mx + rw * 0.60, my), (mx, my + rh * 0.60),
-                   (mx - rw * 0.60, my)], fill=hx("4E1A24"), outline=hx("5E4222"))
+                  fill=hx("43141C"), outline=hx("8C6A2C"))
+        d.polygon([(mx, my - rh * 0.58), (mx + rw * 0.58, my), (mx, my + rh * 0.58),
+                   (mx - rw * 0.58, my)], fill=hx("531A25"), outline=hx("6E5424"))
         d.line((mx - rw * 0.55, my - rh * 0.45, mx + rw * 0.55, my + rh * 0.45),
-               fill=hx("7E5C2E"), width=1)
+               fill=hx("8A6430"), width=1)
         d.line((mx - rw * 0.55, my + rh * 0.45, mx + rw * 0.55, my - rh * 0.45),
                fill=hx("2A0E12"), width=1)
-        # блик на верхней кромке филёнки
         d.line((ix0 + cam.L(0.03), iy0 + cam.L(0.03), ix1 - cam.L(0.03),
                 iy0 + cam.L(0.03)), fill=hx("8A5A46"), width=1)
+        # латунная планка с замочной скважиной (на 1-й и 4-й створке)
+        if i in (0, 3):
+            kx = mx
+            ky = iy1 - cam.L(0.10)
+            d.ellipse((kx - cam.L(0.045), ky - cam.L(0.045), kx + cam.L(0.045),
+                       ky + cam.L(0.045)), fill=hx("8C6A2C"), outline=hx("2A1D08"))
+            d.ellipse((kx - cam.L(0.014), ky - cam.L(0.020), kx + cam.L(0.014),
+                       ky + cam.L(0.020)), fill=hx("0A0705"))
 
-    # боковые стойки-пилястры
+    # --- боковые стойки-пилястры
     for (sx0, sx1) in ((X0, X0 + stile), (X1 - stile, X1)):
-        bevel(layer, (sx0, YT + slab + nosing, sx1, YB - plinth), hx("33200F"),
-              hx("6E4C33"), hx("0E0806"), r=int(cam.L(0.008)),
+        bevel(layer, (sx0, body_top, sx1, YB - plinth), hx("33200F"),
+              hx("6E4C33"), hx("0C0705"), r=int(cam.L(0.008)),
               light=max(1, int(cam.L(0.012))), dark=max(1, int(cam.L(0.012))))
-        for k in range(3):
-            fx = sx0 + stile * (0.28 + 0.22 * k)
-            d = ImageDraw.Draw(layer)
-            d.line((fx, YT + slab + nosing + cam.L(0.05), fx, YB - plinth - cam.L(0.04)),
-                   fill=hx("160C07"), width=max(1, int(cam.L(0.012))))
-            d.line((fx + cam.L(0.014), YT + slab + nosing + cam.L(0.05),
-                    fx + cam.L(0.014), YB - plinth - cam.L(0.04)), fill=hx("543826"),
-                   width=1)
         d = ImageDraw.Draw(layer)
-        d.rectangle((sx0 - cam.L(0.012), body_top - cam.L(0.012), sx1 + cam.L(0.012),
-                     body_top + cam.L(0.028)), fill=hx("7E5C24"))
+        for k in range(3):
+            fx = sx0 + stile * (0.26 + 0.24 * k)
+            d.line((fx, body_top + cam.L(0.05), fx, YB - plinth - cam.L(0.04)),
+                   fill=hx("150B06"), width=max(1, int(cam.L(0.012))))
+            d.line((fx + cam.L(0.014), body_top + cam.L(0.05), fx + cam.L(0.014),
+                    YB - plinth - cam.L(0.04)), fill=hx("573A26"), width=1)
+        # капитель
+        d.rectangle((sx0 - cam.L(0.012), body_top - cam.L(0.014), sx1 + cam.L(0.012),
+                     body_top + cam.L(0.024)), fill=hx("7E5C24"))
         d.line((sx0, body_top, sx1, body_top), fill=hx("D8B672"),
                width=max(1, int(cam.L(0.010))))
-        d.line((sx0, body_top + cam.L(0.028), sx1, body_top + cam.L(0.028)),
+        d.line((sx0, body_top + cam.L(0.024), sx1, body_top + cam.L(0.024)),
                fill=hx("2A1D0C"), width=1)
-        # база пилястры
-        d.rectangle((sx0 - cam.L(0.006), YB - plinth - cam.L(0.02), sx1 + cam.L(0.006),
-                     YB - plinth + cam.L(0.02)), fill=hx("2A1A10"))
 
-    # цоколь + латунный поручень
-    bevel(layer, (X0 + cam.L(0.02), YB - plinth, X1 - cam.L(0.02), YB), hx("150D09"),
-          hx("3C2818"), hx("070404"), r=int(cam.L(0.006)),
+    # --- цоколь + латунный поручень
+    bevel(layer, (X0 + cam.L(0.02), YB - plinth, X1 - cam.L(0.02), YB), hx("120B08"),
+          hx("3C2818"), hx("060303"), r=int(cam.L(0.006)),
           light=1, dark=max(1, int(cam.L(0.010))))
-    rail_y = YB - cam.L(0.55)
+    rail_y = YB - cam.L(0.48)
     d = ImageDraw.Draw(layer)
-    d.line((X0 + cam.L(0.22), rail_y, X1 - cam.L(0.22), rail_y), fill=hx("5E4720"),
+    d.line((X0 + cam.L(0.22), rail_y, X1 - cam.L(0.22), rail_y), fill=hx("4E3B18"),
            width=max(2, int(cam.L(0.030))))
     d.line((X0 + cam.L(0.22), rail_y - cam.L(0.010), X1 - cam.L(0.22),
-            rail_y - cam.L(0.010)), fill=hx("C9A45C"), width=max(1, int(cam.L(0.012))))
+            rail_y - cam.L(0.010)), fill=hx("B08A3E"), width=max(1, int(cam.L(0.012))))
     for k in range(7):
         bx = X0 + cam.L(0.45) + k * (X1 - X0 - cam.L(0.9)) / 6.0
-        d.ellipse((bx - cam.L(0.030), rail_y - cam.L(0.040), bx + cam.L(0.030),
-                   rail_y + cam.L(0.040)), fill=hx("7E5C24"), outline=hx("2A1D08"))
+        d.ellipse((bx - cam.L(0.028), rail_y - cam.L(0.038), bx + cam.L(0.028),
+                   rail_y + cam.L(0.038)), fill=hx("6E5222"), outline=hx("241806"))
+        d.ellipse((bx - cam.L(0.014), rail_y - cam.L(0.026), bx - cam.L(0.002),
+                   rail_y - cam.L(0.010)), fill=hx("B08A3E"))
 
-    # столешница
-    base.paste(vgrad([(0.0, hx("6E4A2E")), (0.22, hx("54371F")), (0.6, hx("35200F")),
-                      (1.0, hx("1E120A"))], w=int(X1 - X0), h=int(slab)),
-               (int(X0), int(YT)))
+    # --- столешница (толстый дубовый срез)
+    layer.paste(vgrad([(0.0, hx("8A6240")), (0.16, hx("6E4A2E")),
+                       (0.58, hx("40260F")), (1.0, hx("241608"))],
+                      w=int(wpx), h=int(slab)), (int(X0), int(YT)))
     d = ImageDraw.Draw(layer)
     rng = random.Random(7)
-    for k in range(int((X1 - X0) / 20)):
-        gx = X0 + rng.uniform(0, X1 - X0)
-        gy0 = YT + slab * rng.uniform(0.1, 0.5)
+    for k in range(int(wpx / 18)):
+        gx = X0 + rng.uniform(0, wpx)
+        gy0 = YT + slab * rng.uniform(0.10, 0.45)
         gy1 = YT + slab * rng.uniform(0.55, 0.95)
-        d.line((gx, gy0, gx + rng.uniform(-10, 10), gy1),
-               fill=hx("8A6242") if rng.random() < 0.35 else hx("1C1008"), width=1)
-    # латунная кромка столешницы (тонкая, с бликом)
-    d.rectangle((X0, YT + slab, X1, YT + slab + nosing), fill=hx("6E5424"))
-    d.line((X0, YT + slab + 1, X1, YT + slab + 1), fill=hx("F6DCA0"),
-           width=max(1, int(cam.L(0.014))))
+        d.line((gx, gy0, gx + rng.uniform(-8, 8), gy1),
+               fill=hx("A07A52") if rng.random() < 0.30 else hx("1A0F07"), width=1)
+    # верхняя светлая грань + тень под столешницей
+    d.line((X0, YT + 1, X1, YT + 1), fill=hx("C79B5C"),
+           width=max(1, int(cam.L(0.018))))
+    d.line((X0, YT, X1, YT), fill=hx("5E4224"), width=max(1, int(cam.L(0.008))))
+    # латунная кромка
+    d.rectangle((X0, YT + slab, X1, YT + slab + nosing), fill=hx("5E4720"))
+    d.line((X0, YT + slab + 1, X1, YT + slab + 1), fill=hx("E8C88A"),
+           width=max(1, int(cam.L(0.012))))
     d.line((X0, YT + slab + nosing - 1, X1, YT + slab + nosing - 1),
-           fill=hx("3A2A10"), width=1)
-    # верхний срез (тонкий, светлый)
-    d.line((X0 + 2, YT + 2, X1 - cam.L(0.7), YT + 2), fill=hx("C79B5C"),
-           width=max(1, int(cam.L(0.024))))
-    d.line((X0, YT, X1, YT), fill=hx("7E5C34"), width=max(1, int(cam.L(0.008))))
+           fill=hx("2E2208"), width=1)
+    # тень от столешницы на фриз
+    sh = Image.new("RGBA", (int(wpx), int(cam.L(0.22))), (0, 0, 0, 0))
+    dsh = ImageDraw.Draw(sh)
+    for i in range(sh.height):
+        a = int(150 * (1 - i / sh.height) ** 1.6)
+        dsh.rectangle((0, i, sh.width, i + 1), fill=(0, 0, 0, a))
+    layer.paste(sh, (int(X0), int(body_top + cam.L(0.01))), sh)
+    d = ImageDraw.Draw(layer)
 
-    # ---------- натюрморт
+    # --- фактура и потёртости
+    for k in range(26):
+        wx0 = X0 + rng.uniform(cam.L(0.1), wpx - cam.L(0.1))
+        wy0 = body_top + rng.uniform(0, body_bot - body_top)
+        ln = rng.uniform(cam.L(0.03), cam.L(0.16))
+        d.line((wx0, wy0, wx0 + ln, wy0 + rng.uniform(-2, 2)),
+               fill=(20, 12, 8, 120), width=1)
+    for k in range(10):
+        cx0 = X0 + rng.uniform(cam.L(0.2), wpx - cam.L(0.2))
+        cy0 = body_top + rng.uniform(0, body_bot - body_top)
+        r = cam.L(rng.uniform(0.012, 0.035))
+        d.ellipse((cx0 - r, cy0 - r, cx0 + r, cy0 + r), fill=(74, 52, 34, 90))
+
+    # ============ натюрморт на стойке ============
     # пюпитр + Книга зала
     lect_x = cam.X(10.72)
     d.polygon([(lect_x - cam.L(0.30), YT - cam.L(0.01)),
                (lect_x + cam.L(0.28), YT - cam.L(0.01)),
                (lect_x + cam.L(0.18), YT - cam.L(0.17)),
-               (lect_x - cam.L(0.20), YT - cam.L(0.17))], fill=hx("251610"))
+               (lect_x - cam.L(0.20), YT - cam.L(0.17))], fill=hx("22140E"))
     d.line((lect_x - cam.L(0.30), YT - cam.L(0.01), lect_x + cam.L(0.28), YT - cam.L(0.01)),
-           fill=hx("8E6A3E"), width=max(1, int(cam.L(0.016))))
+           fill=hx("8E6A3E"), width=max(1, int(cam.L(0.014))))
     book = asset("trophies/book_cover.png")
-    paste_units(layer, book, cam, 10.72, 3.30, h_units=0.66,
-                mul=(0.98, 0.90, 0.84), add=(4, 2, 0))
-
-    # бумаги + чернильница
-    for bx, by, ang in [(11.38, 3.315, -5), (11.55, 3.320, 7)]:
+    paste_units(layer, book, cam, 10.72, 3.30, h_units=0.64,
+                mul=(1.0, 0.93, 0.86), add=(5, 2, 0))
+    # стопка бумаг + чернильница + перо
+    for bx, by, ang in [(11.42, 3.315, -6), (11.60, 3.320, 7)]:
         sheet = Image.new("RGBA", (int(cam.L(0.36)), int(cam.L(0.24))), (0, 0, 0, 0))
         ds2 = ImageDraw.Draw(sheet)
         ds2.polygon([(2, 2), (sheet.width - 4, 5), (sheet.width - 6, sheet.height - 2),
-                     (4, sheet.height - 4)], fill=hx("C4B08A"))
+                     (4, sheet.height - 4)], fill=hx("C9B58E"))
         for ln in range(3):
             yy = 10 + ln * 9
-            ds2.line((8, yy, sheet.width - 12, yy + 1), fill=hx("4A3A28"), width=1)
+            ds2.line((8, yy, sheet.width - 12, yy + 1), fill=hx("463626"), width=1)
         sheet = sheet.rotate(ang, resample=Image.BICUBIC, expand=True)
         paste_rgba(layer, sheet, cam.X(bx) - sheet.width / 2,
                    cam.Y(3.30) - sheet.height)
-    ix = cam.X(11.85)
-    d.ellipse((ix - cam.L(0.085), YT - cam.L(0.115), ix + cam.L(0.085), YT - cam.L(0.005)),
-              fill=hx("161012"), outline=hx("8C6A2C"), width=max(1, int(cam.L(0.007))))
-    d.ellipse((ix - cam.L(0.05), YT - cam.L(0.105), ix + cam.L(0.05), YT - cam.L(0.04)),
-              fill=hx("070505"))
-    d.line((ix + cam.L(0.04), YT - cam.L(0.09), ix + cam.L(0.18), YT - cam.L(0.34)),
-           fill=hx("C9A45C"), width=max(1, int(cam.L(0.010))))
-
-    # звонок (12.15)
-    bell = asset("weapons/boss_usher_bell.png")
-    ellipse_shadow(layer, cam, 12.15, 3.305, 0.20, 0.035, opacity=0.6, blur_r=0.02)
-    paste_units(layer, bell, cam, 12.15, 3.30, h_units=0.42,
-                mul=(1.0, 0.93, 0.76), add=(8, 5, 0))
-    bx = cam.X(12.15)
-    d = ImageDraw.Draw(layer, "RGBA")
-    d.ellipse((bx - cam.L(0.075), YT - cam.L(0.29), bx - cam.L(0.02),
-               YT - cam.L(0.20)), fill=(255, 240, 200, 120))
-
-    # КАССА (14.85)
-    rx = cam.X(14.85)
-    ry = YT
-    rw = cam.L(0.80)
-    rh = cam.L(0.52)
-    ellipse_shadow(layer, cam, 14.85, 3.305, 0.42, 0.05, opacity=0.6, blur_r=0.02)
+    ix = cam.X(11.90)
     d = ImageDraw.Draw(layer)
-    d.rectangle((rx - rw / 2, ry - rh, rx + rw / 2, ry), fill=hx("6E5424"))
-    d.rectangle((rx - rw / 2 + cam.L(0.03), ry - rh + cam.L(0.03),
-                 rx + rw / 2 - cam.L(0.03), ry - cam.L(0.02)), fill=hx("33240E"))
-    d.rectangle((rx - rw / 2 + cam.L(0.03), ry - rh + cam.L(0.03),
-                 rx + rw / 2 - cam.L(0.03), ry - cam.L(0.02)), outline=hx("100A05"),
+    d.ellipse((ix - cam.L(0.085), YT - cam.L(0.115), ix + cam.L(0.085), YT - cam.L(0.005)),
+              fill=hx("140F11"), outline=hx("8C6A2C"), width=max(1, int(cam.L(0.007))))
+    d.ellipse((ix - cam.L(0.05), YT - cam.L(0.105), ix + cam.L(0.05), YT - cam.L(0.04)),
+              fill=hx("060404"))
+    d.line((ix + cam.L(0.04), YT - cam.L(0.09), ix + cam.L(0.20), YT - cam.L(0.36)),
+           fill=hx("C9A45C"), width=max(1, int(cam.L(0.010))))
+    d.line((ix + cam.L(0.20), YT - cam.L(0.36), ix + cam.L(0.26), YT - cam.L(0.30)),
+           fill=hx("8C6A2C"), width=max(1, int(cam.L(0.008))))
+
+    # звонок на лакированном подносе
+    tray_x = cam.X(12.15)
+    d.ellipse((tray_x - cam.L(0.34), YT - cam.L(0.055), tray_x + cam.L(0.34),
+               YT + cam.L(0.015)), fill=hx("120D0A"), outline=hx("8C6A2C"),
+              width=max(1, int(cam.L(0.008))))
+    d.arc((tray_x - cam.L(0.32), YT - cam.L(0.048), tray_x + cam.L(0.32),
+           YT + cam.L(0.010)), 185, 320, fill=hx("C9A45C"),
+          width=max(1, int(cam.L(0.008))))
+    bell = asset("weapons/boss_usher_bell.png")
+    ellipse_shadow(layer, cam, 12.15, 3.29, 0.19, 0.030, opacity=0.7, blur_r=0.015)
+    paste_units(layer, bell, cam, 12.15, 3.295, h_units=0.46,
+                mul=(1.0, 0.94, 0.78), add=(6, 3, 0))
+    d = ImageDraw.Draw(layer)
+    d.ellipse((cam.X(12.11) - cam.L(0.06), YT - cam.L(0.31), cam.X(12.11) - cam.L(0.02),
+               YT - cam.L(0.22)), fill=(255, 242, 202, 130))
+
+    # КАССА
+    rx = cam.X(14.88)
+    ry = YT
+    rw = cam.L(0.82)
+    rh = cam.L(0.52)
+    ellipse_shadow(layer, cam, 14.88, 3.295, 0.44, 0.045, opacity=0.65, blur_r=0.018)
+    d = ImageDraw.Draw(layer)
+    d.rectangle((rx - rw / 2, ry - rh, rx + rw / 2, ry), fill=hx("4A3818"))
+    d.rectangle((rx - rw / 2 + cam.L(0.028), ry - rh + cam.L(0.028),
+                 rx + rw / 2 - cam.L(0.028), ry - cam.L(0.02)), fill=hx("2A1D0B"))
+    d.rectangle((rx - rw / 2 + cam.L(0.028), ry - rh + cam.L(0.028),
+                 rx + rw / 2 - cam.L(0.028), ry - cam.L(0.02)), outline=hx("0E0904"),
                 width=1)
     for kr in range(3):
         for kc in range(4):
-            kx = rx - rw / 2 + cam.L(0.11) + kc * cam.L(0.155)
-            ky = ry - rh + cam.L(0.10) + kr * cam.L(0.105)
+            kx = rx - rw / 2 + cam.L(0.115) + kc * cam.L(0.157)
+            ky = ry - rh + cam.L(0.105) + kr * cam.L(0.105)
             d.ellipse((kx - cam.L(0.026), ky - cam.L(0.026), kx + cam.L(0.026),
-                       ky + cam.L(0.026)), fill=hx("D9C28C"), outline=hx("241806"))
+                       ky + cam.L(0.026)), fill=hx("DCC48E"), outline=hx("241806"))
+            d.ellipse((kx - cam.L(0.012), ky - cam.L(0.016), kx - cam.L(0.002),
+                       ky - cam.L(0.006)), fill=hx("F6E8C2"))
     d.rectangle((rx - rw / 2 - cam.L(0.03), ry - rh - cam.L(0.115),
                  rx + rw / 2 + cam.L(0.03), ry - rh), fill=hx("8A6A2C"))
-    d.rectangle((rx - rw / 2 + cam.L(0.06), ry - rh - cam.L(0.10),
-                 rx + rw / 2 - cam.L(0.06), ry - rh - cam.L(0.02)), fill=hx("241A0E"))
+    d.rectangle((rx - rw / 2 + cam.L(0.06), ry - rh - cam.L(0.100),
+                 rx + rw / 2 - cam.L(0.06), ry - rh - cam.L(0.022)),
+                fill=hx("241A0E"), outline=hx("100A04"))
     d.line((rx - rw / 2 - cam.L(0.03), ry - rh - cam.L(0.115),
             rx + rw / 2 + cam.L(0.03), ry - rh - cam.L(0.115)),
            fill=hx("EBD196"), width=max(1, int(cam.L(0.012))))
     d.ellipse((rx + rw / 2 - cam.L(0.04), ry - rh - cam.L(0.03),
                rx + rw / 2 + cam.L(0.10), ry - rh + cam.L(0.11)),
               fill=hx("8C6A2C"), outline=hx("2A1D08"))
+    d.line((rx + rw / 2 - cam.L(0.01), ry - rh + cam.L(0.02),
+            rx + rw / 2 + cam.L(0.11), ry - rh + cam.L(0.13)),
+           fill=hx("3A2A0E"), width=max(1, int(cam.L(0.012))))
+    # отражения на латуни кассы
+    d.line((rx - rw / 2 + cam.L(0.05), ry - rh - cam.L(0.108),
+            rx - rw / 2 + cam.L(0.36), ry - rh - cam.L(0.108)),
+           fill=(255, 240, 200, 90), width=max(1, int(cam.L(0.008))))
 
-    # СВЕЧА (15.92)
-    cand = asset("trophies/trophy_candle.png")
-    paste_units(layer, cand, cam, 15.92, 3.30, h_units=0.56,
-                mul=(1.03, 0.97, 0.88), add=(3, 2, 0))
-    cxw = cam.X(15.92)
+    # СВЕЧА (ref: trophies/trophy_candle.png)
+    cand_x = 15.62
+    paste_units(layer, asset("trophies/trophy_candle.png"), cam, cand_x, 3.30,
+                h_units=0.58, mul=(1.05, 0.99, 0.90), add=(3, 2, 0))
+    cxw = cam.X(cand_x)
     d = ImageDraw.Draw(layer)
-    d.ellipse((cxw - cam.L(0.024), cam.Y(4.00), cxw + cam.L(0.024), cam.Y(3.86)),
+    d.ellipse((cxw - cam.L(0.024), cam.Y(4.03), cxw + cam.L(0.024), cam.Y(3.89)),
               fill=hx("FFE7B4"))
-    d.ellipse((cxw - cam.L(0.011), cam.Y(3.955), cxw + cam.L(0.011), cam.Y(3.89)),
+    d.ellipse((cxw - cam.L(0.011), cam.Y(3.985), cxw + cam.L(0.011), cam.Y(3.92)),
               fill=hx("FFF9EC"))
 
-    # СЧЁТЫ (16.50)
-    abx = cam.X(16.50)
+    # СЧЁТЫ
+    abx = cam.X(16.30)
     abw = cam.L(0.36)
     abh = cam.L(0.28)
-    d.rectangle((abx - abw / 2, YT - abh, abx + abw / 2, YT), fill=hx("34200F"),
-                outline=hx("120A05"))
+    d.rectangle((abx - abw / 2, YT - abh, abx + abw / 2, YT), fill=hx("2E1B0D"),
+                outline=hx("100A05"))
     for k in range(4):
         ry2 = YT - abh + cam.L(0.045) + k * cam.L(0.048)
         d.line((abx - abw / 2 + cam.L(0.02), ry2, abx + abw / 2 - cam.L(0.02), ry2),
@@ -1326,36 +1522,67 @@ def build_desk_layer(cam):
                        ry2 + cam.L(0.021)), fill=hx("DED0B0"), outline=hx("3A2C18"))
 
     # КОТ на правом краю
-    catx = cam.X(16.38)
+    catx = cam.X(16.62)
     caty = YT
-    body = Image.new("RGBA", (int(cam.L(0.62)), int(cam.L(0.44))), (0, 0, 0, 0))
+    body = Image.new("RGBA", (int(cam.L(0.66)), int(cam.L(0.46))), (0, 0, 0, 0))
     dcb = ImageDraw.Draw(body)
     bw, bh = body.size
-    dcb.ellipse((bw * 0.14, bh * 0.44, bw * 0.96, bh * 0.99), fill=hx("100C0F"))
-    dcb.ellipse((bw * 0.10, bh * 0.30, bw * 0.43, bh * 0.80), fill=hx("151015"))
-    dcb.polygon([(bw * 0.13, bh * 0.36), (bw * 0.16, bh * 0.05), (bw * 0.28, bh * 0.28)],
-                fill=hx("151015"))
-    dcb.polygon([(bw * 0.31, bh * 0.26), (bw * 0.39, bh * 0.02), (bw * 0.45, bh * 0.30)],
-                fill=hx("151015"))
-    dcb.arc((bw * 0.70, bh * 0.34, bw * 1.02, bh * 0.88), 280, 60, fill=hx("100C0F"),
+    dcb.ellipse((bw * 0.12, bh * 0.42, bw * 0.97, bh * 0.99), fill=hx("0E0B0E"))
+    dcb.ellipse((bw * 0.08, bh * 0.28, bw * 0.44, bh * 0.82), fill=hx("141014"))
+    dcb.polygon([(bw * 0.11, bh * 0.34), (bw * 0.15, bh * 0.04), (bw * 0.28, bh * 0.26)],
+                fill=hx("141014"))
+    dcb.polygon([(bw * 0.31, bh * 0.24), (bw * 0.39, bh * 0.01), (bw * 0.46, bh * 0.28)],
+                fill=hx("141014"))
+    dcb.arc((bw * 0.70, bh * 0.32, bw * 1.02, bh * 0.90), 280, 60, fill=hx("0E0B0E"),
             width=max(2, int(cam.L(0.040))))
-    ex = bw * 0.185
-    dcb.ellipse((ex, bh * 0.445, ex + bh * 0.050, bh * 0.495), fill=hx("E8B45A"))
-    dcb.ellipse((ex + bw * 0.105, bh * 0.445, ex + bw * 0.105 + bh * 0.050,
-                 bh * 0.495), fill=hx("E8B45A"))
-    dcb.arc((bw * 0.13, bh * 0.43, bw * 0.96, bh * 0.99), 185, 305,
-            fill=hx("B98F55"), width=max(1, int(cam.L(0.012))))
-    ellipse_shadow(layer, cam, 16.38, 3.305, 0.30, 0.035, opacity=0.55, blur_r=0.02)
+    ex = bw * 0.175
+    dcb.ellipse((ex, bh * 0.435, ex + bh * 0.052, bh * 0.487), fill=hx("F0BC60"))
+    dcb.ellipse((ex + bw * 0.105, bh * 0.435, ex + bw * 0.105 + bh * 0.052,
+                 bh * 0.487), fill=hx("F0BC60"))
+    dcb.arc((bw * 0.10, bh * 0.40, bw * 0.97, bh * 0.99), 182, 300,
+            fill=hx("C9A45C"), width=max(1, int(cam.L(0.014))))
+    ellipse_shadow(layer, cam, 16.62, 3.295, 0.32, 0.030, opacity=0.6, blur_r=0.02)
     layer.paste(body, (int(catx - bw / 2), int(caty - bh)), body)
 
-    # тёплые блики по столешнице от свечи и лампы
+    # тёплый блик по латунной кромке у свечи
     d = ImageDraw.Draw(layer, "RGBA")
-    d.line((X0 + cam.L(0.4), YT + cam.L(0.03), cam.X(15.4), YT + cam.L(0.03)),
-           fill=(255, 224, 168, 45), width=max(1, int(cam.L(0.02))))
+    d.line((cam.X(15.0), YT + slab + 1, cam.X(16.4), YT + slab + 1),
+           fill=(255, 228, 170, 70), width=max(1, int(cam.L(0.014))))
     return layer
 
 
 # ---------------------------------------------------------------- паутина
+def draw_gallery_lamps(base, cam):
+    """три подвесные лампы верхней галереи (фон над мезонином) — тёплые точки в глубине."""
+    for wx in (10.15, 13.50, 16.85):
+        cx = cam.X(wx)
+        top = cam.Y(9.36) - cam.L(0.05)
+        y_chain_end = cam.Y(8.74)
+        d = ImageDraw.Draw(base)
+        # цепь
+        d.line((cx, top, cx, y_chain_end), fill=hx("4A3A22"),
+               width=max(1, int(cam.L(0.012))))
+        # колпак-абажур
+        sw = cam.L(0.30)
+        sh = cam.L(0.20)
+        d.polygon([(cx - sw * 0.35, y_chain_end - sh * 0.2),
+                   (cx + sw * 0.35, y_chain_end - sh * 0.2),
+                   (cx + sw, y_chain_end + sh * 0.7),
+                   (cx - sw, y_chain_end + sh * 0.7)],
+                  fill=hx("2A1D0E"), outline=hx("6E5424"))
+        d.line((cx - sw, y_chain_end + sh * 0.7, cx + sw, y_chain_end + sh * 0.7),
+               fill=hx("C9A45C"), width=max(1, int(cam.L(0.012))))
+        # ламповое стекло и огонёк
+        d.ellipse((cx - cam.L(0.065), y_chain_end + sh * 0.64,
+                   cx + cam.L(0.065), y_chain_end + sh * 1.40),
+                  fill=hx("FFD9A0"))
+        d.ellipse((cx - cam.L(0.030), y_chain_end + sh * 0.78,
+                   cx + cam.L(0.030), y_chain_end + sh * 1.20),
+                  fill=hx("FFF6E0"))
+        d.line((cx, y_chain_end + sh * 1.30, cx, y_chain_end + sh * 1.62),
+               fill=hx("3A2C18"), width=1)
+
+
 def draw_cobweb(base, cam, wx, wy, size_units, flip=False):
     cx, cy = cam.X(wx), cam.Y(wy)
     s = cam.L(size_units)

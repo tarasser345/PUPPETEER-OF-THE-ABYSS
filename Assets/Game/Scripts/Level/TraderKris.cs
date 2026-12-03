@@ -95,6 +95,11 @@ namespace Puppeteers
             AddPosterLabel(0.15f, 2.25f, "kris.name.richter", GameSession.RichterDefeated);
             AddPosterLabel(2.7f, 2.25f, "kris.name.bonnie", GameSession.BonnieDefeated);
 
+            if (paintedReceptionV2)
+            {
+                BuildReceptionPosters();
+            }
+
             if (!paintedReceptionV2)
             {
                 BuildReceptionPrimitives();
@@ -114,10 +119,10 @@ namespace Puppeteers
             }
 
             sign.text = L.T("kris.sign");
-            sign.fontSize = 2.6f;
+            sign.fontSize = paintedReceptionV2 ? 2.2f : 2.6f;
             sign.color = new Color(1f, 0.84f, 0.52f);
             sign.alignment = TextAlignmentOptions.Center;
-            sign.rectTransform.sizeDelta = new Vector2(8f, 0.8f);
+            sign.rectTransform.sizeDelta = paintedReceptionV2 ? new Vector2(8f, 1.35f) : new Vector2(8f, 0.8f);
             MeshRenderer mesh = sign.GetComponent<MeshRenderer>();
             if (mesh != null)
             {
@@ -133,6 +138,34 @@ namespace Puppeteers
                 AddTrophy("BookCover", "trophies/book_cover", new Vector3(-1.35f, 1.45f, 0f), 0.55f,
                     "book.title");
             }
+        }
+
+        /// <summary>Настоящие афиши павших боссов в пустых рамах живописного фона.</summary>
+        void BuildReceptionPosters()
+        {
+            AddReceptionPoster(-2.2f, 3.35f, "posters/kris_torn", GameSession.BossDefeated);
+            AddReceptionPoster(0.15f, 3.35f, "posters/richter", GameSession.RichterDefeated);
+            AddReceptionPoster(2.5f, 3.35f, "posters/bonnie", GameSession.BonnieDefeated);
+        }
+
+        void AddReceptionPoster(float x, float y, string path, bool show)
+        {
+            if (!show)
+            {
+                return;
+            }
+
+            Sprite poster = Art.Get(path, P.Center);
+            if (poster == Art.Missing)
+            {
+                return;
+            }
+
+            var sr = Util.NewRenderer("Poster", transform, Sorting.DecorBack + 2);
+            sr.sprite = poster;
+            sr.color = new Color(0.92f, 0.88f, 0.8f, 0.98f);
+            sr.transform.localPosition = new Vector3(x, y, 0f);
+            sr.transform.localScale = new Vector3(0.58f, 0.58f, 1f);
         }
 
         /// <summary>Старые процедурные диковинки — только пока нет живописного арта.</summary>
