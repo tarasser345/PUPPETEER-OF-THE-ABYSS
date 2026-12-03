@@ -53,7 +53,7 @@ LevelDef def = LdtkLevelDefBridge.Create(level);              // путь B: и�
 
 ```powershell
 dotnet run --project Tools\staging\ldtk\cs\LDtkLoaderTests -- Tools\staging\ldtk
-# PASS (3147 checks): парсинг 5 карт + мир, ASCII-паритет, editor-importer-паритет,
+# PASS (4048 checks): парсинг 6 карт + мир, ASCII-паритет, editor-importer-паритет,
 #                      опора/координаты сущностей, легенда символов, боссы, N/T, W
 ```
 

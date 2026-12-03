@@ -84,7 +84,7 @@ WORKSHOP_SECTIONS = [
     (53, 73, "C. Яма с нитями",
      "пролом в полу (11 клеток шипов), две висячие доски-мостка, канаты-нити над ямой"),
     (74, 99, "D. Шестерни и прессы",
-     "зубчатые колонны пресса с балкой, шипы под прессом, катwalk над цехом; чекпоинт на входе"),
+     "зубчатые колонны пресса с балкой, шипы под прессом, мостки над цехом; чекпоинт на входе"),
     (100, 120, "E. Помост Мастера",
      "пятиступенчатый подъём на высокую сцену, босс boss.puppeteer, софиты и занавес"),
     (121, 137, "F. Клетка с «заказом»",
@@ -499,12 +499,13 @@ def check_level(level, label):
     # --- reachability (jump physics from GameBalance.asset)
     spawn = next((e for e in ents if e["__identifier"] == "player_spawn"), None)
     reach = set()
+    parents = {}
     if spawn:
         start = tuple(spawn["__grid"])
         if not is_standable(grid, start[0], start[1]):
             errors.append("[reach:%s] player spawn cell %s is not standable" % (lid, start))
         else:
-            reach = flood_reach(grid, start)
+            reach, parents = flood_reach(grid, start)
     for e in ents:
         ident = e["__identifier"]
         if ident not in REACHABLE_KINDS:
@@ -513,6 +514,32 @@ def check_level(level, label):
         ok = any((gx + dx, gy) in reach for dx in range(-1, 2))
         if not ok:
             errors.append("[reach:%s] %s at %d,%d is unreachable from spawn" % (lid, ident, gx, gy))
+    # Act II workshop: prove an actual BFS route (step count) to every landmark.
+    if workshop_report is not None and spawn and parents:
+        targets = [
+            ("каморка: чекпоинт A", (7, 19)),
+            ("программка workshop", (11, 19)),
+            ("после ямы: чекпоинт D", (74, 19)),
+            ("пресс-цех: чекпоинт E", (102, 19)),
+            ("помост Мастера: босс", tuple(workshop_report.get("boss_cell") or (0, 0))),
+            ("лифт: выходная дверь", tuple(workshop_report.get("door_cells", [[0, 0]])[0])),
+        ]
+        routes = []
+        for label, cell in targets:
+            best = None
+            for dx in (0, -1, 1):
+                node = (cell[0] + dx, cell[1])
+                if node not in parents:
+                    continue
+                path = route_to(parents, node)
+                if path is not None and (best is None or len(path) < best):
+                    best = len(path)
+            routes.append({"target": label, "cell": list(cell),
+                           "steps": (best - 1) if best is not None else None})
+            if best is None:
+                errors.append("[reach:workshop] no BFS route to %s at %d,%d" % (
+                    label, cell[0], cell[1]))
+        workshop_report["routes"] = routes
     # second floor / routes: every checkpoint and boss must be reachable, covered above
     standable = sum(1 for y in range(h) for x in range(w) if is_standable(grid, x, y))
     return {
@@ -532,6 +559,7 @@ def flood_reach(grid, start):
     w = len(grid[0])
     h = len(grid)
     seen = {start}
+    parents = {start: None}
     q = deque([start])
     while q:
         x, y = q.popleft()
@@ -569,8 +597,21 @@ def flood_reach(grid, start):
             if not is_standable(grid, c[0], c[1]):
                 continue
             seen.add(c)
+            parents[c] = (x, y)
             q.append(c)
-    return seen
+    return seen, parents
+
+
+def route_to(parents, target):
+    """Reconstruct the BFS path (spawn -> target) from the parents map."""
+    if target not in parents:
+        return None
+    path = []
+    node = target
+    while node is not None:
+        path.append(node)
+        node = parents[node]
+    return list(reversed(path))
 
 
 def clear_horizontal(grid, x0, x1, y):
@@ -884,6 +925,18 @@ def write_workshop_report(level_data, unique, ascii_stats):
         standable, reachable, coverage))
     add("- Достижимы все обязательные цели: 3 чекпоинта, босс на помосте, программка, выходная дверь "
         "(проверяется BFS, ошибок нет).")
+    routes = ws.get("routes") or []
+    if routes:
+        add("")
+        add("Фактические BFS-маршруты от `player_spawn` (число переходов по платформам):")
+        add("")
+        add("| Цель | Клетка | Шагов |")
+        add("|---|---|---|")
+        for route in routes:
+            add("| %s | (%d,%d) | %s |" % (
+                route["target"], route["cell"][0], route["cell"][1],
+                "—" if route["steps"] is None else route["steps"]))
+        add("")
     add("- Яма: пол проколот на 11 клеток (row 20, шипы на дне), переправа по двум висячим доскам "
         "(one-way, row 18) с разрывом 2 клетки; верхний маршрут не обязателен.")
     add("- Пресс: две solid-колонны (row 16–19) + балка (row 15) + 3 клетки шипов под ней; цех "
@@ -953,10 +1006,16 @@ def write_workshop_report(level_data, unique, ascii_stats):
     add("3. Открыть Unity 6000.3 → **Tools → Puppeteers → Import LDtk Levels (ASCII)** "
         "(или batch `-executeMethod Puppeteers.EditorTools.LdtkEditorImporter.ImportAll`): импортёр "
         "перегенерирует ASCII всех `.ldtk` из `LevelSources`, включая `workshop.txt`.")
-    add("4. **Tools → Puppeteers → Bake Levels (Tilemap + Prefab)** (или `Tools/bake_levels.ps1`): "
-        "статикa запекается в `Resources/Levels/baked/workshop.prefab`.")
+    add("4. **Перед бейком** добавить `\"workshop\"` в `LevelSceneBaker.LevelIds` "
+        "(`Assets/Game/Editor/LevelSceneBaker.cs`), затем **Tools → Puppeteers → Bake Levels "
+        "(Tilemap + Prefab)** (или `Tools/bake_levels.ps1`): статика запекается в "
+        "`Resources/Levels/baked/workshop.prefab`.")
     add("5. Открыть сцену/уровень с `GameBootstrap.GoToLevel(\"workshop\")` (или добавить дверь "
         "в фойе) и прогнать смоук: старт → чекпоинты → яма → пресс → босс → дверь.")
+    add("")
+    add("Не копировать в `Assets/Game/LevelSources/` мировой проект "
+        "`levels/puppeteers_of_the_abyss.ldtk`: импортёр рекурсивно читает все `*.ldtk` и ругнётся "
+        "на дубликаты id уровней. Мировой проект нужен только для редактирования в LDtk.")
     add("")
     add("Импортёр C# и Python-экспорт дают побайтово одинаковый ASCII (проверяется "
         "`dotnet run --project Tools/staging/ldtk/cs/LDtkLoaderTests -- Tools/staging/ldtk`).")
@@ -970,20 +1029,28 @@ def write_workshop_report(level_data, unique, ascii_stats):
         "и ветка в `LevelBuilder` (вне staging) либо путь B с импортом сущностей из LDtk.")
     add("2. **Программка**: `G` в workshop текущий `LevelBuilder` игнорирует (Playbill создаётся "
         "только для foyer/opera/circus). Нужна ветка `workshop → Playbill.Create(\"playbill.workshop...\")`.")
-    add("3. **Интро/титул**: `ShowLevelIntro` не знает `workshop`; ключ `level.workshop` есть в "
+    add("3. **Bake Levels**: `LevelSceneBaker.LevelIds` — захардкоженный список "
+        "(`tutorial, arena, foyer, opera, circus, trial`). Перед `Tools/bake_levels.ps1` добавить "
+        "туда `workshop` (одна строка, `Assets/Game/Editor/LevelSceneBaker.cs`), иначе префаб "
+        "`workshop.prefab` не запечётся и уровень будет собираться ASCII-fallback'ом в рантайме "
+        "(работает, но медленнее и вне baked-пайплайна).")
+    add("4. **Интро/титул**: `ShowLevelIntro` не знает `workshop`; ключ `level.workshop` есть в "
         "метаданных, но локаль `intro.workshop.*` и белый список id — вне staging.")
-    add("4. **Музыка**: `musicId=music.workshop`; проверить `GameAudio.ThemeForLevel` (иначе дефолтная тема).")
-    add("5. **Фон**: ASCII `background: hall` — legacy-маппинг импортёра; LDtk `backgroundId=painted_backstage`, "
+    add("5. **Музыка/враги после босса**: `musicId=music.workshop` — пока только метаданные LDtk; "
+        "рантайм берёт тему из `GameAudio.ThemeForLevel` (для нового id сработает дефолтная "
+        "`theme_foyer`). `LevelBuilder.LevelCleared` для `workshop` тоже нужен флаг Акта II, иначе "
+        "враги не исчезают после босса. Оба места — `Assets/`, вне staging.")
+    add("6. **Фон**: ASCII `background: hall` — legacy-маппинг импортёра; LDtk `backgroundId=painted_backstage`, "
         "`ParallaxBackdrop` для нового id берёт дефолтный `painted_backstage` (арт существует). "
         "Свой `painted_workshop.png` можно добавить позже.")
-    add("6. **LDtk round-trip**: JSON валиден по схеме 1.5.3, но редактор LDtk не запускался — "
+    add("7. **LDtk round-trip**: JSON валиден по схеме 1.5.3, но редактор LDtk не запускался — "
         "открыть `levels/workshop.ldtk`, сохранить и убедиться, что слои/сущности не поехали.")
-    add("7. **Старые карты**: при перегенерации изменились только общие defs (новые значения "
+    add("8. **Старые карты**: при перегенерации изменились только общие defs (новые значения "
         "BossId/PlaybillId/NextLevel) у 5 старых `.ldtk`; ASCII-экспорт всех старых уровней "
         "побайтово прежний (sha256 совпадает), игровые данные не тронуты.")
-    add("8. **Смоук-маршрут**: после импорта `verify_play`/`verify_shots` — проверить, что "
+    add("9. **Смоук-маршрут**: после импорта `verify_play`/`verify_shots` — проверить, что "
         "телепорты/шоты смоука не опираются на старые координаты.")
-    add("9. **Односторонние мостки над ямой**: проверить в Unity, что `PlatformEffector2D` не "
+    add("10. **Односторонние мостки над ямой**: проверить в Unity, что `PlatformEffector2D` не "
         "срезает прыжок с доски; запас по высоте — 2 клетки.")
     add("")
 

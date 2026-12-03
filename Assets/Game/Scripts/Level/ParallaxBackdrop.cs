@@ -92,6 +92,8 @@ namespace Puppeteers
                     return "env/painted_circus";
                 case "trial":
                     return "env/painted_trial";
+                case "workshop":
+                    return "env/painted_workshop";
                 default:
                     return "env/painted_backstage";
             }

@@ -378,6 +378,40 @@ namespace Puppeteers
                 });
             }
 
+            // Босс Акта II: Кукловод/Мастер (заказчик, усталый режиссёр).
+            if (FindBoss("boss.puppeteer") == null)
+            {
+                bosses.Add(new BossBalance
+                {
+                    id = "boss.puppeteer",
+                    nameKey = "boss.puppeteer",
+                    maxPips = 90,
+                    damage = 10,
+                    souls = 60,
+                    style = 1,
+                    moveSpeed = 2.4f,
+                    detectRange = 20f,
+                    attackRange = 2.8f,
+                    windup = 0.7f,
+                    strike = 0.16f,
+                    recover = 0.6f,
+                    cooldown = 0.9f,
+                    knockbackMul = 1f,
+                    hitboxOffset = new Vector2(1.2f, 1.1f),
+                    hitboxSize = new Vector2(2.4f, 2f),
+                    poiseMax = 90f,
+                    poiseStunDuration = 2.5f,
+                    poiseDecayDelay = 2.2f,
+                    poiseDecayPerSecond = 5f,
+                    lightPoiseDamage = 6f,
+                    heavyPoiseDamage = 16f,
+                    parryPoiseDamage = 18f,
+                    scale = 1.12f,
+                    tint = new Color(0.72f, 0.66f, 0.55f),
+                    headSprite = "heads/head_puppeteer"
+                });
+            }
+
             for (int i = 0; i < bosses.Count; i++)
             {
                 BossBalance boss = bosses[i];

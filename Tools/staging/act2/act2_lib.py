@@ -188,12 +188,36 @@ def blit_unit(canvas, part, unit_x, unit_y, pivot, ground_y):
     canvas.alpha_composite(part, (int(round(left)), int(round(top))))
 
 
+def rotate_about_pivot(img: Image.Image, angle_deg: float, pivot):
+    """Повернуть спрайт на angle_deg (PIL: против часовой) вокруг пивота.
+
+    Возвращает (повёрнутое изображение, новые координаты пивота в нём).
+    Используется только в превью: в игре оружие крепится под 118°
+    (PuppetRig.cs:139-141).
+    """
+    rot = img.rotate(angle_deg, resample=Image.BICUBIC, expand=True)
+    cx, cy = img.width / 2.0, img.height / 2.0
+    ncx, ncy = rot.width / 2.0, rot.height / 2.0
+    th = math.radians(angle_deg)
+    co, si = math.cos(th), math.sin(th)
+    dx, dy = pivot[0] - cx, pivot[1] - cy
+    nx = ncx + co * dx + si * dy
+    ny = ncy - si * dx + co * dy
+    return rot, (nx, ny)
+
+
+def blit_pivot(canvas, img, pivot_px, X, Y):
+    """Вставить img так, чтобы точка pivot_px попала в (X, Y) холста."""
+    canvas.alpha_composite(img, (int(round(X - pivot_px[0])),
+                                 int(round(Y - pivot_px[1]))))
+
+
 def assemble(parts, head_path=None, head_scale=1.0, weapon_path=None,
-             with_scarf=False, W=520, H=760) -> Image.Image:
+             with_scarf=False, W=520, H=760, weapon_angle=-34.0) -> Image.Image:
     """Сборка как PuppetRig.Build: те же позиции в юнитах, PPU=256, лицом вправо.
 
-    Оружие в превью ставится вертикально (в игре localRotation = 118°,
-    см. PuppetRig.cs:139-141); это единственное отличие превью от рантайма.
+    Оружие в превью повёрнуто на `weapon_angle` (для читаемости); в игре
+    localRotation = 118° (PuppetRig.cs:139-141).
     """
     canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ox = W // 2
@@ -227,14 +251,20 @@ def assemble(parts, head_path=None, head_scale=1.0, weapon_path=None,
     if weapon_path and os.path.exists(weapon_path):
         weapon = Image.open(weapon_path).convert("RGBA")
         # рука правой (передней) руки: плечо 0.64 + локоть -0.46 + кисть -0.40
-        add(weapon, 0.24, hips + 0.64 - 0.46 - 0.40, (0.5, 0.0))
+        hand_x = (0.24 + base_x) * PPU
+        hand_y = ground - (hips + 0.64 - 0.46 - 0.40) * PPU
+        rot, piv = rotate_about_pivot(weapon, weapon_angle,
+                                      (weapon.width * 0.5, weapon.height))
+        blit_pivot(canvas, rot, piv, hand_x, hand_y)
     bbox = canvas.getbbox()
     return canvas.crop(bbox) if bbox else canvas
 
 
 def render_character_preview(parts, head_path, out_path, head_scale=1.0,
-                             weapon_path=None, with_scarf=False) -> Image.Image:
-    puppet = assemble(parts, head_path, head_scale, weapon_path, with_scarf)
+                             weapon_path=None, with_scarf=False,
+                             weapon_angle=-34.0) -> Image.Image:
+    puppet = assemble(parts, head_path, head_scale, weapon_path, with_scarf,
+                      weapon_angle=weapon_angle)
     pad = 20
     W, H = puppet.width + pad * 2, puppet.height + pad * 2 + 10
     bg = sprites_on_ground(BG_TOP, BG_BOT, W, H)

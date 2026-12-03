@@ -25,6 +25,9 @@ namespace Puppeteers
         public const string CircusJuggler = "circus_juggler";
         public const string CircusStrongman = "circus_strongman";
         public const string CircusClown = "circus_clown";
+        public const string BossPuppeteer = "boss_puppeteer";
+        public const string WorkshopApprentice = "workshop_apprentice";
+        public const string WorkshopDoll = "workshop_doll";
 
         /// <summary>Костюмы, у которых намеренно нет шарфа (например, зеркальный двойник).</summary>
         static readonly string[] NoScarf = { FoyerMirror };
@@ -56,6 +59,13 @@ namespace Puppeteers
         /// <summary>Костюм для врага: зависит и от вида, и от локации.</summary>
         public static string ForEnemy(EnemyKind kind, string levelId)
         {
+            if (levelId == "workshop")
+            {
+                return kind == EnemyKind.Executioner || kind == EnemyKind.Guard
+                    ? WorkshopDoll
+                    : WorkshopApprentice;
+            }
+
             switch (kind)
             {
                 case EnemyKind.Usher:
@@ -103,6 +113,8 @@ namespace Puppeteers
                     return BossRichter;
                 case "boss.bonnie":
                     return BossBonnie;
+                case "boss.puppeteer":
+                    return BossPuppeteer;
                 case "boss.shadow":
                     return Shadow;
                 default:

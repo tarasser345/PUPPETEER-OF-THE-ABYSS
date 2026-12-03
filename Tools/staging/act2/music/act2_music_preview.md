@@ -70,3 +70,15 @@
 - `theme_act2_finale.wav` — D minor / Phrygian (Eb), 6.7 МБ
 - `manifest.json` — id/path/bpm/meter/bars/key/mood/playAt/priority/loop/gainDb/seam/format
 - `compose_act2.py`, `verify_act2.py`, `preview_act2.py` — генерация, проверка, превью
+
+## Как перегенерировать
+
+```powershell
+cd "E:\PUPPETEERS OF THE ABYSS\Tools\staging\act2\music"
+$py = "C:\Users\xee\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe"
+& $py compose_act2.py     # рендер 3 треков + manifest + render_report (~30 c)
+& $py verify_act2.py      # замеры -> verification_report.json
+& $py preview_act2.py     # контактный лист + этот отчёт
+```
+
+`compose_act2.py` импортирует движок `Tools/staging/music/synth.py` (не копирует и не меняет его); в каталог движка ничего не пишется.

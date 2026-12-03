@@ -37,7 +37,7 @@
 | 1–27 | A. Каморка подмастерьев | низкий потолок, двухъярусные нары, верстак, шкаф, портьера; чекпоинт у входа |
 | 28–52 | B. Верстаки, полки, стеллажи | зигзаг из пяти стеллажей-полок над верстаками; сторожа на полках |
 | 53–73 | C. Яма с нитями | пролом в полу (11 клеток шипов), две висячие доски-мостка, канаты-нити над ямой |
-| 74–99 | D. Шестерни и прессы | зубчатые колонны пресса с балкой, шипы под прессом, катwalk над цехом; чекпоинт на входе |
+| 74–99 | D. Шестерни и прессы | зубчатые колонны пресса с балкой, шипы под прессом, мостки над цехом; чекпоинт на входе |
 | 100–120 | E. Помост Мастера | пятиступенчатый подъём на высокую сцену, босс boss.puppeteer, софиты и занавес |
 | 121–137 | F. Клетка с «заказом» | прутья, крыша, холодный софит, постер workshop и стол заказа внутри |
 | 138–148 | G. Финальный лифт-дверь | шахта лифта с направляющими, подъёмник и выходная дверь (next: foyer) |
@@ -49,10 +49,10 @@
 | Тип | Кол-во | Детали |
 |---|---|---|
 | `player_spawn` | 1 | старт в каморке |
-| `checkpoint` | 3 | клетки 7,19, 74,19, 102,19 |
+| `checkpoint` | 3 | клетки (7,19), (74,19), (102,19) |
 | `enemy` | 11 | Guard@10,15, Guard@31,17, Executioner@36,15, Guard@44,11, Executioner@54,19, Grunt@69,19, Guard@77,17, Executioner@79,19, Executioner@85,13, Grunt@94,9, Grunt@124,19 |
-| `boss` | 1 | `boss.puppeteer` @ 113,9 |
-| `door` | 1 | next=['foyer'], клетки 145,13 |
+| `boss` | 1 | `boss.puppeteer` @ (113,9) |
+| `door` | 1 | next=foyer, клетки (145,13) |
 | `playbill` | 1 | ['playbill.workshop'] |
 | `poster` (LDtk-only) | 3 | id=['workshop', 'workshop', 'workshop'] |
 | `spotlight` | 4 | тёплые + холодный над клеткой |
@@ -66,6 +66,18 @@
 - Модель прыжка из `GameBalance.asset`: jumpSpeed=15.2, gravity=46 → высота 2.51 u (валидатор: +2 клетки), консервативный горизонтальный вылет 4 клетки.
 - Стоячих клеток: 273, достижимо от старта: 244 (89.4%).
 - Достижимы все обязательные цели: 3 чекпоинта, босс на помосте, программка, выходная дверь (проверяется BFS, ошибок нет).
+
+Фактические BFS-маршруты от `player_spawn` (число переходов по платформам):
+
+| Цель | Клетка | Шагов |
+|---|---|---|
+| каморка: чекпоинт A | (7,19) | 1 |
+| программка workshop | (11,19) | 2 |
+| после ямы: чекпоинт D | (74,19) | 19 |
+| пресс-цех: чекпоинт E | (102,19) | 26 |
+| помост Мастера: босс | (113,9) | 29 |
+| лифт: выходная дверь | (145,13) | 38 |
+
 - Яма: пол проколот на 11 клеток (row 20, шипы на дне), переправа по двум висячим доскам (one-way, row 18) с разрывом 2 клетки; верхний маршрут не обязателен.
 - Пресс: две solid-колонны (row 16–19) + балка (row 15) + 3 клетки шипов под ней; цех проходится по шестерням-полкам (row 18→10), после — сброс к выходу.
 - Клетка: прутья (solid-колонны row 16–19) с проходами по 3 клетки и крышей (row 15) — внутрь можно войти, «заказ» читается по постеру.
@@ -138,8 +150,10 @@
 1. Скопировать `Tools/staging/ldtk/levels/workshop.ldtk` → `Assets/Game/LevelSources/workshop.ldtk`.
 2. Скопировать `Tools/staging/ldtk/tools/export_ascii/workshop.txt` → `Assets/Game/Resources/Levels/workshop.txt`.
 3. Открыть Unity 6000.3 → **Tools → Puppeteers → Import LDtk Levels (ASCII)** (или batch `-executeMethod Puppeteers.EditorTools.LdtkEditorImporter.ImportAll`): импортёр перегенерирует ASCII всех `.ldtk` из `LevelSources`, включая `workshop.txt`.
-4. **Tools → Puppeteers → Bake Levels (Tilemap + Prefab)** (или `Tools/bake_levels.ps1`): статикa запекается в `Resources/Levels/baked/workshop.prefab`.
+4. **Перед бейком** добавить `"workshop"` в `LevelSceneBaker.LevelIds` (`Assets/Game/Editor/LevelSceneBaker.cs`), затем **Tools → Puppeteers → Bake Levels (Tilemap + Prefab)** (или `Tools/bake_levels.ps1`): статика запекается в `Resources/Levels/baked/workshop.prefab`.
 5. Открыть сцену/уровень с `GameBootstrap.GoToLevel("workshop")` (или добавить дверь в фойе) и прогнать смоук: старт → чекпоинты → яма → пресс → босс → дверь.
+
+Не копировать в `Assets/Game/LevelSources/` мировой проект `levels/puppeteers_of_the_abyss.ldtk`: импортёр рекурсивно читает все `*.ldtk` и ругнётся на дубликаты id уровней. Мировой проект нужен только для редактирования в LDtk.
 
 Импортёр C# и Python-экспорт дают побайтово одинаковый ASCII (проверяется `dotnet run --project Tools/staging/ldtk/cs/LDtkLoaderTests -- Tools/staging/ldtk`).
 
@@ -147,13 +161,14 @@
 
 1. **Босс в ASCII**: `boss.puppeteer` экспортируется символом `K`, потому что в текущей легенде `LevelBuilder` нет отдельного символа для Кукловода (K — слот boss.usher). LDtk-источник хранит правильный id; для честного босса в fallback-пути нужен новый символ и ветка в `LevelBuilder` (вне staging) либо путь B с импортом сущностей из LDtk.
 2. **Программка**: `G` в workshop текущий `LevelBuilder` игнорирует (Playbill создаётся только для foyer/opera/circus). Нужна ветка `workshop → Playbill.Create("playbill.workshop...")`.
-3. **Интро/титул**: `ShowLevelIntro` не знает `workshop`; ключ `level.workshop` есть в метаданных, но локаль `intro.workshop.*` и белый список id — вне staging.
-4. **Музыка**: `musicId=music.workshop`; проверить `GameAudio.ThemeForLevel` (иначе дефолтная тема).
-5. **Фон**: ASCII `background: hall` — legacy-маппинг импортёра; LDtk `backgroundId=painted_backstage`, `ParallaxBackdrop` для нового id берёт дефолтный `painted_backstage` (арт существует). Свой `painted_workshop.png` можно добавить позже.
-6. **LDtk round-trip**: JSON валиден по схеме 1.5.3, но редактор LDtk не запускался — открыть `levels/workshop.ldtk`, сохранить и убедиться, что слои/сущности не поехали.
-7. **Старые карты**: при перегенерации изменились только общие defs (новые значения BossId/PlaybillId/NextLevel) у 5 старых `.ldtk`; ASCII-экспорт всех старых уровней побайтово прежний (sha256 совпадает), игровые данные не тронуты.
-8. **Смоук-маршрут**: после импорта `verify_play`/`verify_shots` — проверить, что телепорты/шоты смоука не опираются на старые координаты.
-9. **Односторонние мостки над ямой**: проверить в Unity, что `PlatformEffector2D` не срезает прыжок с доски; запас по высоте — 2 клетки.
+3. **Bake Levels**: `LevelSceneBaker.LevelIds` — захардкоженный список (`tutorial, arena, foyer, opera, circus, trial`). Перед `Tools/bake_levels.ps1` добавить туда `workshop` (одна строка, `Assets/Game/Editor/LevelSceneBaker.cs`), иначе префаб `workshop.prefab` не запечётся и уровень будет собираться ASCII-fallback'ом в рантайме (работает, но медленнее и вне baked-пайплайна).
+4. **Интро/титул**: `ShowLevelIntro` не знает `workshop`; ключ `level.workshop` есть в метаданных, но локаль `intro.workshop.*` и белый список id — вне staging.
+5. **Музыка/враги после босса**: `musicId=music.workshop` — пока только метаданные LDtk; рантайм берёт тему из `GameAudio.ThemeForLevel` (для нового id сработает дефолтная `theme_foyer`). `LevelBuilder.LevelCleared` для `workshop` тоже нужен флаг Акта II, иначе враги не исчезают после босса. Оба места — `Assets/`, вне staging.
+6. **Фон**: ASCII `background: hall` — legacy-маппинг импортёра; LDtk `backgroundId=painted_backstage`, `ParallaxBackdrop` для нового id берёт дефолтный `painted_backstage` (арт существует). Свой `painted_workshop.png` можно добавить позже.
+7. **LDtk round-trip**: JSON валиден по схеме 1.5.3, но редактор LDtk не запускался — открыть `levels/workshop.ldtk`, сохранить и убедиться, что слои/сущности не поехали.
+8. **Старые карты**: при перегенерации изменились только общие defs (новые значения BossId/PlaybillId/NextLevel) у 5 старых `.ldtk`; ASCII-экспорт всех старых уровней побайтово прежний (sha256 совпадает), игровые данные не тронуты.
+9. **Смоук-маршрут**: после импорта `verify_play`/`verify_shots` — проверить, что телепорты/шоты смоука не опираются на старые координаты.
+10. **Односторонние мостки над ямой**: проверить в Unity, что `PlatformEffector2D` не срезает прыжок с доски; запас по высоте — 2 клетки.
 
 ## Ошибки и предупреждения
 

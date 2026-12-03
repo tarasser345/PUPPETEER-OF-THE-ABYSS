@@ -1,0 +1,1265 @@
+{
+  "schema": "puppeteers.act2art/1",
+  "package": "Акт II «Кукольная мастерская» — art staging",
+  "generator": "Tools/staging/act2/gen_act2.py",
+  "created": "2026-12-03",
+  "engineContract": {
+    "ppu": 256,
+    "paletteSource": "Assets/Game/Scripts/Core/Palette.cs",
+    "palette": {
+      "ink": "#0A0C10",
+      "deep": "#12161F",
+      "slate": "#1C2431",
+      "teal": "#2C4A52",
+      "moss": "#3F5B4E",
+      "wine": "#6E2430",
+      "ember": "#C4552E",
+      "amber": "#E0A45C",
+      "candle": "#FFE3B0",
+      "bone": "#D9CDB8",
+      "porcelain": "#EFE6D6",
+      "gold": "#B08A3E"
+    },
+    "spriteRoots": {
+      "costumes": "Assets/Game/Resources/Art/costumes/<costumeId>/<part>.png",
+      "heads": "Assets/Game/Resources/Art/heads/head_<id>.png",
+      "weapons": "Assets/Game/Resources/Art/weapons/<id>.png",
+      "env": "Assets/Game/Resources/Art/env/<id>.png",
+      "props": "Assets/Game/Resources/Art/env/<id>.png  (декор перед painted-фоном)"
+    },
+    "pivots": {
+      "torso": [
+        0.5,
+        0.0
+      ],
+      "arm_upper": [
+        0.5,
+        1.0
+      ],
+      "arm_lower": [
+        0.5,
+        1.0
+      ],
+      "leg_upper": [
+        0.5,
+        1.0
+      ],
+      "leg_lower": [
+        0.5,
+        1.0
+      ],
+      "foot": [
+        0.35,
+        0.7
+      ],
+      "scarf": [
+        0.06,
+        0.55
+      ],
+      "head": [
+        0.5,
+        0.0
+      ],
+      "weapon": [
+        0.5,
+        0.0
+      ],
+      "center": [
+        0.5,
+        0.5
+      ],
+      "hang": [
+        0.5,
+        0.0
+      ]
+    },
+    "sizes": {
+      "torso": [
+        160,
+        208
+      ],
+      "arm_upper": [
+        64,
+        128
+      ],
+      "arm_lower": [
+        56,
+        112
+      ],
+      "leg_upper": [
+        72,
+        144
+      ],
+      "leg_lower": [
+        64,
+        128
+      ],
+      "foot": [
+        72,
+        40
+      ],
+      "scarf": [
+        320,
+        112
+      ],
+      "head": [
+        160,
+        160
+      ],
+      "weapon_needle": [
+        64,
+        256
+      ],
+      "weapon_hammer": [
+        64,
+        192
+      ],
+      "weapon_scissors": [
+        64,
+        256
+      ],
+      "painted_workshop": [
+        1024,
+        512
+      ],
+      "prop_gear": [
+        96,
+        96
+      ],
+      "prop_puppet_hanging": [
+        128,
+        192
+      ]
+    },
+    "loading": "Art.Get(\"costumes/<id>/torso\", P.Torso), Art.Get(\"heads/head_x\", P.Head), Art.Get(\"weapons/weapon_x\", P.Blade), Art.Get(\"env/painted_workshop\", P.Center, 64f), Art.Get(\"props/prop_gear\", P.Center)",
+    "fallback": "нет файла → player/<part>, heads/heads→белая заглушка Art.Missing",
+    "opacityRule": "спрайты: непрозрачная доля 10–80%; задник: alpha=255 (исключение по смыслу, как env/painted_* акта I)"
+  },
+  "assets": {
+    "costumes": [
+      {
+        "id": "boss_puppeteer",
+        "nameRu": "Кукловод/Мастер (Акт II)",
+        "nameEn": "The Puppeteer / Master",
+        "owner": "boss",
+        "location": "workshop",
+        "costumeId": "boss_puppeteer",
+        "hasScarf": false,
+        "withScarfRecommended": true,
+        "fields": {
+          "costumeId": "boss_puppeteer",
+          "headSprite": "heads/head_puppeteer",
+          "headScale": 1.18,
+          "weaponSprite": "weapons/weapon_needle",
+          "withScarf": true,
+          "tint": "#FFFFFF (костюм уже покрашен; тинт не затемнять)"
+        },
+        "palette": {
+          "trim": "#BC9045",
+          "trim_dark": "#554525",
+          "trim_hi": "#EBBA79",
+          "shoe": "#0D0F15",
+          "shoe_hi": "#181E29",
+          "pomp": "#4B1C25",
+          "pom_hi": "#B08A3E",
+          "metal": "#3E4249",
+          "metal_hi": "#7E7C77",
+          "skin": "#B06E4A",
+          "skin_hi": "#C89169",
+          "thread": "#E6D5B5",
+          "wax": "#B0A696",
+          "wax_hi": "#FFE3B0",
+          "crack": "#F5E5C7",
+          "crack_hi": "#EFE6D6",
+          "cuff": "#4E1C26",
+          "boot": "#0D0F15",
+          "boot_hi": "#181E29",
+          "sole": "#0A0C10",
+          "coat": "#161C27",
+          "coat_dark": "#0D1016",
+          "coat_hi": "#22323E",
+          "lining": "#4E1C26",
+          "lining_hi": "#812F30",
+          "leather": "#51281B",
+          "leather_hi": "#7C4D2E",
+          "leather_dark": "#311B16",
+          "thread_dim": "#A9A08D",
+          "brass": "#B08A3E",
+          "brass_dark": "#554525",
+          "brass_hi": "#EBBA79",
+          "trousers": "#0F131A",
+          "trousers_dark": "#0C0E14",
+          "wood": "#B06E4A",
+          "wood_dark": "#55382A",
+          "ivory": "#E4DAC7",
+          "rim": "#E9B775"
+        },
+        "paletteSource": "Assets/Game/Scripts/Core/Palette.cs",
+        "silhouetteRu": "Очень высокий тёмный сюртук с длинными фалдами и винной подкладкой, высокий воротник-стойка, кожаный фартук мастера с линейкой и иглами, наплечники-катушки с нитью, длинные рукава-нити с бахромой; шарф-нити тянутся за спиной. Силуэт выше и «острее» всех костюмов акта I.",
+        "parts": {
+          "torso": {
+            "part": "torso",
+            "file": "costumes/boss_puppeteer/torso.png",
+            "size": [
+              160,
+              208
+            ],
+            "pivot": [
+              0.5,
+              0.0
+            ],
+            "sizeOk": true,
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.7557,
+            "opaqueOk": true,
+            "anchorOk": true,
+            "ok": true,
+            "path": "costumes/boss_puppeteer/torso.png",
+            "sha256": "79880d5a4298124946597fa767d8bd336fe9b3fd3e6d540f621af4a4ec3b23f3"
+          },
+          "arm_upper": {
+            "part": "arm_upper",
+            "file": "costumes/boss_puppeteer/arm_upper.png",
+            "size": [
+              64,
+              128
+            ],
+            "pivot": [
+              0.5,
+              1.0
+            ],
+            "sizeOk": true,
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.6434,
+            "opaqueOk": true,
+            "anchorOk": true,
+            "ok": true,
+            "path": "costumes/boss_puppeteer/arm_upper.png",
+            "sha256": "c54b40e3ce529e15f45dbc32ab6185b6830012e4740436a9ceae9a707d2d6e92"
+          },
+          "arm_lower": {
+            "part": "arm_lower",
+            "file": "costumes/boss_puppeteer/arm_lower.png",
+            "size": [
+              56,
+              112
+            ],
+            "pivot": [
+              0.5,
+              1.0
+            ],
+            "sizeOk": true,
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.6763,
+            "opaqueOk": true,
+            "anchorOk": true,
+            "ok": true,
+            "path": "costumes/boss_puppeteer/arm_lower.png",
+            "sha256": "380a035864c3c4c80fed30af4d1c58db341342898fe20629f084ec1f2e29303d"
+          },
+          "leg_upper": {
+            "part": "leg_upper",
+            "file": "costumes/boss_puppeteer/leg_upper.png",
+            "size": [
+              72,
+              144
+            ],
+            "pivot": [
+              0.5,
+              1.0
+            ],
+            "sizeOk": true,
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.482,
+            "opaqueOk": true,
+            "anchorOk": true,
+            "ok": true,
+            "path": "costumes/boss_puppeteer/leg_upper.png",
+            "sha256": "64267a760ead6258803c048c452c0e96db919d6c8d6a7c6ecd7c0fcf519f27cc"
+          },
+          "leg_lower": {
+            "part": "leg_lower",
+            "file": "costumes/boss_puppeteer/leg_lower.png",
+            "size": [
+              64,
+              128
+            ],
+            "pivot": [
+              0.5,
+              1.0
+            ],
+            "sizeOk": true,
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.7264,
+            "opaqueOk": true,
+            "anchorOk": true,
+            "ok": true,
+            "path": "costumes/boss_puppeteer/leg_lower.png",
+            "sha256": "b37fb14ed9f30c7005071a766f4317795add2427328434332a6304997ae6590f"
+          },
+          "foot": {
+            "part": "foot",
+            "file": "costumes/boss_puppeteer/foot.png",
+            "size": [
+              72,
+              40
+            ],
+            "pivot": [
+              0.35,
+              0.7
+            ],
+            "sizeOk": true,
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.7347,
+            "opaqueOk": true,
+            "anchorOk": true,
+            "ok": true,
+            "path": "costumes/boss_puppeteer/foot.png",
+            "sha256": "5944eb0ff14d9e88e3eb7465df6eb0db992b53cc089862ee58a964935ae42f4a"
+          }
+        },
+        "scarf": {
+          "part": "scarf",
+          "file": "costumes/boss_puppeteer/scarf.png",
+          "size": [
+            320,
+            112
+          ],
+          "pivot": [
+            0.06,
+            0.55
+          ],
+          "sizeOk": true,
+          "modeOk": true,
+          "cornerClear": true,
+          "opaque": 0.3909,
+          "opaqueOk": true,
+          "anchorOk": true,
+          "ok": true,
+          "path": "costumes/boss_puppeteer/scarf.png",
+          "sha256": "cbffb8d6483493d818eccf88ad5434aea5fa14748a50c521daee747ddeb6fe0e"
+        },
+        "preview": "preview/boss_puppeteer_preview.png",
+        "validation": {
+          "ok": true
+        },
+        "files": [
+          "costumes/boss_puppeteer/torso.png",
+          "costumes/boss_puppeteer/arm_upper.png",
+          "costumes/boss_puppeteer/arm_lower.png",
+          "costumes/boss_puppeteer/leg_upper.png",
+          "costumes/boss_puppeteer/leg_lower.png",
+          "costumes/boss_puppeteer/foot.png",
+          "costumes/boss_puppeteer/scarf.png"
+        ]
+      },
+      {
+        "id": "workshop_apprentice",
+        "nameRu": "Подмастерье мастерской (Акт II)",
+        "nameEn": "The Workshop Apprentice",
+        "owner": "enemy",
+        "location": "workshop",
+        "costumeId": "workshop_apprentice",
+        "hasScarf": false,
+        "withScarfRecommended": false,
+        "fields": {
+          "costumeId": "workshop_apprentice",
+          "headSprite": "heads/head_apprentice",
+          "headScale": 1.02,
+          "weaponSprite": "weapons/weapon_hammer",
+          "withScarf": false,
+          "tint": "#FFFFFF (костюм уже покрашен; тинт не затемнять)"
+        },
+        "palette": {
+          "trim": "#B08A3E",
+          "trim_dark": "#554525",
+          "trim_hi": "#EBBA79",
+          "shoe": "#261319",
+          "shoe_hi": "#202E39",
+          "pomp": "#4B1C25",
+          "pom_hi": "#B08A3E",
+          "metal": "#3E4249",
+          "metal_hi": "#7E7C77",
+          "skin": "#B06E4A",
+          "skin_hi": "#C89169",
+          "thread": "#A9A08D",
+          "wax": "#B0A696",
+          "wax_hi": "#FFE3B0",
+          "crack": "#F5E5C7",
+          "crack_hi": "#EFE6D6",
+          "cuff": "#6E2430",
+          "boot": "#261319",
+          "boot_hi": "#202E39",
+          "sole": "#0C0E13",
+          "shirt": "#646464",
+          "shirt_hi": "#E1D2B6",
+          "shirt_dark": "#515357",
+          "apron": "#51281B",
+          "apron_hi": "#7C4D2E",
+          "apron_dark": "#311B16",
+          "trousers": "#21303C",
+          "trousers_dark": "#171D27",
+          "wood": "#B06E4A",
+          "wood_hi": "#C89169",
+          "wood_dark": "#55382A",
+          "brass": "#B08A3E",
+          "brass_dark": "#554525",
+          "brass_hi": "#EBBA79",
+          "kerchief": "#86322F",
+          "patch": "#827F7A",
+          "sawdust": "#EAD7B4",
+          "rim": "#E9B775"
+        },
+        "paletteSource": "Assets/Game/Scripts/Core/Palette.cs",
+        "silhouetteRu": "Рубаха с закатанными рукавами и косынкой, большой кожаный рабочий фартук с карманом и инструментами, заплаты, деревянные протезы обоих предплечий с резными кистями и латунными муфтами, рабочие штаны и тяжёлые ботинки. Приземистее и «мясистее» базового героя.",
+        "parts": {
+          "torso": {
+            "part": "torso",
+            "file": "costumes/workshop_apprentice/torso.png",
+            "size": [
+              160,
+              208
+            ],
+            "pivot": [
+              0.5,
+              0.0
+            ],
+            "sizeOk": true,
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5569,
+            "opaqueOk": true,
+            "anchorOk": true,
+            "ok": true,
+            "path": "costumes/workshop_apprentice/torso.png",
+            "sha256": "3c644df7bbdadfb6074de2a1b171e1c42556dc3706b4891e905d26f9c98c9b6f"
+          },
+          "arm_upper": {
+            "part": "arm_upper",
+            "file": "costumes/workshop_apprentice/arm_upper.png",
+            "size": [
+              64,
+              128
+            ],
+            "pivot": [
+              0.5,
+              1.0
+            ],
+            "sizeOk": true,
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5925,
+            "opaqueOk": true,
+            "anchorOk": true,
+            "ok": true,
+            "path": "costumes/workshop_apprentice/arm_upper.png",
+            "sha256": "5a1153ae7477df591b439e32973461627a195cdc1535f2c0c988ade66cc656fe"
+          },
+          "arm_lower": {
+            "part": "arm_lower",
+            "file": "costumes/workshop_apprentice/arm_lower.png",
+            "size": [
+              56,
+              112
+            ],
+            "pivot": [
+              0.5,
+              1.0
+            ],
+            "sizeOk": true,
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.7057,
+            "opaqueOk": true,
+            "anchorOk": true,
+            "ok": true,
+            "path": "costumes/workshop_apprentice/arm_lower.png",
+            "sha256": "96c1f65e6787886ce321f89dd82c0b8d65c00f1eb7feefe855434dd22999efeb"
+          },
+          "leg_upper": {
+            "part": "leg_upper",
+            "file": "costumes/workshop_apprentice/leg_upper.png",
+            "size": [
+              72,
+              144
+            ],
+            "pivot": [
+              0.5,
+              1.0
+            ],
+            "sizeOk": true,
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4891,
+            "opaqueOk": true,
+            "anchorOk": true,
+            "ok": true,
+            "path": "costumes/workshop_apprentice/leg_upper.png",
+            "sha256": "32997c440fa7007a4352481d909e015704fb192167d091fed3378da34365ba00"
+          },
+          "leg_lower": {
+            "part": "leg_lower",
+            "file": "costumes/workshop_apprentice/leg_lower.png",
+            "size": [
+              64,
+              128
+            ],
+            "pivot": [
+              0.5,
+              1.0
+            ],
+            "sizeOk": true,
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.7006,
+            "opaqueOk": true,
+            "anchorOk": true,
+            "ok": true,
+            "path": "costumes/workshop_apprentice/leg_lower.png",
+            "sha256": "f21e334bc85a4e1d601be661742efeeece0f9cf71abda49fd26731ae493dd4ff"
+          },
+          "foot": {
+            "part": "foot",
+            "file": "costumes/workshop_apprentice/foot.png",
+            "size": [
+              72,
+              40
+            ],
+            "pivot": [
+              0.35,
+              0.7
+            ],
+            "sizeOk": true,
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.7812,
+            "opaqueOk": true,
+            "anchorOk": true,
+            "ok": true,
+            "path": "costumes/workshop_apprentice/foot.png",
+            "sha256": "367958f870367d27fd0c4db7ccd244343bce8aa630de8fba14624cdf3fbf12cc"
+          }
+        },
+        "scarf": null,
+        "preview": "preview/workshop_apprentice_preview.png",
+        "validation": {
+          "ok": true
+        },
+        "files": [
+          "costumes/workshop_apprentice/torso.png",
+          "costumes/workshop_apprentice/arm_upper.png",
+          "costumes/workshop_apprentice/arm_lower.png",
+          "costumes/workshop_apprentice/leg_upper.png",
+          "costumes/workshop_apprentice/leg_lower.png",
+          "costumes/workshop_apprentice/foot.png"
+        ]
+      },
+      {
+        "id": "workshop_doll",
+        "nameRu": "Незаконченная кукла (Акт II)",
+        "nameEn": "The Unfinished Doll",
+        "owner": "enemy",
+        "location": "workshop",
+        "costumeId": "workshop_doll",
+        "hasScarf": false,
+        "withScarfRecommended": false,
+        "fields": {
+          "costumeId": "workshop_doll",
+          "headSprite": "heads/head_doll",
+          "headScale": 1.0,
+          "weaponSprite": "",
+          "withScarf": false,
+          "tint": "#FFFFFF (костюм уже покрашен; тинт не затемнять)"
+        },
+        "palette": {
+          "trim": "#B08A3E",
+          "trim_dark": "#554525",
+          "trim_hi": "#EBBA79",
+          "shoe": "#28131A",
+          "shoe_hi": "#212F3B",
+          "pomp": "#4B1C25",
+          "pom_hi": "#B08A3E",
+          "metal": "#3E4249",
+          "metal_hi": "#7E7C77",
+          "skin": "#B06E4A",
+          "skin_hi": "#C89169",
+          "thread": "#E6D5B5",
+          "wax": "#B0A696",
+          "wax_hi": "#FFE3B0",
+          "crack": "#F5E5C7",
+          "crack_hi": "#EFE6D6",
+          "cuff": "#6E2430",
+          "boot": "#28131A",
+          "boot_hi": "#212F3B",
+          "sole": "#0A0C10",
+          "primer": "#E8DECD",
+          "primer_dark": "#969591",
+          "primer_warm": "#F3E5CE",
+          "wood": "#B06E4A",
+          "wood_hi": "#C89169",
+          "wood_dark": "#55382A",
+          "joint": "#88615F",
+          "joint_dark": "#4D393A",
+          "thread_dim": "#A9A08D",
+          "brass": "#B08A3E",
+          "brass_dark": "#554525",
+          "brass_hi": "#EBBA79",
+          "steel": "#3E4249",
+          "steel_dark": "#141922",
+          "pencil": "#A2412F",
+          "rim": "#E9B775",
+          "rim_cool": "#697876"
+        },
+        "paletteSource": "Assets/Game/Scripts/Core/Palette.cs",
+        "silhouetteRu": "Голое дерево и белая грунтовка: открытая грудная панель с шаровым шарниром, шестернёй и нитями, скол правого плеча (отсутствующая деталь), потёки грунтовки, разметка сборщика, деревянные кисти и колодка вместо обуви. Самый «худой» силуэт, заметно уже базового.",
+        "parts": {
+          "torso": {
+            "part": "torso",
+            "file": "costumes/workshop_doll/torso.png",
+            "size": [
+              160,
+              208
+            ],
+            "pivot": [
+              0.5,
+              0.0
+            ],
+            "sizeOk": true,
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.489,
+            "opaqueOk": true,
+            "anchorOk": true,
+            "ok": true,
+            "path": "costumes/workshop_doll/torso.png",
+            "sha256": "882987f40c6f707a08d8add109e60bf320e416c0b210971a9579d50cd3e214ba"
+          },
+          "arm_upper": {
+            "part": "arm_upper",
+            "file": "costumes/workshop_doll/arm_upper.png",
+            "size": [
+              64,
+              128
+            ],
+            "pivot": [
+              0.5,
+              1.0
+            ],
+            "sizeOk": true,
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.5854,
+            "opaqueOk": true,
+            "anchorOk": true,
+            "ok": true,
+            "path": "costumes/workshop_doll/arm_upper.png",
+            "sha256": "df1d9819731849888fb5322fa17e969a77da767c494a8f544dacc86fbb522a22"
+          },
+          "arm_lower": {
+            "part": "arm_lower",
+            "file": "costumes/workshop_doll/arm_lower.png",
+            "size": [
+              56,
+              112
+            ],
+            "pivot": [
+              0.5,
+              1.0
+            ],
+            "sizeOk": true,
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.6014,
+            "opaqueOk": true,
+            "anchorOk": true,
+            "ok": true,
+            "path": "costumes/workshop_doll/arm_lower.png",
+            "sha256": "1ac57e90f44f9aa07675177f5ee2f3c64fd3ebcbd0a766b614076197edc953c9"
+          },
+          "leg_upper": {
+            "part": "leg_upper",
+            "file": "costumes/workshop_doll/leg_upper.png",
+            "size": [
+              72,
+              144
+            ],
+            "pivot": [
+              0.5,
+              1.0
+            ],
+            "sizeOk": true,
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.4724,
+            "opaqueOk": true,
+            "anchorOk": true,
+            "ok": true,
+            "path": "costumes/workshop_doll/leg_upper.png",
+            "sha256": "b34da176ee83b55d10f90eecd4f99047a2b403d08171ada066dedfa97e27cfec"
+          },
+          "leg_lower": {
+            "part": "leg_lower",
+            "file": "costumes/workshop_doll/leg_lower.png",
+            "size": [
+              64,
+              128
+            ],
+            "pivot": [
+              0.5,
+              1.0
+            ],
+            "sizeOk": true,
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.423,
+            "opaqueOk": true,
+            "anchorOk": true,
+            "ok": true,
+            "path": "costumes/workshop_doll/leg_lower.png",
+            "sha256": "c4f5f727b40439ff53d5cb4ea205a22948e343fd9c1cd620f493e2ba2af9a0b3"
+          },
+          "foot": {
+            "part": "foot",
+            "file": "costumes/workshop_doll/foot.png",
+            "size": [
+              72,
+              40
+            ],
+            "pivot": [
+              0.35,
+              0.7
+            ],
+            "sizeOk": true,
+            "modeOk": true,
+            "cornerClear": true,
+            "opaque": 0.7396,
+            "opaqueOk": true,
+            "anchorOk": true,
+            "ok": true,
+            "path": "costumes/workshop_doll/foot.png",
+            "sha256": "a8cbffafd7be8a463489f61868529f0ea30ddd192d9cf87ad55611e68d95d627"
+          }
+        },
+        "scarf": null,
+        "preview": "preview/workshop_doll_preview.png",
+        "validation": {
+          "ok": true
+        },
+        "files": [
+          "costumes/workshop_doll/torso.png",
+          "costumes/workshop_doll/arm_upper.png",
+          "costumes/workshop_doll/arm_lower.png",
+          "costumes/workshop_doll/leg_upper.png",
+          "costumes/workshop_doll/leg_lower.png",
+          "costumes/workshop_doll/foot.png"
+        ]
+      }
+    ],
+    "heads": [
+      {
+        "id": "head_puppeteer",
+        "file": "heads/head_puppeteer.png",
+        "whoRu": "Кукловод/Мастер (Акт II)",
+        "whoEn": "The Puppeteer / Master",
+        "owner": "boss",
+        "bossId": "boss.puppeteer",
+        "enemyKind": null,
+        "location": "workshop",
+        "size": [
+          160,
+          160
+        ],
+        "pivot": [
+          0.5,
+          0.0
+        ],
+        "pivotName": "P.Head",
+        "ppu": 256,
+        "headScaleRecommendation": 1.18,
+        "headSprite": "heads/head_puppeteer",
+        "costumeId": "boss_puppeteer",
+        "weaponSprite": "weapons/weapon_needle",
+        "palette": {
+          "ink": "#0A0C10",
+          "deep": "#12161F",
+          "slate": "#1C2431",
+          "teal": "#2C4A52",
+          "wine": "#6E2430",
+          "ember": "#C4552E",
+          "amber": "#E0A45C",
+          "candle": "#FFE3B0",
+          "bone": "#D9CDB8",
+          "porcelain": "#EFE6D6",
+          "gold": "#B08A3E"
+        },
+        "silhouetteRu": "высокий цилиндр с винной лентой и латунной шестернёй-кокардой, вытянутая бледная маска с пустыми глазницами, шарниры челюсти с нитями, ключ-завод с бабочкой на правом виске, зашитый рот, высокий воротник с винной подкладкой",
+        "notesRu": "канон акта I (цилиндр, нити) + акт II: лица ещё нет — есть пустые глазницы и завод; жёлтый огонёк глаз не зажжён",
+        "validation": {
+          "size": [
+            160,
+            160
+          ],
+          "pivot": [
+            0.5,
+            0.0
+          ],
+          "sizeOk": true,
+          "modeOk": true,
+          "cornerClear": true,
+          "neckBottomOpaque": 1.0,
+          "neckPlugOpaque": 1.0,
+          "opaque": 0.56,
+          "opaqueOk": true,
+          "ok": true,
+          "path": "heads/head_puppeteer.png",
+          "sha256": "fc6b3093e6b64e8cc877f679bd63ef59cf8cb36b1ec73a804281e8edaec2dc1d"
+        },
+        "sha256": "fc6b3093e6b64e8cc877f679bd63ef59cf8cb36b1ec73a804281e8edaec2dc1d"
+      },
+      {
+        "id": "head_apprentice",
+        "file": "heads/head_apprentice.png",
+        "whoRu": "Подмастерье мастерской (Акт II)",
+        "whoEn": "The Workshop Apprentice",
+        "owner": "enemy",
+        "bossId": null,
+        "enemyKind": "Apprentice",
+        "location": "workshop",
+        "size": [
+          160,
+          160
+        ],
+        "pivot": [
+          0.5,
+          0.0
+        ],
+        "pivotName": "P.Head",
+        "ppu": 256,
+        "headScaleRecommendation": 1.02,
+        "headSprite": "heads/head_apprentice",
+        "costumeId": "workshop_apprentice",
+        "weaponSprite": "weapons/weapon_hammer",
+        "palette": {
+          "ink": "#0A0C10",
+          "deep": "#12161F",
+          "slate": "#1C2431",
+          "teal": "#2C4A52",
+          "moss": "#3F5B4E",
+          "wine": "#6E2430",
+          "ember": "#C4552E",
+          "amber": "#E0A45C",
+          "candle": "#FFE3B0",
+          "bone": "#D9CDB8",
+          "porcelain": "#EFE6D6",
+          "gold": "#B08A3E"
+        },
+        "silhouetteRu": "каштановые волосы с чёлкой, защитные очки на лбу (одно стекло треснуло), круглая молодая маска, ссадина со стежками на щеке, опилки и стружки в волосах, рабочая косынка и ремень фартука",
+        "notesRu": "самая «живая» голова пакета: тёплая, усталая улыбка; контраст с масками-куклами",
+        "validation": {
+          "size": [
+            160,
+            160
+          ],
+          "pivot": [
+            0.5,
+            0.0
+          ],
+          "sizeOk": true,
+          "modeOk": true,
+          "cornerClear": true,
+          "neckBottomOpaque": 1.0,
+          "neckPlugOpaque": 1.0,
+          "opaque": 0.4904,
+          "opaqueOk": true,
+          "ok": true,
+          "path": "heads/head_apprentice.png",
+          "sha256": "f5ff8fc501ab75dff56210d743409c6953506a00f66bde1bb06217955a840af9"
+        },
+        "sha256": "f5ff8fc501ab75dff56210d743409c6953506a00f66bde1bb06217955a840af9"
+      },
+      {
+        "id": "head_doll",
+        "file": "heads/head_doll.png",
+        "whoRu": "Незаконченная кукла (Акт II)",
+        "whoEn": "The Unfinished Doll",
+        "owner": "enemy",
+        "bossId": null,
+        "enemyKind": "Doll",
+        "location": "workshop",
+        "size": [
+          160,
+          160
+        ],
+        "pivot": [
+          0.5,
+          0.0
+        ],
+        "pivotName": "P.Head",
+        "ppu": 256,
+        "headScaleRecommendation": 1.0,
+        "headSprite": "heads/head_doll",
+        "costumeId": "workshop_doll",
+        "weaponSprite": null,
+        "palette": {
+          "ink": "#0A0C10",
+          "deep": "#12161F",
+          "slate": "#1C2431",
+          "teal": "#2C4A52",
+          "moss": "#3F5B4E",
+          "wine": "#6E2430",
+          "ember": "#C4552E",
+          "amber": "#E0A45C",
+          "candle": "#FFE3B0",
+          "bone": "#D9CDB8",
+          "porcelain": "#EFE6D6",
+          "gold": "#B08A3E"
+        },
+        "silhouetteRu": "маска без лица: две вертикальные прорези вместо глаз, шов через темя и щёку, скол на щеке с сырым деревом, потёки белой грунтовки, деревянный шаровой шарнир шеи, нити из темени",
+        "notesRu": "читается как «кукла до лица»; прорези и швы — единственные черты",
+        "validation": {
+          "size": [
+            160,
+            160
+          ],
+          "pivot": [
+            0.5,
+            0.0
+          ],
+          "sizeOk": true,
+          "modeOk": true,
+          "cornerClear": true,
+          "neckBottomOpaque": 1.0,
+          "neckPlugOpaque": 1.0,
+          "opaque": 0.4536,
+          "opaqueOk": true,
+          "ok": true,
+          "path": "heads/head_doll.png",
+          "sha256": "ec5e8c0c12c912893857ee6101c9c8dd2672e6e83ca8366a94d867b3b27ff7a4"
+        },
+        "sha256": "ec5e8c0c12c912893857ee6101c9c8dd2672e6e83ca8366a94d867b3b27ff7a4"
+      }
+    ],
+    "weapons": [
+      {
+        "id": "weapon_needle",
+        "path": "weapons/weapon_needle.png",
+        "size": [
+          64,
+          256
+        ],
+        "pivot": [
+          0.5,
+          0.0
+        ],
+        "pivotName": "P.Blade",
+        "owner": "Кукловод/Мастер (boss.puppeteer)",
+        "ownerId": "boss.puppeteer",
+        "enemyKind": null,
+        "costumeId": "boss_puppeteer",
+        "location": "workshop",
+        "weaponSprite": "weapons/weapon_needle",
+        "features": "Игла-рапира: длинный сужающийся клинок с ушком, латунная катушка-гарда с намотанной нитью, кожаная обмотка, нить, продетая в ушко. Остриё — игла, гарда — катушка.",
+        "alternatives": "weapon_scissors как «второй инструмент» Мастера (слот щита не нужен).",
+        "palette": {
+          "ink": "#0A0C10",
+          "deep": "#12161F",
+          "slate": "#1C2431",
+          "teal": "#2C4A52",
+          "moss": "#3F5B4E",
+          "wine": "#6E2430",
+          "ember": "#C4552E",
+          "amber": "#E0A45C",
+          "candle": "#FFE3B0",
+          "bone": "#D9CDB8",
+          "porcelain": "#EFE6D6",
+          "gold": "#B08A3E"
+        },
+        "mode": "RGBA",
+        "opaque": 0.2682,
+        "opaqueOk": true,
+        "pivotAttached": true,
+        "sha256": "dead0a192126e9515c17958eb67ab5c975be697c4dca9c804be6922b3aa58c35",
+        "ok": true,
+        "validation": {
+          "ok": true,
+          "opaqueOk": true,
+          "pivotAttached": true,
+          "checks": "RGBA, size, opaque 10-80%, P.Blade grip touches bottom-centre"
+        }
+      },
+      {
+        "id": "weapon_hammer",
+        "path": "weapons/weapon_hammer.png",
+        "size": [
+          64,
+          192
+        ],
+        "pivot": [
+          0.5,
+          0.0
+        ],
+        "pivotName": "P.Blade",
+        "owner": "Подмастерье мастерской (enemy.apprentice)",
+        "ownerId": null,
+        "enemyKind": "Apprentice",
+        "costumeId": "workshop_apprentice",
+        "location": "workshop",
+        "weaponSprite": "weapons/weapon_hammer",
+        "features": "Рабочий молоток: деревянная рукоять с кожаной обмоткой, латунная феруля, кованая голова (боёк + перечный носок), литая марка-шестерёнка, клин в проушине, окалина и потёртости.",
+        "alternatives": "Может использоваться как метательный молоток/инструмент декора.",
+        "palette": {
+          "ink": "#0A0C10",
+          "deep": "#12161F",
+          "slate": "#1C2431",
+          "teal": "#2C4A52",
+          "moss": "#3F5B4E",
+          "wine": "#6E2430",
+          "ember": "#C4552E",
+          "amber": "#E0A45C",
+          "candle": "#FFE3B0",
+          "bone": "#D9CDB8",
+          "porcelain": "#EFE6D6",
+          "gold": "#B08A3E"
+        },
+        "mode": "RGBA",
+        "opaque": 0.3471,
+        "opaqueOk": true,
+        "pivotAttached": true,
+        "sha256": "f505dbfe3a64483990c23382f8194ca99d6e3c0acd78af89d1c68caaf490a26d",
+        "ok": true,
+        "validation": {
+          "ok": true,
+          "opaqueOk": true,
+          "pivotAttached": true,
+          "checks": "RGBA, size, opaque 10-80%, P.Blade grip touches bottom-centre"
+        }
+      },
+      {
+        "id": "weapon_scissors",
+        "path": "weapons/weapon_scissors.png",
+        "size": [
+          64,
+          256
+        ],
+        "pivot": [
+          0.5,
+          0.0
+        ],
+        "pivotName": "P.Blade",
+        "owner": "Ножницы-клешня (Мастер/кукла-инструмент)",
+        "ownerId": null,
+        "enemyKind": "Scissors",
+        "costumeId": "boss_puppeteer",
+        "location": "workshop",
+        "weaponSprite": "weapons/weapon_scissors",
+        "features": "Гигантские портновские ножницы-клешня: раскрытые клинки V, зазубрина-коготок, винт-ось, латунные пальцевые кольца, кожаная рукоять, нить на винте.",
+        "alternatives": "Как оружие второй фазы Мастера или отдельного врага-«Клешни».",
+        "palette": {
+          "ink": "#0A0C10",
+          "deep": "#12161F",
+          "slate": "#1C2431",
+          "teal": "#2C4A52",
+          "moss": "#3F5B4E",
+          "wine": "#6E2430",
+          "ember": "#C4552E",
+          "amber": "#E0A45C",
+          "candle": "#FFE3B0",
+          "bone": "#D9CDB8",
+          "porcelain": "#EFE6D6",
+          "gold": "#B08A3E"
+        },
+        "mode": "RGBA",
+        "opaque": 0.3377,
+        "opaqueOk": true,
+        "pivotAttached": true,
+        "sha256": "cf5c5ac2849c8e0d4fa39b34bb30d659d56a75a4aa20480f54870c6f653e2d74",
+        "ok": true,
+        "validation": {
+          "ok": true,
+          "opaqueOk": true,
+          "pivotAttached": true,
+          "checks": "RGBA, size, opaque 10-80%, P.Blade grip touches bottom-centre"
+        }
+      }
+    ],
+    "env": [
+      {
+        "id": "painted_workshop",
+        "path": "env/painted_workshop.png",
+        "size": [
+          1024,
+          512
+        ],
+        "sizeOk": true,
+        "mode": "RGBA",
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "pivotKind": "env",
+        "opaque": 1.0,
+        "opaqueByDesign": true,
+        "alphaMax": 255,
+        "meanLuma": 19.3,
+        "sha256": "9dc8e3b4b6b82899eaaa077c9687d5ee5e8125da519a177d66ffbb51ea288c74",
+        "usage": "Задник «Кукольная мастерская» для ParallaxBackdrop (акт II). Загружать как Art.Get(\"env/painted_workshop\", P.Center, 64f). Непрозрачный (alpha=255), бесшовен по горизонтали — как painted_* акта I.",
+        "palette": {
+          "ink": "#0A0C10",
+          "deep": "#12161F",
+          "slate": "#1C2431",
+          "teal": "#2C4A52",
+          "moss": "#3F5B4E",
+          "wine": "#6E2430",
+          "ember": "#C4552E",
+          "amber": "#E0A45C",
+          "candle": "#FFE3B0",
+          "bone": "#D9CDB8",
+          "porcelain": "#EFE6D6",
+          "gold": "#B08A3E"
+        },
+        "ok": true,
+        "note": "живописный задник: непрозрачный по смыслу (как env/painted_*), поэтому проверка 10–80% к нему не применяется",
+        "validation": {
+          "ok": true,
+          "note": "живописный задник: непрозрачный по смыслу (как env/painted_*), поэтому проверка 10–80% к нему не применяется"
+        }
+      }
+    ],
+    "props": [
+      {
+        "id": "prop_gear",
+        "path": "props/prop_gear.png",
+        "size": [
+          96,
+          96
+        ],
+        "sizeOk": true,
+        "mode": "RGBA",
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "pivotKind": "center",
+        "opaque": 0.6688,
+        "opaqueByDesign": false,
+        "alphaMax": 255,
+        "meanLuma": 62.3,
+        "sha256": "ee7c5758541558ab9efdf70f998234a9e5533648b9601d8f928eea0dcd768da0",
+        "usage": "Вращающаяся шестерня-декор мастерской: Art.Get(\"props/prop_gear\", P.Center); анимация вращения по Z, масштаб 0.5–1.5.",
+        "palette": {
+          "ink": "#0A0C10",
+          "deep": "#12161F",
+          "slate": "#1C2431",
+          "teal": "#2C4A52",
+          "moss": "#3F5B4E",
+          "wine": "#6E2430",
+          "ember": "#C4552E",
+          "amber": "#E0A45C",
+          "candle": "#FFE3B0",
+          "bone": "#D9CDB8",
+          "porcelain": "#EFE6D6",
+          "gold": "#B08A3E"
+        },
+        "opaqueOk": true,
+        "anchorOk": true,
+        "ok": true,
+        "cornerClear": true,
+        "validation": {
+          "ok": true
+        }
+      },
+      {
+        "id": "prop_puppet_hanging",
+        "path": "props/prop_puppet_hanging.png",
+        "size": [
+          128,
+          192
+        ],
+        "sizeOk": true,
+        "mode": "RGBA",
+        "pivot": [
+          0.5,
+          0.0
+        ],
+        "pivotKind": "top-center",
+        "opaque": 0.3243,
+        "opaqueByDesign": false,
+        "alphaMax": 255,
+        "meanLuma": 29.2,
+        "sha256": "cfd07febe6cd986d72d0ea2ca8a2e7e3fe07235890e96ee01f0dbf0c330a0032",
+        "usage": "Подвешенная незаконченная кукла: Art.Get(\"props/prop_puppet_hanging\", P.Head) или отдельный пивот (0.5, 0.0); качание маятником вокруг верха.",
+        "palette": {
+          "ink": "#0A0C10",
+          "deep": "#12161F",
+          "slate": "#1C2431",
+          "teal": "#2C4A52",
+          "moss": "#3F5B4E",
+          "wine": "#6E2430",
+          "ember": "#C4552E",
+          "amber": "#E0A45C",
+          "candle": "#FFE3B0",
+          "bone": "#D9CDB8",
+          "porcelain": "#EFE6D6",
+          "gold": "#B08A3E"
+        },
+        "opaqueOk": true,
+        "anchorOk": true,
+        "ok": true,
+        "cornerClear": true,
+        "validation": {
+          "ok": true
+        }
+      }
+    ]
+  },
+  "integration": {
+    "copy": [
+      "costumes/<id>/ → Assets/Game/Resources/Art/costumes/<id>/",
+      "heads/head_*.png → Assets/Game/Resources/Art/heads/",
+      "weapons/weapon_*.png → Assets/Game/Resources/Art/weapons/",
+      "env/painted_workshop.png → Assets/Game/Resources/Art/env/",
+      "props/prop_*.png → Assets/Game/Resources/Art/env/ (или Art/props/)"
+    ],
+    "balanceFields": {
+      "BossBalance": "costumeId, headSprite, headScale, weaponSprite, bossId = \"boss.puppeteer\" (Master/Puppeteer)",
+      "EnemyBalance": "costumeId, headSprite, headScale, weaponSprite — для новых EnemyKind.Apprentice / EnemyKind.Doll",
+      "PuppetCostume": "добавить константы BossPuppeteer/WorkshopApprentice/WorkshopDoll и маппинг ForBoss(\"boss.puppeteer\")→boss_puppeteer, ForEnemy(Apprentice)→workshop_apprentice, ForEnemy(Doll)→workshop_doll",
+      "withScarf": "boss_puppeteer — scarf есть: передавать withScarf=true (как у shadow); apprentice/doll — false",
+      "tint": "белый/почти белый: костюмы уже покрашены"
+    },
+    "enemyKindDraft": [
+      "Apprentice",
+      "Doll",
+      "Scissors"
+    ],
+    "bossIdDraft": "boss.puppeteer",
+    "weaponSlots": {
+      "boss.puppeteer": "weapons/weapon_needle",
+      "enemy.apprentice": "weapons/weapon_hammer",
+      "weapon_scissors": "второй инструмент Мастера / враг-«Клешня» (слот оружия, P.Blade)"
+    },
+    "envLoadingRisk": "ParallaxBackdrop для painted_* использует P.Center, PPU 64 и Art.SetTiled(sr, new Vector2(w, h)). Спрайт 1024×512 при PPU 64 = 16×8 юнита: при подстановке в тот же код задать высоту тайлинга 8f (иначе текстура повторится по вертикали). Альтернатива — оставить 1024×512 и тянуть Simple-режимом на высоту уровня.",
+    "docs": "README.md, INTEGRATION.md, validation.md"
+  },
+  "verification": {
+    "pilSelfTest": {
+      "python": "3.12.14",
+      "PIL": "12.3.0",
+      "numpy": "2.3.5",
+      "rgbaMode": true,
+      "alphaRoundtrip": true,
+      "readAll": true,
+      "pivots": true,
+      "readProblems": []
+    },
+    "allPng": 28,
+    "allOk": true
+  },
+  "allOk": true
+}

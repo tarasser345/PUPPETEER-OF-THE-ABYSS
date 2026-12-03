@@ -20,11 +20,11 @@
 |---|---|---|
 | JSON-схема LDtk 1.5.3 + геймдизайн + уникальность | `python tools/validate_ldtk.py` | **PASS**, 0 ошибок, 0 предупреждений |
 | Self-test валидатора схемы | внутри `validate_ldtk.py` | официальный пример LDtk принимается; удаление `jsonVersion` — ловится |
-| C#-загрузчик `.ldtk` + адаптер + мост LevelDef | `dotnet run --project cs/LDtkLoaderTests -- .` | **PASS**, **3147 проверок** |
-| Editor-импортёр `.ldtk → ASCII` | те же тесты | вывод **побайтово совпадает** с Python-экспортом для 5 локаций |
+| C#-загрузчик `.ldtk` + адаптер + мост LevelDef | `dotnet run --project cs/LDtkLoaderTests -- .` | **PASS**, **4048 проверок** |
+| Editor-импортёр `.ldtk → ASCII` | те же тесты | вывод **побайтово совпадает** с Python-экспортом для 6 локаций |
 | Кросс-проверка ASCII ↔ IntGrid | те же тесты | каждая строка ASCII совпадает с геометрией/сущностями LDtk |
 | Превью | `python tools/render_previews.py` | `preview/*.png`, `preview/contact_sheet.png` |
-| Отчёты | `reports/validation.md`, `reports/validation.json`, `reports/loader_test.log` | сохранены |
+| Отчёты | `reports/validation.md`, `reports/validation.json`, `reports/workshop_validation.md`, `reports/loader_test.log` | сохранены |
 
 ### Команды воспроизведения
 
@@ -34,7 +34,7 @@ $root = "E:\PUPPETEERS OF THE ABYSS\Tools\staging\ldtk"
 
 & $py "$root\tools\validate_ldtk.py"        # -> reports/validation.{md,json}
 & $py "$root\tools\render_previews.py"      # -> preview/*.png
-dotnet run --project "$root\cs\LDtkLoaderTests" -- $root   # -> PASS (3147 checks)
+dotnet run --project "$root\cs\LDtkLoaderTests" -- $root   # -> PASS (4048 checks)
 ```
 
 (Если хочется перегенерировать карты из bootstrap-генератора: `& $py tools\gen_ldtk_levels.py`.
@@ -50,7 +50,8 @@ dotnet run --project "$root\cs\LDtkLoaderTests" -- $root   # -> PASS (3147 check
   (`$ref`, `type`, `enum`, `required`, `additionalProperties`, `properties`, `items`, `oneOf`,
   `minimum/maximum`);
 - self-test: официальный тестовый проект LDtk проходит, а испорченный (без `jsonVersion`) — нет;
-- мир: ровно 5 уровней с id `tutorial/foyer/opera/circus/trial`.
+- мир: ровно 6 уровней с id `tutorial/foyer/opera/circus/trial/workshop`
+  (`workshop` — вертикальный срез Акта II, добавлен 2026-12-03; см. `reports/workshop_validation.md`).
 
 ### 3.2 Геймдизайн
 
@@ -60,16 +61,22 @@ dotnet run --project "$root\cs\LDtkLoaderTests" -- $root   # -> PASS (3147 check
 - сущности: в границах, не пересекают рельеф, у них есть опора под ногами (кроме легально
   висящих `trap`, `decor(Chandelier/Rope)`), есть запас по высоте (без пересечения со стенами);
 - обязательный состав: 1 `player_spawn`, ≥1 дверь, ≥1 чекпоинт, ≥1 враг, правильный босс
-  на локацию (foyer `boss.usher`, opera `boss.richter`, circus `boss.bonnie`, в tutorial/trial — нет);
-- NG-инварианты лида: `N`/`T` только foyer (ровно по одному и рядом), `K` только foyer,
-  `R` только opera, `B` только circus, `W`/волны — только trial, дверь в дальней части уровня;
+  на локацию (foyer `boss.usher`, opera `boss.richter`, circus `boss.bonnie`,
+  workshop `boss.puppeteer`; в tutorial/trial босса нет); у `workshop` дополнительно:
+  ровно 3 чекпоинта, 8–11 врагов, ≥20 объектов декора, дверь `next ∈ {end2, foyer}`,
+  `playbill.workshop` и `poster(workshop)`;
+- NG-инварианты лида: `N` только foyer (ровно один, рядом с `T`), `T` (Desk) — foyer и workshop
+  (в мастерской стол работает как верстак), `K` только foyer, `R` только opera, `B` только circus,
+  `W`/волны — только trial, дверь в дальней части уровня;
 - шипы: только на твёрдом полу, суммарно ≤ 20 клеток (souls-like «по минимуму»);
 - достижимость: BFS по сетке с реальными числами (`jumpSpeed=15.2`, `gravity=46` → высота 2.51
   юнита, консервативный вылет 4 клетки) от `player_spawn` до каждой двери, каждого чекпоинта,
   босса, программки, гейта испытания, поклона, арены;
-- уникальность: попарное сходство силуэтов пяти карт и сходство с текущими ASCII-картами
-  из `Assets/Game/Resources/Levels` (порог копирования: 0.985 между новыми; 0.98 с текущими).
-  Фактические значения сходства с текущими: 0.79–0.87 — раскладки новые, не копии.
+- уникальность: попарное сходство силуэтов шести карт (порог копирования 0.985) и сходство с
+  pre-LDtk ASCII-раскладками из `ref/old_ascii` (порог 0.98). Эталон заморожен из коммита до
+  LDtk-интеграции: живая папка `Assets/Game/Resources/Levels` после интеграции содержит уже
+  новые LDtk-карты, и сравнение с ней было бы тавтологией (см. `ref/old_ascii/README.md`).
+  Фактические значения: карты Акта I — 0.79–0.87, workshop — 0.72–0.82: раскладки новые, не копии.
 
 ### 3.3 ASCII-совместимость (требование лида)
 
@@ -87,17 +94,18 @@ dotnet run --project "$root\cs\LDtkLoaderTests" -- $root   # -> PASS (3147 check
 
 ## 4. C#-прототип: что проверено
 
-`cs/LDtkLoaderTests` (3147 проверок):
+`cs/LDtkLoaderTests` (4048 проверок):
 
-- парсинг всех 5 `.ldtk` + мирового проекта; `jsonVersion=1.5.3`; размеры IntGrid;
-- `LdtkAsciiAdapter` строит ASCII, **побайтово равную** Python-экспорту (5/5);
+- парсинг всех 6 `.ldtk` + мирового проекта; `jsonVersion=1.5.3`; размеры IntGrid;
+- `LdtkAsciiAdapter` строит ASCII, **побайтово равную** Python-экспорту (6/6);
 - `LdtkLevelDefBridge` заполняет `LevelDef` (стаб с реальными полями) — контракт с игрой сохранён;
 - у каждой сущности пустая клетка + опора (кроме trap/воздушного декора), координаты ног
   совпадают с `CellFloor`;
-- состав: 1 спавн, чекпоинты/двери/враги, правильные боссы, `N/T` только foyer, `W` только trial;
+- состав: 1 спавн, чекпоинты/двери/враги, правильные боссы (включая `boss.puppeteer` в workshop),
+  `N` только foyer, `T` — foyer/workshop, `W` только trial;
 - все символы ASCII входят в легенду `LevelBuilder`;
 - `LdtkEditorImporter.ImportAll(source, output)` генерирует ASCII, идентичный Python-экспорту;
-- world-проект: 5 уровней, `FindLevel` работает; битый JSON падает с `FormatException`.
+- world-проект: 6 уровней, `FindLevel` работает; битый JSON падает с `FormatException`.
 
 ## 5. Что ОСТАЛОСЬ прогнать в Unity (план приёмки)
 
@@ -107,15 +115,15 @@ dotnet run --project "$root\cs\LDtkLoaderTests" -- $root   # -> PASS (3147 check
 | Шаг | Команда | Ожидаемый результат |
 |---|---|---|
 | Компиляция | `powershell -ExecutionPolicy Bypass -File Tools\verify_unity.ps1` | 0 ошибок компиляции; URP 2D/Input System ок |
-| Импорт карт | меню **Tools/Puppeteers/Import LDtk Levels (ASCII)** или `-executeMethod Puppeteers.EditorTools.LdtkEditorImporter.ImportAll` | 5 `.txt` перезаписаны, лог без ошибок |
-| Бейкинг | `powershell -ExecutionPolicy Bypass -File Tools\bake_levels.ps1` | 5–6 prefab-ов в `Resources/Levels/baked` |
+| Импорт карт | меню **Tools/Puppeteers/Import LDtk Levels (ASCII)** или `-executeMethod Puppeteers.EditorTools.LdtkEditorImporter.ImportAll` | 6 `.txt` перезаписаны, лог без ошибок |
+| Бейкинг | `powershell -ExecutionPolicy Bypass -File Tools\bake_levels.ps1` | 6 prefab-ов в `Resources/Levels/baked` (для workshop сначала добавить `workshop` в `LevelSceneBaker.LevelIds`) |
 | Play mode | `powershell -ExecutionPolicy Bypass -File Tools\verify_play.ps1` | уровни грузятся; игрок на полу; босс на сцене; двери/чекпоинты на полу; хаб: `N` за стойкой `T` |
 | Скриншоты | `powershell -ExecutionPolicy Bypass -File Tools\verify_shots.ps1` | новые скриншоты; визуально: декор/софиты/боссы на местах |
 | Геймплей | вручную/смоук | путь до босса, дверь в конце, возврат в хаб после босса, испытание по моноклю |
 
 Критерии приёмки:
 
-- [ ] все 5 локаций проходятся от спавна до выходной двери без застреваний;
+- [ ] все 6 локаций (5 Акта I + `workshop`) проходятся от спавна до выходной двери без застреваний;
 - [ ] босс достижим и арена читаема; чекпоинт перед боссом;
 - [ ] декор не «висит в пустоте» и не перекрывает бой (кроме легальных люстр/канатов);
 - [ ] в foyer есть `N` за стойкой `T` (после победы над Кристианом), финальная `X` — после всех боссов;
@@ -136,7 +144,9 @@ dotnet run --project "$root\cs\LDtkLoaderTests" -- $root   # -> PASS (3147 check
 
 - `reports/validation.md` — человекочитаемый отчёт (включая ASCII-легенду и статус);
 - `reports/validation.json` — машинный отчёт (ошибки/предупреждения, статистика, similarity);
+- `reports/workshop_validation.md` — фокусный отчёт Акта II `workshop` (секции, состав, BFS-маршруты,
+  уникальность силуэта, импорт, риски);
 - `reports/validation_run.log` — вывод последнего запуска валидатора;
 - `reports/loader_test.log` — вывод C#-тестов;
 - `reports/map_catalog.json` — каталог карт (размеры, счётчики, ASCII-экспорт, ldtk-only сущности);
-- `preview/contact_sheet.png` — контактный лист пяти карт.
+- `preview/contact_sheet.png` — контактный лист шести карт.

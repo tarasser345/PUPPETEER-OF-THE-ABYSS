@@ -91,7 +91,8 @@ def gear(d, cx, cy, r, teeth, color, inner=None, alpha=255):
         a = math.tau * i / teeth
         x = cx + math.cos(a) * r
         y = cy + math.sin(a) * r
-        d.rectangle([x - 2.0, y - 2.0, x + 2.0, y + 2.0], fill=RGBA(color, alpha))
+        box = HL.B(x, y, 2.0, 2.0)
+        d.rectangle(box, fill=RGBA(color, alpha))
     ellipse(d, cx, cy, r * 0.82, r * 0.82, fill=color, alpha=alpha)
     ellipse(d, cx, cy, r * 0.30, r * 0.30, fill=inner or INK, alpha=255)
 
@@ -302,13 +303,13 @@ def make_head_apprentice():
                            chin_shadow=0.28, left_shadow=0.28)
     d = ImageDraw.Draw(hi)
 
-    # мягкие скулы и подбородок
+    # мягкие скулы и подбородок (лёгкие, без «морщин»)
     for sx in (-1, 1):
-        line(d, smooth([(80 + sx * 24, 90), (80 + sx * 34, 98),
-                        (80 + sx * 30, 110), (80 + sx * 20, 118)], samples=8),
-             mix(SLATE, WINE, 0.16), 0.8, 45)
-    line(d, [(66, 122), (74, 127), (80, 128), (86, 127), (94, 122)],
-         mix(SLATE, WINE, 0.15), 0.7, 42)
+        line(d, smooth([(80 + sx * 26, 96), (80 + sx * 33, 102),
+                        (80 + sx * 28, 112), (80 + sx * 18, 118)], samples=8),
+             mix(SLATE, WINE, 0.14), 0.7, 32)
+    line(d, [(68, 122), (74, 126), (80, 127), (86, 126), (92, 122)],
+         mix(SLATE, WINE, 0.15), 0.7, 32)
 
     # ---- волосы: тёплая каштановая шапка с чёлкой ------------------------
     hair = [(36, 62), (34, 40), (46, 22), (64, 14), (82, 13), (102, 18), (116, 30),
@@ -365,9 +366,9 @@ def make_head_apprentice():
     hi = draw_eye(hi, 100, 77, "round", seed=seed + 2, scale=0.92)
     d = ImageDraw.Draw(hi)
     draw_nose(d, 80, 92, length=13, width=1.2, alpha=125)
-    draw_mouth(d, 80, 112, width=20, curve=-1.8, thickness=1.5, alpha=205)
-    # улыбка чуть шире, со щербинкой
-    line(d, [(84, 112), (87, 110)], mix(INK, WINE, 0.2), 0.7, 160)
+    draw_mouth(d, 80, 112, width=20, curve=2.0, thickness=1.5, alpha=205)
+    # щербинка в улыбке
+    line(d, [(84, 114), (87, 112)], mix(INK, WINE, 0.2), 0.7, 160)
     # ссадина на левой щеке со стежками
     draw_crack(d, [(110, 96), (114, 102), (111, 108)], width=0.9, alpha=180,
                highlight=None)
@@ -417,16 +418,15 @@ def make_head_apprentice():
 
     out = finish_head(hi, seed, neck_width=36, scratches=11, rim=125)
     dd = ImageDraw.Draw(out)
-    # финальные стружки на плече за контуром (лёгкий силуэт)
-    for (x, y, s, rot) in ((22, 130, 1.05, 0.2), (26, 140, 0.9, 1.0),
-                           (136, 128, 0.95, -0.4), (132, 140, 0.8, 0.9)):
+    # пара стружек у волос (внутри силуэта головы, а не «пузыри» в пустоте)
+    for (x, y, s, rot) in ((42, 62, 0.85, 0.4), (122, 66, 0.8, -0.5)):
         for k in range(2):
-            a0 = rot + k * 2.2
-            dd.arc([int(x - 6 * s), int(y - 4 * s), int(x + 6 * s), int(y + 4 * s)],
-                   int(math.degrees(a0)), int(math.degrees(a0) + 300),
-                   fill=RGBA(mix(A.SAWDUST, AMBER, 0.25), 190), width=1)
-        dd.line([(x - 4, y + 1), (x + 4, y - 1)],
-                fill=RGBA(mix(A.SAWDUST, BONE, 0.3), 150), width=1)
+            a0 = rot + k * 2.3
+            dd.arc([int(x - 5 * s), int(y - 3 * s), int(x + 5 * s), int(y + 3 * s)],
+                   int(math.degrees(a0)), int(math.degrees(a0) + 290),
+                   fill=RGBA(mix(A.SAWDUST, AMBER, 0.25), 210), width=1)
+        dd.line([(x - 3, y + 1), (x + 3, y - 1)],
+                fill=RGBA(mix(A.SAWDUST, BONE, 0.3), 160), width=1)
     # тёплый блик завода-мастерской на виске
     out = HL.add_glow_final(out, 118, 60, 18, 14, mix(AMBER, CANDLE, 0.3), 22, 2.0)
     return out
@@ -514,18 +514,25 @@ def make_head_doll():
                highlight=mix(PORCELAIN, CANDLE, 0.4), hl_alpha=55)
     draw_crack(d, [(88, 120), (92, 126)], width=0.6, alpha=120, highlight=None)
 
-    # ---- скол на правой щеке: грунтовка содрана до дерева -----------------
-    chip_pts = [(120, 98), (128, 94), (134, 102), (132, 112), (124, 116),
-                (118, 108)]
-    poly(d, chip_pts, A.WOOD)
-    line(d, chip_pts + [chip_pts[0]], A.WOOD_DARK, 1.0, 235)
-    wood_grain(d, 120, 100, 132, 114, A.WOOD_DARK, seed=seed + 3, count=4, alpha=110)
-    # рваный край грунтовки вокруг скола
-    line(d, [(118, 96), (122, 97), (120, 100)], A.PRIMER_DARK, 0.7, 200)
-    line(d, [(134, 104), (136, 108), (132, 112)], A.PRIMER_DARK, 0.7, 200)
-    # поперечные волокна на сломе и щепка
-    line(d, [(126, 96), (129, 90)], A.WOOD_DARK, 0.6, 180)
-    line(d, [(130, 97), (136, 92)], A.WOOD_DARK, 0.6, 170)
+    # ---- скол на правой щеке: грунтовка содрана до светлого дерева ---------
+    chip_pts = [(119, 97), (126, 92), (134, 99), (136, 109), (130, 117),
+                (122, 115), (117, 106)]
+    poly(d, chip_pts, A.WOOD_LIGHT)
+    line(d, chip_pts + [chip_pts[0]], A.WOOD_DARK, 1.1, 240)
+    # волокна и скол на дереве
+    wood_grain(d, 121, 98, 132, 114, A.WOOD, seed=seed + 3, count=5, alpha=150)
+    wood_grain(d, 123, 100, 130, 110, A.WOOD_DARK, seed=seed + 4, count=3, alpha=90)
+    line(d, [(124, 104), (131, 101)], A.WOOD_DARK, 0.7, 210)
+    line(d, [(126, 110), (133, 108)], A.WOOD_DARK, 0.6, 190)
+    # рваная кромка грунтовки вокруг скола (зубцы)
+    for px, py, dx, dy in ((118, 96, -3, -3), (126, 92, 2, -4), (135, 99, 3, 1),
+                           (135, 110, 2, 3), (129, 118, -2, 4), (121, 116, -3, 2)):
+        line(d, [(px, py), (px + dx, py + dy)], A.PRIMER, 1.4, 240)
+    line(d, [(117, 94), (121, 95), (119, 99)], A.PRIMER_DARK, 0.7, 210)
+    line(d, [(136, 101), (138, 106), (134, 110)], A.PRIMER_DARK, 0.7, 200)
+    # щепка, торчащая из скола
+    line(d, [(127, 95), (130, 88)], A.WOOD_DARK, 0.7, 200)
+    line(d, [(127, 95), (131, 89)], A.WOOD_LIGHT, 0.4, 170)
 
     # ---- потёки грунтовки с маски ----------------------------------------
     for x, y0, ln, w in ((50, 112, 16, 2.4), (44, 104, 10, 1.8),

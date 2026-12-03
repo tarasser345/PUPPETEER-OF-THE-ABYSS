@@ -233,6 +233,13 @@ namespace Puppeteers
                 yield break;
             }
 
+            if (id == "end2")
+            {
+                yield return Act2EndRoutine();
+                transitioning = false;
+                yield break;
+            }
+
             LoadLevelInternal(id, null);
             yield return new WaitForSecondsRealtime(0.2f);
             yield return ctx.Fade.FadeIn(0.7f);
@@ -265,11 +272,72 @@ namespace Puppeteers
             TimeFx.Suspended = false;
             yield return ctx.Fade.FadeOut(0.45f);
 
+            // Акт I завершён — открываем Акт II «Кукольная мастерская».
+            GameSession.Act2Started = true;
+            SaveManager.Save();
+            LoadLevelInternal("workshop", null);
+            yield return new WaitForSecondsRealtime(0.2f);
+            yield return ctx.Fade.FadeIn(0.8f);
+        }
+
+        /// <summary>Финал Акта II: карточка «Занавес», титры демо и возврат в начало.</summary>
+        IEnumerator Act2EndRoutine()
+        {
+            if (ctx.Fade != null)
+            {
+                ctx.Fade.SetAlpha(0f);
+            }
+
+            TimeFx.Suspended = true;
+            if (CutsceneDirector.Instance != null)
+            {
+                yield return CutsceneDirector.Instance.PlayAct2EndCard();
+            }
+            else
+            {
+                yield return new WaitForSecondsRealtime(2.5f);
+            }
+
+            TimeFx.Suspended = false;
+            yield return ctx.Fade.FadeOut(0.45f);
+
             SaveManager.Clear();
             GameSession.ResetRun();
             LoadLevelInternal("tutorial", null);
             yield return new WaitForSecondsRealtime(0.2f);
             yield return ctx.Fade.FadeIn(0.8f);
+        }
+
+        /// <summary>Победа над Кукловодом — финал Акта II.</summary>
+        public static void OnPuppeteerDefeated()
+        {
+            if (Instance == null)
+            {
+                return;
+            }
+
+            Instance.StartCoroutine(Instance.PuppeteerEndRoutine());
+        }
+
+        IEnumerator PuppeteerEndRoutine()
+        {
+            if (transitioning)
+            {
+                yield break;
+            }
+
+            transitioning = true;
+            if (ctx.Pause != null)
+            {
+                ctx.Pause.SetPaused(false);
+            }
+
+            GameSession.PuppeteerDefeated = true;
+            SaveManager.Save();
+
+            yield return ctx.Fade.FadeOut(0.7f);
+            yield return Act2EndRoutine();
+            transitioning = false;
         }
 
         /// <summary>РџРѕСЃР»Рµ РїРѕР±РµРґС‹ РЅР°Рґ Р±РѕСЃСЃРѕРј РІРѕР·РІСЂР°С‰Р°РµРјСЃСЏ РІ Р¤РѕР№Рµ: РљСЂРёСЃС‚РёР°РЅ С‚РµРїРµСЂСЊ РґСЂСѓРі Рё С‚РѕСЂРіРѕРІРµС†.</summary>

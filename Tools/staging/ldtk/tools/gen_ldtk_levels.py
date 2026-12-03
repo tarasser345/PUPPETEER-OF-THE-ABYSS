@@ -1302,7 +1302,7 @@ def ascii_rows(builder, warnings):
         ch = ascii_char_for(identifier, fields)
         if ch is None:
             continue
-        if ch not in "123456789abcdgKLPQRBSVWXYmAGD^":
+        if ch not in LEGACY_SUPPORTED:
             warnings.append("unmapped ascii char for %s" % identifier)
         if chars[cy][cx] != ".":
             raise ValueError("ASCII collision at %s,%s in %s" % (cx, cy, builder.level_id))
@@ -1310,7 +1310,8 @@ def ascii_rows(builder, warnings):
     return ["".join(row) for row in chars]
 
 
-LEGACY_SUPPORTED = set("#=^PabcdgKLRBSVQGmWX123456789Y") | set("TNwzCpor")
+# Every character the current Assets/Game/Scripts/Level/LevelBuilder.cs understands.
+LEGACY_SUPPORTED = set("#=^PabcdgKLRBSVQGmWX123456789YD") | set("TNwzCpor")
 
 
 def write_ascii(spec, builder):
@@ -1328,7 +1329,8 @@ def write_ascii(spec, builder):
     path = os.path.join(ASCII_DIR, spec["id"] + ".txt")
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(header + rows) + "\n")
-    unsupported = sorted({ch for row in rows for ch in row if ch not in LEGACY_SUPPORTED})
+    unsupported = sorted({ch for row in rows for ch in row
+                          if ch != "." and ch not in LEGACY_SUPPORTED})
     extras = []
     for identifier, cx, cy, fields in builder.entities:
         if identifier in ("poster", "bow_spot", "trial_gate") or \

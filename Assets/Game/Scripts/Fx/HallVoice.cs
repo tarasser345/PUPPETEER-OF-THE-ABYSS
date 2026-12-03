@@ -134,6 +134,8 @@ namespace Puppeteers
                     return "bonnie";
                 case "boss.shadow":
                     return "shadow";
+                case "boss.puppeteer":
+                    return "puppeteer";
                 default:
                     return "usher";
             }

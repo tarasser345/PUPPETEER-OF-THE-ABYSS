@@ -244,6 +244,59 @@ namespace Puppeteers
             }
         }
 
+        /// <summary>Финал Акта II: «Занавес», строки мастерской, титры демо и тизер Акта III.</summary>
+        public IEnumerator PlayAct2EndCard()
+        {
+            if (endCard == null)
+            {
+                yield break;
+            }
+
+            endCard.gameObject.SetActive(true);
+            endTitle.text = L.T("end2.title");
+            var body = new System.Text.StringBuilder();
+            body.Append(L.T("end2.body")).Append("\n\n");
+            body.Append(L.T("credits.title")).Append('\n');
+            body.Append(L.T("credits.line1")).Append('\n');
+            body.Append(L.T("credits.line2")).Append('\n');
+            body.Append(L.T("credits.line3")).Append('\n');
+            body.Append(L.T("credits.line4")).Append('\n');
+            body.Append(L.T("credits.line5"));
+            endBody.text = body.ToString();
+            endHint.text = L.T("outro.act2.hint");
+            if (endPoster != null)
+            {
+                endPoster.color = endPoster.sprite == Art.Missing ? Color.clear : Color.white;
+            }
+
+            GameAudio.PlayTheme("theme_act2_finale", 2.5f);
+
+            float t = 0f;
+            while (t < 0.45f)
+            {
+                t += Time.unscaledDeltaTime;
+                endCard.alpha = Mathf.Clamp01(t / 0.45f);
+                yield return null;
+            }
+
+            yield return WaitEndKey(4.0f);
+
+            endTitle.text = L.T("outro.act3.teaser");
+            endBody.text = "";
+            endHint.text = L.T("end.any_key");
+            yield return WaitEndKey(4.0f);
+
+            t = 0f;
+            while (t < 0.35f)
+            {
+                t += Time.unscaledDeltaTime;
+                endCard.alpha = 1f - Mathf.Clamp01(t / 0.35f);
+                yield return null;
+            }
+
+            endCard.gameObject.SetActive(false);
+        }
+
         Image CreateBar(string name, Transform parent, bool top)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Image));
@@ -306,6 +359,10 @@ namespace Puppeteers
             else if (boss != null && boss.BossId == "boss.shadow")
             {
                 id = "shadow";
+            }
+            else if (boss != null && boss.BossId == "boss.puppeteer")
+            {
+                id = "puppeteer";
             }
 
             return "cutscene." + id + "." + part;
@@ -403,10 +460,13 @@ namespace Puppeteers
                 return;
             }
 
-            StartCoroutine(VictoryRoutine(boss));
+            // Снимок id до того, как Die() начнёт разрушать объект босса: иначе Unity-ссылка
+            // станет null и победа уйдёт в ветку Администратора (баг с финалом Акта II).
+            string bossId = boss != null ? boss.BossId : "";
+            StartCoroutine(VictoryRoutine(boss, bossId));
         }
 
-        IEnumerator VictoryRoutine(BossPuppet boss)
+        IEnumerator VictoryRoutine(BossPuppet boss, string bossId)
         {
             playing = true;
             barTarget = BarHeight;
@@ -418,7 +478,7 @@ namespace Puppeteers
 
             if (Game.Hud != null)
             {
-                Game.Hud.ShowSubtitle(BossKey(boss, "victory1"), 2.6f);
+                Game.Hud.ShowSubtitle(BossKey(bossId, "victory1"), 2.6f);
             }
 
             GameAudio.PlayStinger("stinger_victory", 0.8f);
@@ -436,7 +496,7 @@ namespace Puppeteers
 
             if (Game.Hud != null)
             {
-                Game.Hud.ShowSubtitle(BossKey(boss, "victory2"), 2.4f);
+                Game.Hud.ShowSubtitle(BossKey(bossId, "victory2"), 2.4f);
             }
 
             yield return new WaitForSecondsRealtime(1.6f);
@@ -455,18 +515,46 @@ namespace Puppeteers
             yield return new WaitForSecondsRealtime(0.5f);
 
             playing = false;
-            if (boss != null && boss.BossId == "boss.richter")
+            if (bossId == "boss.richter")
             {
                 GameBootstrap.OnRichterDefeated();
             }
-            else if (boss != null && boss.BossId == "boss.bonnie")
+            else if (bossId == "boss.bonnie")
             {
                 GameBootstrap.OnBonnieDefeated();
+            }
+            else if (bossId == "boss.puppeteer")
+            {
+                GameBootstrap.OnPuppeteerDefeated();
             }
             else
             {
                 GameBootstrap.OnBossDefeated();
             }
+        }
+
+        /// <summary>Ключ реплики кат-сцены по id босса (безопасно после уничтожения объекта).</summary>
+        static string BossKey(string bossId, string part)
+        {
+            string id = "usher";
+            if (bossId == "boss.richter")
+            {
+                id = "richter";
+            }
+            else if (bossId == "boss.bonnie")
+            {
+                id = "bonnie";
+            }
+            else if (bossId == "boss.shadow")
+            {
+                id = "shadow";
+            }
+            else if (bossId == "boss.puppeteer")
+            {
+                id = "puppeteer";
+            }
+
+            return "cutscene." + id + "." + part;
         }
 
         /// <summary>Мини-сцена твиста о Кукловоде в хабе: нить, свет, три реплики Кристиана.</summary>

@@ -31,6 +31,8 @@ namespace Puppeteers
         public bool circusSecretFound;
         public string[] cutCurtains = new string[0];
         public bool puppeteerRevealed;
+        public bool act2Started;
+        public bool puppeteerDefeated;
         public string lastGreeting = "";
         public string[] seenTalks = new string[0];
         public bool shadowDefeated;
@@ -80,6 +82,8 @@ namespace Puppeteers
                 circusSecretFound = GameSession.CircusSecretFound,
                 cutCurtains = cutCurtains,
                 puppeteerRevealed = GameSession.PuppeteerRevealed,
+                act2Started = GameSession.Act2Started,
+                puppeteerDefeated = GameSession.PuppeteerDefeated,
                 lastGreeting = GameSession.LastGreeting,
                 seenTalks = seenTalks,
                 shadowDefeated = GameSession.ShadowDefeated,
@@ -129,6 +133,8 @@ namespace Puppeteers
 
             GameSession.ShadowDefeated = data.shadowDefeated;
             GameSession.PuppeteerRevealed = data.puppeteerRevealed;
+            GameSession.Act2Started = data.act2Started;
+            GameSession.PuppeteerDefeated = data.puppeteerDefeated;
             GameSession.LastGreeting = data.lastGreeting ?? "";
             GameSession.SeenTalks.Clear();
             if (data.seenTalks != null)

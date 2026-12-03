@@ -650,12 +650,67 @@ namespace Puppeteers.EditorTools
                         return;
                     }
 
+                    Debug.Log(Marker + " reveal scene ok, entering Act II workshop");
+                    GameBootstrap.GoToLevel("workshop");
+                    phase = 18;
+                    phaseStarted = now;
+                    return;
+                }
+
+                if (phase == 18 && now - phaseStarted >= 5.0)
+                {
+                    GameContext ctx = Game.Ctx;
+                    if (ctx == null || ctx.Level == null || ctx.Level.Def.Id != "workshop")
+                    {
+                        Fail("workshop level did not load: " +
+                             (ctx != null && ctx.Level != null ? ctx.Level.Def.Id : "no level"));
+                        return;
+                    }
+
+                    BossPuppet boss = BossPuppet.Active;
+                    if (boss == null || boss.BossId != "boss.puppeteer")
+                    {
+                        Fail("Puppeteer is not present: " + (boss != null ? boss.BossId : "none"));
+                        return;
+                    }
+
+                    Debug.Log(Marker + " workshop loaded, killing the Puppeteer");
+                    boss.TryTakeHit(HitInfo.Make(9999, boss.Position, Vector2.right, 0f, HitKind.Light));
+                    phase = 19;
+                    phaseStarted = now;
+                    return;
+                }
+
+                if (phase == 19 && now - phaseStarted >= 1.5)
+                {
+                    if (!GameSession.PuppeteerDefeated)
+                    {
+                        Fail("Puppeteer defeated flag was not set");
+                        return;
+                    }
+
+                    Debug.Log(Marker + " Puppeteer defeated, waiting for Act II credits");
+                    phase = 20;
+                    phaseStarted = now;
+                    return;
+                }
+
+                if (phase == 20 && now - phaseStarted >= 18.0)
+                {
+                    GameContext ctx = Game.Ctx;
+                    if (ctx == null || ctx.Level == null || ctx.Level.Def.Id != "tutorial")
+                    {
+                        Fail("Act II credits did not return to the demo loop: " +
+                             (ctx != null && ctx.Level != null ? ctx.Level.Def.Id : "no level"));
+                        return;
+                    }
+
                     finished = true;
                     Debug.Log(Marker + " PASS in " + (now - startedAt).ToString("0.0") + "s | " + tutorialReport +
                               " | arena ok | " + foyerReport +
                               " | boss intro cutscene ok | victory + hub + trader + shop ok | movement kit ok" +
                               " | opera + Richter + relic ok | circus + Bonnie + ticket ok | trial room ok" +
-                              " | book + reveal scene ok");
+                              " | book + reveal scene ok | act2 workshop ok | act2 credits ok");
                     Finish(0);
                 }
 

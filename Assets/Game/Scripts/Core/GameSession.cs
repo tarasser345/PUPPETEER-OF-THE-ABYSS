@@ -65,6 +65,12 @@ namespace Puppeteers
         /// <summary>Кристиан рассказал правду о Кукловоде (мини-сцена один раз за забег).</summary>
         public static bool PuppeteerRevealed;
 
+        /// <summary>Начат ли Акт II «Кукольная мастерская».</summary>
+        public static bool Act2Started;
+
+        /// <summary>Побеждён ли Кукловод (финал Акта II).</summary>
+        public static bool PuppeteerDefeated;
+
         /// <summary>Последнее показанное приветствие Кристиана (одноразовые реплики).</summary>
         public static string LastGreeting = "";
 
@@ -117,6 +123,8 @@ namespace Puppeteers
             CircusSecretFound = false;
             CutCurtains.Clear();
             PuppeteerRevealed = false;
+            Act2Started = false;
+            PuppeteerDefeated = false;
             LastGreeting = "";
             SeenTalks.Clear();
             ShadowDefeated = false;

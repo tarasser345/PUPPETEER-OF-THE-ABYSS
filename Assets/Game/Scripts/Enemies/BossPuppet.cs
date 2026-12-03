@@ -198,6 +198,11 @@ namespace Puppeteers
                 return "heads/head_player_final";
             }
 
+            if (bossId == "boss.puppeteer")
+            {
+                return "heads/head_puppeteer";
+            }
+
             return string.IsNullOrEmpty(dataHead) ? "player/head_boss" : dataHead;
         }
 
@@ -212,6 +217,8 @@ namespace Puppeteers
                     return "weapons/boss_richter_baton";
                 case "boss.bonnie":
                     return "weapons/boss_bonnie_popper";
+                case "boss.puppeteer":
+                    return "weapons/weapon_needle";
                 default:
                     return "player/blade";
             }
@@ -227,7 +234,7 @@ namespace Puppeteers
             body.size = new Vector2(0.72f * scale, 1.9f * scale);
             body.offset = new Vector2(0f, 0.95f * scale);
 
-            bool withScarf = costumeId == PuppetCostume.Shadow;
+            bool withScarf = costumeId == PuppetCostume.Shadow || costumeId == PuppetCostume.BossPuppeteer;
             rig = PuppetRig.Create(transform, Vector3.zero, tint, scale, true, Sorting.Enemy,
                 headSprite, 1.15f, withScarf, weaponSprite, costumeId);
             renderers = GetComponentsInChildren<SpriteRenderer>(true);
@@ -610,6 +617,8 @@ namespace Puppeteers
                     return "bonnie";
                 case "boss.shadow":
                     return "shadow";
+                case "boss.puppeteer":
+                    return "puppeteer";
                 default:
                     return "usher";
             }
@@ -679,6 +688,10 @@ namespace Puppeteers
             else if (BossId == "boss.shadow")
             {
                 GameSession.ShadowDefeated = true;
+            }
+            else if (BossId == "boss.puppeteer")
+            {
+                GameSession.PuppeteerDefeated = true;
             }
             else
             {

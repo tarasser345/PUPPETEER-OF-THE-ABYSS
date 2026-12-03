@@ -481,6 +481,10 @@ def build_workshop():
                      "pizzicato bass", "cello", "string bed", "low drone", "dust"],
         playAt={"levelId": "workshop"},
         priority=10, category="level", loudnessTarget=-27.5, crossfadeSec=2.0,
+        sections=[{"startSec": 0.0, "label": "вступление"},
+                  {"startSec": 13.333, "label": "тема шкатулки и молотки"},
+                  {"startSec": 40.0, "label": "срыв: шестерни"},
+                  {"startSec": 53.333, "label": "возвращение"}],
     )
     return p, cfg, meta
 
@@ -701,6 +705,11 @@ def build_boss_puppeteer():
                      "timpani", "snare", "cymbal", "brass", "worn music box"],
         playAt={"bossId": "boss.puppeteer", "levelId": "workshop"},
         priority=100, category="boss", loudnessTarget=-23.0, crossfadeSec=1.0,
+        sections=[{"startSec": 0.0, "label": "вступление"},
+                  {"startSec": 6.857, "label": "A: остинато"},
+                  {"startSec": 20.571, "label": "B: тема у органа"},
+                  {"startSec": 34.286, "label": "C: срыв"},
+                  {"startSec": 48.0, "label": "кульминация"}],
     )
     return p, cfg, meta
 
@@ -808,6 +817,8 @@ def build_act2_finale():
                      "high pizzicato threads"],
         playAt={"event": "act2.end", "credits": True},
         priority=150, category="credits", loudnessTarget=-26.0, crossfadeSec=2.5,
+        sections=[{"startSec": 0.0, "label": "виолончель"},
+                  {"startSec": 24.0, "label": "хор и тремоло"}],
     )
     return p, cfg, meta
 
@@ -896,6 +907,7 @@ def main():
             "key": meta["key"],
             "mood": meta["mood"],
             "instruments": meta["instruments"],
+            "sections": meta.get("sections", []),
             "playAt": meta["playAt"],
             "priority": meta["priority"],
             "category": meta["category"],

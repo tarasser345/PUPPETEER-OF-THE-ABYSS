@@ -65,22 +65,17 @@ def spectrogram(mono, rate, width, height):
     frames = np.lib.stride_tricks.sliding_window_view(mono, win)[::hop]
     frames = frames[: max(2, (len(mono) - win) // hop)]
     mag = np.abs(np.fft.rfft(frames * np.hanning(win), axis=1)) ** 2
-    spec = 10.0 * np.log10(mag + 1e-12)          # [bins, frames]
+    spec = 10.0 * np.log10(mag + 1e-12)          # [frames, bins]
     freqs = np.fft.rfftfreq(win, 1.0 / rate)
     targets = np.logspace(math.log10(38.0), math.log10(16000.0), height)[::-1]
     idx = np.clip(np.searchsorted(freqs, targets), 0, len(freqs) - 1)
-    rows = spec[idx, :]                          # [height, frames]
+    rows = spec[:, idx].T                        # [height, frames] -> time on X
     rows = rows - np.max(rows)
-    rows = np.clip((rows + 78.0) / 78.0, 0.0, 1.0)
-    # max-pool columns down to the target width
-    cols = rows.shape[1]
-    if cols >= width:
-        k = cols // width
-        rows = rows[:, : width * k].reshape(height, width, k).max(axis=2)
-    else:
-        pad = np.full((height, width - cols), rows[:, -1:])
-        rows = np.concatenate([rows, pad], axis=1)
-    return rows
+    norm = np.clip((rows + 78.0) / 78.0, 0.0, 1.0)
+    # resample time axis to the exact panel width (box filter keeps peaks)
+    gray = Image.fromarray((norm * 255.0).astype(np.uint8), mode="L")
+    gray = gray.resize((width, height), Image.BOX)
+    return np.asarray(gray, dtype=np.float64) / 255.0
 
 
 def colormap(norm):
@@ -149,9 +144,8 @@ def draw_track(img, y, entry, metrics, mono, rate):
     # spectrogram panel
     sy = wy + WAVE_H + 4
     draw.rectangle([wav_x0, sy, wav_x1, sy + SPEC_H], fill=(9, 11, 17))
-    spec = spectrogram(mono, rate, inner_w, SPEC_H)
-    rgb = colormap(spec)
-    rgb = np.transpose(rgb, (1, 0, 2))  # [width, height, 3]
+    spec = spectrogram(mono, rate, inner_w, SPEC_H)   # [SPEC_H rows, inner_w cols]
+    rgb = colormap(spec)                              # row-major: height, width, 3
     img.paste(Image.fromarray(rgb), (wav_x0, sy))
     # frequency labels
     for hz, label in ((60, "60 Hz"), (250, "250"), (1000, "1k"), (4000, "4k"),
@@ -299,6 +293,18 @@ def main():
                  "seam/format")
     lines.append("- `compose_act2.py`, `verify_act2.py`, `preview_act2.py` — генерация, проверка, "
                  "превью")
+    lines.append("")
+    lines.append("## Как перегенерировать\n")
+    lines.append("```powershell")
+    lines.append('cd "E:\\PUPPETEERS OF THE ABYSS\\Tools\\staging\\act2\\music"')
+    lines.append('$py = "C:\\Users\\xee\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\python\\python.exe"')
+    lines.append("& $py compose_act2.py     # рендер 3 треков + manifest + render_report (~30 c)")
+    lines.append("& $py verify_act2.py      # замеры -> verification_report.json")
+    lines.append("& $py preview_act2.py     # контактный лист + этот отчёт")
+    lines.append("```")
+    lines.append("")
+    lines.append("`compose_act2.py` импортирует движок `Tools/staging/music/synth.py` "
+                 "(не копирует и не меняет его); в каталог движка ничего не пишется.")
     lines.append("")
     md_path = os.path.join(HERE, "act2_music_preview.md")
     with open(md_path, "w", encoding="utf-8") as f:

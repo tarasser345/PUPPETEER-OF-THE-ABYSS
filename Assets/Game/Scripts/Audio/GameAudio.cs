@@ -67,6 +67,8 @@ namespace Puppeteers
                     return "theme_circus";
                 case "trial":
                     return "theme_trial";
+                case "workshop":
+                    return "theme_workshop";
                 default:
                     return "theme_foyer";
             }
@@ -82,6 +84,8 @@ namespace Puppeteers
                     return "boss_richter";
                 case "boss.bonnie":
                     return "boss_bonnie";
+                case "boss.puppeteer":
+                    return "boss_puppeteer";
                 case "boss.shadow":
                     return "theme_shadow";
                 default:

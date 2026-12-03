@@ -45,7 +45,8 @@ namespace Puppeteers
         static void ShowLevelIntro(LevelRuntime rt, GameContext ctx)
         {
             string id = rt.Def.Id;
-            bool hasIntro = id == "tutorial" || id == "foyer" || id == "opera" || id == "circus" || id == "trial";
+            bool hasIntro = id == "tutorial" || id == "foyer" || id == "opera" || id == "circus"
+                            || id == "trial" || id == "workshop";
             if (!hasIntro)
             {
                 return;
@@ -449,6 +450,8 @@ namespace Puppeteers
                     return GameSession.RichterDefeated;
                 case "circus":
                     return GameSession.BonnieDefeated;
+                case "workshop":
+                    return GameSession.PuppeteerDefeated;
                 default:
                     return false;
             }
@@ -525,7 +528,14 @@ namespace Puppeteers
                             break;
 
                         case 'K':
-                            if (!GameSession.BossDefeated)
+                            if (rt.Def.Id == "workshop")
+                            {
+                                if (!GameSession.PuppeteerDefeated)
+                                {
+                                    rt.AddEnemy(BossPuppet.Spawn(entities.transform, floor, "boss.puppeteer"));
+                                }
+                            }
+                            else if (!GameSession.BossDefeated)
                             {
                                 rt.AddEnemy(BossPuppet.Spawn(entities.transform, floor));
                             }
@@ -585,6 +595,11 @@ namespace Puppeteers
                             {
                                 Playbill.Create(entities.transform, floor, "playbill.circus.title", "playbill.circus.body");
                             }
+                            else if (rt.Def.Id == "workshop")
+                            {
+                                Playbill.Create(entities.transform, floor, "workshop.playbill.title",
+                                    "workshop.playbill.body");
+                            }
 
                             break;
 
@@ -609,7 +624,7 @@ namespace Puppeteers
                             break;
                     }
 
-                    if (c >= '1' && c <= '9')
+                    if (rt.Def.Id == "tutorial" && c >= '1' && c <= '9')
                     {
                         int idx = c - '1';
                         if (idx < TutorialKeys.Length)

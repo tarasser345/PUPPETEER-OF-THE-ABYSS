@@ -19,7 +19,7 @@ namespace Puppeteers.EditorTools
         const string BakeFolder = "Assets/Game/Resources/Levels/baked";
         const string AssetFolder = "Assets/Game/Tiles";
 
-        static readonly string[] LevelIds = { "tutorial", "arena", "foyer", "opera", "circus", "trial" };
+        static readonly string[] LevelIds = { "tutorial", "arena", "foyer", "opera", "circus", "trial", "workshop" };
 
         static readonly Color WallTint = new Color(0.48f, 0.50f, 0.56f);
         static readonly Color PlankTint = new Color(0.86f, 0.82f, 0.78f);

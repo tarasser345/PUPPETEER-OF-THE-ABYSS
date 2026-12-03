@@ -1,0 +1,110 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "two C# blocks present",
+      "ok": true,
+      "detail": "found 2"
+    },
+    {
+      "name": "C# blocks parse",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "RU block has exactly 32 entries",
+      "ok": true,
+      "detail": "got 32"
+    },
+    {
+      "name": "EN block has exactly 32 entries",
+      "ok": true,
+      "detail": "got 32"
+    },
+    {
+      "name": "no duplicate RU keys",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no duplicate EN keys",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "RU and EN key sets match",
+      "ok": true,
+      "detail": "RU-only [] / EN-only []"
+    },
+    {
+      "name": "markdown table lists 32 keys",
+      "ok": true,
+      "detail": "got 32"
+    },
+    {
+      "name": "table keys == C# keys",
+      "ok": true,
+      "detail": "table-only [] / C#-only []"
+    },
+    {
+      "name": "no duplicate table keys",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "all requested keys present",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "only documented extra keys",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "no collision with existing LocalizationTable keys",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "RU glyph present: «",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "RU glyph present: »",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "RU glyph present: —",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "RU glyph present: …",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "RU glyph present: №",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "RU glyph present: ъ",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "stats": {
+    "keys": 32,
+    "requested": 28,
+    "addedForParity": 4,
+    "ruChars": 3090,
+    "enChars": 3599,
+    "existingTableKeys": 293
+  }
+}

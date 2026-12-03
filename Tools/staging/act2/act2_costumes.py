@@ -228,6 +228,13 @@ def puppeteer_torso(img, pal):
     lift.line([(34, 162), (80, 156), (126, 162)], pal["trim"], width=0.8)
 
     # ---- высокий воротник-стойка с винной подкладкой ----------------------
+    # плотная «пробка» ворота под головой: без просвета фона
+    lift.poly([(60, 0), (100, 0), (104, 26), (96, 56), (80, 66), (64, 56),
+               (56, 26)], pal["lining"], smooth=True)
+    lift.poly([(56, 10), (66, 0), (74, 10), (68, 34), (58, 40)],
+              pal["coat"], smooth=True)
+    lift.poly([(104, 10), (94, 0), (86, 10), (92, 34), (102, 40)],
+              pal["coat"], smooth=True)
     for pts, flip in (
             ([(50, 84), (38, 58), (34, 24), (44, 12), (56, 22), (62, 52), (66, 78)], 1),
             ([(110, 84), (122, 58), (126, 24), (116, 12), (104, 22), (98, 52), (94, 78)], -1)):
@@ -239,6 +246,18 @@ def puppeteer_torso(img, pal):
     lift.poly([(56, 84), (80, 74), (104, 84), (96, 96), (80, 90), (64, 96)],
               pal["coat_dark"], smooth=True)
     lift.line([(60, 86), (80, 78), (100, 86)], pal["trim"], width=0.6)
+    # жабо и винный галстук под подбородком: шея не «теряется» в тёмном сюртуке
+    lift.poly([(62, 46), (98, 46), (94, 68), (80, 78), (66, 68)], pal["lining"],
+              smooth=True)
+    lift.line([(64, 48), (80, 58), (96, 48)], pal["lining_hi"], width=0.7)
+    for i in range(4):
+        y = 56 + i * 7
+        lift.poly([(70, y), (90, y), (86, y + 6), (74, y + 6)], pal["ivory"],
+                  smooth=True)
+        lift.line([(71, y + 1), (89, y + 1)], mix(pal["ivory"], pal["trim"], 0.4),
+                  width=0.4)
+    lift.ellipse(80, 52, 3.0, 3.4, pal["brass"])
+    lift.ellipse(79.4, 51.4, 1.0, 1.0, pal["brass_hi"])
 
     # ---- кожаный фартук мастера поверх жилета -----------------------------
     apron = [(54, 96), (106, 96), (114, 158), (118, 204), (42, 204), (46, 158)]
@@ -410,37 +429,55 @@ def puppeteer_foot(img, pal):
 
 
 def puppeteer_scarf(pal):
-    """Шарф-нити: несколько рваных тёмных лент + длинные нити; узел у левого края.
+    """Шарф-нити: три рваные ленты, провисающие вправо-вниз, + длинные нити.
 
-    Пивот (0.06, 0.55) — узел у левого края, полотнище уходит вправо (в бою —
-    за спину). Ленты истончаются/рвутся, между ними просветы, чтобы шарф читался
-    как «нити управления», а не как цельный плащ.
+    Пивот (0.06, 0.55) — узел у левого края; в бою шарф уходит за спину.
+    Нити и ленты с просветами, чтобы читался «пучок управляющих нитей»,
+    а не цельный плащ.
     """
     W, H = 320, 112
     lay = CL.Layer((W, H))
-    # три сужающиеся рваные ленты
-    ribbons = [
-        ([(12, 50), (90, 34), (180, 30), (270, 36), (314, 44)],
-         [(16, 62), (96, 54), (182, 58), (272, 64), (316, 58)], pal["coat"]),
-        ([(18, 64), (110, 62), (200, 52), (290, 58), (318, 66)],
-         [(20, 78), (112, 80), (198, 92), (286, 86), (316, 76)], pal["lining"]),
-        ([(26, 80), (120, 88), (214, 80), (300, 92)],
-         [(28, 92), (122, 104), (210, 100), (298, 104)], pal["coat_dark"]),
-    ]
-    for up, lo, color in ribbons:
-        pts = up + list(reversed(lo))
-        lay.poly(pts, color, smooth=True)
-    # кант и блики на лентах
-    lay.line(CL.catmull_rom([(16, 54), (100, 36), (200, 34), (314, 46)], samples=12),
-             pal["trim"], width=0.9)
-    lay.line(CL.catmull_rom([(20, 68), (110, 66), (200, 58), (316, 66)], samples=12),
-             pal["lining_hi"], width=0.6)
-    lay.line(CL.catmull_rom([(30, 86), (120, 94), (214, 86), (300, 96)], samples=12),
-             mix(pal["coat"], CANDLE, 0.18), width=0.5)
-    # бахрома-нити по нижней кромке
-    tatter_threads(lay, 24, 306, 94, pal["thread"], count=16, lo=4.0, hi_ln=13.0,
+
+    def strip(control, widths, color, edge=None):
+        pts = []
+        dense = CL.catmull_rom(control, samples=18)
+        ws = np.interp(np.linspace(0, 1, len(dense)),
+                       np.linspace(0, 1, len(widths)), widths)
+        upper, lower = [], []
+        for i, (x, y) in enumerate(dense):
+            if i == 0:
+                nx, ny = dense[1][0] - x, dense[1][1] - y
+            elif i == len(dense) - 1:
+                nx, ny = x - dense[-2][0], y - dense[-2][1]
+            else:
+                nx, ny = dense[i + 1][0] - dense[i - 1][0], dense[i + 1][1] - dense[i - 1][1]
+            ln = math.hypot(nx, ny) or 1.0
+            nx, ny = -ny / ln, nx / ln
+            w = ws[i] * 0.5
+            upper.append((x + nx * w, y + ny * w))
+            lower.append((x - nx * w, y - ny * w))
+        lay.poly(upper + list(reversed(lower)), color, smooth=True)
+        if edge:
+            lay.line(dense, edge, width=0.7)
+
+    # верхняя лента: от узла к правому краю, провисает
+    strip([(14, 54), (60, 42), (130, 48), (200, 66), (270, 84), (316, 92)],
+          [16, 15, 13, 10, 6, 2], pal["coat"], pal["trim"])
+    # средняя — винная подкладка, короче
+    strip([(16, 62), (70, 58), (140, 70), (210, 88), (270, 98)],
+          [14, 13, 10, 7, 2], pal["lining"], pal["lining_hi"])
+    # нижняя — рваная, уходит вниз
+    strip([(18, 70), (60, 76), (120, 92), (180, 104)], [10, 9, 6, 1],
+          pal["coat_dark"], mix(pal["coat"], CANDLE, 0.18))
+    # поперечные нити-перемычки между лентами
+    for x0, y0, x1, y1 in ((60, 46, 58, 74), (130, 54, 128, 86),
+                           (200, 72, 196, 96), (270, 86, 266, 100)):
+        needle_thread(lay, [(x0, y0), ((x0 + x1) / 2 + 4, (y0 + y1) / 2 + 3),
+                            (x1, y1)], pal["thread_dim"], width=0.4, alpha=120)
+    # бахрома-нити по нижним кромкам
+    tatter_threads(lay, 24, 300, 88, pal["thread"], count=16, lo=4.0, hi_ln=13.0,
                    seed=5109, width=0.55)
-    tatter_threads(lay, 60, 270, 40, pal["thread_dim"], count=9, lo=3.0, hi_ln=8.0,
+    tatter_threads(lay, 40, 250, 46, pal["thread_dim"], count=10, lo=3.0, hi_ln=9.0,
                    seed=5110, width=0.45)
     # узел у пивота
     lay.ellipse(16, 60, 6.5, 7.0, pal["coat"])
@@ -448,18 +485,18 @@ def puppeteer_scarf(pal):
     ring(lay, 16, 60, 6.5, 7.0, pal["coat_dark"], 0.8)
     lay.ellipse(14.5, 58.5, 1.6, 1.6, pal["brass"])
     lay.ellipse(14.1, 58.1, 0.6, 0.6, pal["brass_hi"])
-    # свободные нити, уходящие от узла (управляющие)
+    # свободные управляющие нити от узла
     for k, (dy, ln) in enumerate(((-20, 26), (-10, 34), (6, 30), (18, 24))):
         pts = [(12, 60 + dy * 0.2), (4, 60 + dy * 0.6), (8, 60 + dy + ln * 0.4)]
         needle_thread(lay, pts, pal["thread"], width=0.55, alpha=160)
         lay.ellipse(pts[-1][0], pts[-1][1], 1.0, 1.0, pal["thread"])
     # петли нитей внутри полотнища
-    for cx, cy, r in ((60, 48, 9), (140, 42, 11), (230, 50, 8), (104, 76, 7),
-                      (196, 70, 10), (280, 74, 7)):
+    for cx, cy, r in ((60, 58, 8), (140, 50, 10), (230, 58, 7), (104, 78, 6),
+                      (196, 76, 9), (280, 86, 6)):
         ring(lay, cx, cy, r, r * 0.55, pal["thread"], 0.5, alpha=150)
     img = lay.image()
     # рваные просветы: шарф не должен быть цельным полотном
-    img = CL.chip_holes(img, 5112, count=14, rmin=2.0, rmax=6.0)
+    img = CL.chip_holes(img, 5112, count=16, rmin=2.0, rmax=6.0)
     img = CL.add_outline(img, 1.25)
     img = CL.add_rim(img, pal["rim"], 2, 0.35)
     return CL.add_grain(img, 5111, grain=0.03)
@@ -489,7 +526,7 @@ PAL_APPRENTICE = _with_common(dict(
     brass_hi=A.BRASS_LIGHT,
     thread=A.THREAD_DIM,
     kerchief=mix(WINE, EMBER, 0.28),
-    patch=mix(A.WOOD_GREY, SLATE, 0.25),
+    patch=mix(BONE, SLATE, 0.46),
     sawdust=A.SAWDUST,
     rim=A.RIM,
 ))
@@ -501,9 +538,23 @@ def apprentice_torso(img, pal):
     top = CL.Layer((W, H))
 
     # ---- рубаха: воротник-стойка и косой ворот ----------------------------
+    # плотная «пробка» ворота: голова садится в неё без просвета фона
+    lift.poly([(62, 0), (98, 0), (102, 28), (94, 50), (80, 56), (66, 50),
+               (58, 28)], pal["shirt"], smooth=True)
     lift.poly([(56, 52), (66, 36), (80, 44), (94, 36), (104, 52), (96, 66),
                (80, 60), (64, 66)], pal["shirt"], smooth=True)
     lift.line([(64, 52), (80, 46), (96, 52)], pal["shirt_dark"], width=0.6)
+    # воротник-стойка: мягкие складки у шеи вместо острых уголков
+    lift.line([(66, 22), (70, 40)], pal["shirt_dark"], width=0.7)
+    lift.line([(94, 22), (90, 40)], pal["shirt_dark"], width=0.7)
+    lift.line([(68, 20), (74, 32)], pal["shirt_hi"], width=0.5)
+    # узел косынки под подбородком
+    lift.poly([(68, 34), (92, 34), (90, 50), (80, 56), (70, 50)], pal["kerchief"],
+              smooth=True)
+    lift.ellipse(80, 40, 7.0, 5.4, pal["kerchief"])
+    lift.ellipse(78.4, 38.4, 3.0, 2.2, mix(pal["kerchief"], CANDLE, 0.25))
+    lift.poly([(74, 46), (86, 46), (82, 62), (78, 62)], pal["kerchief"], smooth=True)
+    lift.line([(78, 52), (80, 60)], mix(pal["kerchief"], CANDLE, 0.2), width=0.4)
 
     # ---- большой рабочий фартук ------------------------------------------
     apron = [(52, 78), (108, 78), (120, 148), (124, 202), (38, 204), (42, 148)]
@@ -557,34 +608,33 @@ def apprentice_torso(img, pal):
 
 
 def apprentice_arm_upper(img, pal):
-    """Закатанный рукав: рубаха до локтя, манжета-валик, ниже — рука."""
+    """Закатанный рукав: рубаха до локтя, манжета-валик, ниже — дерево."""
     W, H = img.size
     lay = CL.Layer((W, H))
-    # закатанный рукав рубахи (узкий, по силуэту руки)
-    lay.poly([(12, 0), (52, 0), (50, 62), (46, 70), (18, 70), (14, 62)],
-             pal["shirt"], smooth=True)
-    lay.line([(16, 6), (36, 4)], pal["shirt_hi"], width=0.8)
+    # рукав: сужается от плеча к локтю, скруглённый верх
+    lay.poly([(16, 0), (48, 0), (50, 18), (49, 56), (45, 68), (19, 68),
+              (15, 56), (14, 18)], pal["shirt"], smooth=True)
+    lay.line([(18, 6), (32, 3), (44, 8)], pal["shirt_hi"], width=0.9)
+    lay.line([(17, 60), (45, 58)], pal["shirt_dark"], width=0.6)
     # валик манжеты
-    lay.poly([(14, 60), (50, 58), (51, 74), (45, 82), (19, 82), (13, 74)],
+    lay.poly([(15, 58), (49, 56), (50, 72), (45, 80), (19, 80), (14, 72)],
              pal["shirt_dark"], smooth=True)
-    lay.line([(14, 62), (50, 60)], pal["shirt_hi"], width=0.7)
-    lay.line([(17, 80), (47, 78)], mix(pal["shirt"], INK, 0.3), width=0.6)
-    # складки заката
+    lay.line([(16, 60), (48, 58)], pal["shirt_hi"], width=0.7)
+    lay.line([(18, 78), (46, 76)], mix(pal["shirt"], INK, 0.3), width=0.5)
     for i in range(3):
-        x = 20 + i * 10
-        lay.line([(x, 62), (x + 2, 80)], mix(pal["shirt_dark"], pal["shirt"], 0.4),
+        x = 22 + i * 9
+        lay.line([(x, 61), (x + 2, 78)], mix(pal["shirt_dark"], pal["shirt"], 0.4),
                  width=0.5)
-    # открытая рука (дерево) ниже манжеты
-    lay.poly([(18, 82), (46, 80), (44, 128), (20, 128)], pal["wood"], smooth=True)
-    lay.line([(22, 86), (21, 126)], pal["wood_dark"], width=0.6)
-    lay.line([(41, 84), (43, 126)], pal["wood_hi"], width=0.6)
-    # латунное кольцо
-    lay.line([(18, 86), (46, 84)], pal["brass_dark"], width=2.0)
-    lay.line([(18, 85), (46, 83)], pal["brass_hi"], width=0.5)
+    # дерево предплечья ниже манжеты
+    lay.poly([(20, 80), (44, 78), (42, 128), (22, 128)], pal["wood"], smooth=True)
+    lay.line([(24, 84), (23, 126)], pal["wood_dark"], width=0.6)
+    lay.line([(40, 82), (41, 126)], pal["wood_hi"], width=0.6)
+    lay.line([(20, 84), (44, 82)], pal["brass_dark"], width=1.8)
+    lay.line([(20, 83), (44, 81)], pal["brass_hi"], width=0.45)
     # заплатка на рукаве
-    lay.poly([(22, 30), (38, 28), (40, 44), (24, 46)], pal["patch"], smooth=True)
+    lay.poly([(24, 28), (38, 26), (40, 42), (26, 44)], pal["patch"], smooth=True)
     for i in range(3):
-        lay.line([(25, 33 + i * 4), (37, 31 + i * 4)], pal["thread"], width=0.4)
+        lay.line([(26, 31 + i * 4), (38, 29 + i * 4)], pal["thread"], width=0.4)
     return paint(img, lay, seed=5204, outline=1.1, rim=pal["rim"], rim_strength=0.34)
 
 
@@ -692,7 +742,6 @@ PAL_DOLL = _with_common(dict(
 
 
 def _dust_layer(W, H, seed, count, color, alpha, region):
-    """Слой мелких пятен (опилки/пыль/грунтовка) в области."""
     import random
     rng = random.Random(seed)
     lay = CL.Layer((W, H))
@@ -709,6 +758,24 @@ def _dust_layer(W, H, seed, count, color, alpha, region):
 def doll_torso(img, pal):
     W, H = img.size
     top = CL.Layer((W, H))
+
+    # ---- шея-гнездо: кукла ещё не собрана, видно посадочное место ---------
+    top.poly([(60, 0), (100, 0), (102, 26), (92, 46), (80, 52), (68, 46),
+              (58, 26)], pal["primer"], smooth=True)
+    top.ellipse(80, 30, 20.0, 13.0, mix(pal["primer"], pal["primer_dark"], 0.35))
+    top.ellipse(80, 30, 13.0, 9.0, mix(pal["primer_dark"], INK, 0.30))
+    top.ellipse(80, 30, 9.4, 6.4, mix(pal["wood"], pal["wood_dark"], 0.45))
+    top.ellipse(80, 30, 5.6, 3.8, mix(pal["joint"], INK, 0.35))
+    ring(top, 80, 30, 20.0, 13.0, pal["primer_dark"], 0.8)
+    # латунные болты крепления гнезда
+    for bx, by in ((62, 26), (98, 26), (60, 38), (100, 38)):
+        top.ellipse(bx, by, 2.2, 2.2, pal["brass_dark"])
+        top.ellipse(bx - 0.5, by - 0.5, 0.8, 0.8, pal["brass_hi"])
+    # потёки грунтовки по плечам от гнезда
+    for x, ln in ((56, 16), (104, 14)):
+        top.line([(x, 34), (x - 1, 34 + ln), (x + 1, 34 + ln + 8)],
+                 pal["primer"], width=1.6)
+        top.ellipse(x + 1, 42 + ln, 1.4, 1.6, pal["primer"])
 
     # ---- открытая грудная панель: дерево, шарнир, шестерня, нити ---------
     panel = [(56, 84), (104, 84), (108, 150), (100, 160), (60, 160), (52, 150)]
@@ -922,6 +989,7 @@ COSTUMES = [
         head="head_puppeteer.png",
         head_scale=1.18,
         weapon="weapon_needle.png",
+        weapon_preview_angle=-36,
         palette=PAL_PUPPETEER,
         mapping=dict(
             ink="coat_dark", deep="coat", slate="coat_hi", teal="lining",
@@ -970,6 +1038,7 @@ COSTUMES = [
         head="head_apprentice.png",
         head_scale=1.02,
         weapon="weapon_hammer.png",
+        weapon_preview_angle=-22,
         palette=PAL_APPRENTICE,
         mapping=dict(
             ink="apron_dark", deep="apron_dark", slate="shirt_dark",
@@ -978,20 +1047,23 @@ COSTUMES = [
             bone="shirt", porcelain="shirt_hi", gold="brass",
         ),
         part_mapping=dict(
-            arm_upper=dict(wine="kerchief", teal="shirt_dark", moss="trousers",
-                           amber="apron_hi", bone="wood", porcelain="wood_hi",
-                           gold="brass", deep="wood_dark", slate="shirt_dark"),
-            arm_lower=dict(wine="kerchief", teal="shirt_dark", moss="trousers",
-                           amber="apron_hi", bone="wood", porcelain="wood_hi",
+            arm_upper=dict(wine="kerchief", teal="shirt_dark", moss="shirt_dark",
+                           amber="shirt_hi", bone="shirt", porcelain="shirt_hi",
+                           gold="brass", deep="shirt_dark", slate="shirt_dark"),
+            arm_lower=dict(wine="kerchief", teal="wood_dark", moss="wood",
+                           amber="wood_hi", bone="wood", porcelain="wood_hi",
                            gold="brass", deep="wood_dark", slate="wood_dark"),
-            leg_upper=dict(slate="trousers", teal="trousers_dark", wine="kerchief",
-                           moss="trousers", gold="brass_dark", bone="shirt_hi"),
-            leg_lower=dict(slate="boot", teal="boot_hi", wine="boot", moss="boot",
-                           amber="thread", bone="shirt_hi", gold="brass_dark"),
+            leg_upper=dict(slate="trousers", teal="trousers_dark", wine="trousers_dark",
+                           moss="trousers", gold="brass_dark", bone="wood",
+                           porcelain="wood_hi", ember="wood_dark", candle="wood_hi",
+                           amber="wood_dark"),
+            leg_lower=dict(slate="boot", teal="boot_hi", wine="apron_dark", moss="boot",
+                           amber="wood_dark", bone="wood", porcelain="wood_hi",
+                           gold="brass_dark", candle="boot_hi"),
             foot=dict(slate="boot", teal="boot_hi", wine="boot", moss="boot",
-                      deep="sole", bone="shirt_hi", porcelain="shirt_hi",
-                      gold="brass_dark", ember="apron_hi", amber="thread",
-                      candle="shirt_hi"),
+                      deep="sole", bone="boot_hi", porcelain="boot_hi",
+                      gold="brass_dark", ember="boot_hi", amber="boot_hi",
+                      candle="boot_hi"),
         ),
         warp=dict(
             torso=[(0.0, 1.02), (0.2, 1.06), (0.5, 1.0), (0.85, 1.0), (1.0, 1.02)],
@@ -1040,7 +1112,7 @@ COSTUMES = [
                            slate="primer_dark"),
             foot=dict(wine="pencil", teal="wood_dark", moss="wood", gold="brass",
                       bone="primer", porcelain="primer", deep="joint_dark",
-                      slate="primer_dark", ember="pencil", amber="primer_warm",
+                      slate="primer_dark", ember="wood_dark", amber="primer_warm",
                       candle="primer"),
         ),
         warp=dict(

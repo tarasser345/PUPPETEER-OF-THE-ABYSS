@@ -412,10 +412,41 @@ namespace Puppeteers.EditorTools
                 else if (stage == 31 && elapsed >= 51.45)
                 {
                     Capture("19_heal_burst");
+                    GameBootstrap.GoToLevel("workshop");
+                    stage = 32;
+                }
+                else if (stage == 32 && elapsed >= 55.6)
+                {
+                    GameContext ctx = Game.Ctx;
+                    if (ctx == null || ctx.Level == null || ctx.Level.Def.Id != "workshop")
+                    {
+                        Debug.LogWarning(Marker + " workshop did not load for shots");
+                    }
+                    else
+                    {
+                        Capture("20_workshop");
+                        BossPuppet boss = BossPuppet.Active;
+                        PlayerController player = Game.Player;
+                        if (boss != null && player != null)
+                        {
+                            player.transform.position = new Vector3(boss.Position.x - 3.2f, boss.Position.y, 0f);
+                        }
+
+                        if (Game.Camera != null)
+                        {
+                            Game.Camera.SnapToTarget();
+                        }
+                    }
+
+                    stage = 33;
+                }
+                else if (stage == 33 && elapsed >= 56.3)
+                {
+                    Capture("21_puppeteer");
                     Debug.Log(Marker + " PASS");
                     Finish(0);
                 }
-                else if (elapsed >= 68.0)
+                else if (elapsed >= 80.0)
                 {
                     Debug.LogError(Marker + " TIMEOUT");
                     Finish(2);
