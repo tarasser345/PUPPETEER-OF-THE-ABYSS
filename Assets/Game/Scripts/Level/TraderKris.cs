@@ -46,9 +46,18 @@ namespace Puppeteers
             sr.sprite = Art.Get("npc/christian_sitting", P.Base);
             sr.color = new Color(0.98f, 0.95f, 0.92f);
             sr.transform.localPosition = Vector3.zero;
+            if (paintedReceptionV2)
+            {
+                // Под новым 12×6-полотном Кристиан должен читаться крупнее и стоять за передней стойкой.
+                sr.transform.localScale = new Vector3(1.6f, 1.6f, 1f);
+                sr.transform.localPosition = new Vector3(0f, 0.05f, 0f);
+            }
 
             LightingRig.CreatePoint(transform, new Vector2(0f, 1.6f), new Color(1f, 0.86f, 0.6f), 5.5f, 1.2f);
         }
+
+        bool paintedReceptionV2;
+        const float ReceptionPpu = 170.6667f;
 
         /// <summary>
         /// «Прикольный» уголок за стойкой: painted-стена с афишами и диковинками,
@@ -56,49 +65,40 @@ namespace Puppeteers
         /// </summary>
         void BuildReceptionCorner()
         {
-            var wall = Util.NewRenderer("ReceptionWall", transform, Sorting.DecorBack);
-            wall.sprite = Art.Get("env/painted_reception", P.Base, 128f);
-            wall.transform.localPosition = new Vector3(-0.1f, 0f, 0f);
-            wall.color = new Color(0.95f, 0.92f, 0.95f);
+            // Новый живописный уголок: фон 12×6 юнитов + отдельная передняя стойка (И-редизайн).
+            // Пока файлов нет — используется старая процедурная версия без изменений.
+            Sprite receptionBack = Art.Get("env/reception_back", P.Base, ReceptionPpu);
+            paintedReceptionV2 = receptionBack != Art.Missing;
+            if (paintedReceptionV2)
+            {
+                var wall = Util.NewRenderer("ReceptionWallV2", transform, Sorting.DecorBack);
+                wall.sprite = receptionBack;
+                wall.transform.localPosition = new Vector3(-0.1f, 0f, 0f);
+                wall.color = Color.white;
+                BuildReceptionForeground();
+            }
+            else
+            {
+                var wall = Util.NewRenderer("ReceptionWall", transform, Sorting.DecorBack);
+                wall.sprite = Art.Get("env/painted_reception", P.Base, 128f);
+                wall.transform.localPosition = new Vector3(-0.1f, 0f, 0f);
+                wall.color = new Color(0.95f, 0.92f, 0.95f);
 
-            AddProp("MaskBoss", "player/head_boss", new Vector3(-2.35f, 3.15f, 0f), 0.34f,
-                new Color(0.95f, 0.88f, 0.8f), Sorting.DecorBack + 1);
-            AddProp("MaskStaff", "player/head_staff", new Vector3(1.95f, 3.3f, 0f), 0.32f,
-                new Color(0.85f, 0.8f, 0.72f), Sorting.DecorBack + 1);
+                AddProp("MaskBoss", "player/head_boss", new Vector3(-2.35f, 3.15f, 0f), 0.34f,
+                    new Color(0.95f, 0.88f, 0.8f), Sorting.DecorBack + 1);
+                AddProp("MaskStaff", "player/head_staff", new Vector3(1.95f, 3.3f, 0f), 0.32f,
+                    new Color(0.85f, 0.8f, 0.72f), Sorting.DecorBack + 1);
+            }
 
             // Афиши павших боссов: имя вывешивается, когда босс побеждён.
             AddPosterLabel(-1.95f, 2.25f, "kris.name.christian", GameSession.BossDefeated);
             AddPosterLabel(0.15f, 2.25f, "kris.name.richter", GameSession.RichterDefeated);
             AddPosterLabel(2.7f, 2.25f, "kris.name.bonnie", GameSession.BonnieDefeated);
 
-            // Граммофон на увеличенной стойке.
-            AddSolid("GramophoneBase", new Vector3(0.55f, 1.18f, 0f), new Vector2(0.42f, 0.26f),
-                new Color(0.32f, 0.2f, 0.14f), Sorting.Enemy - 2);
-            var horn = Util.NewRenderer("GramophoneHorn", transform, Sorting.Enemy - 1);
-            horn.sprite = Art.Get("fx/ring");
-            horn.transform.localPosition = new Vector3(0.55f, 1.48f, 0f);
-            horn.transform.localScale = new Vector3(0.55f, 0.55f, 1f);
-            horn.color = new Color(0.95f, 0.78f, 0.42f, 0.95f);
-
-            // Стопка книг и чайник.
-            AddSolid("BookA", new Vector3(-0.6f, 1.13f, 0f), new Vector2(0.46f, 0.09f),
-                new Color(0.55f, 0.22f, 0.3f), Sorting.Enemy - 2);
-            AddSolid("BookB", new Vector3(-0.62f, 1.21f, 0f), new Vector2(0.4f, 0.08f),
-                new Color(0.3f, 0.36f, 0.45f), Sorting.Enemy - 2);
-            AddSolid("BookC", new Vector3(-0.58f, 1.29f, 0f), new Vector2(0.34f, 0.07f),
-                new Color(0.72f, 0.6f, 0.3f), Sorting.Enemy - 2);
-            AddProp("Teapot", "env/lantern", new Vector3(0.18f, 1.1f, 0f), 0.28f,
-                new Color(0.55f, 0.72f, 0.68f), Sorting.Enemy - 1);
-
-            // Кот-хранитель кассы (чёрный силуэт с ушами).
-            AddSolid("CatBody", new Vector3(1.15f, 1.12f, 0f), new Vector2(0.44f, 0.3f),
-                new Color(0.1f, 0.09f, 0.11f), Sorting.Enemy - 1);
-            AddSolid("CatHead", new Vector3(1.25f, 1.32f, 0f), new Vector2(0.22f, 0.2f),
-                new Color(0.1f, 0.09f, 0.11f), Sorting.Enemy - 1);
-            AddSolid("CatEarL", new Vector3(1.19f, 1.45f, 0f), new Vector2(0.05f, 0.1f),
-                new Color(0.1f, 0.09f, 0.11f), Sorting.Enemy - 1);
-            AddSolid("CatEarR", new Vector3(1.31f, 1.45f, 0f), new Vector2(0.05f, 0.1f),
-                new Color(0.1f, 0.09f, 0.11f), Sorting.Enemy - 1);
+            if (!paintedReceptionV2)
+            {
+                BuildReceptionPrimitives();
+            }
 
             var signGo = new GameObject("Sign");
             signGo.transform.SetParent(transform, false);
@@ -133,6 +133,51 @@ namespace Puppeteers
                 AddTrophy("BookCover", "trophies/book_cover", new Vector3(-1.35f, 1.45f, 0f), 0.55f,
                     "book.title");
             }
+        }
+
+        /// <summary>Старые процедурные диковинки — только пока нет живописного арта.</summary>
+        void BuildReceptionPrimitives()
+        {
+            AddSolid("GramophoneBase", new Vector3(0.55f, 1.18f, 0f), new Vector2(0.42f, 0.26f),
+                new Color(0.32f, 0.2f, 0.14f), Sorting.Enemy - 2);
+            var horn = Util.NewRenderer("GramophoneHorn", transform, Sorting.Enemy - 1);
+            horn.sprite = Art.Get("fx/ring");
+            horn.transform.localPosition = new Vector3(0.55f, 1.48f, 0f);
+            horn.transform.localScale = new Vector3(0.55f, 0.55f, 1f);
+            horn.color = new Color(0.95f, 0.78f, 0.42f, 0.95f);
+
+            AddSolid("BookA", new Vector3(-0.6f, 1.13f, 0f), new Vector2(0.46f, 0.09f),
+                new Color(0.55f, 0.22f, 0.3f), Sorting.Enemy - 2);
+            AddSolid("BookB", new Vector3(-0.62f, 1.21f, 0f), new Vector2(0.4f, 0.08f),
+                new Color(0.3f, 0.36f, 0.45f), Sorting.Enemy - 2);
+            AddSolid("BookC", new Vector3(-0.58f, 1.29f, 0f), new Vector2(0.34f, 0.07f),
+                new Color(0.72f, 0.6f, 0.3f), Sorting.Enemy - 2);
+            AddProp("Teapot", "env/lantern", new Vector3(0.18f, 1.1f, 0f), 0.28f,
+                new Color(0.55f, 0.72f, 0.68f), Sorting.Enemy - 1);
+
+            AddSolid("CatBody", new Vector3(1.15f, 1.12f, 0f), new Vector2(0.44f, 0.3f),
+                new Color(0.1f, 0.09f, 0.11f), Sorting.Enemy - 1);
+            AddSolid("CatHead", new Vector3(1.25f, 1.32f, 0f), new Vector2(0.22f, 0.2f),
+                new Color(0.1f, 0.09f, 0.11f), Sorting.Enemy - 1);
+            AddSolid("CatEarL", new Vector3(1.19f, 1.45f, 0f), new Vector2(0.05f, 0.1f),
+                new Color(0.1f, 0.09f, 0.11f), Sorting.Enemy - 1);
+            AddSolid("CatEarR", new Vector3(1.31f, 1.45f, 0f), new Vector2(0.05f, 0.1f),
+                new Color(0.1f, 0.09f, 0.11f), Sorting.Enemy - 1);
+        }
+
+        /// <summary>Передняя стойка нового уголка: перекрывает низ Кристиана (окклюзия).</summary>
+        void BuildReceptionForeground()
+        {
+            Sprite desk = Art.Get("env/reception_desk", P.Base, ReceptionPpu);
+            if (desk == Art.Missing)
+            {
+                return;
+            }
+
+            var sr = Util.NewRenderer("ReceptionDeskV2", transform, Sorting.Enemy + 1);
+            sr.sprite = desk;
+            sr.color = Color.white;
+            sr.transform.localPosition = new Vector3(-0.1f, 0f, 0f);
         }
 
         void BuildTrophyShelf()

@@ -589,6 +589,80 @@ MonoBehaviour:
     chargeWallStun: 1
     shield: 0
     shieldSprite: 
+  - kind: 14
+    maxPips: 28
+    damage: 4
+    moveSpeed: 2.6
+    detectRange: 9
+    attackRange: 1.9
+    windup: 0.4
+    strike: 0.14
+    recover: 0.4
+    cooldown: 1.2
+    staggerDuration: 2.4
+    knockbackMul: 0.8
+    hitboxOffset: {x: 0.8, y: 1.05}
+    hitboxSize: {x: 1.5, y: 1.2}
+    tint: {r: 0.68, g: 0.8, b: 0.92, a: 1}
+    scale: 1
+    souls: 3
+    elite: 1
+    headSprite: player/head
+    weaponSprite: player/blade
+    headScale: 1
+    costumeId: 
+    rangedAttack: 0
+    rangedRange: 8
+    projectileSpeed: 12
+    projectileDamage: 2
+    projectileCount: 1
+    projectileInterval: 0.12
+    keepDistance: 0
+    chargeAttack: 0
+    chargeRangeMin: 3
+    chargeRangeMax: 9
+    chargeSpeed: 8
+    chargeDamage: 6
+    chargeWallStun: 1
+    shield: 0
+    shieldSprite: 
+  - kind: 15
+    maxPips: 30
+    damage: 5
+    moveSpeed: 2
+    detectRange: 8
+    attackRange: 3.2
+    windup: 0.7
+    strike: 0.16
+    recover: 0.8
+    cooldown: 1.3
+    staggerDuration: 2.1
+    knockbackMul: 1.1
+    hitboxOffset: {x: 1, y: 1}
+    hitboxSize: {x: 2.2, y: 1.6}
+    tint: {r: 0.82, g: 0.7, b: 0.45, a: 1}
+    scale: 1.1
+    souls: 4
+    elite: 1
+    headSprite: heads/head_chandelier
+    weaponSprite: weapons/chandelier_chain
+    headScale: 1
+    costumeId: 
+    rangedAttack: 0
+    rangedRange: 8
+    projectileSpeed: 12
+    projectileDamage: 2
+    projectileCount: 1
+    projectileInterval: 0.12
+    keepDistance: 0
+    chargeAttack: 0
+    chargeRangeMin: 3
+    chargeRangeMax: 9
+    chargeSpeed: 8
+    chargeDamage: 6
+    chargeWallStun: 1
+    shield: 0
+    shieldSprite: 
   bosses:
   - id: boss.usher
     nameKey: boss.usher
@@ -698,3 +772,30 @@ MonoBehaviour:
     parryPoiseDamage: 18
     scale: 1.08
     tint: {r: 0.32, g: 0.3, b: 0.42, a: 1}
+  - id: boss.puppeteer
+    nameKey: boss.puppeteer
+    maxPips: 90
+    damage: 10
+    souls: 60
+    style: 1
+    moveSpeed: 2.4
+    detectRange: 20
+    attackRange: 2.8
+    windup: 0.7
+    strike: 0.16
+    recover: 0.6
+    cooldown: 0.9
+    knockbackMul: 1
+    hitboxOffset: {x: 1.2, y: 1.1}
+    hitboxSize: {x: 2.4, y: 2}
+    headSprite: heads/head_puppeteer
+    costumeId: 
+    poiseMax: 90
+    poiseStunDuration: 2.5
+    poiseDecayDelay: 2.2
+    poiseDecayPerSecond: 5
+    lightPoiseDamage: 6
+    heavyPoiseDamage: 16
+    parryPoiseDamage: 18
+    scale: 1.12
+    tint: {r: 0.72, g: 0.66, b: 0.55, a: 1}
