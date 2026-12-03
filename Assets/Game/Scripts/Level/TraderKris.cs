@@ -123,6 +123,78 @@ namespace Puppeteers
             {
                 mesh.sortingOrder = Sorting.DecorBack + 6;
             }
+
+            // Полка трофеев: витрина прогресса (И6). Спрайты — от агента-художника, есть fallback.
+            BuildTrophyShelf();
+        }
+
+        void BuildTrophyShelf()
+        {
+            if (GameSession.Box13Found)
+            {
+                AddTrophy("TrophyBox13", "trophies/trophy_ticket", new Vector3(-2.75f, 1.5f, 0f), 0.42f,
+                    "playbill.box13.title");
+            }
+
+            if (GameSession.OperaSecretFound)
+            {
+                AddTrophy("TrophyScore", "trophies/trophy_score", new Vector3(-2.1f, 1.55f, 0f), 0.36f,
+                    "trophy.score.title");
+            }
+
+            if (GameSession.CircusSecretFound)
+            {
+                AddTrophy("TrophyTicket", "trophies/trophy_ticket", new Vector3(2.55f, 1.55f, 0f), 0.36f,
+                    "trophy.ticket.title");
+            }
+
+            if (GameSession.ShadowDefeated)
+            {
+                AddTrophy("TrophyCandle", "trophies/trophy_candle", new Vector3(3.1f, 1.5f, 0f), 0.34f,
+                    "boss.shadow");
+            }
+        }
+
+        void AddTrophy(string name, string spritePath, Vector3 localPos, float scale, string labelKey)
+        {
+            var sr = Util.NewRenderer(name, transform, Sorting.Enemy - 1);
+            sr.sprite = Art.Get(spritePath, P.Center);
+            if (sr.sprite == Art.Missing)
+            {
+                sr.sprite = Art.Solid;
+                sr.transform.localScale = new Vector3(0.18f, 0.22f, 1f);
+                sr.color = new Color(0.82f, 0.68f, 0.38f, 0.95f);
+            }
+            else
+            {
+                sr.transform.localScale = new Vector3(scale, scale, 1f);
+            }
+
+            sr.transform.localPosition = localPos;
+
+            var labelGo = new GameObject("TrophyLabel_" + name);
+            labelGo.transform.SetParent(transform, false);
+            labelGo.transform.localPosition = localPos + new Vector3(0f, -0.42f, 0f);
+            var text = labelGo.AddComponent<TextMeshPro>();
+            try
+            {
+                text.font = TMP_Settings.defaultFontAsset;
+            }
+            catch (System.Exception)
+            {
+                // Шрифт TMP по умолчанию.
+            }
+
+            text.text = L.T(labelKey);
+            text.fontSize = 0.9f;
+            text.color = new Color(0.9f, 0.82f, 0.64f, 0.9f);
+            text.alignment = TextAlignmentOptions.Center;
+            text.rectTransform.sizeDelta = new Vector2(2.4f, 0.4f);
+            MeshRenderer mesh = text.GetComponent<MeshRenderer>();
+            if (mesh != null)
+            {
+                mesh.sortingOrder = Sorting.DecorBack + 6;
+            }
         }
 
         void AddProp(string name, string spritePath, Vector3 localPos, float scale, Color color, int order)

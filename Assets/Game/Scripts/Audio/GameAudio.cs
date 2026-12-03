@@ -25,7 +25,8 @@ namespace Puppeteers
         Door,
         UiClick,
         Alert,
-        EnemyWindup
+        EnemyWindup,
+        Heartbeat
     }
 
     /// <summary>
@@ -346,6 +347,31 @@ namespace Puppeteers
             clips[Sfx.UiClick] = Clip("click", Click(), 0.6f);
             clips[Sfx.Alert] = Clip("alert", Alert(), 0.7f);
             clips[Sfx.EnemyWindup] = Clip("windup", Whoosh(0.3f, 0.08f, 0.45f), 0.8f);
+            clips[Sfx.Heartbeat] = Clip("heartbeat", Heartbeat(), 0.65f);
+        }
+
+        /// <summary>Сердцебиение при низком здоровье: два глухих удара с затуханием.</summary>
+        float[] Heartbeat()
+        {
+            int length = (int)(0.6f * Rate);
+            var data = new float[length];
+            AddThump(data, 0.02f, 0.9f);
+            AddThump(data, 0.28f, 0.6f);
+            return data;
+        }
+
+        void AddThump(float[] data, float start, float gain)
+        {
+            int offset = (int)(start * Rate);
+            int length = (int)(0.2f * Rate);
+            for (int i = 0; i < length && offset + i < data.Length; i++)
+            {
+                float t = i / (float)Rate;
+                float env = Mathf.Exp(-t * 26f);
+                float sample = Mathf.Sin(2f * Mathf.PI * 52f * t) * env * gain
+                               + Mathf.Sin(2f * Mathf.PI * 104f * t) * env * gain * 0.25f;
+                data[offset + i] += sample;
+            }
         }
 
         AudioClip Clip(string name, float[] data, float gain)

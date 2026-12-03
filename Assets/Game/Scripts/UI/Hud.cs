@@ -55,6 +55,8 @@ namespace Puppeteers
 
         CanvasGroup deathGroup;
         float deathAlpha;
+        Image curtainLeft;
+        Image curtainRight;
 
         TMP_Text debugText;
         bool showDebug;
@@ -401,6 +403,25 @@ namespace Puppeteers
 
             Image black = NewImage("Black", deathRoot, new Color(0f, 0f, 0f, 0.55f));
             Stretch(black.rectTransform);
+
+            // Театральный занавес: две половины выезжают с боков, пока герой падает.
+            curtainLeft = NewImage("CurtainL", deathRoot, new Color(0.32f, 0.12f, 0.16f, 0.96f));
+            curtainLeft.sprite = Art.Get("env/curtain", P.Base);
+            curtainLeft.type = Image.Type.Tiled;
+            RectTransform cl = curtainLeft.rectTransform;
+            cl.anchorMin = new Vector2(0f, 0f);
+            cl.anchorMax = new Vector2(0.55f, 1f);
+            cl.offsetMin = new Vector2(-1000f, 0f);
+            cl.offsetMax = new Vector2(0f, 0f);
+
+            curtainRight = NewImage("CurtainR", deathRoot, new Color(0.32f, 0.12f, 0.16f, 0.96f));
+            curtainRight.sprite = Art.Get("env/curtain", P.Base);
+            curtainRight.type = Image.Type.Tiled;
+            RectTransform cr = curtainRight.rectTransform;
+            cr.anchorMin = new Vector2(0.45f, 0f);
+            cr.anchorMax = new Vector2(1f, 1f);
+            cr.offsetMin = new Vector2(0f, 0f);
+            cr.offsetMax = new Vector2(1000f, 0f);
 
             TMP_Text deathTitle = NewText("DeathTitle", deathRoot, 64f, new Color(0.86f, 0.24f, 0.2f), TextAlignmentOptions.Center);
             RectTransform dt = deathTitle.rectTransform;
@@ -789,6 +810,8 @@ namespace Puppeteers
                 deathAlpha = Mathf.Clamp01((deadTimer - 0.5f) / 1.1f);
             }
 
+            UpdateDeathCurtains();
+
             if (GameInput.DebugPressed)
             {
                 showDebug = !showDebug;
@@ -804,6 +827,29 @@ namespace Puppeteers
             UpdateOverlays();
             UpdateDeath();
             UpdateDebug();
+        }
+
+        void UpdateDeathCurtains()
+        {
+            if (curtainLeft == null || curtainRight == null)
+            {
+                return;
+            }
+
+            if (!dead)
+            {
+                RectTransform cl0 = curtainLeft.rectTransform;
+                cl0.offsetMin = new Vector2(-1000f, 0f);
+                RectTransform cr0 = curtainRight.rectTransform;
+                cr0.offsetMax = new Vector2(1000f, 0f);
+                return;
+            }
+
+            float k = deathAlpha;
+            RectTransform cl = curtainLeft.rectTransform;
+            cl.offsetMin = new Vector2(Mathf.Lerp(-1000f, 0f, k), 0f);
+            RectTransform cr = curtainRight.rectTransform;
+            cr.offsetMax = new Vector2(Mathf.Lerp(1000f, 0f, k), 0f);
         }
 
         void UpdateHearts()

@@ -446,5 +446,92 @@ namespace Puppeteers
                 GameBootstrap.OnBossDefeated();
             }
         }
+
+        /// <summary>Мини-сцена твиста о Кукловоде в хабе: нить, свет, три реплики Кристиана.</summary>
+        public bool PlayReveal(System.Action onDone = null)
+        {
+            if (playing)
+            {
+                if (onDone != null)
+                {
+                    onDone();
+                }
+
+                return false;
+            }
+
+            StartCoroutine(RevealRoutine(onDone));
+            return true;
+        }
+
+        IEnumerator RevealRoutine(System.Action onDone)
+        {
+            playing = true;
+            Transform kris = TraderKris.Current != null ? TraderKris.Current.transform : null;
+            if (Game.Camera != null && kris != null)
+            {
+                Game.Camera.FocusOn(kris, 5.2f);
+            }
+
+            Vector2 point = kris != null ? (Vector2)kris.position + new Vector2(0f, 1.4f) : Vector2.zero;
+            GameObject thread = new GameObject("RevealThread");
+            thread.transform.SetParent(transform, false);
+            thread.transform.position = point + new Vector2(0f, 1.2f);
+            var sr = thread.AddComponent<SpriteRenderer>();
+            sr.sprite = Art.Solid;
+            sr.color = new Color(1f, 0.86f, 0.55f, 0.7f);
+            sr.sortingOrder = Sorting.Lighting;
+            sr.transform.localScale = new Vector3(0.018f, 3.4f, 1f);
+            Vfx.Glow(point + new Vector2(0f, 2.2f), 2.8f, new Color(1f, 0.85f, 0.5f), 5f);
+            GameAudio.DuckMusic(0.4f, 5.5f, 0.35f);
+
+            if (Game.Hud != null)
+            {
+                Game.Hud.ShowSubtitle("cutscene.kris.reveal1", 2.8f);
+            }
+
+            yield return new WaitForSecondsRealtime(3.0f);
+            if (Game.Hud != null)
+            {
+                Game.Hud.ShowSubtitle("cutscene.kris.reveal2", 3.2f);
+            }
+
+            yield return new WaitForSecondsRealtime(3.4f);
+            if (Game.Hud != null)
+            {
+                Game.Hud.ShowSubtitle("cutscene.kris.reveal3", 3.4f);
+            }
+
+            yield return new WaitForSecondsRealtime(3.6f);
+            if (Game.Hud != null)
+            {
+                Game.Hud.Popup("voice.reveal");
+                Game.Hud.HideSubtitle();
+            }
+
+            if (thread != null)
+            {
+                Destroy(thread, 0.2f);
+            }
+
+            if (Game.Camera != null)
+            {
+                Game.Camera.EndFocus();
+            }
+
+            GameSession.PuppeteerRevealed = true;
+            SaveManager.Save();
+            if (GameAudio.I != null)
+            {
+                GameAudio.DuckMusic(1f, 0f, 0.8f);
+            }
+
+            yield return new WaitForSecondsRealtime(0.4f);
+            playing = false;
+            if (onDone != null)
+            {
+                onDone();
+            }
+        }
     }
 }

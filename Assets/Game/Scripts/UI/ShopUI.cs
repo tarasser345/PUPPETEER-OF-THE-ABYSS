@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -178,6 +178,20 @@ namespace Puppeteers
                 {
                     Game.Hud.Popup("shop.no_souls");
                 }
+            }
+            else if (Game.Hud != null)
+            {
+                bool everythingMaxed = true;
+                for (int i = 0; i < Progression.Upgrades.Length; i++)
+                {
+                    if (!Progression.IsMaxed(i))
+                    {
+                        everythingMaxed = false;
+                        break;
+                    }
+                }
+
+                Game.Hud.Popup(everythingMaxed ? "kris.react.buy_maxed" : "kris.react.buy");
             }
 
             Refresh();

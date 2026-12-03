@@ -295,6 +295,13 @@ namespace Puppeteers.EditorTools
                     }
 
                     KrisMenu.Instance.Choose(0);
+                    if (!KrisMenu.Instance.InTopicMenu)
+                    {
+                        Fail("Kris topic submenu did not open");
+                        return;
+                    }
+
+                    KrisMenu.Instance.Choose(0);
                     if (!KrisMenu.Instance.InDialogue)
                     {
                         Fail("Kris dialogue topic did not open");
@@ -302,9 +309,16 @@ namespace Puppeteers.EditorTools
                     }
 
                     KrisMenu.Instance.Back();
-                    if (KrisMenu.Instance.InDialogue)
+                    if (KrisMenu.Instance.InDialogue || !KrisMenu.Instance.InTopicMenu)
                     {
-                        Fail("Kris dialogue topic did not close");
+                        Fail("Kris dialogue topic did not close back to the topic menu");
+                        return;
+                    }
+
+                    KrisMenu.Instance.Back();
+                    if (KrisMenu.Instance.InTopicMenu)
+                    {
+                        Fail("Kris topic submenu did not close back to the main menu");
                         return;
                     }
 

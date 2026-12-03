@@ -21,9 +21,22 @@ namespace Puppeteers
 
         public bool InDialogue { get; private set; }
 
+        public bool InTopicMenu
+        {
+            get { return inTalkMenu; }
+        }
+
+        public string GreetingKeyForTest
+        {
+            get { return activeGreeting; }
+        }
+
         enum OptionAction
         {
             Talk,
+            TalkMenu,
+            Book,
+            Back,
             Shop,
             Relics,
             Leave
@@ -53,6 +66,8 @@ namespace Puppeteers
         TMP_Text hintText;
         int index;
         string currentTalk;
+        bool inTalkMenu;
+        string activeGreeting = "kris.menu.greeting";
 
         public static KrisMenu Create()
         {
@@ -160,6 +175,52 @@ namespace Puppeteers
         void BuildOptions()
         {
             options.Clear();
+            if (inTalkMenu)
+            {
+                BuildTalkTopics();
+                options.Add(new Option
+                {
+                    LabelKey = "kris.opt.back",
+                    Action = OptionAction.Back
+                });
+                return;
+            }
+
+            options.Add(new Option
+            {
+                LabelKey = "kris.opt.talk",
+                Action = OptionAction.TalkMenu
+            });
+
+            if (GameSession.RelicMonocle || GameSession.RelicTicket || GameSession.Box13Found
+                || GameSession.OperaSecretFound || GameSession.CircusSecretFound || GameSession.ShadowDefeated)
+            {
+                options.Add(new Option
+                {
+                    LabelKey = "kris.opt.relics",
+                    Action = OptionAction.Relics
+                });
+            }
+
+            options.Add(new Option
+            {
+                LabelKey = "kris.opt.book",
+                Action = OptionAction.Book
+            });
+            options.Add(new Option
+            {
+                LabelKey = "kris.opt.shop",
+                Action = OptionAction.Shop
+            });
+            options.Add(new Option
+            {
+                LabelKey = "kris.opt.leave",
+                Action = OptionAction.Leave
+            });
+        }
+
+        void BuildTalkTopics()
+        {
             AddTalk("kris.opt.theatre", "kris.talk.theatre");
             AddTalk("kris.opt.souls", "kris.talk.souls");
             AddTalk("kris.opt.soulless", "kris.talk.soulless");
@@ -184,31 +245,21 @@ namespace Puppeteers
                 AddTalk("kris.opt.trial", "kris.talk.trial");
             }
 
+            if (GameSession.OperaSecretFound)
+            {
+                AddTalk("kris.opt.deafbox", "kris.talk.deafbox");
+            }
+
+            if (GameSession.CircusSecretFound)
+            {
+                AddTalk("kris.opt.cage0", "kris.talk.cage0");
+            }
+
             if (GameSession.BossDefeated && GameSession.RichterDefeated && GameSession.BonnieDefeated)
             {
-                AddTalk("kris.opt.puppeteer", "kris.talk.puppeteer");
+                AddTalk(GameSession.PuppeteerRevealed ? "kris.opt.puppeteer" : "kris.opt.puppeteer",
+                    GameSession.PuppeteerRevealed ? "kris.talk.puppeteer_after" : "kris.talk.puppeteer");
             }
-
-            if (GameSession.RelicMonocle || GameSession.RelicTicket || GameSession.Box13Found
-                || GameSession.ShadowDefeated)
-            {
-                options.Add(new Option
-                {
-                    LabelKey = "kris.opt.relics",
-                    Action = OptionAction.Relics
-                });
-            }
-
-            options.Add(new Option
-            {
-                LabelKey = "kris.opt.shop",
-                Action = OptionAction.Shop
-            });
-            options.Add(new Option
-            {
-                LabelKey = "kris.opt.leave",
-                Action = OptionAction.Leave
-            });
         }
 
         void AddTalk(string labelKey, string talkKey)
@@ -230,8 +281,10 @@ namespace Puppeteers
 
             open = true;
             InDialogue = false;
+            inTalkMenu = false;
             index = 0;
             currentTalk = null;
+            activeGreeting = PickGreetingKey();
             openedAt = Time.unscaledTime;
             BuildOptions();
             canvas.gameObject.SetActive(true);
@@ -278,22 +331,49 @@ namespace Puppeteers
             {
                 InDialogue = true;
                 currentTalk = option.TalkKey;
-                if (option.TalkKey == "kris.talk.puppeteer" && !GameSession.PuppeteerRevealed)
+                if (GameSession.SeenTalks.Add(option.TalkKey))
                 {
-                    GameSession.PuppeteerRevealed = true;
                     SaveManager.Save();
-                    if (Game.Hud != null)
-                    {
-                        Game.Hud.Popup("popup.puppeteer_reveal");
-                    }
-
-                    if (Game.Player != null)
-                    {
-                        Vfx.Glow(Game.Player.transform.position + Vector3.up * 2.2f, 2.4f,
-                            new Color(0.85f, 0.72f, 0.4f), 1.4f);
-                    }
                 }
 
+                if (option.TalkKey.StartsWith("kris.talk.puppeteer") && !GameSession.PuppeteerRevealed)
+                {
+                    // Твист — мини-сцена в хабе (нить, свет, голос), а не просто абзац.
+                    InDialogue = false;
+                    currentTalk = null;
+                    Close();
+                    if (CutsceneDirector.Instance != null)
+                    {
+                        CutsceneDirector.Instance.PlayReveal(null);
+                    }
+
+                    return;
+                }
+
+                Refresh();
+                return;
+            }
+
+            if (option.Action == OptionAction.TalkMenu)
+            {
+                inTalkMenu = true;
+                index = 0;
+                BuildOptions();
+                Refresh();
+                return;
+            }
+
+            if (option.Action == OptionAction.Book)
+            {
+                OpenBook();
+                return;
+            }
+
+            if (option.Action == OptionAction.Back)
+            {
+                inTalkMenu = false;
+                index = 0;
+                BuildOptions();
                 Refresh();
                 return;
             }
@@ -362,12 +442,69 @@ namespace Puppeteers
             panel.SetBody(body.ToString());
         }
 
+        void OpenBook()
+        {
+            var body = new System.Text.StringBuilder();
+            AddBookBoss(body, "boss.usher", GameSession.BossDefeated);
+            AddBookBoss(body, "boss.richter", GameSession.RichterDefeated);
+            AddBookBoss(body, "boss.bonnie", GameSession.BonnieDefeated);
+            if (GameSession.Box13Found)
+            {
+                body.Append(string.Format(L.T("book.line.secret"), L.T("playbill.box13.title"))).Append('\n');
+            }
+
+            if (GameSession.OperaSecretFound)
+            {
+                body.Append(string.Format(L.T("book.line.secret"), L.T("secret.opera.title"))).Append('\n');
+            }
+
+            if (GameSession.CircusSecretFound)
+            {
+                body.Append(string.Format(L.T("book.line.secret"), L.T("secret.circus.title"))).Append('\n');
+            }
+
+            if (GameSession.ShadowDefeated)
+            {
+                body.Append(string.Format(L.T("book.line.secret"), L.T("boss.shadow"))).Append('\n');
+            }
+
+            body.Append(string.Format(L.T("book.line.bow"), GameSession.Bows)).Append('\n');
+            body.Append(string.Format(L.T("book.line.deaths"), GameSession.Deaths)).Append('\n');
+            body.Append(L.T("book.line.ticket")).Append('\n');
+            if (GameSession.PuppeteerRevealed)
+            {
+                body.Append(L.T("book.line.reveal")).Append('\n');
+            }
+
+            Close();
+            LorePanel panel = LorePanel.Instance != null ? LorePanel.Instance : LorePanel.Create();
+            panel.Open("book.title", "book.title");
+            panel.SetBody(body.ToString());
+        }
+
+        static void AddBookBoss(System.Text.StringBuilder body, string bossKey, bool defeated)
+        {
+            if (defeated)
+            {
+                body.Append(string.Format(L.T("book.line.boss"), L.T(bossKey))).Append('\n');
+            }
+        }
+
         public void Back()
         {
             if (InDialogue)
             {
                 InDialogue = false;
                 currentTalk = null;
+                Refresh();
+                return;
+            }
+
+            if (inTalkMenu)
+            {
+                inTalkMenu = false;
+                index = 0;
+                BuildOptions();
                 Refresh();
                 return;
             }
@@ -394,7 +531,15 @@ namespace Puppeteers
                 optionTexts[i].gameObject.SetActive(visible);
                 if (visible)
                 {
-                    optionTexts[i].text = (index == i ? "> " : "  ") + (i + 1) + ". " + L.T(options[i].LabelKey);
+                    string label = L.T(options[i].LabelKey);
+                    if (options[i].Action == OptionAction.Talk
+                        && !string.IsNullOrEmpty(options[i].TalkKey)
+                        && !GameSession.SeenTalks.Contains(options[i].TalkKey))
+                    {
+                        label += L.T("kris.menu.new");
+                    }
+
+                    optionTexts[i].text = (index == i ? "> " : "  ") + (i + 1) + ". " + label;
                 }
             }
 
@@ -405,18 +550,51 @@ namespace Puppeteers
             }
             else
             {
-                bodyText.text = L.T(GreetingKey());
+                bodyText.text = L.T(activeGreeting);
                 hintText.text = L.T("kris.menu.hint");
             }
         }
 
-        /// <summary>Приоритетное приветствие по прогрессу — хаб реагирует на путь игрока.</summary>
-        static string GreetingKey()
+        /// <summary>
+        /// Приветствие по прогрессу: контекстные реплики показываются один раз,
+        /// затем Кристиан переходит к базовому/финальному приветствию.
+        /// </summary>
+        static string PickGreetingKey()
+        {
+            string key = ContextGreetingKey();
+            if (key != "kris.menu.greeting" && key != "kris.menu.greeting_final"
+                && GameSession.LastGreeting == key)
+            {
+                key = GameSession.BossDefeated && GameSession.RichterDefeated && GameSession.BonnieDefeated
+                    ? "kris.menu.greeting_final"
+                    : "kris.menu.greeting";
+            }
+
+            if (GameSession.LastGreeting != key)
+            {
+                GameSession.LastGreeting = key;
+                SaveManager.Save();
+            }
+
+            return key;
+        }
+
+        static string ContextGreetingKey()
         {
             bool finale = GameSession.BossDefeated && GameSession.RichterDefeated && GameSession.BonnieDefeated;
             if (finale)
             {
                 return "kris.menu.greeting_final";
+            }
+
+            if (GameSession.PuppeteerRevealed)
+            {
+                return "kris.greet.after_reveal";
+            }
+
+            if (GameSession.OperaSecretFound && GameSession.CircusSecretFound)
+            {
+                return "kris.greet.after_secrets";
             }
 
             if (GameSession.RichterDefeated)
@@ -438,6 +616,16 @@ namespace Puppeteers
                 || GameSession.ShadowDefeated)
             {
                 return "kris.greet.relic";
+            }
+
+            if (GameSession.Pips <= 4)
+            {
+                return "kris.greet.hurt";
+            }
+
+            if (GameSession.Souls < 30)
+            {
+                return "kris.greet.broke";
             }
 
             return "kris.menu.greeting";

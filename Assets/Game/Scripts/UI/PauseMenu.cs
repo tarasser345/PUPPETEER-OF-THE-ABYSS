@@ -269,6 +269,7 @@ namespace Puppeteers
         {
             Paused = paused;
             TimeFx.Suspended = paused;
+            GameAudio.DuckMusic(paused ? 0.55f : 1f, 0f, 0.25f);
             canvas.gameObject.SetActive(paused);
             inSettings = false;
             index = 0;

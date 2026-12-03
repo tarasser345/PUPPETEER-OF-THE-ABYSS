@@ -296,6 +296,34 @@ namespace Puppeteers
         }
 
         // ------------------------------------------------------------------ Update
+        float heartbeatTimer;
+        bool lowHealthDucked;
+
+        void UpdateLowHealthAudio(float dt)
+        {
+            bool low = GameSession.Pips <= 4 && GameSession.Pips > 0;
+            if (low)
+            {
+                heartbeatTimer -= dt;
+                if (heartbeatTimer <= 0f)
+                {
+                    heartbeatTimer = 1.1f;
+                    GameAudio.Play(Sfx.Heartbeat, 0.55f);
+                }
+
+                if (!lowHealthDucked)
+                {
+                    lowHealthDucked = true;
+                    GameAudio.DuckMusic(0.75f, 0f, 0.6f);
+                }
+            }
+            else if (lowHealthDucked)
+            {
+                lowHealthDucked = false;
+                GameAudio.DuckMusic(1f, 0f, 0.8f);
+            }
+        }
+
         void Update()
         {
             float dt = Time.deltaTime;
@@ -318,6 +346,7 @@ namespace Puppeteers
                 return;
             }
 
+            UpdateLowHealthAudio(dt);
             jumpBuffer -= dt;
             lightBuffer -= dt;
             dodgeBuffer -= dt;

@@ -82,6 +82,25 @@ namespace Puppeteers
                 Game.Hud.Popup("popup.bow");
             }
 
+            if (GameSession.Bows == 1 && Game.Hud != null)
+            {
+                Game.Hud.ShowSubtitle("kris.react.bow", 1.8f);
+            }
+
+            if (GameSession.Bows % 10 == 0)
+            {
+                // «Второй звонок»: редкое событие зала (И12).
+                GameSession.AddSouls(25);
+                SaveManager.Save();
+                if (Game.Hud != null)
+                {
+                    Game.Hud.Popup("popup.bell_bow");
+                    Game.Hud.SetSouls(GameSession.Souls);
+                }
+
+                HallVoice.Bell();
+            }
+
             if (GameSession.Bows % RewardEvery == 0)
             {
                 GameSession.AddSouls(50);
@@ -89,6 +108,7 @@ namespace Puppeteers
                 if (Game.Hud != null)
                 {
                     Game.Hud.Popup("popup.bow_reward");
+                    Game.Hud.ShowSubtitle("kris.react.bow5", 2.2f);
                     Game.Hud.SetSouls(GameSession.Souls);
                 }
             }

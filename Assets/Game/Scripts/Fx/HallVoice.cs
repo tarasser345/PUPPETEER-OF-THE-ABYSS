@@ -118,6 +118,12 @@ namespace Puppeteers
             PoolPopup(IdlePool);
         }
 
+        /// <summary>Редкое событие «второй звонок» (после десятого поклона).</summary>
+        public static void Bell()
+        {
+            ShowPopup("voice.bell");
+        }
+
         static string BossPrefix(string bossId)
         {
             switch (bossId)

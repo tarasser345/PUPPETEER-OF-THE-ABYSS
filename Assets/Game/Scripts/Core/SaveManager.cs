@@ -31,6 +31,8 @@ namespace Puppeteers
         public bool circusSecretFound;
         public string[] cutCurtains = new string[0];
         public bool puppeteerRevealed;
+        public string lastGreeting = "";
+        public string[] seenTalks = new string[0];
         public bool shadowDefeated;
         public int[] upgrades = new int[0];
     }
@@ -52,6 +54,8 @@ namespace Puppeteers
         {
             var cutCurtains = new string[GameSession.CutCurtains.Count];
             GameSession.CutCurtains.CopyTo(cutCurtains);
+            var seenTalks = new string[GameSession.SeenTalks.Count];
+            GameSession.SeenTalks.CopyTo(seenTalks);
             var data = new SaveData
             {
                 levelId = GameSession.CurrentLevel,
@@ -76,6 +80,8 @@ namespace Puppeteers
                 circusSecretFound = GameSession.CircusSecretFound,
                 cutCurtains = cutCurtains,
                 puppeteerRevealed = GameSession.PuppeteerRevealed,
+                lastGreeting = GameSession.LastGreeting,
+                seenTalks = seenTalks,
                 shadowDefeated = GameSession.ShadowDefeated,
                 upgrades = Progression.Export()
             };
@@ -123,6 +129,18 @@ namespace Puppeteers
 
             GameSession.ShadowDefeated = data.shadowDefeated;
             GameSession.PuppeteerRevealed = data.puppeteerRevealed;
+            GameSession.LastGreeting = data.lastGreeting ?? "";
+            GameSession.SeenTalks.Clear();
+            if (data.seenTalks != null)
+            {
+                for (int i = 0; i < data.seenTalks.Length; i++)
+                {
+                    if (!string.IsNullOrEmpty(data.seenTalks[i]))
+                    {
+                        GameSession.SeenTalks.Add(data.seenTalks[i]);
+                    }
+                }
+            }
             Progression.Import(data.upgrades);
         }
 

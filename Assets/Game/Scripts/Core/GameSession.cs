@@ -65,6 +65,12 @@ namespace Puppeteers
         /// <summary>Кристиан рассказал правду о Кукловоде (мини-сцена один раз за забег).</summary>
         public static bool PuppeteerRevealed;
 
+        /// <summary>Последнее показанное приветствие Кристиана (одноразовые реплики).</summary>
+        public static string LastGreeting = "";
+
+        /// <summary>Открытые темы разговора (для пометки «новое»).</summary>
+        public static readonly HashSet<string> SeenTalks = new HashSet<string>();
+
         /// <summary>Побеждена ли «Тень за софитами» (секрет при выключенном свете).</summary>
         public static bool ShadowDefeated;
 
@@ -111,6 +117,8 @@ namespace Puppeteers
             CircusSecretFound = false;
             CutCurtains.Clear();
             PuppeteerRevealed = false;
+            LastGreeting = "";
+            SeenTalks.Clear();
             ShadowDefeated = false;
             VisitedLevels.Clear();
             Progression.Reset();
