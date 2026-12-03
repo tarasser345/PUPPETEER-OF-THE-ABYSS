@@ -85,6 +85,10 @@ def main():
     ap.add_argument("--desk", default="")
     ap.add_argument("--out", default=os.path.dirname(os.path.abspath(__file__)))
     ap.add_argument("--no-feather", action="store_true")
+    ap.add_argument("--keep-desk-layout", action="store_true",
+                    help="не масштабировать/центрировать стойку, сохранить кадр генератора")
+    ap.add_argument("--desk-height", type=float, default=0.28,
+                    help="целевая высота стойки как доля кадра (по умолчанию 28%%)")
     args = ap.parse_args()
 
     out = args.out
@@ -116,14 +120,21 @@ def main():
         desk = key_green(desk)
         desk = clean_alpha(desk)
         desk = desk.resize((W, H), Image.LANCZOS)
-        # Обрезаем прозрачный верх/пустые края и прижимаем к низу кадра.
+        # Обрезаем прозрачный верх/пустые края.
         bbox = desk.getbbox()
         if bbox:
-            desk = desk.crop((0, bbox[1], W, H))
-            if desk.size[1] < H:
-                canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-                canvas.alpha_composite(desk, (0, H - desk.size[1]))
-                desk = canvas
+            desk = desk.crop(bbox)
+            if not args.keep_desk_layout:
+                # Приводим стойку к единому масштабу/положению: по центру, низ на нижней кромке.
+                target_h = max(1, int(round(args.desk_height * H)))
+                scale = target_h / desk.size[1]
+                target_w = max(1, min(W, int(round(desk.size[0] * scale))))
+                desk = desk.resize((target_w, target_h), Image.LANCZOS)
+            canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            x = (W - desk.size[0]) // 2
+            y = H - desk.size[1]
+            canvas.alpha_composite(desk, (x, y))
+            desk = canvas
         desk_path = os.path.join(out, "reception_desk.png")
         desk.save(desk_path)
         report.append("desk: %s %s bbox=%s" % (args.desk, desk.size, bbox))
