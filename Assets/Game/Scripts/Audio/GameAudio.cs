@@ -69,6 +69,15 @@ namespace Puppeteers
                     return "theme_trial";
                 case "workshop":
                     return "theme_workshop";
+                case "ice":
+                    // Новых треков нет: холодный дворцовый зал — существующая тема Оперы.
+                    return "theme_opera";
+                case "corridor":
+                    // Коридор Возвращения — возвращение в мастерскую/закулисье.
+                    return "theme_workshop";
+                case "cabinet":
+                    // Кабинет режиссёра: финальная тема демо (до агра босса).
+                    return "theme_act2_finale";
                 default:
                     return "theme_foyer";
             }
@@ -88,6 +97,12 @@ namespace Puppeteers
                     return "boss_puppeteer";
                 case "boss.shadow":
                     return "theme_shadow";
+                case "boss.black":
+                    // Дуэль в Ледовом дворце: тема Хранителя (существующий wav).
+                    return "boss_richter";
+                case "boss.director":
+                    // Истинная форма Кукловода: его же финальная тема, но другой бой.
+                    return "boss_puppeteer";
                 default:
                     return "boss_usher";
             }

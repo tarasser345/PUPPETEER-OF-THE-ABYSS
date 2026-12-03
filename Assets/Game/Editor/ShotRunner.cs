@@ -412,10 +412,41 @@ namespace Puppeteers.EditorTools
                 else if (stage == 31 && elapsed >= 51.45)
                 {
                     Capture("19_heal_burst");
-                    GameBootstrap.GoToLevel("workshop");
+                    // Карту и архив снимаем отдельными кадрами: карте нужен кадр на fade-in.
+                    WorldMap.OpenForTest();
                     stage = 32;
                 }
-                else if (stage == 32 && elapsed >= 55.6)
+                else if (stage == 32 && elapsed >= 51.85)
+                {
+                    CaptureWithUI("22_map");
+                    WorldMap.CloseForTest();
+                    BestiaryPanel archive = BestiaryPanel.Instance != null
+                        ? BestiaryPanel.Instance
+                        : BestiaryPanel.Create();
+                    if (archive != null)
+                    {
+                        archive.OpenForTest(BestiaryPanel.Tab.Bosses);
+                    }
+
+                    stage = 33;
+                }
+                else if (stage == 33 && elapsed >= 52.25)
+                {
+                    CaptureWithUI("23_archive");
+                    if (BestiaryPanel.Instance != null)
+                    {
+                        BestiaryPanel.Instance.SetTabForTest(BestiaryPanel.Tab.Achievements);
+                        Canvas.ForceUpdateCanvases();
+                        CaptureWithUI("23b_rewards");
+                        BestiaryPanel.Instance.CloseForTest();
+                    }
+
+                    Time.timeScale = 1f;
+                    TimeFx.Suspended = false;
+                    GameBootstrap.GoToLevel("workshop");
+                    stage = 34;
+                }
+                else if (stage == 34 && elapsed >= 56.4)
                 {
                     GameContext ctx = Game.Ctx;
                     if (ctx == null || ctx.Level == null || ctx.Level.Def.Id != "workshop")
@@ -438,15 +469,108 @@ namespace Puppeteers.EditorTools
                         }
                     }
 
-                    stage = 33;
+                    stage = 35;
                 }
-                else if (stage == 33 && elapsed >= 56.3)
+                else if (stage == 35 && elapsed >= 57.1)
                 {
                     Capture("21_puppeteer");
+                    GameBootstrap.OnPuppeteerDefeated();
+                    stage = 36;
+                }
+                else if (stage == 36 && elapsed >= 81.0)
+                {
+                    GameContext ctx = Game.Ctx;
+                    if (ctx != null && ctx.Level != null && ctx.Level.Def.Id == "ice")
+                    {
+                        Capture("24_ice");
+                        BossPuppet boss = BossPuppet.Active;
+                        PlayerController player = Game.Player;
+                        if (boss != null && player != null)
+                        {
+                            player.transform.position = new Vector3(boss.Position.x - 4f, boss.Position.y, 0f);
+                        }
+
+                        if (Game.Camera != null)
+                        {
+                            Game.Camera.SnapToTarget();
+                        }
+                    }
+
+                    stage = 37;
+                }
+                else if (stage == 37 && elapsed >= 82.0)
+                {
+                    Capture("25_black");
+                    GameBootstrap.OnBlackDefeated();
+                    stage = 38;
+                }
+                else if (stage == 38 && elapsed >= 94.0)
+                {
+                    GameBootstrap.GoToLevel("corridor");
+                    stage = 39;
+                }
+                else if (stage == 39 && elapsed >= 99.0)
+                {
+                    Capture("26_corridor");
+                    GameBootstrap.GoToLevel("cabinet");
+                    stage = 40;
+                }
+                else if (stage == 40 && elapsed >= 104.0)
+                {
+                    GameContext ctx = Game.Ctx;
+                    if (ctx != null && ctx.Level != null && ctx.Level.Def.Id == "cabinet")
+                    {
+                        Capture("27_cabinet");
+                        BossPuppet boss = BossPuppet.Active;
+                        PlayerController player = Game.Player;
+                        if (boss != null && player != null)
+                        {
+                            player.transform.position = new Vector3(boss.Position.x - 4f, boss.Position.y, 0f);
+                        }
+
+                        if (Game.Camera != null)
+                        {
+                            Game.Camera.SnapToTarget();
+                        }
+                    }
+
+                    stage = 41;
+                }
+                else if (stage == 41 && elapsed >= 105.0)
+                {
+                    Capture("28_director");
+                    // Для демо-кадров финала выставляем условия истинной концовки.
+                    GameSession.BossDefeated = true;
+                    GameSession.RichterDefeated = true;
+                    GameSession.BonnieDefeated = true;
+                    GameSession.PuppeteerDefeated = true;
+                    GameSession.BlackDefeated = true;
+                    GameSession.RelicMonocle = true;
+                    GameSession.RelicTicket = true;
+                    GameSession.RelicGlasses = true;
+                    GameSession.TrialCleared = true;
+                    GameSession.Box13Found = true;
+                    GameSession.OperaSecretFound = true;
+                    GameSession.CircusSecretFound = true;
+                    GameSession.ShadowDefeated = true;
+                    GameSession.PuppeteerRevealed = true;
+                    GameSession.BookRead = true;
+                    // Прямой отладочный вход в финал: босс-интро может блокировать урон в кадре.
+                    GameBootstrap.OnDirectorDefeated();
+                    stage = 42;
+                }
+                else if (stage == 42 && elapsed >= 112.0)
+                {
+                    CaptureWithUI("29_finale");
+                    stage = 43;
+                }
+                else if (stage == 43 && elapsed >= 116.0)
+                {
+                    CaptureWithUI("30_epilogue");
                     Debug.Log(Marker + " PASS");
                     Finish(0);
                 }
-                else if (elapsed >= 80.0)
+                else if (elapsed >= 160.0)
                 {
                     Debug.LogError(Marker + " TIMEOUT");
                     Finish(2);

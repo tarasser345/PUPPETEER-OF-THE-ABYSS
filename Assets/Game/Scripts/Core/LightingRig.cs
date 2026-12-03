@@ -55,5 +55,37 @@ namespace Puppeteers
                 global.intensity = intensity;
             }
         }
+
+        /// <summary>
+        /// Настроение локации без новых ассетов: цвет и сила глобального 2D-света.
+        /// Акт III делает лёд холодно-синим, закулисье — тёплым сумраком, кабинет — золотом.
+        /// </summary>
+        public void ApplyLevelMood(string levelId)
+        {
+            if (global == null)
+            {
+                return;
+            }
+
+            switch (levelId)
+            {
+                case "ice":
+                    global.color = new Color(0.66f, 0.78f, 1f);
+                    global.intensity = 0.82f;
+                    break;
+                case "corridor":
+                    global.color = new Color(1f, 0.90f, 0.80f);
+                    global.intensity = 0.72f;
+                    break;
+                case "cabinet":
+                    global.color = new Color(1f, 0.90f, 0.74f);
+                    global.intensity = 0.95f;
+                    break;
+                default:
+                    global.color = new Color(1f, 0.94f, 0.86f);
+                    global.intensity = 0.9f;
+                    break;
+            }
+        }
     }
 }

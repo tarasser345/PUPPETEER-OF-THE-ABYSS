@@ -203,6 +203,18 @@ namespace Puppeteers
                 return "heads/head_puppeteer";
             }
 
+            // Мистер Блэк (Акт III): цилиндр с круглым стеклом — «очки» дворца.
+            if (bossId == "boss.black")
+            {
+                return "heads/head_usher";
+            }
+
+            // Истинная форма Кукловода (финал): та же голова, другой BossId.
+            if (bossId == "boss.director")
+            {
+                return "heads/head_puppeteer";
+            }
+
             return string.IsNullOrEmpty(dataHead) ? "player/head_boss" : dataHead;
         }
 
@@ -219,6 +231,10 @@ namespace Puppeteers
                     return "weapons/boss_bonnie_popper";
                 case "boss.puppeteer":
                     return "weapons/weapon_needle";
+                case "boss.black":
+                    return "weapons/usher_keycane";
+                case "boss.director":
+                    return "weapons/weapon_scissors";
                 default:
                     return "player/blade";
             }
@@ -237,6 +253,13 @@ namespace Puppeteers
             bool withScarf = costumeId == PuppetCostume.Shadow || costumeId == PuppetCostume.BossPuppeteer;
             rig = PuppetRig.Create(transform, Vector3.zero, tint, scale, true, Sorting.Enemy,
                 headSprite, 1.15f, withScarf, weaponSprite, costumeId);
+            // У новых боссов Акта III костюмы переиспользованы: собственный тинт
+            // (холодный у Блэка, золотой у Истинной формы) накладываем поверх костюма.
+            if (BossId == "boss.black" || BossId == "boss.director")
+            {
+                rig.SetTint(tint);
+            }
+
             renderers = GetComponentsInChildren<SpriteRenderer>(true);
 
             var shadow = Util.NewRenderer("Shadow", transform, Sorting.Level - 1);
@@ -619,6 +642,10 @@ namespace Puppeteers
                     return "shadow";
                 case "boss.puppeteer":
                     return "puppeteer";
+                case "boss.black":
+                    return "black";
+                case "boss.director":
+                    return "director";
                 default:
                     return "usher";
             }
@@ -692,6 +719,15 @@ namespace Puppeteers
             else if (BossId == "boss.puppeteer")
             {
                 GameSession.PuppeteerDefeated = true;
+            }
+            else if (BossId == "boss.black")
+            {
+                GameSession.BlackDefeated = true;
+                GameSession.RelicGlasses = true;
+            }
+            else if (BossId == "boss.director")
+            {
+                GameSession.DirectorDefeated = true;
             }
             else
             {

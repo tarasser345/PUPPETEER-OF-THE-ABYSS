@@ -160,6 +160,8 @@ namespace Puppeteers
                 yield break;
             }
 
+            SetHudVisible(false);
+
             endCard.gameObject.SetActive(true);
             endTitle.text = L.T("end.title");
             endBody.text = L.T("end.body");
@@ -224,6 +226,26 @@ namespace Puppeteers
             }
 
             endCard.gameObject.SetActive(false);
+            SetHudVisible(true);
+        }
+
+        /// <summary>Скрыть HUD на время финальных карточек (иначе сердца/босс-бар видны поверх).</summary>
+        void SetHudVisible(bool visible)
+        {
+            if (Game.Ctx != null && Game.Ctx.Hud != null)
+            {
+                Game.Ctx.Hud.gameObject.SetActive(visible);
+            }
+
+            // На случай старого/дублированного HUD после переходов между уровнями.
+            Hud[] huds = UnityEngine.Object.FindObjectsByType<Hud>(FindObjectsSortMode.None);
+            for (int i = 0; i < huds.Length; i++)
+            {
+                if (huds[i] != null)
+                {
+                    huds[i].gameObject.SetActive(visible);
+                }
+            }
         }
 
         IEnumerator WaitEndKey(float batchTimeout)
@@ -251,6 +273,8 @@ namespace Puppeteers
             {
                 yield break;
             }
+
+            SetHudVisible(false);
 
             endCard.gameObject.SetActive(true);
             endTitle.text = L.T("end2.title");
@@ -295,6 +319,116 @@ namespace Puppeteers
             }
 
             endCard.gameObject.SetActive(false);
+            SetHudVisible(true);
+        }
+
+        /// <summary>
+        /// Финал игры: 3 карточки (финал → эпилог → титры). Обычная и истинная концовки
+        /// отличаются второй карточкой; титры и возврат в демо-цикл — общие.
+        /// Вызывается из GameBootstrap после победы над boss.director.
+        /// </summary>
+        public IEnumerator PlayFinale(bool trueEnding)
+        {
+            if (endCard == null)
+            {
+                yield break;
+            }
+
+            SetHudVisible(false);
+
+            // «Голос из зала»: пустая сцена с рупором — финальный образ.
+            if (endPoster != null)
+            {
+                // На финальной карточке постер не нужен: он перекрывал заголовок и текст.
+                endPoster.color = Color.clear;
+            }
+
+            GameAudio.PlayTheme("theme_act2_finale", 2.5f);
+            GameAudio.DuckMusic(0.35f, 8f, 0.6f);
+
+            // --- Страница 1: финальная карточка и статистика забега ---
+            var body = new System.Text.StringBuilder();
+            body.Append(L.T("end3.body"));
+            body.Append("\n\n");
+            body.Append(string.Format(L.T("end3.stats"), GameSession.Souls, GameSession.Deaths,
+                GameSession.SecretCount));
+            if (GameSession.AllBossesDefeated)
+            {
+                body.Append('\n').Append(L.T("end3.line_bosses"));
+            }
+
+            if (GameSession.ShadowDefeated)
+            {
+                body.Append('\n').Append(L.T("end3.line_shadow"));
+            }
+
+            yield return FinaleCard("end3.title", body.ToString(), 3.4f);
+
+            // --- Страница 2: эпилог (обычный или истинный) ---
+            yield return FinaleCard(
+                trueEnding ? "end3.true.title" : "end3.epilogue.title",
+                L.T(trueEnding ? "end3.true.body" : "end3.epilogue.body"), 4.2f);
+
+            // --- Страница 3: титры ---
+            var credits = new System.Text.StringBuilder();
+            credits.Append(L.T("credits2.line1")).Append('\n');
+            credits.Append(L.T("credits2.line2")).Append('\n');
+            credits.Append(L.T("credits2.line3")).Append('\n');
+            credits.Append(L.T("credits2.line4")).Append('\n');
+            credits.Append(L.T("credits2.line5")).Append('\n');
+            credits.Append(L.T("credits2.line6")).Append('\n');
+            credits.Append(L.T("credits2.line7"));
+            yield return FinaleCard("credits2.title", credits.ToString(), 4.6f);
+
+            endCard.alpha = 0f;
+            endCard.gameObject.SetActive(false);
+            SetHudVisible(true);
+            if (endPoster != null)
+            {
+                // Возвращаем крючок Акта II для следующего прохода демо-цикла.
+                endPoster.sprite = Art.Get("posters/workshop", P.Center);
+                endPoster.color = endPoster.sprite == Art.Missing ? Color.clear : Color.white;
+            }
+
+            if (GameAudio.I != null)
+            {
+                GameAudio.DuckMusic(1f, 0f, 1f);
+            }
+        }
+
+        /// <summary>Одна карточка финала: плавный вход, ожидание клавиши, плавный выход.</summary>
+        IEnumerator FinaleCard(string titleKey, string body, float batchSeconds)
+        {
+            endCard.gameObject.SetActive(true);
+            endTitle.text = L.T(titleKey);
+            endBody.text = body;
+            endHint.text = L.T("end.any_key");
+            if (endPoster != null)
+            {
+                // Финальные карточки — текстовые: постер остаётся скрытым (см. PlayFinale).
+                endPoster.color = Color.clear;
+            }
+
+            float t = 0f;
+            while (t < 0.4f)
+            {
+                t += Time.unscaledDeltaTime;
+                endCard.alpha = Mathf.Clamp01(t / 0.4f);
+                yield return null;
+            }
+
+            endCard.alpha = 1f;
+            yield return WaitEndKey(batchSeconds);
+
+            t = 0f;
+            while (t < 0.28f)
+            {
+                t += Time.unscaledDeltaTime;
+                endCard.alpha = 1f - Mathf.Clamp01(t / 0.28f);
+                yield return null;
+            }
+
+            endCard.alpha = 0f;
         }
 
         Image CreateBar(string name, Transform parent, bool top)
@@ -363,6 +497,14 @@ namespace Puppeteers
             else if (boss != null && boss.BossId == "boss.puppeteer")
             {
                 id = "puppeteer";
+            }
+            else if (boss != null && boss.BossId == "boss.black")
+            {
+                id = "black";
+            }
+            else if (boss != null && boss.BossId == "boss.director")
+            {
+                id = "director";
             }
 
             return "cutscene." + id + "." + part;
@@ -527,6 +669,14 @@ namespace Puppeteers
             {
                 GameBootstrap.OnPuppeteerDefeated();
             }
+            else if (bossId == "boss.black")
+            {
+                GameBootstrap.OnBlackDefeated();
+            }
+            else if (bossId == "boss.director")
+            {
+                GameBootstrap.OnDirectorDefeated();
+            }
             else
             {
                 GameBootstrap.OnBossDefeated();
@@ -552,6 +702,14 @@ namespace Puppeteers
             else if (bossId == "boss.puppeteer")
             {
                 id = "puppeteer";
+            }
+            else if (bossId == "boss.black")
+            {
+                id = "black";
+            }
+            else if (bossId == "boss.director")
+            {
+                id = "director";
             }
 
             return "cutscene." + id + "." + part;

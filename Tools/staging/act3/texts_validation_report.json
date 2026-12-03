@@ -1,0 +1,97 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "table parses",
+      "ok": true,
+      "detail": "no rows found"
+    },
+    {
+      "name": "no duplicate table keys",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "expected key count (62)",
+      "ok": true,
+      "detail": "got 62"
+    },
+    {
+      "name": "all requested keys present",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "no undocumented keys",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "RU/EN C# blocks parse",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "two C# blocks (RU + EN)",
+      "ok": true,
+      "detail": "found 2"
+    },
+    {
+      "name": "RU block keys == table keys",
+      "ok": true,
+      "detail": "symmetric diff []"
+    },
+    {
+      "name": "EN block keys == table keys",
+      "ok": true,
+      "detail": "symmetric diff []"
+    },
+    {
+      "name": "C# blocks match the table",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "LocalizationTable integration (merged values match patch)",
+      "ok": true,
+      "detail": "mismatched keys: []"
+    },
+    {
+      "name": "no collision with other patches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "all code-referenced Act III keys are declared",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "every declared key is referenced by code (or documented parity)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "format keys documented",
+      "ok": true,
+      "detail": "['end3.stats']"
+    },
+    {
+      "name": "RU values filled",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "patch is already merged into LocalizationTable.cs (62 keys)"
+  ],
+  "stats": {
+    "keys": 62,
+    "requested": 62,
+    "ruChars": 3883,
+    "enChars": 4588,
+    "existingTableKeys": 642,
+    "codeReferencedAct3Keys": 62
+  }
+}

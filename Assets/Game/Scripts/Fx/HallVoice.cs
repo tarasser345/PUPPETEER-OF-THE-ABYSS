@@ -104,7 +104,8 @@ namespace Puppeteers
         /// <summary>Победа над боссом.</summary>
         public static void OnBossVictory(string bossId)
         {
-            if (bossId == "boss.shadow")
+            // У Тени и финального режиссёра свои сцены — голос зала не перебивает их.
+            if (bossId == "boss.shadow" || bossId == "boss.director")
             {
                 return;
             }
@@ -136,6 +137,10 @@ namespace Puppeteers
                     return "shadow";
                 case "boss.puppeteer":
                     return "puppeteer";
+                case "boss.black":
+                    return "black";
+                case "boss.director":
+                    return "director";
                 default:
                     return "usher";
             }

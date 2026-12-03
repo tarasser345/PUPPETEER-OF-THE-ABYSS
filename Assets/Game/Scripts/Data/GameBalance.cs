@@ -412,6 +412,75 @@ namespace Puppeteers
                 });
             }
 
+            // Босс Акта III: Мистер Блэк (Ледовый дворец) — холодный дуэлянт, стиль 2.
+            if (FindBoss("boss.black") == null)
+            {
+                bosses.Add(new BossBalance
+                {
+                    id = "boss.black",
+                    nameKey = "boss.black",
+                    maxPips = 70,
+                    damage = 9,
+                    souls = 45,
+                    style = 2,
+                    moveSpeed = 2.7f,
+                    detectRange = 18f,
+                    attackRange = 2.8f,
+                    windup = 0.55f,
+                    strike = 0.14f,
+                    recover = 0.5f,
+                    cooldown = 0.85f,
+                    knockbackMul = 1.05f,
+                    hitboxOffset = new Vector2(1.2f, 1.1f),
+                    hitboxSize = new Vector2(2.4f, 1.9f),
+                    poiseMax = 70f,
+                    poiseStunDuration = 2.6f,
+                    poiseDecayDelay = 2.2f,
+                    poiseDecayPerSecond = 5f,
+                    lightPoiseDamage = 6f,
+                    heavyPoiseDamage = 15f,
+                    parryPoiseDamage = 18f,
+                    scale = 1.1f,
+                    tint = new Color(0.55f, 0.64f, 0.84f),
+                    headSprite = "heads/head_usher"
+                });
+            }
+
+            // Финальный босс: «Кукловод · Истинная форма» (Кабинет) — 120 HP, предельная агрессия.
+            if (FindBoss("boss.director") == null)
+            {
+                bosses.Add(new BossBalance
+                {
+                    id = "boss.director",
+                    nameKey = "boss.director",
+                    maxPips = 120,
+                    damage = 12,
+                    souls = 100,
+                    style = 2,
+                    moveSpeed = 3.0f,
+                    detectRange = 22f,
+                    attackRange = 2.9f,
+                    windup = 0.42f,
+                    strike = 0.12f,
+                    recover = 0.32f,
+                    cooldown = 0.5f,
+                    knockbackMul = 1.15f,
+                    hitboxOffset = new Vector2(1.3f, 1.1f),
+                    hitboxSize = new Vector2(2.6f, 2.1f),
+                    poiseMax = 110f,
+                    poiseStunDuration = 2.2f,
+                    poiseDecayDelay = 1.8f,
+                    poiseDecayPerSecond = 7f,
+                    lightPoiseDamage = 5f,
+                    heavyPoiseDamage = 13f,
+                    parryPoiseDamage = 15f,
+                    scale = 1.18f,
+                    tint = new Color(1f, 0.88f, 0.62f),
+                    headSprite = "heads/head_puppeteer",
+                    costumeId = PuppetCostume.BossPuppeteer
+                });
+            }
+
             for (int i = 0; i < bosses.Count; i++)
             {
                 BossBalance boss = bosses[i];

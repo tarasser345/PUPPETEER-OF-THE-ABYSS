@@ -23,6 +23,8 @@ namespace Puppeteers
             ParallaxBackdrop.Create(rt);
             PosterWall.Create(rt);
             ShadowSecret.BeginLevel();
+            // Атмосфера Акта III (тинт/частицы/кристаллы/свечи) — только визуал, без коллайдеров.
+            LevelAmbience.Create(rt, ctx);
             GameAudio.PlayTheme(GameAudio.ThemeForLevel(rt.Def.Id));
 
             if (!TryAttachBaked(rt))
@@ -46,7 +48,8 @@ namespace Puppeteers
         {
             string id = rt.Def.Id;
             bool hasIntro = id == "tutorial" || id == "foyer" || id == "opera" || id == "circus"
-                            || id == "trial" || id == "workshop";
+                            || id == "trial" || id == "workshop"
+                            || id == "ice" || id == "corridor" || id == "cabinet";
             if (!hasIntro)
             {
                 return;
@@ -130,6 +133,15 @@ namespace Puppeteers
         }
 
         // ------------------------------------------------------------------ Твёрдые блоки
+        /// <summary>
+        /// Текстура стен локации. Новых PNG нет: для Акта III отличается только тинт
+        /// (лёд/сумрак/золото) и архитектурные слои фона, а базовый камень — `env/wall`.
+        /// </summary>
+        public static string WallSpritePath(string levelId)
+        {
+            return "env/wall";
+        }
+
         public static void BuildSolids(LevelRuntime rt)
         {
             int w = rt.Width;
@@ -203,8 +215,8 @@ namespace Puppeteers
                     box.size = new Vector2(runW, runH);
                     box.offset = new Vector2(cx, cy);
 
-                    var sr = Art.Tiled("env/wall", visuals.transform, new Vector2(runW, runH),
-                        new Vector3(cx, cy, 0f), Sorting.Level - 20, new Color(0.48f, 0.50f, 0.56f));
+                    var sr = Art.Tiled(WallSpritePath(rt.Def.Id), visuals.transform, new Vector2(runW, runH),
+                        new Vector3(cx, cy, 0f), Sorting.Level - 20, StaticTint(rt.Def.Id, false));
                     sr.name = "Wall";
                 }
             }
@@ -233,7 +245,7 @@ namespace Puppeteers
                     float cx = x + run * 0.5f;
                     float topY = h - y;
                     Art.Tiled("env/plank", tops.transform, new Vector2(run, 0.34f),
-                        new Vector3(cx, topY - 0.17f, 0f), Sorting.Level - 10, new Color(0.86f, 0.82f, 0.78f));
+                        new Vector3(cx, topY - 0.17f, 0f), Sorting.Level - 10, StaticTint(rt.Def.Id, true));
 
                     x += run;
                 }
@@ -241,6 +253,123 @@ namespace Puppeteers
         }
 
         // ------------------------------------------------------------------ Односторонние платформы
+        /// <summary>
+        /// Тинт статики локации: новых PNG нет — холодный лёд дворца и золото кабинета
+        /// получаются умножением цвета существующих тайлов. Значения общие с
+        /// LevelSceneBaker, чтобы ASCII-fallback и baked-prefab выглядели одинаково.
+        /// </summary>
+        public static Color StaticTint(string levelId, bool plank)
+        {
+            switch (levelId)
+            {
+                case "ice":
+                    // Стены из холодного синего камня (тинт поверх env/wall).
+                    return plank ? new Color(0.82f, 0.90f, 1f) : new Color(0.62f, 0.80f, 1f);
+                case "corridor":
+                    return plank ? new Color(0.78f, 0.70f, 0.62f) : new Color(0.54f, 0.47f, 0.42f);
+                case "cabinet":
+                    return plank ? new Color(0.94f, 0.82f, 0.62f) : new Color(0.70f, 0.56f, 0.38f);
+                default:
+                    return plank ? new Color(0.86f, 0.82f, 0.78f) : new Color(0.48f, 0.50f, 0.56f);
+            }
+        }
+
+        /// <summary>Тинт декора по локации (ASCII-fallback и LevelSceneBaker используют одно и то же).</summary>
+        public static Color DecorTint(string levelId, char symbol, Color fallback)
+        {
+            switch (levelId)
+            {
+                case "ice":
+                    switch (symbol)
+                    {
+                        case 'C':
+                            return new Color(0.50f, 0.62f, 0.86f, 0.95f);
+                        case 'p':
+                            return new Color(0.72f, 0.82f, 0.97f);
+                        case 'w':
+                            return new Color(0.52f, 0.62f, 0.82f);
+                        case 'T':
+                            return new Color(0.64f, 0.76f, 0.94f);
+                        case 'z':
+                            return new Color(0.86f, 0.94f, 1f);
+                        case 'r':
+                            return new Color(0.70f, 0.80f, 0.95f, 0.9f);
+                    }
+
+                    break;
+                case "corridor":
+                    switch (symbol)
+                    {
+                        case 'C':
+                            return new Color(0.64f, 0.52f, 0.56f, 0.95f);
+                        case 'p':
+                            return new Color(0.62f, 0.54f, 0.48f);
+                        case 'w':
+                            return new Color(0.74f, 0.62f, 0.52f);
+                        case 'T':
+                            return new Color(0.80f, 0.70f, 0.58f);
+                        case 'z':
+                            return new Color(0.94f, 0.84f, 0.68f);
+                        case 'r':
+                            return new Color(0.64f, 0.56f, 0.48f, 0.9f);
+                    }
+
+                    break;
+                case "cabinet":
+                    switch (symbol)
+                    {
+                        case 'C':
+                            return new Color(0.82f, 0.62f, 0.60f, 0.95f);
+                        case 'p':
+                            return new Color(0.92f, 0.78f, 0.58f);
+                        case 'w':
+                            return new Color(0.92f, 0.80f, 0.64f);
+                        case 'T':
+                            return new Color(0.95f, 0.84f, 0.66f);
+                        case 'z':
+                            return new Color(1f, 0.90f, 0.72f);
+                        case 'r':
+                            return new Color(0.72f, 0.58f, 0.46f, 0.9f);
+                    }
+
+                    break;
+            }
+
+            return fallback;
+        }
+
+        /// <summary>Цвет точечного света декора (софиты/люстры/пятна) по локации.</summary>
+        public static Color DecorLightColor(string levelId, char symbol)
+        {
+            switch (levelId)
+            {
+                case "ice":
+                    return symbol == 'z' ? new Color(0.72f, 0.86f, 1f) : new Color(0.66f, 0.82f, 1f);
+                case "corridor":
+                    return new Color(1f, 0.76f, 0.50f);
+                case "cabinet":
+                    return new Color(1f, 0.76f, 0.44f);
+                default:
+                    return symbol == 'z' ? new Color(1f, 0.82f, 0.55f) : new Color(1f, 0.80f, 0.50f);
+            }
+        }
+
+        /// <summary>Сила точечного света декора по локации.</summary>
+        public static float DecorLightIntensity(string levelId, char symbol)
+        {
+            switch (levelId)
+            {
+                case "ice":
+                    return symbol == 'z' ? 1.35f : 1.05f;
+                case "corridor":
+                    return 0.9f;
+                case "cabinet":
+                    return symbol == 'z' ? 1.5f : 1.15f;
+                default:
+                    return symbol == 'z' ? 1.5f : 1.1f;
+            }
+        }
+
         public static void BuildPlatforms(LevelRuntime rt)
         {
             var go = new GameObject("OneWay");
@@ -284,7 +413,7 @@ namespace Puppeteers
                     rt.OneWay.Add(box);
 
                     Art.Tiled("env/plank", tops.transform, new Vector2(run, 0.26f),
-                        new Vector3(cx, topY - 0.13f, 0f), Sorting.Level - 5, Color.white);
+                        new Vector3(cx, topY - 0.13f, 0f), Sorting.Level - 5, StaticTint(rt.Def.Id, true));
 
                     x += run;
                 }
@@ -345,7 +474,8 @@ namespace Puppeteers
                             var sr = Art.Tiled("env/curtain", decor.transform,
                                 new Vector2(3.2f, Mathf.Max(6f, top - floor.y)),
                                 new Vector3(floor.x, (top + floor.y) * 0.5f, 0f),
-                                Sorting.BackdropMid, new Color(0.7f, 0.66f, 0.7f, 0.95f));
+                                Sorting.BackdropMid,
+                                DecorTint(rt.Def.Id, 'C', new Color(0.7f, 0.66f, 0.7f, 0.95f)));
                             sr.name = "Curtain";
                             break;
                         }
@@ -355,7 +485,7 @@ namespace Puppeteers
                             var sr = Util.NewRenderer("Pillar", decor.transform, Sorting.DecorBack);
                             sr.transform.position = new Vector3(floor.x, floor.y, 0f);
                             sr.sprite = Art.Get("env/pillar", P.Base);
-                            sr.color = new Color(0.82f, 0.78f, 0.8f);
+                            sr.color = DecorTint(rt.Def.Id, 'p', new Color(0.82f, 0.78f, 0.8f));
                             break;
                         }
 
@@ -365,7 +495,7 @@ namespace Puppeteers
                             sr.transform.position = new Vector3(floor.x, floor.y, 0f);
                             sr.sprite = Art.Get("env/wardrobe", P.Base);
                             sr.transform.localScale = new Vector3(1.15f, 1.15f, 1f);
-                            sr.color = new Color(0.92f, 0.88f, 0.9f);
+                            sr.color = DecorTint(rt.Def.Id, 'w', new Color(0.92f, 0.88f, 0.9f));
                             break;
                         }
 
@@ -375,7 +505,7 @@ namespace Puppeteers
                             sr.transform.position = new Vector3(floor.x, floor.y, 0f);
                             sr.sprite = Art.Get("env/desk", P.Base);
                             sr.transform.localScale = new Vector3(1.5f, 1.5f, 1f);
-                            sr.color = new Color(0.95f, 0.9f, 0.9f);
+                            sr.color = DecorTint(rt.Def.Id, 'T', new Color(0.95f, 0.9f, 0.9f));
                             break;
                         }
 
@@ -385,9 +515,11 @@ namespace Puppeteers
                             sr.sprite = Art.Get("env/chandelier", P.Limb);
                             sr.transform.position = new Vector3(floor.x, floor.y, 0f);
                             sr.transform.localScale = new Vector3(1.2f, 1.2f, 1f);
-                            sr.color = new Color(1f, 0.95f, 0.85f);
+                            sr.color = DecorTint(rt.Def.Id, 'z', new Color(1f, 0.95f, 0.85f));
                             LightingRig.CreatePoint(decor.transform,
-                                new Vector2(floor.x, floor.y - 1.4f), new Color(1f, 0.82f, 0.55f), 10f, 1.5f);
+                                new Vector2(floor.x, floor.y - 1.4f),
+                                DecorLightColor(rt.Def.Id, 'z'), 10f,
+                                DecorLightIntensity(rt.Def.Id, 'z'));
                             break;
                         }
 
@@ -396,7 +528,8 @@ namespace Puppeteers
                             var sr = Art.Tiled("env/rope", decor.transform,
                                 new Vector2(0.14f, Mathf.Max(3f, top - floor.y)),
                                 new Vector3(floor.x, (top + floor.y) * 0.5f, 0f),
-                                Sorting.DecorBack + 1, new Color(0.6f, 0.55f, 0.5f, 0.9f));
+                                Sorting.DecorBack + 1,
+                                DecorTint(rt.Def.Id, 'r', new Color(0.6f, 0.55f, 0.5f, 0.9f)));
                             sr.name = "Rope";
                             break;
                         }
@@ -407,11 +540,14 @@ namespace Puppeteers
                             glow.sprite = Art.Glow;
                             glow.transform.position = new Vector3(floor.x, floor.y + 0.15f, 0f);
                             glow.transform.localScale = new Vector3(7.5f, 2.2f, 1f);
-                            glow.color = new Color(1f, 0.78f, 0.45f, 0.16f);
+                            Color poolColor = DecorLightColor(rt.Def.Id, 'o');
+                            glow.color = new Color(poolColor.r, poolColor.g, poolColor.b, 0.17f);
                             glow.sharedMaterial = Art.AdditiveMaterial();
 
                             LightingRig.CreatePoint(decor.transform,
-                                new Vector2(floor.x, floor.y + 2.4f), new Color(1f, 0.8f, 0.5f), 8f, 1.1f);
+                                new Vector2(floor.x, floor.y + 2.4f),
+                                DecorLightColor(rt.Def.Id, 'o'), 8f,
+                                DecorLightIntensity(rt.Def.Id, 'o'));
                             break;
                         }
                     }
@@ -433,6 +569,14 @@ namespace Puppeteers
                 case "circus":
                     return symbol == 'b' ? EnemyKind.Strongman
                         : symbol == 'g' ? EnemyKind.Clown : EnemyKind.Juggler;
+                case "ice":
+                    // Ледовый дворец: фарфоровая стража дворца (a — обычный, b — палач, g — щитоносец).
+                    return symbol == 'b' ? EnemyKind.Executioner
+                        : symbol == 'g' ? EnemyKind.Guard : EnemyKind.Grunt;
+                case "corridor":
+                    // Коридор Возвращения — только элита: палачи/судьи/смотрители.
+                    return symbol == 'b' ? EnemyKind.Judge
+                        : symbol == 'g' ? EnemyKind.Warden : EnemyKind.Executioner;
                 default:
                     return symbol == 'b' ? EnemyKind.Executioner
                         : symbol == 'g' ? EnemyKind.Guard : EnemyKind.Grunt;
@@ -452,6 +596,11 @@ namespace Puppeteers
                     return GameSession.BonnieDefeated;
                 case "workshop":
                     return GameSession.PuppeteerDefeated;
+                case "ice":
+                    return GameSession.BlackDefeated;
+                case "corridor":
+                case "cabinet":
+                    return GameSession.DirectorDefeated;
                 default:
                     return false;
             }
@@ -535,6 +684,20 @@ namespace Puppeteers
                                     rt.AddEnemy(BossPuppet.Spawn(entities.transform, floor, "boss.puppeteer"));
                                 }
                             }
+                            else if (rt.Def.Id == "ice")
+                            {
+                                if (!GameSession.BlackDefeated)
+                                {
+                                    rt.AddEnemy(BossPuppet.Spawn(entities.transform, floor, "boss.black"));
+                                }
+                            }
+                            else if (rt.Def.Id == "cabinet")
+                            {
+                                if (!GameSession.DirectorDefeated)
+                                {
+                                    rt.AddEnemy(BossPuppet.Spawn(entities.transform, floor, "boss.director"));
+                                }
+                            }
                             else if (!GameSession.BossDefeated)
                             {
                                 rt.AddEnemy(BossPuppet.Spawn(entities.transform, floor));
@@ -599,6 +762,16 @@ namespace Puppeteers
                             {
                                 Playbill.Create(entities.transform, floor, "workshop.playbill.title",
                                     "workshop.playbill.body");
+                            }
+                            else if (rt.Def.Id == "ice")
+                            {
+                                Playbill.Create(entities.transform, floor, "playbill.ice.title",
+                                    "playbill.ice.body");
+                            }
+                            else if (rt.Def.Id == "corridor")
+                            {
+                                Playbill.Create(entities.transform, floor, "playbill.corridor.title",
+                                    "playbill.corridor.body");
                             }
 
                             break;

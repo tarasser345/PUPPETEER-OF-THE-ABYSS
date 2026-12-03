@@ -695,26 +695,243 @@ namespace Puppeteers.EditorTools
                     return;
                 }
 
-                if (phase == 20 && now - phaseStarted >= 18.0)
+                if (phase == 20 && now - phaseStarted >= 20.0)
+                {
+                    GameContext ctx = Game.Ctx;
+                    if (ctx == null || ctx.Level == null || ctx.Level.Def.Id != "ice")
+                    {
+                        Fail("Act III `ice` did not load: " +
+                             (ctx != null && ctx.Level != null ? ctx.Level.Def.Id : "no level"));
+                        return;
+                    }
+
+                    if (!GameSession.Act3Started)
+                    {
+                        Fail("Act3Started flag not set after the Act II card");
+                        return;
+                    }
+
+                    BossPuppet boss = BossPuppet.Active;
+                    if (boss == null || boss.BossId != "boss.black")
+                    {
+                        Fail("Mr. Black is not present on ice: " + (boss != null ? boss.BossId : "none"));
+                        return;
+                    }
+
+                    Debug.Log(Marker + " Act III ice loaded, killing Mr. Black");
+                    boss.TryTakeHit(HitInfo.Make(9999, boss.Position, Vector2.right, 0f, HitKind.Light));
+                    phase = 21;
+                    phaseStarted = now;
+                    return;
+                }
+
+                if (phase == 21 && now - phaseStarted >= 12.0)
+                {
+                    if (!GameSession.BlackDefeated || !GameSession.RelicGlasses)
+                    {
+                        Fail("Mr. Black flags are not set (black=" + GameSession.BlackDefeated +
+                             " glasses=" + GameSession.RelicGlasses + ")");
+                        return;
+                    }
+
+                    Debug.Log(Marker + " Mr. Black defeated, glasses acquired; going to the corridor");
+                    GameBootstrap.GoToLevel("corridor");
+                    phase = 22;
+                    phaseStarted = now;
+                    return;
+                }
+
+                if (phase == 22 && now - phaseStarted >= 6.0)
+                {
+                    GameContext ctx = Game.Ctx;
+                    if (ctx == null || ctx.Level == null || ctx.Level.Def.Id != "corridor")
+                    {
+                        Fail("Act III `corridor` did not load");
+                        return;
+                    }
+
+                    Debug.Log(Marker + " corridor loaded, going to the cabinet");
+                    GameBootstrap.GoToLevel("cabinet");
+                    phase = 23;
+                    phaseStarted = now;
+                    return;
+                }
+
+                if (phase == 23 && now - phaseStarted >= 5.0)
+                {
+                    GameContext ctx = Game.Ctx;
+                    if (ctx == null || ctx.Level == null || ctx.Level.Def.Id != "cabinet")
+                    {
+                        Fail("Act III `cabinet` did not load");
+                        return;
+                    }
+
+                    BossPuppet boss = BossPuppet.Active;
+                    if (boss == null || boss.BossId != "boss.director")
+                    {
+                        Fail("The true-form Puppeteer is not present: " + (boss != null ? boss.BossId : "none"));
+                        return;
+                    }
+
+                    Debug.Log(Marker + " cabinet loaded, killing boss.director | " + GameSession.TrueEndingReport());
+                    boss.TryTakeHit(HitInfo.Make(9999, boss.Position, Vector2.right, 0f, HitKind.Light));
+                    phase = 24;
+                    phaseStarted = now;
+                    return;
+                }
+
+                if (phase == 24 && now - phaseStarted >= 1.5)
+                {
+                    if (!GameSession.DirectorDefeated)
+                    {
+                        Fail("DirectorDefeated flag was not set");
+                        return;
+                    }
+
+                    Debug.Log(Marker + " director defeated, waiting for the finale cards");
+                    phase = 25;
+                    phaseStarted = now;
+                    return;
+                }
+
+                if (phase == 25 && now - phaseStarted >= 35.0)
                 {
                     GameContext ctx = Game.Ctx;
                     if (ctx == null || ctx.Level == null || ctx.Level.Def.Id != "tutorial")
                     {
-                        Fail("Act II credits did not return to the demo loop: " +
+                        Fail("finale did not return to the demo loop: " +
                              (ctx != null && ctx.Level != null ? ctx.Level.Def.Id : "no level"));
                         return;
                     }
+
+                    if (!GameSession.FinaleSeen)
+                    {
+                        Fail("FinaleSeen flag was not set after the credits");
+                        return;
+                    }
+
+                    if (GameSession.PuppeteerDefeated || GameSession.BlackDefeated)
+                    {
+                        Fail("run was not reset after the finale");
+                        return;
+                    }
+
+                    // Карта мира: 9 комнат, выбор локации, закрытие.
+                    if (!WorldMap.OpenForTest())
+                    {
+                        Fail("world map did not open");
+                        return;
+                    }
+
+                    if (WorldMap.NodeCount != 9)
+                    {
+                        Fail("world map node count = " + WorldMap.NodeCount + ", expected 9");
+                        WorldMap.CloseForTest();
+                        return;
+                    }
+
+                    if (!WorldMap.SelectForTest("cabinet") || WorldMap.SelectedId != "cabinet")
+                    {
+                        Fail("world map cannot select cabinet");
+                        WorldMap.CloseForTest();
+                        return;
+                    }
+
+                    WorldMap.CloseForTest();
+                    if (WorldMap.IsOpen)
+                    {
+                        Fail("world map did not close");
+                        return;
+                    }
+
+                    // Архив зала: вкладки врагов/боссов и статы забега.
+                    BestiaryPanel archive = BestiaryPanel.Instance != null
+                        ? BestiaryPanel.Instance
+                        : BestiaryPanel.Create();
+                    if (archive == null)
+                    {
+                        Fail("bestiary panel was not created");
+                        return;
+                    }
+
+                    archive.OpenForTest(BestiaryPanel.Tab.Enemies);
+                    if (archive.EntryCount < 13)
+                    {
+                        Fail("bestiary enemies = " + archive.EntryCount + ", expected >= 13");
+                        archive.CloseForTest();
+                        return;
+                    }
+
+                    archive.SetTabForTest(BestiaryPanel.Tab.Bosses);
+                    if (archive.EntryCount < 7)
+                    {
+                        Fail("bestiary bosses = " + archive.EntryCount + ", expected >= 7");
+                        archive.CloseForTest();
+                        return;
+                    }
+
+                    archive.SetTabForTest(BestiaryPanel.Tab.Run);
+                    if (RunStats.FormatTime(3725f) != "1:02:05")
+                    {
+                        Fail("run stats format = " + RunStats.FormatTime(3725f));
+                        archive.CloseForTest();
+                        return;
+                    }
+
+                    // Достижения «Аплодисменты»: реестр, выдача, тост и вкладка наград.
+                    Achievements.AutoEvaluate = false;
+                    if (Achievements.Total < 15)
+                    {
+                        Fail("achievements total = " + Achievements.Total + ", expected >= 15");
+                        archive.CloseForTest();
+                        return;
+                    }
+
+                    if (!Achievements.IsUnlocked("first_fall") && !Achievements.GrantForTest("first_fall"))
+                    {
+                        Fail("achievement first_fall could not be granted");
+                        archive.CloseForTest();
+                        return;
+                    }
+
+                    if (!Achievements.IsUnlocked("first_fall"))
+                    {
+                        Fail("achievement first_fall is not unlocked");
+                        archive.CloseForTest();
+                        return;
+                    }
+
+                    if (!Achievements.ShowToastForTest("first_fall"))
+                    {
+                        Fail("achievement toast could not be shown");
+                        archive.CloseForTest();
+                        return;
+                    }
+
+                    archive.SetTabForTest(BestiaryPanel.Tab.Achievements);
+                    if (!archive.IsAchievementsTab || archive.RewardCount < 15)
+                    {
+                        Fail("achievements tab: active=" + archive.IsAchievementsTab +
+                             " rewards=" + archive.RewardCount);
+                        archive.CloseForTest();
+                        return;
+                    }
+
+                    Achievements.AutoEvaluate = true;
+                    archive.CloseForTest();
 
                     finished = true;
                     Debug.Log(Marker + " PASS in " + (now - startedAt).ToString("0.0") + "s | " + tutorialReport +
                               " | arena ok | " + foyerReport +
                               " | boss intro cutscene ok | victory + hub + trader + shop ok | movement kit ok" +
                               " | opera + Richter + relic ok | circus + Bonnie + ticket ok | trial room ok" +
-                              " | book + reveal scene ok | act2 workshop ok | act2 credits ok");
+                              " | book + reveal scene ok | act2 workshop ok | act3 ice + black + glasses ok" +
+                              " | act3 corridor + cabinet + director ok | finale cards + demo reset ok" +
+                              " | map + archive + achievements ok | trueEnding=" + GameSession.TrueEnding);
                     Finish(0);
                 }
 
-                if (phase >= 5 && elapsed > 170.0)
+                if (phase >= 5 && elapsed > 300.0)
                 {
                     Fail("act timeout (phase " + phase + ")");
                 }

@@ -8,7 +8,7 @@ namespace Puppeteers
     [Serializable]
     public class SaveData
     {
-        public int version = 1;
+        public int version = 2;
         public string levelId = "tutorial";
         public bool hasCheckpoint;
         public string checkpointLevel = "tutorial";
@@ -37,6 +37,15 @@ namespace Puppeteers
         public string[] seenTalks = new string[0];
         public bool shadowDefeated;
         public int[] upgrades = new int[0];
+
+        // --- Акт III и финал (аддитивно; старые сейвы читаются с false) ---
+        public bool act3Started;
+        public bool blackDefeated;
+        public bool relicGlasses;
+        public bool directorDefeated;
+        public bool finaleSeen;
+        public bool trueEnding;
+        public bool bookRead;
     }
 
     /// <summary>
@@ -87,7 +96,14 @@ namespace Puppeteers
                 lastGreeting = GameSession.LastGreeting,
                 seenTalks = seenTalks,
                 shadowDefeated = GameSession.ShadowDefeated,
-                upgrades = Progression.Export()
+                upgrades = Progression.Export(),
+                act3Started = GameSession.Act3Started,
+                blackDefeated = GameSession.BlackDefeated,
+                relicGlasses = GameSession.RelicGlasses,
+                directorDefeated = GameSession.DirectorDefeated,
+                finaleSeen = GameSession.FinaleSeen,
+                trueEnding = GameSession.TrueEnding,
+                bookRead = GameSession.BookRead
             };
             return data;
         }
@@ -135,6 +151,14 @@ namespace Puppeteers
             GameSession.PuppeteerRevealed = data.puppeteerRevealed;
             GameSession.Act2Started = data.act2Started;
             GameSession.PuppeteerDefeated = data.puppeteerDefeated;
+            // Акт III: поля аддитивные, у старых сейвов они просто false.
+            GameSession.Act3Started = data.act3Started;
+            GameSession.BlackDefeated = data.blackDefeated;
+            GameSession.RelicGlasses = data.relicGlasses;
+            GameSession.DirectorDefeated = data.directorDefeated;
+            GameSession.FinaleSeen = data.finaleSeen;
+            GameSession.TrueEnding = data.trueEnding;
+            GameSession.BookRead = data.bookRead;
             GameSession.LastGreeting = data.lastGreeting ?? "";
             GameSession.SeenTalks.Clear();
             if (data.seenTalks != null)
@@ -246,6 +270,13 @@ namespace Puppeteers
                     maxHearts = 6,
                     deaths = 3,
                     bossDefeated = true,
+                    act3Started = true,
+                    blackDefeated = true,
+                    relicGlasses = true,
+                    directorDefeated = true,
+                    finaleSeen = true,
+                    trueEnding = true,
+                    bookRead = true,
                     upgrades = new[] { 1, 0, 2, 0, 0, 1 }
                 };
 
@@ -266,6 +297,13 @@ namespace Puppeteers
                        && loaded.maxHearts == sample.maxHearts
                        && loaded.deaths == sample.deaths
                        && loaded.bossDefeated == sample.bossDefeated
+                       && loaded.act3Started == sample.act3Started
+                       && loaded.blackDefeated == sample.blackDefeated
+                       && loaded.relicGlasses == sample.relicGlasses
+                       && loaded.directorDefeated == sample.directorDefeated
+                       && loaded.finaleSeen == sample.finaleSeen
+                       && loaded.trueEnding == sample.trueEnding
+                       && loaded.bookRead == sample.bookRead
                        && loaded.upgrades != null
                        && loaded.upgrades.Length == sample.upgrades.Length
                        && loaded.upgrades[2] == sample.upgrades[2]

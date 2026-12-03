@@ -58,7 +58,18 @@ namespace Puppeteers
                     startId = save.checkpointLevel;
                 }
 
-                LoadLevelInternal(startId, new Vector2(save.checkpointX, save.checkpointY));
+                Vector2? spawn = new Vector2(save.checkpointX, save.checkpointY);
+
+                // Акт II уже завершён, а чекпоинт остался в мастерской: продолжаем со дворца,
+                // чтобы не проходить мастерскую заново (акт III сюжетно уже начался).
+                if (save.act3Started && save.puppeteerDefeated && !save.finaleSeen
+                    && startId == "workshop")
+                {
+                    startId = "ice";
+                    spawn = null;
+                }
+
+                LoadLevelInternal(startId, spawn);
             }
             else
             {
@@ -141,6 +152,11 @@ namespace Puppeteers
             }
 
             ctx.Camera.SetSize(def.CameraSize);
+
+            if (ctx.Lighting != null)
+            {
+                ctx.Lighting.ApplyLevelMood(def.Id);
+            }
 
             try
             {
@@ -240,6 +256,16 @@ namespace Puppeteers
                 yield break;
             }
 
+            if (id == "end3")
+            {
+                // Отладочная точка входа в финальную сцену (смоук/шоты): играет финал
+                // напрямую, без боя с boss.director. В обычном прохождении не используется.
+                // Экран уже затемнён переходом — снимаем флаг, иначе FinaleEndRoutine выйдет.
+                transitioning = false;
+                yield return FinaleEndRoutine();
+                yield break;
+            }
+
             LoadLevelInternal(id, null);
             yield return new WaitForSecondsRealtime(0.2f);
             yield return ctx.Fade.FadeIn(0.7f);
@@ -280,7 +306,10 @@ namespace Puppeteers
             yield return ctx.Fade.FadeIn(0.8f);
         }
 
-        /// <summary>Финал Акта II: карточка «Занавес», титры демо и возврат в начало.</summary>
+        /// <summary>
+        /// Финал Акта II: карточка «Занавес» и переход в Акт III «Ледовый дворец».
+        /// Демо-цикл здесь больше не сбрасывается — это делает только финал игры.
+        /// </summary>
         IEnumerator Act2EndRoutine()
         {
             if (ctx.Fade != null)
@@ -301,9 +330,21 @@ namespace Puppeteers
             TimeFx.Suspended = false;
             yield return ctx.Fade.FadeOut(0.45f);
 
-            SaveManager.Clear();
-            GameSession.ResetRun();
-            LoadLevelInternal("tutorial", null);
+            // Акт II завершён, сезон объявлен: открываем Акт III «Ледовый дворец».
+            GameSession.Act3Started = true;
+            if (ctx.Pause != null)
+            {
+                ctx.Pause.SetPaused(false);
+            }
+
+            LoadLevelInternal("ice", null);
+            if (ctx.Player != null)
+            {
+                // Начало Акта III — контрольная точка: после перезапуска игра вернётся во дворец.
+                GameSession.SetCheckpoint("ice", ctx.Player.transform.position);
+            }
+
+            SaveManager.Save();
             yield return new WaitForSecondsRealtime(0.2f);
             yield return ctx.Fade.FadeIn(0.8f);
         }
@@ -337,6 +378,120 @@ namespace Puppeteers
 
             yield return ctx.Fade.FadeOut(0.7f);
             yield return Act2EndRoutine();
+            transitioning = false;
+        }
+
+        // ------------------------------------------------------------------ Акт III и финал
+        /// <summary>Победа над Мистером Блэком: реликвия «Очки» и открытая дверь в Коридор Возвращения.</summary>
+        public static void OnBlackDefeated()
+        {
+            if (Instance == null)
+            {
+                return;
+            }
+
+            Instance.StartCoroutine(Instance.AfterBlackRoutine());
+        }
+
+        IEnumerator AfterBlackRoutine()
+        {
+            if (transitioning)
+            {
+                yield break;
+            }
+
+            transitioning = true;
+            if (ctx.Pause != null)
+            {
+                ctx.Pause.SetPaused(false);
+            }
+
+            // Флаги уже выставлены в BossPuppet.Die; дублируем идемпотентно для надёжности.
+            GameSession.BlackDefeated = true;
+            GameSession.RelicGlasses = true;
+            SaveManager.Save();
+
+            if (ctx.Hud != null)
+            {
+                ctx.Hud.ShowTitle("level.ice_cleared");
+                ctx.Hud.Popup("popup.relic_glasses");
+                ctx.Hud.SetHint(L.T("hint.glasses_door"));
+                ctx.Hud.SetSouls(GameSession.Souls);
+            }
+
+            if (Game.Player != null)
+            {
+                Vfx.Glow((Vector2)Game.Player.transform.position + new Vector2(0f, 1.4f), 4f,
+                    Palette.Amber, 0.8f);
+            }
+
+            // Уровень не перезагружаем: дверь D в конце зала теперь открыта, игрок идёт сам
+            // (ice -> corridor по двери).
+            yield return new WaitForSecondsRealtime(0.3f);
+            transitioning = false;
+        }
+
+        /// <summary>Победа над Истинной формой Кукловода — финальная сцена, концовка и возврат в демо.</summary>
+        public static void OnDirectorDefeated()
+        {
+            if (Instance == null)
+            {
+                return;
+            }
+
+            Instance.StartCoroutine(Instance.FinaleEndRoutine());
+        }
+
+        IEnumerator FinaleEndRoutine()
+        {
+            if (transitioning)
+            {
+                yield break;
+            }
+
+            transitioning = true;
+            if (ctx.Pause != null)
+            {
+                ctx.Pause.SetPaused(false);
+            }
+
+            GameSession.DirectorDefeated = true;
+            // Условие истинной концовки проверяем ДО сброса забега.
+            bool trueEnding = GameSession.IsTrueEndingEligible();
+            GameSession.TrueEnding = trueEnding;
+            SaveManager.Save();
+
+            yield return ctx.Fade.FadeOut(0.8f);
+            if (ctx.Fade != null)
+            {
+                ctx.Fade.SetAlpha(0f);
+            }
+
+            TimeFx.Suspended = true;
+            if (CutsceneDirector.Instance != null)
+            {
+                yield return CutsceneDirector.Instance.PlayFinale(trueEnding);
+            }
+            else
+            {
+                yield return new WaitForSecondsRealtime(3f);
+            }
+
+            TimeFx.Suspended = false;
+            GameSession.FinaleSeen = true;
+            SaveManager.Save();
+
+            yield return ctx.Fade.FadeOut(0.5f);
+
+            // Титры закончились: аккуратный сброс забега и возврат в демо-цикл (tutorial).
+            GameSession.ResetRun();
+            // Метка финала остаётся в памяти сессии (и в сейве без чекпоинта — как отметка).
+            GameSession.FinaleSeen = true;
+            GameSession.TrueEnding = trueEnding;
+            SaveManager.Save();
+            LoadLevelInternal("tutorial", null);
+            yield return new WaitForSecondsRealtime(0.2f);
+            yield return ctx.Fade.FadeIn(0.8f);
             transitioning = false;
         }
 

@@ -811,6 +811,7 @@ namespace Puppeteers
             alive = false;
             state = EState.Dead;
             rig.Dead = true;
+            BestiaryPanel.NotifyEnemyKilled(Kind);
 
             if (Souls > 0)
             {

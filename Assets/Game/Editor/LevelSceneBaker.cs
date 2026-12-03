@@ -19,10 +19,12 @@ namespace Puppeteers.EditorTools
         const string BakeFolder = "Assets/Game/Resources/Levels/baked";
         const string AssetFolder = "Assets/Game/Tiles";
 
-        static readonly string[] LevelIds = { "tutorial", "arena", "foyer", "opera", "circus", "trial", "workshop" };
-
-        static readonly Color WallTint = new Color(0.48f, 0.50f, 0.56f);
-        static readonly Color PlankTint = new Color(0.86f, 0.82f, 0.78f);
+        static readonly string[] LevelIds =
+        {
+            "tutorial", "arena", "foyer", "opera", "circus", "trial", "workshop",
+            // Акт III: генерируются Tools/staging/act3/gen_act3_levels.py
+            "ice", "corridor", "cabinet"
+        };
 
         [MenuItem("Tools/Puppeteers/Bake Levels (Tilemap + Prefab)")]
         public static void BakeMenu()
@@ -116,7 +118,8 @@ namespace Puppeteers.EditorTools
 
                     var cell = new Vector3Int(x, rt.Height - 1 - y, 0);
                     tilemap.SetTile(cell, wallTile);
-                    tilemap.SetColor(cell, WallTint);
+                    // Тинт статики общий с ASCII-fallback (лёд/золото Акта III).
+                    tilemap.SetColor(cell, LevelBuilder.StaticTint(rt.Def.Id, false));
                 }
             }
 
@@ -160,7 +163,8 @@ namespace Puppeteers.EditorTools
                     float cx = x + run * 0.5f;
                     float topY = rt.Height - y;
                     MakeTiled(tops.transform, "Plank", plank, lit, new Vector2(run, 0.34f),
-                        new Vector3(cx, topY - 0.17f, 0f), Sorting.Level - 10, PlankTint);
+                        new Vector3(cx, topY - 0.17f, 0f), Sorting.Level - 10,
+                        LevelBuilder.StaticTint(rt.Def.Id, true));
                     x += run;
                 }
             }
@@ -206,7 +210,8 @@ namespace Puppeteers.EditorTools
                     box.usedByEffector = true;
 
                     MakeTiled(visuals.transform, "Platform", plank, lit, new Vector2(run, 0.26f),
-                        new Vector3(cx, topY - 0.13f, 0f), Sorting.Level - 5, Color.white);
+                        new Vector3(cx, topY - 0.13f, 0f), Sorting.Level - 5,
+                        LevelBuilder.StaticTint(rt.Def.Id, true));
                     x += run;
                 }
             }
@@ -266,7 +271,8 @@ namespace Puppeteers.EditorTools
                             SpriteRenderer sr = MakeTiled(decor.transform, "Curtain", curtain, lit,
                                 new Vector2(3.2f, Mathf.Max(6f, top - floor.y)),
                                 new Vector3(floor.x, (top + floor.y) * 0.5f, 0f),
-                                Sorting.BackdropMid, new Color(0.7f, 0.66f, 0.7f, 0.95f));
+                                Sorting.BackdropMid,
+                                LevelBuilder.DecorTint(rt.Def.Id, 'C', new Color(0.7f, 0.66f, 0.7f, 0.95f)));
                             sr.name = "Curtain";
                             break;
                         }
@@ -276,7 +282,7 @@ namespace Puppeteers.EditorTools
                             var sr = NewSprite(decor.transform, "Pillar", pillar, lit);
                             sr.transform.localPosition = new Vector3(floor.x, floor.y, 0f);
                             sr.sortingOrder = Sorting.DecorBack;
-                            sr.color = new Color(0.82f, 0.78f, 0.8f);
+                            sr.color = LevelBuilder.DecorTint(rt.Def.Id, 'p', new Color(0.82f, 0.78f, 0.8f));
                             break;
                         }
 
@@ -286,7 +292,7 @@ namespace Puppeteers.EditorTools
                             sr.transform.localPosition = new Vector3(floor.x, floor.y, 0f);
                             sr.transform.localScale = new Vector3(1.15f, 1.15f, 1f);
                             sr.sortingOrder = Sorting.DecorBack + 1;
-                            sr.color = new Color(0.92f, 0.88f, 0.9f);
+                            sr.color = LevelBuilder.DecorTint(rt.Def.Id, 'w', new Color(0.92f, 0.88f, 0.9f));
                             break;
                         }
 
@@ -296,7 +302,7 @@ namespace Puppeteers.EditorTools
                             sr.transform.localPosition = new Vector3(floor.x, floor.y, 0f);
                             sr.transform.localScale = new Vector3(1.5f, 1.5f, 1f);
                             sr.sortingOrder = Sorting.LevelBack + 2;
-                            sr.color = new Color(0.95f, 0.9f, 0.9f);
+                            sr.color = LevelBuilder.DecorTint(rt.Def.Id, 'T', new Color(0.95f, 0.9f, 0.9f));
                             break;
                         }
 
@@ -306,9 +312,10 @@ namespace Puppeteers.EditorTools
                             sr.transform.localPosition = new Vector3(floor.x, floor.y, 0f);
                             sr.transform.localScale = new Vector3(1.2f, 1.2f, 1f);
                             sr.sortingOrder = Sorting.DecorBack + 2;
-                            sr.color = new Color(1f, 0.95f, 0.85f);
+                            sr.color = LevelBuilder.DecorTint(rt.Def.Id, 'z', new Color(1f, 0.95f, 0.85f));
                             LightingRig.CreatePoint(decor.transform, new Vector2(floor.x, floor.y - 1.4f),
-                                new Color(1f, 0.82f, 0.55f), 10f, 1.5f);
+                                LevelBuilder.DecorLightColor(rt.Def.Id, 'z'), 10f,
+                                LevelBuilder.DecorLightIntensity(rt.Def.Id, 'z'));
                             break;
                         }
 
@@ -317,7 +324,8 @@ namespace Puppeteers.EditorTools
                             SpriteRenderer sr = MakeTiled(decor.transform, "Rope", rope, lit,
                                 new Vector2(0.14f, Mathf.Max(3f, top - floor.y)),
                                 new Vector3(floor.x, (top + floor.y) * 0.5f, 0f),
-                                Sorting.DecorBack + 1, new Color(0.6f, 0.55f, 0.5f, 0.9f));
+                                Sorting.DecorBack + 1,
+                                LevelBuilder.DecorTint(rt.Def.Id, 'r', new Color(0.6f, 0.55f, 0.5f, 0.9f)));
                             sr.name = "Rope";
                             break;
                         }
@@ -328,9 +336,11 @@ namespace Puppeteers.EditorTools
                             gl.transform.localPosition = new Vector3(floor.x, floor.y + 0.15f, 0f);
                             gl.transform.localScale = new Vector3(7.5f, 2.2f, 1f);
                             gl.sortingOrder = Sorting.Lighting;
-                            gl.color = new Color(1f, 0.78f, 0.45f, 0.16f);
+                            Color poolColor = LevelBuilder.DecorLightColor(rt.Def.Id, 'o');
+                            gl.color = new Color(poolColor.r, poolColor.g, poolColor.b, 0.17f);
                             LightingRig.CreatePoint(decor.transform, new Vector2(floor.x, floor.y + 2.4f),
-                                new Color(1f, 0.8f, 0.5f), 8f, 1.1f);
+                                LevelBuilder.DecorLightColor(rt.Def.Id, 'o'), 8f,
+                                LevelBuilder.DecorLightIntensity(rt.Def.Id, 'o'));
                             break;
                         }
                     }
@@ -391,14 +401,24 @@ namespace Puppeteers.EditorTools
 
         static TileBase WallTileAsset()
         {
-            string path = AssetFolder + "/WallTile.asset";
+            return TileAsset("WallTile", SpriteAsset("Art/env/wall", "WallSprite", P.Center));
+        }
+
+        /// <summary>Создаёт (или переиспользует) Tile-ассет с Grid-коллайдером для тайлмапа уровня.</summary>
+        static TileBase TileAsset(string name, Sprite sprite)
+        {
+            string path = AssetFolder + "/" + name + ".asset";
             TileBase existing = AssetDatabase.LoadAssetAtPath<TileBase>(path);
             if (existing != null)
             {
                 return existing;
             }
 
-            Sprite sprite = SpriteAsset("Art/env/wall", "WallSprite", P.Center);
+            if (sprite == null)
+            {
+                return null;
+            }
+
             var tile = ScriptableObject.CreateInstance<Tile>();
             tile.sprite = sprite;
             tile.colliderType = Tile.ColliderType.Grid;

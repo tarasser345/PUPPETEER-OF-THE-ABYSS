@@ -71,6 +71,27 @@ namespace Puppeteers
         /// <summary>Побеждён ли Кукловод (финал Акта II).</summary>
         public static bool PuppeteerDefeated;
 
+        /// <summary>Начат ли Акт III «Ледовый дворец».</summary>
+        public static bool Act3Started;
+
+        /// <summary>Побеждён ли Мистер Блэк в Ледовом дворце.</summary>
+        public static bool BlackDefeated;
+
+        /// <summary>Получены ли «Очки» — реликвия Мистера Блэка и ключ к Коридору Возвращения.</summary>
+        public static bool RelicGlasses;
+
+        /// <summary>Побеждён ли Кукловод в истинной форме (Кабинет, финал).</summary>
+        public static bool DirectorDefeated;
+
+        /// <summary>Просмотрена ли финальная сцена (карточки/титры/эпилог).</summary>
+        public static bool FinaleSeen;
+
+        /// <summary>Достигнута ли истинная концовка в текущем/последнем финале.</summary>
+        public static bool TrueEnding;
+
+        /// <summary>Прочитана ли «Книга зала» хотя бы раз (условие истинной концовки).</summary>
+        public static bool BookRead;
+
         /// <summary>Последнее показанное приветствие Кристиана (одноразовые реплики).</summary>
         public static string LastGreeting = "";
 
@@ -125,6 +146,13 @@ namespace Puppeteers
             PuppeteerRevealed = false;
             Act2Started = false;
             PuppeteerDefeated = false;
+            Act3Started = false;
+            BlackDefeated = false;
+            RelicGlasses = false;
+            DirectorDefeated = false;
+            FinaleSeen = false;
+            TrueEnding = false;
+            BookRead = false;
             LastGreeting = "";
             SeenTalks.Clear();
             ShadowDefeated = false;
@@ -175,6 +203,75 @@ namespace Puppeteers
         {
             Deaths++;
             Pips = MaxPips;
+        }
+
+        /// <summary>
+        /// Условие истинной концовки: все боссы (включая секретного), все секреты,
+        /// испытание, «Книга зала» и раскрытый твист Кукловода. Победа над boss.director
+        /// сама запускает финал, поэтому в условие не входит.
+        /// </summary>
+        public static bool IsTrueEndingEligible()
+        {
+            return BossDefeated && RichterDefeated && BonnieDefeated && PuppeteerDefeated
+                   && BlackDefeated
+                   && RelicMonocle && RelicTicket && RelicGlasses
+                   && Box13Found && OperaSecretFound && CircusSecretFound
+                   && TrialCleared
+                   && ShadowDefeated
+                   && PuppeteerRevealed
+                   && BookRead;
+        }
+
+        /// <summary>Все ли боссы основной линии повержены (без финальной «истинной формы»).</summary>
+        public static bool AllBossesDefeated
+        {
+            get
+            {
+                return BossDefeated && RichterDefeated && BonnieDefeated
+                       && PuppeteerDefeated && BlackDefeated;
+            }
+        }
+
+        /// <summary>Найдено ли секретов театра: Ложа №13, Опера, Цирк, Тень (0..4).</summary>
+        public static int SecretCount
+        {
+            get
+            {
+                int count = 0;
+                if (Box13Found)
+                {
+                    count++;
+                }
+
+                if (OperaSecretFound)
+                {
+                    count++;
+                }
+
+                if (CircusSecretFound)
+                {
+                    count++;
+                }
+
+                if (ShadowDefeated)
+                {
+                    count++;
+                }
+
+                return count;
+            }
+        }
+
+        /// <summary>Короткий отчёт об условиях истинной концовки (отладка/смоук).</summary>
+        public static string TrueEndingReport()
+        {
+            return "bosses=" + (AllBossesDefeated ? 1 : 0)
+                   + " trial=" + (TrialCleared ? 1 : 0)
+                   + " shadow=" + (ShadowDefeated ? 1 : 0)
+                   + " secrets=" + SecretCount + "/4"
+                   + " book=" + (BookRead ? 1 : 0)
+                   + " twist=" + (PuppeteerRevealed ? 1 : 0)
+                   + " eligible=" + (IsTrueEndingEligible() ? 1 : 0);
         }
     }
 }

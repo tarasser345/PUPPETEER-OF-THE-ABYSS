@@ -36,6 +36,7 @@ namespace Puppeteers
             Talk,
             TalkMenu,
             Book,
+            Archive,
             Back,
             Shop,
             Relics,
@@ -209,6 +210,11 @@ namespace Puppeteers
             });
             options.Add(new Option
             {
+                LabelKey = "kris.opt.archive",
+                Action = OptionAction.Archive
+            });
+            options.Add(new Option
+            {
                 LabelKey = "kris.opt.shop",
                 Action = OptionAction.Shop
             });
@@ -369,6 +375,12 @@ namespace Puppeteers
                 return;
             }
 
+            if (option.Action == OptionAction.Archive)
+            {
+                OpenArchive();
+                return;
+            }
+
             if (option.Action == OptionAction.Back)
             {
                 inTalkMenu = false;
@@ -444,10 +456,16 @@ namespace Puppeteers
 
         void OpenBook()
         {
+            // Прочтение «Книги зала» — условие истинной концовки (GameSession.BookRead).
+            GameSession.BookRead = true;
+            SaveManager.Save();
+
             var body = new System.Text.StringBuilder();
             AddBookBoss(body, "boss.usher", GameSession.BossDefeated);
             AddBookBoss(body, "boss.richter", GameSession.RichterDefeated);
             AddBookBoss(body, "boss.bonnie", GameSession.BonnieDefeated);
+            AddBookBoss(body, "boss.black", GameSession.BlackDefeated);
+            AddBookBoss(body, "boss.director", GameSession.DirectorDefeated);
             if (GameSession.Box13Found)
             {
                 body.Append(string.Format(L.T("book.line.secret"), L.T("playbill.box13.title"))).Append('\n');
@@ -476,10 +494,26 @@ namespace Puppeteers
                 body.Append(L.T("book.line.reveal")).Append('\n');
             }
 
+            body.Append(string.Format(L.T("book.line.archive"), BestiaryPanel.ArchiveDiscovered,
+                BestiaryPanel.ArchiveTotal)).Append('\n');
+
+            // «Книга зала прочитана» — условие истинной концовки Акта III (флаг добавляет act3-agent;
+            // рефлексия сохраняет компиляцию до слияния и после него).
+            if (!RunStats.Flag("BookRead") && RunStats.TrySetFlag("BookRead"))
+            {
+                SaveManager.Save();
+            }
+
             Close();
             LorePanel panel = LorePanel.Instance != null ? LorePanel.Instance : LorePanel.Create();
             panel.Open("book.title", "book.title");
             panel.SetBody(body.ToString());
+        }
+
+        void OpenArchive()
+        {
+            Close();
+            BestiaryPanel.OpenArchive();
         }
 
         static void AddBookBoss(System.Text.StringBuilder body, string bossKey, bool defeated)
@@ -521,6 +555,12 @@ namespace Puppeteers
         {
             Open();
             OpenBook();
+        }
+
+        public void OpenArchiveForTest()
+        {
+            Open();
+            OpenArchive();
         }
 
         void Refresh()

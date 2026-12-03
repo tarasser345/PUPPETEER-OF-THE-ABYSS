@@ -117,3 +117,22 @@ powershell -ExecutionPolicy Bypass -File Tools\verify_shots.ps1
 Итог: `verify_unity` — 0 ошибок; `verify_play` — `PASS in 80.4s` (Обучение на LDtk-карте,
 Фойе с 7 врагами, весь маршрут трёх боссов и испытание); `verify_shots` — 21 кадр.
 Коммиты: `5417117` (LDtk-карты), `a1eeed0` (P0-бестиарий), `86cb855`/`6a330a0`/`9fab083` (музыка/костюмы).
+
+## Итерация «все акты, карта, архив, финал» (04.12.2026)
+
+Полный сюжетный цикл собран и проверен в Unity batchmode.
+
+| Блок | Что сделано | Проверка |
+|---|---|---|
+| Акт III | ice «Ледовый дворец» 160×24 (BFS 100%), corridor «Коридор Возвращения» 120×20, cabinet «Кабинет» 60×20; 66/48/31 объект декора, снег/иней/кристаллы, холодный и золотой свет | erify_unity 0 ошибок, erify_play PASS |
+| Боссы | oss.black (Мистер Блэк, Очки, 70 HP) и oss.director (Кукловод · Истинная форма, 120 HP) с полными репликами RU/EN | смоук: ice → black → glasses → corridor → cabinet → director |
+| Финал | три карточки, две концовки (обычная и истинная за все секреты/Тень/испытание/книгу/твист), титры, корректный ResetRun | смоук: inale cards + demo reset ok |
+| Карта | M: 9 комнат по актам I–III, текущая локация, боссы/секреты/реликвии, описания и «что дальше», летопись забега | смоук: map + archive + achievements ok, скриншот 22_map |
+| Архив | B/из меню Кристиана: 13 врагов, 7 боссов, статистика, 15 достижений «Аплодисменты» с тостами | смоук: достижения, вкладки, формат времени |
+| Локализация | 642 ключа RU/EN (паритет 642/642), новые ключи Акта III/карты/архива/достижений | Tools/check_localization.py --strict → OK |
+
+Итоговые проверки: erify_unity — 0 ошибок, BATCH OK; erify_play — **PASS 182.9 с**
+(... | act3 ice + black + glasses ok | act3 corridor + cabinet + director ok | finale cards + demo reset ok | map + archive + achievements ok),
+erify_shots — **33 кадра** (24_ice, 25_black, 26_corridor, 27_cabinet, 28_director,
+29_finale — истинная концовка, 30_epilogue — титры, 22_map, 23_archive, 23b_rewards).
+Скриншоты для показа: Presentation/shots/v1.3_* + обзор 1.3_overview.png.

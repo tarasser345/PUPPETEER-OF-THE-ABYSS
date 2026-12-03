@@ -21,7 +21,7 @@ namespace Puppeteers
         CanvasGroup group;
         TMP_Text titleText;
         TMP_Text hintText;
-        readonly TMP_Text[] items = new TMP_Text[5];
+        readonly TMP_Text[] items = new TMP_Text[6];
         readonly TMP_Text[] settingsItems = new TMP_Text[3];
         TMP_Text footerText;
 
@@ -31,7 +31,10 @@ namespace Puppeteers
         float volume = 0.8f;
         bool fullscreen;
 
-        readonly string[] menuKeys = { "ui.resume", "ui.settings", "ui.restart", "ui.language", "ui.quit" };
+        readonly string[] menuKeys =
+        {
+            "ui.resume", "ui.settings", "ui.map", "ui.restart", "ui.language", "ui.quit"
+        };
 
         public static PauseMenu Create()
         {
@@ -145,7 +148,8 @@ namespace Puppeteers
                 return;
             }
 
-            bool canToggle = !Game.Ctx.Player.IsDead && !CutsceneDirector.IsPlaying && !ShopUI.IsOpen;
+            bool canToggle = !Game.Ctx.Player.IsDead && !CutsceneDirector.IsPlaying && !ShopUI.IsOpen
+                             && !WorldMap.IsOpen && !BestiaryPanel.IsOpen;
 
             if (GameInput.PausePressed && canToggle)
             {
@@ -247,15 +251,24 @@ namespace Puppeteers
                     settingsIndex = 0;
                     break;
                 case 2:
+                    // Карта открывается из паузы: сначала снимаем паузу, потом замораживаем время картой.
+                    SetPaused(false);
+                    if (WorldMap.Instance != null)
+                    {
+                        WorldMap.Instance.Open();
+                    }
+
+                    break;
+                case 3:
                     SetPaused(false);
                     SaveManager.Clear();
                     GameSession.ResetRun();
                     GameBootstrap.RestartRun();
                     break;
-                case 3:
+                case 4:
                     L.Toggle();
                     break;
-                case 4:
+                case 5:
 #if UNITY_EDITOR
                     UnityEditor.EditorApplication.isPlaying = false;
 #else
@@ -267,8 +280,14 @@ namespace Puppeteers
 
         public void SetPaused(bool paused)
         {
+            if (paused && WorldMap.IsOpen && WorldMap.Instance != null)
+            {
+                WorldMap.Instance.Close();
+            }
+
             Paused = paused;
-            TimeFx.Suspended = paused;
+            // Если карта открыта, время всё равно должно остаться замороженным.
+            TimeFx.Suspended = paused || WorldMap.IsOpen;
             GameAudio.DuckMusic(paused ? 0.55f : 1f, 0f, 0.25f);
             canvas.gameObject.SetActive(paused);
             inSettings = false;

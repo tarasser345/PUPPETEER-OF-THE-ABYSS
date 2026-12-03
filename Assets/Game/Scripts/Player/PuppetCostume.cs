@@ -117,6 +117,12 @@ namespace Puppeteers
                     return BossPuppeteer;
                 case "boss.shadow":
                     return Shadow;
+                // Акт III: новых PNG нет — Мистер Блэк носит тёмный фрак Рихтера
+                // (тинт задаёт BossBalance), Истинная форма переиспользует костюм Кукловода.
+                case "boss.black":
+                    return BossRichter;
+                case "boss.director":
+                    return BossPuppeteer;
                 default:
                     return BossUsher;
             }

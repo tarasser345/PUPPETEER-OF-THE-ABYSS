@@ -38,19 +38,96 @@ namespace Puppeteers
 
         void Build()
         {
-            var stand = Util.NewRenderer("Stand", transform, Sorting.LevelBack + 3);
+            // Пюпитр: тонкая тёмная стойка из общего «твёрдого» спрайта, ПОЗАДИ листа.
+            // Art.Solid — 4x4 юнита, поэтому localScale = желаемый размер / 4.
+            var stand = Util.NewRenderer("Stand", transform, Sorting.DecorBack + 2);
             stand.sprite = Art.Solid;
-            stand.transform.localPosition = new Vector3(0f, 0.22f, 0f);
-            stand.transform.localScale = new Vector3(0.12f, 0.45f, 1f);
-            stand.color = new Color(0.3f, 0.22f, 0.16f);
+            stand.transform.localPosition = new Vector3(0f, 0.74f, 0f);
+            stand.transform.localScale = new Vector3(0.030f, 0.370f, 1f);
+            stand.color = new Color(0.30f, 0.22f, 0.16f);
 
-            var sheet = Util.NewRenderer("Sheet", transform, Sorting.DecorBack + 4);
-            sheet.sprite = Art.Solid;
-            sheet.transform.localPosition = new Vector3(0f, 1.05f, 0f);
-            sheet.transform.localScale = new Vector3(0.45f, 0.62f, 1f);
-            sheet.color = new Color(0.82f, 0.76f, 0.62f);
+            var baseFoot = Util.NewRenderer("Base", transform, Sorting.DecorBack + 2);
+            baseFoot.sprite = Art.Solid;
+            baseFoot.transform.localPosition = new Vector3(0f, 0.04f, 0f);
+            baseFoot.transform.localScale = new Vector3(0.130f, 0.025f, 1f);
+            baseFoot.color = new Color(0.24f, 0.18f, 0.13f);
+
+            // Сам лист программки — существующая афиша театра в тёплом тинте,
+            // а не белый прямоугольник-заглушка (это был видимый артефакт Акта III).
+            Sprite poster = Art.Get(PosterFor(titleKey), P.Center);
+            if (poster != Art.Missing)
+            {
+                float targetHeight = 1.12f;
+                float scale = targetHeight / Mathf.Max(0.01f, poster.bounds.size.y);
+                float sheetWidth = scale * poster.bounds.size.x;
+
+                // Изящная рамка-подложка чуть больше листа.
+                var frame = Util.NewRenderer("Frame", transform, Sorting.DecorBack + 5);
+                frame.sprite = Art.Solid;
+                frame.color = new Color(0.32f, 0.22f, 0.15f);
+                frame.transform.localPosition = new Vector3(0f, 1.06f, 0f);
+                frame.transform.localScale = new Vector3(
+                    (sheetWidth + 0.08f) / 4f, (targetHeight + 0.08f) / 4f, 1f);
+
+                var sheet = Util.NewRenderer("Poster", transform, Sorting.DecorBack + 6);
+                sheet.sprite = poster;
+                sheet.transform.localPosition = new Vector3(0f, 1.06f, 0f);
+                sheet.transform.localScale = new Vector3(scale, scale, 1f);
+                sheet.color = new Color(0.90f, 0.86f, 0.80f, 1f);
+            }
+            else
+            {
+                // Fallback без афиши: тёмная рамка + пергамент — читается как программка.
+                var frame = Util.NewRenderer("Frame", transform, Sorting.DecorBack + 5);
+                frame.sprite = Art.Solid;
+                frame.color = new Color(0.30f, 0.21f, 0.14f);
+                frame.transform.localPosition = new Vector3(0f, 1.06f, 0f);
+                frame.transform.localScale = new Vector3(0.180f, 0.300f, 1f);
+
+                var sheet = Util.NewRenderer("Sheet", transform, Sorting.DecorBack + 6);
+                sheet.sprite = Art.Solid;
+                sheet.color = new Color(0.80f, 0.74f, 0.60f);
+                sheet.transform.localPosition = new Vector3(0f, 1.06f, 0f);
+                sheet.transform.localScale = new Vector3(0.150f, 0.260f, 1f);
+            }
 
             LightingRig.CreatePoint(transform, new Vector2(0f, 1.2f), new Color(1f, 0.86f, 0.58f), 3.5f, 0.7f);
+        }
+
+        /// <summary>Афиша-подложка программки по локации (все картинки уже есть в проекте).</summary>
+        static string PosterFor(string key)
+        {
+            if (string.IsNullOrEmpty(key))
+            {
+                return "posters/voice";
+            }
+
+            if (key.Contains("foyer"))
+            {
+                return "posters/kris";
+            }
+
+            if (key.Contains("opera"))
+            {
+                return "posters/richter";
+            }
+
+            if (key.Contains("circus"))
+            {
+                return "posters/bonnie";
+            }
+
+            if (key.Contains("workshop"))
+            {
+                return "posters/workshop";
+            }
+
+            if (key.Contains("ice"))
+            {
+                return "posters/intermission";
+            }
+
+            return "posters/voice";
         }
 
         public bool CanInteract(PlayerController player)

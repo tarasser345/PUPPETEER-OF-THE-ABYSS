@@ -45,6 +45,8 @@ namespace Puppeteers
         TMP_Text subtitleText;
         float subtitleTimer;
         TMP_Text controlsText;
+        TMP_Text mapHintText;
+        float mapHintTimer = 10f;
 
         RectTransform bossRoot;
         RectTransform bossFill;
@@ -120,6 +122,9 @@ namespace Puppeteers
             BuildBossBar();
             BuildDeath();
             BuildDebug();
+
+            // Карта зала живёт на собственном Canvas поверх HUD; HUD ей не мешает.
+            WorldMap.Create(transform);
         }
 
         void BuildHearts()
@@ -304,6 +309,15 @@ namespace Puppeteers
             controlsRt.pivot = new Vector2(0.5f, 0f);
             controlsRt.anchoredPosition = new Vector2(0f, 46f);
             controlsRt.sizeDelta = new Vector2(1400f, 40f);
+
+            // Подсказка «M — карта»: только на старте, отдельно от длинной строки управления.
+            mapHintText = NewText("MapHint", root, 18f, Palette.Bone.WithAlpha(0.7f), TextAlignmentOptions.BottomRight);
+            RectTransform mapRt = mapHintText.rectTransform;
+            mapRt.anchorMin = new Vector2(1f, 0f);
+            mapRt.anchorMax = new Vector2(1f, 0f);
+            mapRt.pivot = new Vector2(1f, 0f);
+            mapRt.anchoredPosition = new Vector2(-28f, 46f);
+            mapRt.sizeDelta = new Vector2(320f, 26f);
         }
 
         void BuildSubtitle()
@@ -783,6 +797,11 @@ namespace Puppeteers
                 controlsTimer -= dt;
             }
 
+            if (mapHintTimer > 0f)
+            {
+                mapHintTimer -= dt;
+            }
+
             if (subtitleTimer > 0f)
             {
                 subtitleTimer -= dt;
@@ -920,6 +939,14 @@ namespace Puppeteers
                 Color c = Palette.Bone.WithAlpha(0.75f);
                 c.a = Mathf.Clamp01(controlsTimer / 2f) * 0.75f;
                 controlsText.color = c;
+            }
+
+            if (mapHintText != null)
+            {
+                mapHintText.text = L.T("map.hint.open");
+                Color mapColor = Palette.Bone.WithAlpha(0.7f);
+                mapColor.a = Mathf.Clamp01(mapHintTimer / 1.5f) * 0.7f;
+                mapHintText.color = mapColor;
             }
         }
 

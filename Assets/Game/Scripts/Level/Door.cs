@@ -34,6 +34,19 @@ namespace Puppeteers
                     return !(GameSession.BonnieDefeated && GameSession.RelicTicket);
                 }
 
+                if (NextLevel == "end2")
+                {
+                    // Финал Акта II открывается только после победы над Кукловодом.
+                    return !GameSession.PuppeteerDefeated;
+                }
+
+                if (NextLevel == "corridor")
+                {
+                    // Коридор Возвращения — за дверью Ледового дворца; нужны «Очки».
+                    return !(GameSession.BlackDefeated && GameSession.RelicGlasses);
+                }
+
+                // Дверь кабинета открыта всегда: её «замок» — сам boss.director.
                 return false;
             }
         }

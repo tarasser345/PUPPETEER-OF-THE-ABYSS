@@ -799,3 +799,57 @@ MonoBehaviour:
     parryPoiseDamage: 18
     scale: 1.12
     tint: {r: 0.72, g: 0.66, b: 0.55, a: 1}
+  - id: boss.black
+    nameKey: boss.black
+    maxPips: 70
+    damage: 9
+    souls: 45
+    style: 2
+    moveSpeed: 2.7
+    detectRange: 18
+    attackRange: 2.8
+    windup: 0.55
+    strike: 0.14
+    recover: 0.5
+    cooldown: 0.85
+    knockbackMul: 1.05
+    hitboxOffset: {x: 1.2, y: 1.1}
+    hitboxSize: {x: 2.4, y: 1.9}
+    headSprite: heads/head_usher
+    costumeId: 
+    poiseMax: 70
+    poiseStunDuration: 2.6
+    poiseDecayDelay: 2.2
+    poiseDecayPerSecond: 5
+    lightPoiseDamage: 6
+    heavyPoiseDamage: 15
+    parryPoiseDamage: 18
+    scale: 1.1
+    tint: {r: 0.55, g: 0.64, b: 0.84, a: 1}
+  - id: boss.director
+    nameKey: boss.director
+    maxPips: 120
+    damage: 12
+    souls: 100
+    style: 2
+    moveSpeed: 3
+    detectRange: 22
+    attackRange: 2.9
+    windup: 0.42
+    strike: 0.12
+    recover: 0.32
+    cooldown: 0.5
+    knockbackMul: 1.15
+    hitboxOffset: {x: 1.3, y: 1.1}
+    hitboxSize: {x: 2.6, y: 2.1}
+    headSprite: heads/head_puppeteer
+    costumeId: boss_puppeteer
+    poiseMax: 110
+    poiseStunDuration: 2.2
+    poiseDecayDelay: 1.8
+    poiseDecayPerSecond: 7
+    lightPoiseDamage: 5
+    heavyPoiseDamage: 13
+    parryPoiseDamage: 15
+    scale: 1.18
+    tint: {r: 1, g: 0.88, b: 0.62, a: 1}

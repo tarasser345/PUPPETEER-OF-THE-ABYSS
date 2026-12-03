@@ -27,6 +27,7 @@ namespace Puppeteers
         public static bool HealPressed;
         public static bool InteractPressed;
         public static bool PausePressed;
+        public static bool MapPressed;
         public static bool LanguagePressed;
         public static bool DebugPressed;
         public static bool RestartPressed;
@@ -43,6 +44,7 @@ namespace Puppeteers
         static InputAction heal;
         static InputAction interact;
         static InputAction pause;
+        static InputAction mapAction;
         static InputAction language;
         static InputAction debug;
         static InputAction restart;
@@ -69,6 +71,8 @@ namespace Puppeteers
         {
             ready = false;
             map = null;
+            mapAction = null;
+            MapPressed = false;
         }
 
         static void EnsureReady()
@@ -131,6 +135,11 @@ namespace Puppeteers
             pause = map.AddAction("Pause", InputActionType.Button);
             pause.AddBinding("<Keyboard>/escape");
 
+            // Карта зала: M или Select/Back геймпада. F не используем — это тяжёлая атака.
+            mapAction = map.AddAction("Map", InputActionType.Button);
+            mapAction.AddBinding("<Keyboard>/m");
+            mapAction.AddBinding("<Gamepad>/select");
+
             language = map.AddAction("Language", InputActionType.Button);
             language.AddBinding("<Keyboard>/f1");
 
@@ -170,6 +179,7 @@ namespace Puppeteers
             HealPressed = heal.WasPressedThisFrame();
             InteractPressed = interact.WasPressedThisFrame();
             PausePressed = pause.WasPressedThisFrame();
+            MapPressed = mapAction.WasPressedThisFrame();
             LanguagePressed = language.WasPressedThisFrame();
             DebugPressed = debug.WasPressedThisFrame();
             RestartPressed = restart.WasPressedThisFrame();
@@ -180,6 +190,21 @@ namespace Puppeteers
                      || (mouse != null && (mouse.leftButton.wasPressedThisFrame
                                            || mouse.rightButton.wasPressedThisFrame
                                            || mouse.middleButton.wasPressedThisFrame));
+        }
+
+        /// <summary>
+        /// Забирает нажатие Esc. Карта вызывает это, чтобы пауза не открылась в тот же кадр,
+        /// когда Esc закрывает карту. Возвращает true, если Esc действительно был нажат.
+        /// </summary>
+        public static bool ConsumePausePressed()
+        {
+            if (!PausePressed)
+            {
+                return false;
+            }
+
+            PausePressed = false;
+            return true;
         }
     }
 }
