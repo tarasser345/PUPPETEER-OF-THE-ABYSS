@@ -619,6 +619,54 @@ namespace Puppeteers
                     }
                 }
             }
+
+            SpawnAmbushEnemies(rt, entities);
+        }
+
+        /// <summary>Секретные засады локаций: зеркальный двойник (Фойе) и люстры (Опера).</summary>
+        static void SpawnAmbushEnemies(LevelRuntime rt, GameObject entities)
+        {
+            if (rt.Def.Id == "foyer" && !GameSession.BossDefeated)
+            {
+                Vector2 floor;
+                if (FindFloor(rt, 90, out floor))
+                {
+                    rt.AddEnemy(EnemyFactory.Spawn(EnemyKind.Mirror, entities.transform, floor, rt));
+                }
+            }
+
+            if (rt.Def.Id == "opera" && !GameSession.RichterDefeated)
+            {
+                SpawnChandelier(rt, entities, 54);
+                SpawnChandelier(rt, entities, 118);
+            }
+        }
+
+        static void SpawnChandelier(LevelRuntime rt, GameObject entities, int column)
+        {
+            Vector2 floor;
+            if (!FindFloor(rt, column, out floor))
+            {
+                return;
+            }
+
+            ChandelierMimic.Create(entities.transform, floor + new Vector2(0f, 4.6f), floor);
+        }
+
+        static bool FindFloor(LevelRuntime rt, int column, out Vector2 floor)
+        {
+            floor = Vector2.zero;
+            int col = Mathf.Clamp(column, 0, rt.Width - 1);
+            for (int y = 1; y < rt.Height; y++)
+            {
+                if (rt.Cell(col, y) == '.' && rt.Cell(col, y - 1) == '#')
+                {
+                    floor = rt.CellFloor(col, y);
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 }

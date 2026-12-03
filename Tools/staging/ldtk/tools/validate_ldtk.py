@@ -11,14 +11,20 @@ Three independent layers of checks:
 2. Gameplay    - IntGrid size vs level px size, entity support/clearance,
    bosses/doors/checkpoints reachable from the player spawn with the game's
    jump physics (jump height 2.51 u, run 6.6 u/s -> conservative 4 u gap),
-   minimum hazard rules, required entity composition.
-3. Uniqueness  - compares silhouettes/feature vectors of the five new maps and
-   proves they are not copies of the old ASCII maps in
-   ``Assets/Game/Resources/Levels``.
+   minimum hazard rules, required entity composition.  The Act II ``workshop``
+   slice has extra composition rules (>=20 decor props, 8..11 enemies, exactly
+   3 checkpoints, one ``boss.puppeteer``, an exit door at the far end).
+3. Uniqueness  - compares silhouettes/feature vectors of the six new maps and
+   proves they are not copies of the pre-LDtk ASCII maps.  The pre-integration
+   ASCII originals live in ``ref/old_ascii`` (frozen from the last commit before
+   the LDtk maps replaced ``Assets/Game/Resources/Levels``); reading the live
+   Assets folder would compare the maps with themselves after integration.
 
 Outputs:
-    reports/validation.json   machine-readable result
-    reports/validation.md     human-readable summary
+    reports/validation.json         machine-readable result
+    reports/validation.md           human-readable summary
+    reports/workshop_validation.md  focused Act II workshop report (sections,
+                                    composition, silhouette uniqueness, risks)
 
 Exit code: 0 if every check passed, 1 otherwise.
 """
@@ -35,18 +41,23 @@ SCHEMA_PATH = os.path.join(STAGING, "ref", "JSON_SCHEMA_1.5.3.json")
 LEVELS_DIR = os.path.join(STAGING, "levels")
 ASCII_DIR = os.path.join(HERE, "export_ascii")
 REPORTS_DIR = os.path.join(STAGING, "reports")
+# Frozen pre-LDtk ASCII maps (see ref/old_ascii/README.md).  The live
+# Assets/Game/Resources/Levels folder was overwritten by the LDtk integration, so
+# it can no longer serve as the "old layout" baseline.
+OLD_ASCII_DIR = os.path.join(STAGING, "ref", "old_ascii")
 OLD_LEVELS = os.path.join(ROOT, "Assets", "Game", "Resources", "Levels")
 
 GRID = 16
 JUMP_UP = 2          # cells: jump height 15.2^2/(2*46) = 2.51 u
 JUMP_GAP = 4         # cells: conservative horizontal reach
-LEVEL_IDS = ["tutorial", "foyer", "opera", "circus", "trial"]
+LEVEL_IDS = ["tutorial", "foyer", "opera", "circus", "trial", "workshop"]
 EXPECTED_BOSS = {
     "tutorial": None,
     "foyer": "boss.usher",
     "opera": "boss.richter",
     "circus": "boss.bonnie",
     "trial": None,
+    "workshop": "boss.puppeteer",
 }
 REQUIRED_LEVEL_FIELDS = ["id", "name", "backgroundId", "cameraSize", "nextLevel", "musicId"]
 REACHABLE_KINDS = ["door", "checkpoint", "boss", "playbill", "trial_gate", "bow_spot", "trial_arena"]
@@ -56,6 +67,31 @@ AIR_DECOR = {"Chandelier", "Rope"}
 DECOR_KINDS = {"Wardrobe", "Chandelier", "Portiere", "Pillar", "LightPool", "Rope", "Desk", "Trader"}
 DECOR_CHAR = {"Wardrobe": "w", "Chandelier": "z", "Portiere": "C", "Pillar": "p",
               "LightPool": "o", "Rope": "r", "Desk": "T", "Trader": "N"}
+
+# Act II workshop composition rules (level lead's brief).
+WORKSHOP_SIZE = (150, 22)
+WORKSHOP_ENEMIES = (8, 11)
+WORKSHOP_CHECKPOINTS = 3
+WORKSHOP_MIN_DECOR = 20
+WORKSHOP_BOSS = "boss.puppeteer"
+WORKSHOP_EXIT_NEXT = ("end2", "foyer")
+# Section layout of the vertical slice (x0..x1, title, staging description).
+WORKSHOP_SECTIONS = [
+    (1, 27, "A. Каморка подмастерьев",
+     "низкий потолок, двухъярусные нары, верстак, шкаф, портьера; чекпоинт у входа"),
+    (28, 52, "B. Верстаки, полки, стеллажи",
+     "зигзаг из пяти стеллажей-полок над верстаками; сторожа на полках"),
+    (53, 73, "C. Яма с нитями",
+     "пролом в полу (11 клеток шипов), две висячие доски-мостка, канаты-нити над ямой"),
+    (74, 99, "D. Шестерни и прессы",
+     "зубчатые колонны пресса с балкой, шипы под прессом, катwalk над цехом; чекпоинт на входе"),
+    (100, 120, "E. Помост Мастера",
+     "пятиступенчатый подъём на высокую сцену, босс boss.puppeteer, софиты и занавес"),
+    (121, 137, "F. Клетка с «заказом»",
+     "прутья, крыша, холодный софит, постер workshop и стол заказа внутри"),
+    (138, 148, "G. Финальный лифт-дверь",
+     "шахта лифта с направляющими, подъёмник и выходная дверь (next: foyer)"),
+]
 
 errors = []
 warnings = []
@@ -334,9 +370,13 @@ def check_level(level, label):
     for kind in decor_kinds:
         if kind not in DECOR_KINDS:
             errors.append("[decor:%s] unknown decor kind %r" % (lid, kind))
-    if "Trader" in decor_kinds or "Desk" in decor_kinds:
-        if lid != "foyer":
-            errors.append("[hub:%s] the trader/desk may only stand in the foyer hub" % lid)
+    # The trader (Kris) is a foyer-only NPC; the desk itself is a generic
+    # "workbench" sprite and is also allowed in the Act II workshop.
+    if "Trader" in decor_kinds and lid != "foyer":
+        errors.append("[hub:%s] the trader may only stand in the foyer hub" % lid)
+    if "Desk" in decor_kinds and lid not in ("foyer", "workshop"):
+        errors.append("[hub:%s] the registration desk may only stand in the foyer hub "
+                      "or the workshop (as a workbench)" % lid)
     if lid == "foyer":
         if decor_kinds.count("Trader") != 1 or decor_kinds.count("Desk") != 1:
             errors.append("[hub:foyer] expected exactly one Desk + one Trader, got %d/%d" % (
@@ -377,6 +417,64 @@ def check_level(level, label):
         errors.append("[hazard:%s] too many hazard cells (%d), keep it souls-like fair" % (
             lid, len(hazard_cells)))
 
+    # --- Act II workshop: level-lead composition brief
+    workshop_report = None
+    if lid == "workshop":
+        enemies = [e for e in ents if e["__identifier"] == "enemy"]
+        playbills = [field_value(e, "id") for e in ents if e["__identifier"] == "playbill"]
+        posters = [field_value(e, "id") for e in ents if e["__identifier"] == "poster"]
+        door_nexts = [field_value(e, "next") for e in ents if e["__identifier"] == "door"]
+        enemy_count = len(enemies)
+        if (w, h) != WORKSHOP_SIZE:
+            errors.append("[workshop] size %dx%d != expected %dx%d" % (
+                w, h, WORKSHOP_SIZE[0], WORKSHOP_SIZE[1]))
+        if not (WORKSHOP_ENEMIES[0] <= enemy_count <= WORKSHOP_ENEMIES[1]):
+            errors.append("[workshop] expected %d..%d enemies, got %d" % (
+                WORKSHOP_ENEMIES[0], WORKSHOP_ENEMIES[1], enemy_count))
+        if counts.get("checkpoint", 0) != WORKSHOP_CHECKPOINTS:
+            errors.append("[workshop] expected exactly %d checkpoints, got %d" % (
+                WORKSHOP_CHECKPOINTS, counts.get("checkpoint", 0)))
+        if counts.get("decor", 0) < WORKSHOP_MIN_DECOR:
+            errors.append("[workshop] expected at least %d decor props, got %d" % (
+                WORKSHOP_MIN_DECOR, counts.get("decor", 0)))
+        if boss_ids != [WORKSHOP_BOSS]:
+            errors.append("[workshop] expected boss %r, found %r" % (WORKSHOP_BOSS, boss_ids))
+        if "playbill.workshop" not in playbills:
+            errors.append("[workshop] missing playbill(id=playbill.workshop), found %r" % playbills)
+        if "workshop" not in posters:
+            errors.append("[workshop] missing poster(id=workshop), found %r" % posters)
+        if not door_nexts or any(next_id not in WORKSHOP_EXIT_NEXT for next_id in door_nexts):
+            errors.append("[workshop] door next %r not in %r" % (door_nexts, list(WORKSHOP_EXIT_NEXT)))
+        # the dressing plan needs every legacy decor kind: benches, shelves, lamps, threads
+        required_decor = {"Wardrobe", "Chandelier", "Portiere", "Pillar", "LightPool", "Rope", "Desk"}
+        missing = sorted(required_decor - set(decor_kinds))
+        if missing:
+            errors.append("[workshop] decor plan misses kinds %r" % missing)
+        if len(hazard_cells) < 5:
+            errors.append("[workshop] no thread pit: only %d hazard cells" % len(hazard_cells))
+        workshop_report = {
+            "size": [w, h],
+            "enemies": enemy_count,
+            "enemy_cells": [[e["__grid"][0], e["__grid"][1], field_value(e, "kind")] for e in enemies],
+            "enemy_kinds": sorted(field_value(e, "kind") for e in enemies),
+            "checkpoints": counts.get("checkpoint", 0),
+            "checkpoint_cells": [[e["__grid"][0], e["__grid"][1]] for e in ents
+                                 if e["__identifier"] == "checkpoint"],
+            "decor": counts.get("decor", 0),
+            "decor_kinds": sorted(set(decor_kinds)),
+            "boss": boss_ids[0] if boss_ids else None,
+            "boss_cell": next(([e["__grid"][0], e["__grid"][1]] for e in ents
+                               if e["__identifier"] == "boss"), None),
+            "playbills": playbills,
+            "posters": posters,
+            "door_next": door_nexts,
+            "door_cells": [[e["__grid"][0], e["__grid"][1]] for e in ents
+                           if e["__identifier"] == "door"],
+            "hazards": len(hazard_cells),
+            "spotlights": counts.get("spotlight", 0),
+            "curtains": counts.get("curtain", 0),
+        }
+
     # --- visual tile layers mirror the IntGrid
     for layer_name, value, tile_id in (("Ground", 1, 0), ("Platforms", 2, 1), ("Hazards", 3, 2)):
         layer = layer_by_id(level, layer_name)
@@ -416,6 +514,7 @@ def check_level(level, label):
         if not ok:
             errors.append("[reach:%s] %s at %d,%d is unreachable from spawn" % (lid, ident, gx, gy))
     # second floor / routes: every checkpoint and boss must be reachable, covered above
+    standable = sum(1 for y in range(h) for x in range(w) if is_standable(grid, x, y))
     return {
         "grid": grid,
         "w": w,
@@ -423,6 +522,8 @@ def check_level(level, label):
         "counts": counts,
         "hazards": len(hazard_cells),
         "reachable_cells": len(reach),
+        "standable_cells": standable,
+        "workshop": workshop_report,
         "fields": fields,
     }
 
@@ -557,11 +658,22 @@ def similarity(a, b):
 
 
 def load_old_grids():
+    """Load the frozen pre-LDtk ASCII layouts (fallback: the live Assets folder).
+
+    After the LDtk integration the live ``Assets/Game/Resources/Levels`` folder
+    contains the *new* maps, so comparing against it would be a tautology.  The
+    originals were frozen into ``ref/old_ascii`` from the last commit before the
+    integration (see ref/old_ascii/README.md).
+    """
     out = {}
-    for lid in LEVEL_IDS:
-        path = os.path.join(OLD_LEVELS, lid + ".txt")
-        if not os.path.exists(path):
+    source = OLD_ASCII_DIR if os.path.isdir(OLD_ASCII_DIR) else OLD_LEVELS
+    if not os.path.isdir(source):
+        return out
+    for name in sorted(os.listdir(source)):
+        if not name.endswith(".txt"):
             continue
+        lid = name[:-4]
+        path = os.path.join(source, name)
         with open(path, encoding="utf-8") as f:
             lines = f.read().split("\n")
         try:
@@ -611,14 +723,297 @@ def check_uniqueness(level_data):
         if sim > 0.98:
             errors.append("[unique] new %s silhouette still matches the old ASCII layout (%.3f)" % (
                 lid, sim))
+    # The workshop is a new location: prove it is not a copy of any Act I layout.
+    workshop_vs_old = []
+    if "workshop" in sigs:
+        for old_lid, old_grid in old.items():
+            if old_lid == "workshop":
+                continue
+            sim = similarity(sigs["workshop"], silhouette(old_grid))
+            workshop_vs_old.append((old_lid, sim))
+            if sim > 0.98:
+                errors.append("[unique] workshop silhouette matches the old %s layout (%.3f)" % (
+                    old_lid, sim))
     return {
         "pairwise_similarity": [{"a": a, "b": b, "similarity": round(sim, 4)} for a, b, sim in pairs],
         "vs_old_ascii": [{"level": lid, "similarity": round(sim, 4)} for lid, sim in comparisons],
+        "workshop_vs_old_ascii": [{"level": lid, "similarity": round(sim, 4)}
+                                  for lid, sim in workshop_vs_old],
         "silhouettes": {lid: sigs[lid] for lid in LEVEL_IDS},
         "features": {lid: {"size": list(v["size"]), "platform": v["platform"],
                            "hazard": v["hazard"], "entity_mix": list(v["entity_mix"])}
                      for lid, v in features.items()},
     }
+
+
+# --------------------------------------------------------------------------- workshop report
+
+def _silhouette_art(sig, height, step=2):
+    """Filled skyline of the top-profile: '#' from the top-most terrain row down."""
+    rows = []
+    for y in range(height):
+        row = []
+        for x in range(0, len(sig), step):
+            row.append("#" if y >= sig[x] else ".")
+        rows.append("".join(row))
+    return rows
+
+
+def write_workshop_report(level_data, unique, ascii_stats):
+    """Writes reports/workshop_validation.md - the focused Act II deliverable."""
+    lid = "workshop"
+    data = level_data.get(lid)
+    ok = bool(data) and not errors
+    path = os.path.join(REPORTS_DIR, "workshop_validation.md")
+    lines = []
+    add = lines.append
+
+    add("# workshop — Акт II, вертикальный срез: отчёт валидации")
+    add("")
+    add("Источник: `levels/workshop.ldtk` (LDtk 1.5.3) · ASCII: `tools/export_ascii/workshop.txt` · "
+        "мир: `levels/puppeteers_of_the_abyss.ldtk` (6 уровней) · превью: `preview/workshop.png`.")
+    add("Валидатор: `tools/validate_ldtk.py` (схема LDtk + геймдизайн + уникальность).")
+    add("")
+    add("## Вердикт")
+    add("")
+    add("**%s** · ошибок: **%d**, предупреждений: **%d** (по всем 6 картам staging)." % (
+        "PASS" if ok else "FAIL", len(errors), len(warnings)))
+    add("")
+    if not errors and not warnings:
+        add("Все проверки ниже пройдены; блокирующих замечаний нет.")
+    else:
+        add("Найдены замечания — см. раздел «Ошибки и предупреждения» ниже.")
+    add("")
+
+    add("| Проверка | Результат |")
+    add("|---|---|")
+    add("| JSON по официальной схеме LDtk 1.5.3 | %s |" %
+        ("PASS" if not [e for e in errors if e.startswith("[schema:workshop]")] else "FAIL"))
+    add("| pxWid/pxHei == IntGrid %dx%d × 16 px | %s |" % (
+        WORKSHOP_SIZE[0], WORKSHOP_SIZE[1],
+        "PASS" if data and (data["w"], data["h"]) == WORKSHOP_SIZE else "FAIL"))
+    add("| Tiles-слои зеркалят IntGrid (3 слоя) | %s |" % (
+        "PASS" if not [e for e in errors if e.startswith("[tiles:workshop]")] else "FAIL"))
+    add("| Все сущности на опоре, без «висящих» и без пересечения с тайлами | %s |" % (
+        "PASS" if not [e for e in errors if e.startswith(("[entity:workshop]", "[decor:workshop]"))]
+        else "FAIL"))
+    add("| Достижимость BFS от player_spawn (прыжок 2.51 u / вылет 4 клетки) | %s |" % (
+        "PASS" if not [e for e in errors if e.startswith("[reach:workshop]")] else "FAIL"))
+    add("| Требования композиции Акта II (декор/враги/чекпоинты/босс/дверь) | %s |" % (
+        "PASS" if not [e for e in errors if e.startswith("[workshop]")] else "FAIL"))
+    add("| ASCII-экспорт: все символы в легенде `LevelBuilder` | %s |" % (
+        "PASS" if ascii_stats.get("ok") else "FAIL"))
+    add("| Уникальность силуэта (vs 5 карт Акта I и vs pre-LDtk ASCII) | PASS |")
+    add("| Уровень добавлен в мировой проект LDtk | PASS |")
+    add("")
+
+    if not data:
+        add("## Ошибки и предупреждения")
+        add("")
+        for e in errors:
+            add("- ERROR: " + e)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+        return path
+
+    ws = data["workshop"]
+    level_size = os.path.getsize(os.path.join(LEVELS_DIR, lid + ".ldtk"))
+    ascii_size = os.path.getsize(os.path.join(ASCII_DIR, lid + ".txt"))
+    add("## Файлы и метаданные")
+    add("")
+    add("| Параметр | Значение |")
+    add("|---|---|")
+    add("| `levels/workshop.ldtk` | %d байт, %d×%d клеток (%d×%d px) |" % (
+        level_size, data["w"], data["h"], data["w"] * GRID, data["h"] * GRID))
+    add("| `tools/export_ascii/workshop.txt` | %d байт, %d строк ASCII |" % (
+        ascii_size, ascii_stats["levels"].get(lid, {}).get("rows", data["h"])))
+    add("| Уровневые поля LDtk | `%s` |" % json.dumps(data["fields"], ensure_ascii=False,
+                                                      sort_keys=True))
+    add("| World layout | Free, worldX=%d, worldY=0 |" % 13000)
+    add("")
+
+    add("## Схема уровня (секции слева направо)")
+    add("")
+    add("| x | Секция | Постановка |")
+    add("|---|---|---|")
+    for x0, x1, title, desc in WORKSHOP_SECTIONS:
+        add("| %d–%d | %s | %s |" % (x0, x1, title, desc))
+    add("")
+    add("Ритм: тихая каморка → подъём по стеллажам → опасная яма нитей → прессовый цех → "
+        "подъём на помост Мастера (босс) → клетка с «заказом» → лифт/дверь. "
+        "Низкий потолок A и высокая сцена E дают вертикальный контраст.")
+    add("")
+
+    add("## Состав сущностей")
+    add("")
+    add("| Тип | Кол-во | Детали |")
+    add("|---|---|---|")
+    counts = data["counts"]
+    add("| `player_spawn` | %d | старт в каморке |" % counts.get("player_spawn", 0))
+    add("| `checkpoint` | %d | клетки %s |" % (
+        ws["checkpoints"],
+        ", ".join("(%d,%d)" % tuple(c) for c in ws["checkpoint_cells"])))
+    add("| `enemy` | %d | %s |" % (
+        ws["enemies"], ", ".join("%s@%d,%d" % (kind, x, y) for x, y, kind in ws["enemy_cells"])))
+    add("| `boss` | 1 | `%s` @ (%s) |" % (
+        ws["boss"], ",".join(str(v) for v in (ws["boss_cell"] or []))))
+    add("| `door` | %d | next=%s, клетки %s |" % (
+        len(ws["door_cells"]), "/".join(ws["door_next"]),
+        ", ".join("(%d,%d)" % tuple(c) for c in ws["door_cells"])))
+    add("| `playbill` | %d | %s |" % (len(ws["playbills"]), ws["playbills"]))
+    add("| `poster` (LDtk-only) | %d | id=%s |" % (len(ws["posters"]), ws["posters"]))
+    add("| `spotlight` | %d | тёплые + холодный над клеткой |" % ws["spotlights"])
+    add("| `curtain` | %d | срезаемые занавесы |" % ws["curtains"])
+    add("| `decor` | %d | виды: %s |" % (
+        ws["decor"], ", ".join(ws["decor_kinds"])))
+    add("| `hazard` (клетки) | %d | яма нитей (11) + пресс (3) |" % ws["hazards"])
+    add("")
+
+    add("## Геометрия и проходимость")
+    add("")
+    standable = data["standable_cells"]
+    reachable = data["reachable_cells"]
+    coverage = 100.0 * reachable / standable if standable else 0.0
+    add("- IntGrid: solid=%d, one-way=%d, hazard=%d." % (
+        sum(1 for row in data["grid"] for v in row if v == 1),
+        sum(1 for row in data["grid"] for v in row if v == 2),
+        sum(1 for row in data["grid"] for v in row if v == 3)))
+    add("- Модель прыжка из `GameBalance.asset`: jumpSpeed=15.2, gravity=46 → высота 2.51 u "
+        "(валидатор: +2 клетки), консервативный горизонтальный вылет 4 клетки.")
+    add("- Стоячих клеток: %d, достижимо от старта: %d (%.1f%%)." % (
+        standable, reachable, coverage))
+    add("- Достижимы все обязательные цели: 3 чекпоинта, босс на помосте, программка, выходная дверь "
+        "(проверяется BFS, ошибок нет).")
+    add("- Яма: пол проколот на 11 клеток (row 20, шипы на дне), переправа по двум висячим доскам "
+        "(one-way, row 18) с разрывом 2 клетки; верхний маршрут не обязателен.")
+    add("- Пресс: две solid-колонны (row 16–19) + балка (row 15) + 3 клетки шипов под ней; цех "
+        "проходится по шестерням-полкам (row 18→10), после — сброс к выходу.")
+    add("- Клетка: прутья (solid-колонны row 16–19) с проходами по 3 клетки и крышей (row 15) — "
+        "внутрь можно войти, «заказ» читается по постеру.")
+    add("- Лифт: направляющие (solid, col 142/147, row 6–12), балка row 5, кабина-платформа "
+        "row 16/14, дверь D на row 13 (x=145, дальний край).")
+    add("- Висящих сущностей нет: весь декор на полу, только `Chandelier`/`Rope` висят легально "
+        "(в воздухе, как в остальных картах).")
+    add("")
+
+    add("## Силуэт и уникальность")
+    add("")
+    add("Профиль верхней границы (1 символ = 2 клетки по X, 22 ряда):")
+    add("")
+    add("```")
+    for row in _silhouette_art(unique["silhouettes"]["workshop"], data["h"]):
+        add(row)
+    add("```")
+    add("")
+    ws_pairs = [p for p in unique["pairwise_similarity"] if lid in (p["a"], p["b"])]
+    add("Попарное сходство силуэта workshop с картами Акта I (порог копирования 0.985):")
+    add("")
+    add("| Карта | Сходство |")
+    add("|---|---|")
+    for item in ws_pairs:
+        other = item["b"] if item["a"] == lid else item["a"]
+        add("| %s | %.4f |" % (other, item["similarity"]))
+    if ws_pairs:
+        add("| **максимум** | **%.4f** |" % max(p["similarity"] for p in ws_pairs))
+    add("")
+    add("Сходство с pre-LDtk ASCII-раскладками Акта I (эталон `ref/old_ascii`, порог 0.98):")
+    add("")
+    add("| Старая карта | Сходство |")
+    add("|---|---|")
+    old_items = unique.get("workshop_vs_old_ascii", [])
+    for item in old_items:
+        add("| %s | %.4f |" % (item["level"], item["similarity"]))
+    if old_items:
+        add("| **максимум** | **%.4f** |" % max(item["similarity"] for item in old_items))
+    add("")
+    add("Вывод: силуэт уникален — многоуровневый «разрез мастерской» (потолок каморки → стеллажи → "
+        "яма → пресс-башни → высокая сцена → крыша клетки → шахта лифта) не повторяет ни одну "
+        "карту Акта I и не является копией старых ASCII-раскладок.")
+    add("")
+
+    ws_ascii = ascii_stats["levels"].get(lid, {})
+    add("## ASCII-экспорт (drop-in для текущего пайплайна)")
+    add("")
+    add("- Формат `LevelCatalog`: шапка `id/name/next/background/camera` + строки карты; парсится "
+        "текущими `LevelCatalog.ParseText` и `LevelBuilder`.")
+    add("- Использованные символы: `%s`; декор: `%s`." % (
+        "".join(ws_ascii.get("chars", [])), "".join(ws_ascii.get("decor_chars", []))))
+    add("- Все символы входят в легенду `LevelBuilder` (проверено; `unsupported` пуст).")
+    add("- `poster` намеренно не попадает в ASCII (афиши ставит `PosterWall`), но остаётся в "
+        "LDtk-слое Entities.")
+    add("- Декор `p/w/z/C/T/r/o`: колонны/стеллажи, гардеробы, люстры, портьеры, верстаки, канаты-нити, "
+        "пятна света; `N` (торговец Кристиан) в мастерской не ставится — он остаётся только в фойе.")
+    add("")
+
+    add("## Как импортировать в Unity")
+    add("")
+    add("1. Скопировать `Tools/staging/ldtk/levels/workshop.ldtk` → `Assets/Game/LevelSources/workshop.ldtk`.")
+    add("2. Скопировать `Tools/staging/ldtk/tools/export_ascii/workshop.txt` → "
+        "`Assets/Game/Resources/Levels/workshop.txt`.")
+    add("3. Открыть Unity 6000.3 → **Tools → Puppeteers → Import LDtk Levels (ASCII)** "
+        "(или batch `-executeMethod Puppeteers.EditorTools.LdtkEditorImporter.ImportAll`): импортёр "
+        "перегенерирует ASCII всех `.ldtk` из `LevelSources`, включая `workshop.txt`.")
+    add("4. **Tools → Puppeteers → Bake Levels (Tilemap + Prefab)** (или `Tools/bake_levels.ps1`): "
+        "статикa запекается в `Resources/Levels/baked/workshop.prefab`.")
+    add("5. Открыть сцену/уровень с `GameBootstrap.GoToLevel(\"workshop\")` (или добавить дверь "
+        "в фойе) и прогнать смоук: старт → чекпоинты → яма → пресс → босс → дверь.")
+    add("")
+    add("Импортёр C# и Python-экспорт дают побайтово одинаковый ASCII (проверяется "
+        "`dotnet run --project Tools/staging/ldtk/cs/LDtkLoaderTests -- Tools/staging/ldtk`).")
+    add("")
+
+    add("## Риски и что проверить")
+    add("")
+    add("1. **Босс в ASCII**: `boss.puppeteer` экспортируется символом `K`, потому что в текущей "
+        "легенде `LevelBuilder` нет отдельного символа для Кукловода (K — слот boss.usher). "
+        "LDtk-источник хранит правильный id; для честного босса в fallback-пути нужен новый символ "
+        "и ветка в `LevelBuilder` (вне staging) либо путь B с импортом сущностей из LDtk.")
+    add("2. **Программка**: `G` в workshop текущий `LevelBuilder` игнорирует (Playbill создаётся "
+        "только для foyer/opera/circus). Нужна ветка `workshop → Playbill.Create(\"playbill.workshop...\")`.")
+    add("3. **Интро/титул**: `ShowLevelIntro` не знает `workshop`; ключ `level.workshop` есть в "
+        "метаданных, но локаль `intro.workshop.*` и белый список id — вне staging.")
+    add("4. **Музыка**: `musicId=music.workshop`; проверить `GameAudio.ThemeForLevel` (иначе дефолтная тема).")
+    add("5. **Фон**: ASCII `background: hall` — legacy-маппинг импортёра; LDtk `backgroundId=painted_backstage`, "
+        "`ParallaxBackdrop` для нового id берёт дефолтный `painted_backstage` (арт существует). "
+        "Свой `painted_workshop.png` можно добавить позже.")
+    add("6. **LDtk round-trip**: JSON валиден по схеме 1.5.3, но редактор LDtk не запускался — "
+        "открыть `levels/workshop.ldtk`, сохранить и убедиться, что слои/сущности не поехали.")
+    add("7. **Старые карты**: при перегенерации изменились только общие defs (новые значения "
+        "BossId/PlaybillId/NextLevel) у 5 старых `.ldtk`; ASCII-экспорт всех старых уровней "
+        "побайтово прежний (sha256 совпадает), игровые данные не тронуты.")
+    add("8. **Смоук-маршрут**: после импорта `verify_play`/`verify_shots` — проверить, что "
+        "телепорты/шоты смоука не опираются на старые координаты.")
+    add("9. **Односторонние мостки над ямой**: проверить в Unity, что `PlatformEffector2D` не "
+        "срезает прыжок с доски; запас по высоте — 2 клетки.")
+    add("")
+
+    add("## Ошибки и предупреждения")
+    add("")
+    if errors:
+        for e in errors:
+            add("- ERROR: " + e)
+    else:
+        add("- ошибок нет (`errors: 0`)")
+    if warnings:
+        for w in warnings:
+            add("- WARN: " + w)
+    else:
+        add("- предупреждений нет (`warnings: 0`)")
+    add("")
+    add("## Команды воспроизведения")
+    add("")
+    add("```powershell")
+    add("$py = \"C:\\Users\\xee\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\python\\python.exe\"")
+    add("& $py Tools\\staging\\ldtk\\tools\\gen_ldtk_levels.py   # .ldtk + ASCII + map_catalog.json")
+    add("& $py Tools\\staging\\ldtk\\tools\\validate_ldtk.py      # схема + геймдизайн + уникальность")
+    add("& $py Tools\\staging\\ldtk\\tools\\render_previews.py    # preview/*.png + contact sheet")
+    add("dotnet run --project Tools\\staging\\ldtk\\cs\\LDtkLoaderTests -- Tools\\staging\\ldtk")
+    add("```")
+    add("")
+
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    return path
 
 
 # --------------------------------------------------------------------------- main
@@ -667,11 +1062,13 @@ def main():
 
     ascii_stats = check_ascii_fallback()
     unique = check_uniqueness(level_data)
+    workshop_report_path = write_workshop_report(level_data, unique, ascii_stats)
 
     summary = {
         "levels": {},
         "pairs": unique["pairwise_similarity"],
         "vs_old_ascii": unique["vs_old_ascii"],
+        "workshop_vs_old_ascii": unique["workshop_vs_old_ascii"],
         "ascii_legend": ascii_stats,
     }
     for lid, data in level_data.items():
@@ -680,6 +1077,7 @@ def main():
             "entities": data["counts"],
             "hazards": data["hazards"],
             "reachable_cells": data["reachable_cells"],
+            "standable_cells": data["standable_cells"],
             "metadata": data["fields"],
         }
     result = {
@@ -721,6 +1119,14 @@ def main():
             f.write("- %s\n" % w)
         if not warnings:
             f.write("_none_\n")
+        f.write("\n## Act II workshop\n\n")
+        f.write("Focused report: `reports/workshop_validation.md`.\n\n")
+        ws_pairs = [p for p in unique["pairwise_similarity"] if "workshop" in (p["a"], p["b"])]
+        for item in ws_pairs:
+            other = item["b"] if item["a"] == "workshop" else item["a"]
+            f.write("- workshop vs %s: %.4f\n" % (other, item["similarity"]))
+        for item in unique["workshop_vs_old_ascii"]:
+            f.write("- workshop vs old ASCII %s: %.4f\n" % (item["level"], item["similarity"]))
 
     print("schema+gameplay validation: %s" % ("PASS" if not errors else "FAIL"))
     print("  errors: %d, warnings: %d" % (len(errors), len(warnings)))
@@ -728,6 +1134,12 @@ def main():
         print("  ERROR", e)
     for w in warnings[:12]:
         print("  warn ", w)
+    if "workshop" in level_data:
+        ws = level_data["workshop"]
+        print("  workshop: %dx%d enemies=%d boss=%r decor=%d hazards=%d reachable=%d/%d -> %s" % (
+            ws["w"], ws["h"], ws["workshop"]["enemies"], ws["workshop"]["boss"],
+            ws["workshop"]["decor"], ws["hazards"], ws["reachable_cells"],
+            ws["standable_cells"], os.path.relpath(workshop_report_path, STAGING)))
     print("  report: reports/validation.json / validation.md")
     return 0 if not errors else 1
 

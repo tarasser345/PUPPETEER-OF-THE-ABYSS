@@ -200,6 +200,8 @@ namespace Puppeteers
         float idleTimer;
         float lastMoveX;
         float lastPopTime;
+        float rareTimer;
+        int rareFlip;
 
         void Update()
         {
@@ -209,6 +211,25 @@ namespace Puppeteers
             {
                 idleTimer = 0f;
                 return;
+            }
+
+            rareTimer += Time.unscaledDeltaTime;
+            if (rareTimer > 105f)
+            {
+                rareTimer = 0f;
+                rareFlip++;
+                if (Game.Hud != null)
+                {
+                    if (rareFlip % 2 == 1)
+                    {
+                        Game.Hud.Popup("voice.eyes");
+                    }
+                    else
+                    {
+                        Game.Hud.Popup("popup.warm_seat");
+                        Game.Hud.ShowSubtitle("voice.warm_seat", 2.6f);
+                    }
+                }
             }
 
             bool moved = Mathf.Abs(GameInput.MoveX) > 0.05f

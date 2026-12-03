@@ -76,6 +76,10 @@ namespace Puppeteers
                     return FoyerGuard;
                 case EnemyKind.Judge:
                     return Shadow;
+                case EnemyKind.Mirror:
+                    return FoyerMirror;
+                case EnemyKind.Chandelier:
+                    return OperaChandelier;
                 case EnemyKind.Trainee:
                     return Player;
                 case EnemyKind.Guard:

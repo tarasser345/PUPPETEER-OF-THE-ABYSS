@@ -222,6 +222,24 @@ namespace Puppeteers
                 tint = new Color(0.72f, 0.68f, 0.7f), scale = 0.95f, souls = 1,
                 headSprite = "heads/head_trainee", weaponSprite = "player/baton"
             });
+            AddEnemy(new EnemyBalance
+            {
+                kind = EnemyKind.Mirror, maxPips = 28, damage = 4, moveSpeed = 2.6f, detectRange = 9f,
+                attackRange = 1.9f, windup = 0.4f, strike = 0.14f, recover = 0.4f, cooldown = 1.2f,
+                staggerDuration = 2.4f, knockbackMul = 0.8f,
+                hitboxOffset = new Vector2(0.8f, 1.05f), hitboxSize = new Vector2(1.5f, 1.2f),
+                tint = new Color(0.68f, 0.8f, 0.92f), scale = 1f, souls = 3, elite = true,
+                headSprite = "player/head", weaponSprite = "player/blade"
+            });
+            AddEnemy(new EnemyBalance
+            {
+                kind = EnemyKind.Chandelier, maxPips = 30, damage = 5, moveSpeed = 2f, detectRange = 8f,
+                attackRange = 3.2f, windup = 0.7f, strike = 0.16f, recover = 0.8f, cooldown = 1.3f,
+                staggerDuration = 2.1f, knockbackMul = 1.1f,
+                hitboxOffset = new Vector2(1f, 1f), hitboxSize = new Vector2(2.2f, 1.6f),
+                tint = new Color(0.82f, 0.7f, 0.45f), scale = 1.1f, souls = 4, elite = true,
+                headSprite = "heads/head_chandelier", weaponSprite = "weapons/chandelier_chain"
+            });
 
             // Миграция старых сохранённых ассетов: новые поля вида врага могли быть пустыми.
             for (int i = 0; i < enemies.Count; i++)

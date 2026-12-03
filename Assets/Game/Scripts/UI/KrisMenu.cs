@@ -517,6 +517,12 @@ namespace Puppeteers
             OpenShop();
         }
 
+        public void OpenBookForTest()
+        {
+            Open();
+            OpenBook();
+        }
+
         void Refresh()
         {
             if (!open)

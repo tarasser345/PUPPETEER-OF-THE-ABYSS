@@ -126,31 +126,38 @@ namespace Puppeteers
 
             // Полка трофеев: витрина прогресса (И6). Спрайты — от агента-художника, есть fallback.
             BuildTrophyShelf();
+
+            // Обложка «Книги зала» на стойке после твиста/побед (И6.2).
+            if (GameSession.PuppeteerRevealed || GameSession.BonnieDefeated)
+            {
+                AddTrophy("BookCover", "trophies/book_cover", new Vector3(-1.35f, 1.45f, 0f), 0.55f,
+                    "book.title");
+            }
         }
 
         void BuildTrophyShelf()
         {
             if (GameSession.Box13Found)
             {
-                AddTrophy("TrophyBox13", "trophies/trophy_ticket", new Vector3(-2.75f, 1.5f, 0f), 0.42f,
+                AddTrophy("TrophyBox13", "trophies/trophy_box13", new Vector3(-2.75f, 1.5f, 0f), 0.5f,
                     "playbill.box13.title");
             }
 
             if (GameSession.OperaSecretFound)
             {
-                AddTrophy("TrophyScore", "trophies/trophy_score", new Vector3(-2.1f, 1.55f, 0f), 0.36f,
+                AddTrophy("TrophyScore", "trophies/trophy_score", new Vector3(-2.1f, 1.55f, 0f), 0.6f,
                     "trophy.score.title");
             }
 
             if (GameSession.CircusSecretFound)
             {
-                AddTrophy("TrophyTicket", "trophies/trophy_ticket", new Vector3(2.55f, 1.55f, 0f), 0.36f,
+                AddTrophy("TrophyTicket", "trophies/trophy_ticket", new Vector3(2.55f, 1.55f, 0f), 0.58f,
                     "trophy.ticket.title");
             }
 
             if (GameSession.ShadowDefeated)
             {
-                AddTrophy("TrophyCandle", "trophies/trophy_candle", new Vector3(3.1f, 1.5f, 0f), 0.34f,
+                AddTrophy("TrophyCandle", "trophies/trophy_candle", new Vector3(3.1f, 1.5f, 0f), 0.55f,
                     "boss.shadow");
             }
         }

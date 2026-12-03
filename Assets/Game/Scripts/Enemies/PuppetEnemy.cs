@@ -18,7 +18,9 @@ namespace Puppeteers
         Clown,
         Warden,
         Judge,
-        Trainee
+        Trainee,
+        Mirror,
+        Chandelier
     }
 
     /// <summary>
@@ -84,6 +86,9 @@ namespace Puppeteers
         public int ChargeDamage = 6;
         public float ChargeWallStun = 1f;
         bool hearing;
+        bool rhythmLock;
+        bool mirrorCopy;
+        float mirrorIdle;
         bool charging;
         Color projectileColor = new Color(0.85f, 0.7f, 0.45f);
         bool firingRanged;
@@ -210,6 +215,8 @@ namespace Puppeteers
 
             // P1: слух слепого судьи — цель выдаёт только шум.
             hearing = kind == EnemyKind.Judge;
+            rhythmLock = kind == EnemyKind.Conductor || kind == EnemyKind.Violinist;
+            mirrorCopy = kind == EnemyKind.Mirror;
 
             switch (kind)
             {
@@ -256,6 +263,8 @@ namespace Puppeteers
                 case EnemyKind.Warden: return "heads/head_warden";
                 case EnemyKind.Judge: return "heads/head_judge";
                 case EnemyKind.Trainee: return "heads/head_trainee";
+                case EnemyKind.Mirror: return "player/head";
+                case EnemyKind.Chandelier: return "heads/head_chandelier";
                 default: return "";
             }
         }
@@ -273,6 +282,8 @@ namespace Puppeteers
                 case EnemyKind.Clown: return "weapons/clown_popper";
                 case EnemyKind.Warden: return "weapons/warden_mace";
                 case EnemyKind.Judge: return "weapons/judge_gavel";
+                case EnemyKind.Mirror: return "player/blade";
+                case EnemyKind.Chandelier: return "weapons/chandelier_chain";
                 default: return "";
             }
         }
@@ -377,9 +388,16 @@ namespace Puppeteers
             {
                 case EState.Idle:
                     facing = Mathf.Abs(dx) > 0.2f ? Mathf.Sign(dx) : facing;
-                    if (dist < DetectRange && Mathf.Abs(dy) < 3.5f && (!hearing || IsNoisy(player)))
+                    bool detected = dist < DetectRange && Mathf.Abs(dy) < 3.5f && (!hearing || IsNoisy(player));
+                    if (mirrorCopy)
+                    {
+                        detected = dist < DetectRange && IsPlayerAttacking(player);
+                    }
+
+                    if (detected)
                     {
                         state = EState.Chase;
+                        mirrorIdle = 0f;
                         GameAudio.Play(Sfx.Alert, 0.5f);
                     }
 
@@ -391,6 +409,20 @@ namespace Puppeteers
                         facing = Mathf.Sign(dx);
                     }
 
+                    if (mirrorCopy && !IsPlayerAttacking(player))
+                    {
+                        mirrorIdle += Time.deltaTime;
+                        if (mirrorIdle > 1.5f)
+                        {
+                            state = EState.Idle;
+                            cooldown = 0.8f;
+                        }
+                    }
+                    else
+                    {
+                        mirrorIdle = 0f;
+                    }
+
                     if (hearing && !IsNoisy(player))
                     {
                         state = EState.Idle;
@@ -400,7 +432,8 @@ namespace Puppeteers
                     {
                         state = EState.Idle;
                     }
-                    else if (dist < AttackRange && Mathf.Abs(dy) < 2.2f && cooldown <= 0f)
+                    else if (dist < AttackRange && Mathf.Abs(dy) < 2.2f && cooldown <= 0f
+                             && (!rhythmLock || (Rhythm.OnBeat() && !Rhythm.Broken)))
                     {
                         state = EState.Windup;
                         timer = WindupTime;
@@ -529,6 +562,12 @@ namespace Puppeteers
             return Mathf.Abs(v.x) > 0.7f || Mathf.Abs(v.y) > 1.2f
                    || player.State == ActionState.Attack || player.State == ActionState.Ranged
                    || player.State == ActionState.Dodge || player.State == ActionState.Slide;
+        }
+
+        static bool IsPlayerAttacking(PlayerController player)
+        {
+            return player.State == ActionState.Attack || player.State == ActionState.Ranged
+                   || player.State == ActionState.DownAttack;
         }
 
         void FireRanged(PlayerController player)
@@ -735,6 +774,13 @@ namespace Puppeteers
             if (!alive)
             {
                 return;
+            }
+
+            if (Kind == EnemyKind.Conductor)
+            {
+                // Парирование дирижёра сбивает общий такт Оперы (И7.2).
+                Rhythm.Break(3.5f);
+                GameAudio.Play(Sfx.Alert, 0.6f);
             }
 
             Stagger(StaggerDuration);

@@ -1,0 +1,183 @@
+{
+  "project": "Puppeteers of the Abyss",
+  "act": "Act II — The Puppet Workshop",
+  "description": "Procedural theatrical soundtrack for Act II (workshop level, Puppeteer boss, act finale and demo credits).",
+  "generator": "Tools/staging/act2/music/compose_act2.py",
+  "engine": "imports Tools/staging/music/synth.py (numpy additive/wavetable synthesis, circular loop rendering, convolution reverb)",
+  "format": {
+    "container": "WAV (PCM)",
+    "sampleRate": 44100,
+    "channels": 2,
+    "bitDepth": 16,
+    "loopNormalization": "peak -3.0 dBFS for every cue"
+  },
+  "integrationNotes": {
+    "musicSource": "two AudioSources (current + incoming) for equal-power crossfade",
+    "importSettings": "Load Type = Decompress On Load (Streaming for clips > 30 s), Compression Format = PCM, Preload Audio Data = off; AudioSource.loop = true for every cue with loop=true",
+    "loop": "all three Act II cues have loop=true and a sample-exact seam; the finale may be played once for credits or looped",
+    "gainDb": "runtime trim in dB; apply through an AudioMixer exposed music volume (-40..+6 dB). AudioSource.volume only accepts 0..1, so it can carry negative trims only",
+    "priority": "act2 credits 150 > boss 100 > level 10",
+    "themeIds": "theme_workshop -> levelId 'workshop'; boss_puppeteer -> bossId 'boss.puppeteer'; theme_act2_finale -> event 'act2.end'/'credits'",
+    "ducking": "duck music -6 dB during CutsceneDirector frames/subtitles (attack 0.2 s, release 0.8 s) and -3 dB in PauseMenu"
+  },
+  "tracks": [
+    {
+      "id": "theme_workshop",
+      "act": 2,
+      "path": "Tools/staging/act2/music/theme_workshop.wav",
+      "durationSec": 66.667,
+      "bpm": 72,
+      "meter": "4/4",
+      "bars": 20,
+      "beatSeconds": 0.8333,
+      "loopSeconds": 66.667,
+      "loopLengthSamples": 2940000,
+      "key": "D minor (Aeolian, clockwork)",
+      "mood": "Мастерская просыпается: стук молотков по наковальне, скрип шестерён, низкий гул и старая шкатулка, играющая в темноте",
+      "instruments": [
+        "music box (worn)",
+        "forge hammer",
+        "anvil",
+        "gear creaks",
+        "pizzicato bass",
+        "cello",
+        "string bed",
+        "low drone",
+        "dust"
+      ],
+      "playAt": {
+        "levelId": "workshop"
+      },
+      "priority": 10,
+      "category": "level",
+      "loop": true,
+      "gainDb": 2.0,
+      "targetLoudnessAWeightedDbfs": -27.5,
+      "peakDbfs": -3.0,
+      "rmsDbfs": -25.62,
+      "aWeightedRmsDbfs": -29.69,
+      "loopSeamRatio": 0.428,
+      "seam": {
+        "loopSeamJump": 0.019318,
+        "loopSeamRatio": 0.428,
+        "sampleExact": true,
+        "method": "circular buffer + loop-grid frequency snapping + circular convolution reverb"
+      },
+      "crossfadeSec": 2.0,
+      "format": {
+        "sampleRate": 44100,
+        "channels": 2,
+        "bitDepth": 16
+      },
+      "sizeBytes": 11760044,
+      "sizeMB": 11.22
+    },
+    {
+      "id": "boss_puppeteer",
+      "act": 2,
+      "path": "Tools/staging/act2/music/boss_puppeteer.wav",
+      "durationSec": 61.714,
+      "bpm": 140,
+      "meter": "4/4",
+      "bars": 36,
+      "beatSeconds": 0.4286,
+      "loopSeconds": 61.714,
+      "loopLengthSamples": 2721600,
+      "key": "D minor (harmonic)",
+      "mood": "Кукловод за пультом: моторные струнные остинато, тяжёлый орган и высокие пиццикато-нити, натянутые над сценой",
+      "instruments": [
+        "cello ostinato",
+        "violin ostinato",
+        "violin solo",
+        "organ",
+        "contrabass",
+        "string pad",
+        "high pizzicato threads",
+        "timpani",
+        "snare",
+        "cymbal",
+        "brass",
+        "worn music box"
+      ],
+      "playAt": {
+        "bossId": "boss.puppeteer",
+        "levelId": "workshop"
+      },
+      "priority": 100,
+      "category": "boss",
+      "loop": true,
+      "gainDb": 2.0,
+      "targetLoudnessAWeightedDbfs": -23.0,
+      "peakDbfs": -3.0,
+      "rmsDbfs": -21.89,
+      "aWeightedRmsDbfs": -26.13,
+      "loopSeamRatio": 0.04,
+      "seam": {
+        "loopSeamJump": 0.004761,
+        "loopSeamRatio": 0.04,
+        "sampleExact": true,
+        "method": "circular buffer + loop-grid frequency snapping + circular convolution reverb"
+      },
+      "crossfadeSec": 1.0,
+      "format": {
+        "sampleRate": 44100,
+        "channels": 2,
+        "bitDepth": 16
+      },
+      "sizeBytes": 10886444,
+      "sizeMB": 10.38
+    },
+    {
+      "id": "theme_act2_finale",
+      "act": 2,
+      "path": "Tools/staging/act2/music/theme_act2_finale.wav",
+      "durationSec": 40.0,
+      "bpm": 60,
+      "meter": "4/4",
+      "bars": 10,
+      "beatSeconds": 1.0,
+      "loopSeconds": 40.0,
+      "loopLengthSamples": 1764000,
+      "key": "D minor / Phrygian (Eb)",
+      "mood": "Финал акта и титры: медленная шкатулка, виолончель, орган и хор — тревога, которая не разрешается",
+      "instruments": [
+        "cello",
+        "organ",
+        "worn music box",
+        "choir",
+        "tremolo strings",
+        "low drone",
+        "timpani",
+        "glockenspiel",
+        "high pizzicato threads"
+      ],
+      "playAt": {
+        "event": "act2.end",
+        "credits": true
+      },
+      "priority": 150,
+      "category": "credits",
+      "loop": true,
+      "gainDb": -3.2,
+      "targetLoudnessAWeightedDbfs": -26.0,
+      "peakDbfs": -3.0,
+      "rmsDbfs": -18.67,
+      "aWeightedRmsDbfs": -22.77,
+      "loopSeamRatio": 0.025,
+      "seam": {
+        "loopSeamJump": 0.002625,
+        "loopSeamRatio": 0.025,
+        "sampleExact": true,
+        "method": "circular buffer + loop-grid frequency snapping + circular convolution reverb"
+      },
+      "crossfadeSec": 2.5,
+      "format": {
+        "sampleRate": 44100,
+        "channels": 2,
+        "bitDepth": 16
+      },
+      "sizeBytes": 7056044,
+      "sizeMB": 6.73
+    }
+  ]
+}

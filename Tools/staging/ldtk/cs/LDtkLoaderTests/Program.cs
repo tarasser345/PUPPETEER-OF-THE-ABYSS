@@ -39,7 +39,7 @@ namespace Puppeteers.LDtk.Tests
             string levelsDir = Path.Combine(staging, "levels");
             string asciiDir = Path.Combine(staging, "tools", "export_ascii");
 
-            string[] levelIds = { "tutorial", "foyer", "opera", "circus", "trial" };
+            string[] levelIds = { "tutorial", "foyer", "opera", "circus", "trial", "workshop" };
             var projects = new Dictionary<string, LdtkProject>();
             foreach (string levelId in levelIds)
             {
@@ -171,11 +171,15 @@ namespace Puppeteers.LDtk.Tests
                 Check(enemies >= 1, levelId + ": no enemies");
                 Check(decor >= 4, levelId + ": not enough static decor (" + decor + ")");
                 Check(traders == (levelId == "foyer" ? 1 : 0), levelId + ": trader count " + traders);
-                Check(desks == (levelId == "foyer" ? 1 : 0), levelId + ": desk count " + desks);
+                // desks stand in the foyer (reception) and in the workshop (workbenches)
+                int expectedDesks = levelId == "foyer" ? 1 : levelId == "workshop" ? 4 : 0;
+                Check(desks == expectedDesks, levelId + ": desk count " + desks +
+                                              " (expected " + expectedDesks + ")");
                 Check(trialArenas == (levelId == "trial" ? 1 : 0), levelId + ": trial arena count " + trialArenas);
                 string expectedBoss = levelId == "foyer" ? "boss.usher"
                     : levelId == "opera" ? "boss.richter"
-                    : levelId == "circus" ? "boss.bonnie" : null;
+                    : levelId == "circus" ? "boss.bonnie"
+                    : levelId == "workshop" ? "boss.puppeteer" : null;
                 if (expectedBoss == null)
                 {
                     Check(bosses == 0, levelId + ": unexpected boss");
@@ -193,6 +197,24 @@ namespace Puppeteers.LDtk.Tests
                     }
 
                     Check(found, levelId + ": expected boss " + expectedBoss);
+                }
+
+                string expectedPlaybill = levelId == "foyer" ? "playbill.foyer"
+                    : levelId == "opera" ? "playbill.opera"
+                    : levelId == "circus" ? "playbill.circus"
+                    : levelId == "workshop" ? "playbill.workshop" : null;
+                if (expectedPlaybill != null)
+                {
+                    bool foundPlaybill = false;
+                    for (int i = 0; i < entities.Count; i++)
+                    {
+                        if (entities[i].Identifier == "playbill" && entities[i].PlaybillId == expectedPlaybill)
+                        {
+                            foundPlaybill = true;
+                        }
+                    }
+
+                    Check(foundPlaybill, levelId + ": expected playbill " + expectedPlaybill);
                 }
 
                 // game-side bridge: LevelDef stays binary compatible with the current pipeline
@@ -213,7 +235,7 @@ namespace Puppeteers.LDtk.Tests
             if (File.Exists(worldPath))
             {
                 LdtkProject world = LdtkProject.LoadFromJson(File.ReadAllText(worldPath));
-                Check(world.Levels.Count == 5, "world project should hold 5 levels, got " + world.Levels.Count);
+                Check(world.Levels.Count == 6, "world project should hold 6 levels, got " + world.Levels.Count);
                 for (int i = 0; i < levelIds.Length; i++)
                 {
                     Check(world.FindLevel(levelIds[i]) != null,
@@ -255,7 +277,7 @@ namespace Puppeteers.LDtk.Tests
                     }
                 }
 
-                Console.WriteLine("  editor   .ldtk -> ASCII importer matches Python export (5 levels)");
+                Console.WriteLine("  editor   .ldtk -> ASCII importer matches Python export (6 levels)");
             }
             finally
             {

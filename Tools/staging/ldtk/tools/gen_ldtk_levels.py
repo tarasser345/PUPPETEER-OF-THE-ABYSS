@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Authoring/export tool for the five Puppeteers of the Abyss LDtk maps.
+"""Authoring/export tool for the Puppeteers of the Abyss LDtk maps.
 
 This script is the *authoring source* used once to produce real LDtk project files
 (``levels/*.ldtk``).  After export, LDtk is the source of truth: open the project
@@ -7,15 +7,19 @@ in LDtk, edit the IntGrid / Entities layers, save, and re-import into Unity.
 
 What it emits
 -------------
-levels/tutorial.ldtk, foyer.ldtk, opera.ldtk, circus.ldtk, trial.ldtk
+levels/tutorial.ldtk, foyer.ldtk, opera.ldtk, circus.ldtk, trial.ldtk, workshop.ldtk
     one LDtk 1.5.3 project per location (one level per project);
 levels/puppeteers_of_the_abyss.ldtk
-    the same five levels in one Free-layout world (normal LDtk production setup);
+    the same six levels in one Free-layout world (normal LDtk production setup);
 tools/export_ascii/<id>.txt
     a legacy-ASCII fallback compatible with the current LevelCatalog/LevelBuilder
     pipeline (geometry + the entities the old pipeline understands);
 reports/map_catalog.json
     machine-readable metadata used by the validator / docs.
+
+``workshop`` is the Act II vertical slice (added after the five Act I maps); its
+boss is ``boss.puppeteer`` and the exit door leads back to the foyer hub until the
+Act II continuation (``end2``) exists in the runtime.
 
 Conventions
 -----------
@@ -69,10 +73,16 @@ TILE_ID = {"Ground": 0, "Platforms": 1, "Hazards": 2}
 
 ENUM_DEFS = {
     "EnemyKind": (200, ["Grunt", "Executioner", "Guard", "Dummy"], [0xD9825B, 0xB33A3A, 0x6E9BC0, 0x9AA0AE]),
-    "BossId": (201, ["boss.usher", "boss.richter", "boss.bonnie", "boss.shadow"], [0xB33A3A, 0x8C6BB1, 0xC0605A, 0x555577]),
-    "NextLevel": (202, ["foyer", "opera", "circus", "trial", "end", "none"], [0x7FA88C, 0x8C6BB1, 0xC0605A, 0x6AA6C8, 0xD8C08A, 0x777777]),
+    "BossId": (201, ["boss.usher", "boss.richter", "boss.bonnie", "boss.shadow", "boss.puppeteer"],
+               [0xB33A3A, 0x8C6BB1, 0xC0605A, 0x555577, 0x6E4B8A]),
+    # "end2" is reserved for the Act II continuation: the workshop exit currently
+    # points back to the foyer hub so the drop-in ASCII build stays playable.
+    "NextLevel": (202, ["foyer", "opera", "circus", "trial", "end", "end2", "none"],
+                  [0x7FA88C, 0x8C6BB1, 0xC0605A, 0x6AA6C8, 0xD8C08A, 0xA070C0, 0x777777]),
     "ProgressGate": (203, ["None", "Christian", "Monocle", "Ticket", "Finale", "TrialCleared"], [0x777777, 0xB33A3A, 0x8C6BB1, 0xC0605A, 0xD8C08A, 0x6AA6C8]),
-    "PlaybillId": (204, ["playbill.foyer", "playbill.opera", "playbill.circus", "playbill.box13"], [0xD8C08A, 0x8C6BB1, 0xC0605A, 0x9AA0AE]),
+    "PlaybillId": (204, ["playbill.foyer", "playbill.opera", "playbill.circus", "playbill.box13",
+                         "playbill.workshop"],
+                   [0xD8C08A, 0x8C6BB1, 0xC0605A, 0x9AA0AE, 0x7A9A8A]),
     "PosterId": (205, ["kris", "richter", "bonnie", "soulless", "box13", "intermission", "workshop", "shadow", "bow", "voice"],
                  [0xD8C08A, 0x8C6BB1, 0xC0605A, 0x9AA0AE, 0xB0A090, 0xC8B080, 0x8A7A60, 0x555577, 0xE0D0A0, 0xA0A8B8]),
     "LightMode": (206, ["Warm", "Cold", "Off"], [0xFFCC66, 0x88BBFF, 0x444444]),
@@ -193,6 +203,10 @@ class MapBuilder:
         for y in range(y0, y1 + 1):
             for x in range(x0, x1 + 1):
                 self.grid[y][x] = value
+
+    def clear(self, x0, x1, y0, y1):
+        """Punch a hole through the shell (used for the workshop thread pit)."""
+        self._fill(x0, x1, y0, y1, 0)
 
     # -- entities --------------------------------------------------------
     def entity(self, identifier, cx, cy, **fields):
@@ -611,6 +625,160 @@ def build_trial():
     return m
 
 
+def build_workshop():
+    """Act II vertical slice: the abandoned puppet workshop.
+
+    Silhouette (left -> right), deliberately different from every Act I map:
+      A  apprentice closet  - low ceiling, bunk/storage ledges (x 2..27)
+      B  workbenches/shelves - zig-zag shelf ascent over the bench floor (x 28..52)
+      C  thread pit         - hole in the floor with 11 spikes and rope bridges (x 53..73)
+      D  gears & presses    - gear-tooth columns, press beam over spikes, catwalk (x 74..99)
+      E  Master's podium    - five-step ascent to a high stage (x 100..120)
+      F  cage with the order - barred cage, cold spotlight, the order poster (x 121..137)
+      G  final lift/door    - lift shaft rails and the exit door on a raised platform (x 138..148)
+    """
+    m = MapBuilder("workshop", 150, 22)
+    m.frame()
+    gy = m.ground_y()  # 19
+
+    # --- A. apprentice closet: low ceiling slab + bunk ladder ------------------
+    m.solid(2, 24, 10, 10)              # ceiling of the closet
+    m.plat(5, 8, 18)                    # bottom bunk
+    m.plat(9, 12, 16)                   # middle shelf
+    m.plat(13, 16, 14)                  # top bunk
+    m.plat(20, 24, 18)                  # shelf over the workbench
+
+    # --- B. workbenches and storage shelves: zig-zag ascent --------------------
+    m.plat(30, 33, 18)
+    m.plat(34, 37, 16)
+    m.plat(38, 41, 14)
+    m.plat(42, 45, 12)
+    m.plat(46, 49, 10)
+
+    # --- C. thread pit: a broken floor with spikes and two rope planks --------
+    m.clear(57, 67, 20, 20)             # punch the floor open
+    m.spikes(57, 67, 20)                # 11 hazard cells at the pit bottom
+    m.plat(58, 60, 18)                  # hanging plank (left)
+    m.plat(63, 65, 18)                  # hanging plank (right)
+
+    # --- D. gears and presses --------------------------------------------------
+    m.plat(76, 78, 18)                  # first gear step
+    m.plat(80, 83, 16)
+    m.plat(84, 87, 14)
+    m.plat(88, 91, 12)
+    m.plat(92, 96, 10)                  # gear catwalk
+    m.solid(86, 86, 16, 19)             # press frame: left gear column
+    m.solid(90, 90, 16, 19)             # press frame: right gear column
+    m.solid(86, 90, 15, 15)             # press top beam (the "gear teeth" row)
+    m.spikes(87, 89, 19)                # press dies: 3 hazard cells
+
+    # --- E. the Master's podium: five-step ascent -----------------------------
+    m.plat(100, 103, 18)
+    m.plat(104, 107, 16)
+    m.plat(108, 111, 14)
+    m.plat(112, 115, 12)
+    m.plat(108, 118, 10)                # Master's stage (boss platform)
+
+    # --- F. cage with the order: bars + roof ----------------------------------
+    m.solid(122, 122, 16, 19)
+    m.solid(126, 126, 16, 19)
+    m.solid(130, 130, 16, 19)
+    m.solid(121, 131, 15, 15)           # cage roof beam
+
+    # --- G. final lift: rails + raised exit platform ---------------------------
+    m.plat(139, 141, 18)                # lift step
+    m.plat(143, 146, 16)                # lift car floor (lower)
+    m.plat(143, 146, 14)                # lift car floor (upper, door level)
+    m.solid(142, 142, 6, 12)            # lift rail (left)
+    m.solid(147, 147, 6, 12)            # lift rail (right)
+    m.solid(142, 147, 5, 5)             # lift head beam
+
+    # ---------------------------------------------------------------- entities
+    m.entity("player_spawn", 2, gy)
+    m.entity("checkpoint", 7, gy)               # A: closet checkpoint
+    m.entity("checkpoint", 74, gy)              # D: after the thread pit
+    m.entity("checkpoint", 102, gy)             # E: before the Master
+
+    # 11 enemies total, mixed Grunt/Executioner/Guard (the kinds the importer maps)
+    m.entity("enemy", 10, 15, kind="Guard")          # A: top bunk guard
+    m.entity("enemy", 31, 17, kind="Guard")          # B: first shelf
+    m.entity("enemy", 36, 15, kind="Executioner")    # B: second shelf
+    m.entity("enemy", 44, 11, kind="Guard")          # B: top shelf
+    m.entity("enemy", 54, gy, kind="Executioner")    # C: left lip of the pit
+    m.entity("enemy", 69, gy, kind="Grunt")          # C: right lip of the pit
+    m.entity("enemy", 77, 17, kind="Guard")          # D: gear step
+    m.entity("enemy", 79, gy, kind="Executioner")    # D: press floor
+    m.entity("enemy", 85, 13, kind="Executioner")    # D: gear shelf
+    m.entity("enemy", 94, 9, kind="Grunt")           # D: gear catwalk
+    m.entity("enemy", 124, gy, kind="Grunt")         # F: cage sentry
+
+    # Act II boss: the Master / Puppeteer. The legacy ASCII has no puppeteer
+    # character yet, so the fallback export uses the "K" boss slot (documented
+    # in reports/workshop_validation.md as an integration risk).
+    m.entity("boss", 113, 9, id="boss.puppeteer")
+
+    m.entity("playbill", 11, gy, id="playbill.workshop")
+    m.entity("poster", 4, gy, id="workshop")         # Act II poster in the closet
+    m.entity("poster", 116, 9, id="workshop")        # poster behind the Master
+    m.entity("poster", 123, gy, id="workshop")       # "the client" inside the cage
+    m.entity("spotlight", 14, gy, mode="Warm")
+    m.entity("spotlight", 98, gy, mode="Warm")
+    m.entity("spotlight", 111, 9, mode="Warm")
+    m.entity("spotlight", 125, gy, mode="Cold")      # cold light over the cage
+    m.entity("curtain", 25, gy, id="curtain.workshop_entry")
+    m.entity("curtain", 118, 9, id="curtain.workshop_podium")
+
+    m.entity("door", 145, 13, next="foyer", gate="None")  # lift cabin exit
+
+    # ------------------------------------------------- static dressing (38) ---
+    # A. apprentice closet (wardrobe, workbench, pillar, portiere, lamp, rope)
+    m.entity("decor", 3, gy, kind="Wardrobe")
+    m.entity("decor", 5, gy, kind="Portiere")
+    m.entity("decor", 10, gy, kind="LightPool")
+    m.entity("decor", 13, gy, kind="Desk")
+    m.entity("decor", 22, gy, kind="Pillar")
+    m.entity("decor", 10, 12, kind="Chandelier")
+    m.entity("decor", 22, 13, kind="Rope")
+    # B. benches and shelves
+    m.entity("decor", 29, gy, kind="Wardrobe")
+    m.entity("decor", 34, gy, kind="Desk")
+    m.entity("decor", 40, gy, kind="Pillar")
+    m.entity("decor", 47, gy, kind="Desk")
+    m.entity("decor", 36, 7, kind="Chandelier")
+    m.entity("decor", 48, 6, kind="Chandelier")
+    m.entity("decor", 44, 8, kind="Rope")
+    # C. threads over the pit
+    m.entity("decor", 55, gy, kind="LightPool")
+    m.entity("decor", 71, gy, kind="LightPool")
+    m.entity("decor", 59, 12, kind="Rope")
+    m.entity("decor", 62, 9, kind="Rope")
+    m.entity("decor", 65, 12, kind="Rope")
+    m.entity("decor", 57, 6, kind="Chandelier")
+    # D. gears and presses
+    m.entity("decor", 81, gy, kind="Pillar")
+    m.entity("decor", 95, gy, kind="Pillar")
+    m.entity("decor", 92, gy, kind="LightPool")
+    m.entity("decor", 83, 6, kind="Chandelier")
+    m.entity("decor", 88, 8, kind="Rope")
+    # E. Master's podium
+    m.entity("decor", 109, 9, kind="Portiere")
+    m.entity("decor", 117, 9, kind="Pillar")
+    m.entity("decor", 115, 9, kind="LightPool")
+    m.entity("decor", 113, 5, kind="Chandelier")
+    # F. cage with the order
+    m.entity("decor", 128, gy, kind="Desk")
+    m.entity("decor", 129, gy, kind="LightPool")
+    m.entity("decor", 133, gy, kind="Pillar")
+    m.entity("decor", 137, gy, kind="Portiere")
+    m.entity("decor", 127, 13, kind="Chandelier")
+    # G. lift landing
+    m.entity("decor", 138, gy, kind="Pillar")
+    m.entity("decor", 140, gy, kind="LightPool")
+    m.entity("decor", 145, 3, kind="Chandelier")
+    m.entity("decor", 148, 10, kind="Rope")
+    return m
+
+
 LEVEL_SPECS = [
     {
         "id": "tutorial", "name": "level.tutorial", "next": "foyer",
@@ -641,6 +809,12 @@ LEVEL_SPECS = [
         "background": "painted_trial", "legacy_background": "hall",
         "camera": 7.2, "music": "music.trial", "hub": False,
         "build": build_trial, "world": (10400, 0),
+    },
+    {
+        "id": "workshop", "name": "level.workshop", "next": "foyer",
+        "background": "painted_backstage", "legacy_background": "hall",
+        "camera": 7.4, "music": "music.workshop", "hub": False,
+        "build": build_workshop, "world": (13000, 0),
     },
 ]
 
@@ -1062,7 +1236,10 @@ def project_json(levels):
 # --------------------------------------------------------------------------- ASCII fallback
 
 ASCII_ENEMY = {"Grunt": "a", "Executioner": "b", "Guard": "g", "Dummy": "d"}
-ASCII_BOSS = {"boss.usher": "K", "boss.richter": "R", "boss.bonnie": "B"}
+# The current LevelBuilder only knows the three Act I boss characters; anything else
+# falls back to the "K" slot (this matches the Unity LDtk->ASCII adapter default).
+ASCII_BOSS = {"boss.usher": "K", "boss.richter": "R", "boss.bonnie": "B",
+              "boss.puppeteer": "K"}
 # static decor kinds -> legacy LevelBuilder characters
 DECOR_CHAR = {
     "Wardrobe": "w",

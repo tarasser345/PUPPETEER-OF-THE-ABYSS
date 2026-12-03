@@ -1,0 +1,257 @@
+{
+  "schema": "puppeteers.trophies.verification/1",
+  "verifier": "Tools/staging/trophies/verify_trophies.py",
+  "checks": [
+    "PIL: mode RGBA, точный размер холста",
+    "alpha: min=0 (прозрачный фон), max>=250 (плотные пиксели)",
+    "непрозрачная доля (alpha>=128) 15–70%",
+    "полупрозрачные края (AA) присутствуют",
+    "четыре угла (12x12) прозрачны",
+    "P.Center: центральный пиксель непрозрачен",
+    "силуэт не касается кромки (поля >= 1 px)",
+    "manifest.json: id/файлы/размеры/suggestedPath/purpose/comments",
+    "preview/contact_sheet.png существует"
+  ],
+  "allOk": true,
+  "errors": [],
+  "warnings": [
+    "trophy_score: маленькие поля до кромки: [14, 12, 19, 1] px",
+    "trophy_candle: маленькие поля до кромки: [15, 4, 2, 5] px",
+    "trophy_box13: маленькие поля до кромки: [2, 8, 3, 5] px"
+  ],
+  "items": {
+    "trophy_score": {
+      "size": [
+        192,
+        160
+      ],
+      "mode": "RGBA",
+      "bbox": [
+        14,
+        12,
+        172,
+        158
+      ],
+      "coverage16": 0.6047,
+      "coverage128": 0.5588,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "alpha_semi_share": 0.1051,
+      "corner_max_alpha": {
+        "tl": 0,
+        "tr": 0,
+        "bl": 0,
+        "br": 0
+      },
+      "pivot_alpha": 255,
+      "edge_margins": [
+        14,
+        12,
+        19,
+        1
+      ],
+      "bytes": 43918
+    },
+    "trophy_ticket": {
+      "size": [
+        192,
+        128
+      ],
+      "mode": "RGBA",
+      "bbox": [
+        10,
+        3,
+        179,
+        120
+      ],
+      "coverage16": 0.6608,
+      "coverage128": 0.6081,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "alpha_semi_share": 0.1333,
+      "corner_max_alpha": {
+        "tl": 0,
+        "tr": 0,
+        "bl": 0,
+        "br": 0
+      },
+      "pivot_alpha": 255,
+      "edge_margins": [
+        10,
+        3,
+        12,
+        7
+      ],
+      "bytes": 42149
+    },
+    "trophy_candle": {
+      "size": [
+        96,
+        160
+      ],
+      "mode": "RGBA",
+      "bbox": [
+        15,
+        4,
+        93,
+        154
+      ],
+      "coverage16": 0.2984,
+      "coverage128": 0.2568,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "alpha_semi_share": 0.1198,
+      "corner_max_alpha": {
+        "tl": 0,
+        "tr": 0,
+        "bl": 0,
+        "br": 0
+      },
+      "pivot_alpha": 255,
+      "edge_margins": [
+        15,
+        4,
+        2,
+        5
+      ],
+      "bytes": 12388
+    },
+    "book_cover": {
+      "size": [
+        256,
+        320
+      ],
+      "mode": "RGBA",
+      "bbox": [
+        22,
+        23,
+        244,
+        307
+      ],
+      "coverage16": 0.687,
+      "coverage128": 0.6771,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "alpha_semi_share": 0.0228,
+      "corner_max_alpha": {
+        "tl": 0,
+        "tr": 0,
+        "bl": 0,
+        "br": 0
+      },
+      "pivot_alpha": 255,
+      "edge_margins": [
+        22,
+        23,
+        11,
+        12
+      ],
+      "bytes": 98956
+    },
+    "trophy_box13": {
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "bbox": [
+        2,
+        8,
+        124,
+        122
+      ],
+      "coverage16": 0.6813,
+      "coverage128": 0.6194,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "alpha_semi_share": 0.1683,
+      "corner_max_alpha": {
+        "tl": 0,
+        "tr": 0,
+        "bl": 0,
+        "br": 0
+      },
+      "pivot_alpha": 255,
+      "edge_margins": [
+        2,
+        8,
+        3,
+        5
+      ],
+      "bytes": 31147
+    },
+    "stamp_occupied": {
+      "size": [
+        160,
+        160
+      ],
+      "mode": "RGBA",
+      "bbox": [
+        15,
+        16,
+        145,
+        145
+      ],
+      "coverage16": 0.2772,
+      "coverage128": 0.1508,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "alpha_semi_share": 0.3304,
+      "corner_max_alpha": {
+        "tl": 0,
+        "tr": 0,
+        "bl": 0,
+        "br": 0
+      },
+      "pivot_alpha": 235,
+      "edge_margins": [
+        15,
+        16,
+        14,
+        14
+      ],
+      "bytes": 29191
+    },
+    "stamp_director": {
+      "size": [
+        256,
+        96
+      ],
+      "mode": "RGBA",
+      "bbox": [
+        13,
+        8,
+        242,
+        87
+      ],
+      "coverage16": 0.3812,
+      "coverage128": 0.1815,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "alpha_semi_share": 0.4562,
+      "corner_max_alpha": {
+        "tl": 0,
+        "tr": 0,
+        "bl": 0,
+        "br": 0
+      },
+      "pivot_alpha": 220,
+      "edge_margins": [
+        13,
+        8,
+        13,
+        8
+      ],
+      "bytes": 34115
+    }
+  },
+  "contactSheet": {
+    "file": "preview/contact_sheet.png",
+    "size": [
+      1106,
+      1354
+    ],
+    "mode": "RGB",
+    "bytes": 1847307
+  }
+}

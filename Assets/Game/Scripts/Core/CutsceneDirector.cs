@@ -184,7 +184,29 @@ namespace Puppeteers
             int secrets = (GameSession.Box13Found ? 1 : 0) + (GameSession.OperaSecretFound ? 1 : 0)
                           + (GameSession.CircusSecretFound ? 1 : 0);
             string stats = string.Format(L.T("outro.stats"), GameSession.Souls, GameSession.Deaths, secrets);
-            endBody.text = L.T("outro.act2.body") + "\n\n" + stats;
+            var lines = new System.Text.StringBuilder();
+            lines.Append(L.T("outro.act2.body")).Append("\n\n").Append(stats);
+            if (GameSession.OperaSecretFound)
+            {
+                lines.Append('\n').Append(L.T("end.line_secret_opera"));
+            }
+
+            if (GameSession.CircusSecretFound)
+            {
+                lines.Append('\n').Append(L.T("end.line_secret_circus"));
+            }
+
+            if (GameSession.ShadowDefeated)
+            {
+                lines.Append('\n').Append(L.T("end.line_shadow"));
+            }
+
+            if (GameSession.PuppeteerRevealed)
+            {
+                lines.Append('\n').Append(L.T("end.line_reveal"));
+            }
+
+            endBody.text = lines.ToString();
             endHint.text = L.T("end.any_key");
             if (endPoster != null)
             {

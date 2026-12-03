@@ -7,7 +7,7 @@ layer + Entities layer + level fieldInstances.
 
 Outputs:
     preview/<id>.png          one readable map render per location
-    preview/contact_sheet.png all five maps stacked
+    preview/contact_sheet.png all six maps stacked
 
 Run with a Python that has Pillow (the bundled DSH runtime does):
     python Tools/staging/ldtk/tools/render_previews.py
@@ -30,6 +30,7 @@ BACKGROUNDS = {
     "opera": "painted_opera.png",
     "circus": "painted_circus.png",
     "trial": "painted_trial.png",
+    "workshop": "painted_backstage.png",
 }
 ENV = os.path.join(ROOT, "Assets", "Game", "Resources", "Art", "env")
 
@@ -161,7 +162,7 @@ def render_level(path):
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     shots = []
-    for lid in ["tutorial", "foyer", "opera", "circus", "trial"]:
+    for lid in ["tutorial", "foyer", "opera", "circus", "trial", "workshop"]:
         path = os.path.join(LEVELS_DIR, lid + ".ldtk")
         img, _ = render_level(path)
         out = os.path.join(OUT_DIR, lid + ".png")

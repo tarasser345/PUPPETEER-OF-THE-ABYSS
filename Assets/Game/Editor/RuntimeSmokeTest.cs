@@ -328,6 +328,17 @@ namespace Puppeteers.EditorTools
                         return;
                     }
 
+                    // «Книга зала» открывается из меню и показывает записи администратора.
+                    KrisMenu.Instance.OpenBookForTest();
+                    if (!LorePanel.IsOpen)
+                    {
+                        Fail("Kris book did not open the lore panel");
+                        return;
+                    }
+
+                    LorePanel.Instance.Close();
+                    Debug.Log(Marker + " book of the hall ok");
+
                     if (GameSession.Souls < Progression.Cost(0))
                     {
                         Fail("not enough souls to test the shop");
@@ -597,11 +608,54 @@ namespace Puppeteers.EditorTools
                         return;
                     }
 
+                    // Отдельный сценарий твиста: сцена с нитью, флаг, камера возвращается.
+                    if (CutsceneDirector.Instance == null)
+                    {
+                        Fail("cutscene director missing for reveal test");
+                        return;
+                    }
+
+                    GameSession.PuppeteerRevealed = false;
+                    Debug.Log(Marker + " trial cleared, testing the Puppeteer reveal scene");
+                    CutsceneDirector.Instance.PlayReveal(null);
+                    phase = 16;
+                    phaseStarted = now;
+                    return;
+                }
+
+                if (phase == 16 && now - phaseStarted >= 1.5)
+                {
+                    if (!CutsceneDirector.IsPlaying)
+                    {
+                        Fail("Puppeteer reveal scene did not start");
+                        return;
+                    }
+
+                    phase = 17;
+                    phaseStarted = now;
+                    return;
+                }
+
+                if (phase == 17 && now - phaseStarted >= 15.0)
+                {
+                    if (CutsceneDirector.IsPlaying)
+                    {
+                        Fail("Puppeteer reveal scene is stuck");
+                        return;
+                    }
+
+                    if (!GameSession.PuppeteerRevealed)
+                    {
+                        Fail("Puppeteer reveal flag was not set");
+                        return;
+                    }
+
                     finished = true;
                     Debug.Log(Marker + " PASS in " + (now - startedAt).ToString("0.0") + "s | " + tutorialReport +
                               " | arena ok | " + foyerReport +
                               " | boss intro cutscene ok | victory + hub + trader + shop ok | movement kit ok" +
-                              " | opera + Richter + relic ok | circus + Bonnie + ticket ok | trial room ok");
+                              " | opera + Richter + relic ok | circus + Bonnie + ticket ok | trial room ok" +
+                              " | book + reveal scene ok");
                     Finish(0);
                 }
 

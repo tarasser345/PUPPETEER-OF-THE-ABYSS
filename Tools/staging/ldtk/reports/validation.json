@@ -22,6 +22,7 @@
         },
         "hazards": 3,
         "reachable_cells": 172,
+        "standable_cells": 172,
         "metadata": {
           "id": "tutorial",
           "name": "level.tutorial",
@@ -53,6 +54,7 @@
         },
         "hazards": 3,
         "reachable_cells": 198,
+        "standable_cells": 198,
         "metadata": {
           "id": "foyer",
           "name": "level.foyer",
@@ -82,6 +84,7 @@
         },
         "hazards": 3,
         "reachable_cells": 264,
+        "standable_cells": 266,
         "metadata": {
           "id": "opera",
           "name": "level.opera",
@@ -112,6 +115,7 @@
         },
         "hazards": 14,
         "reachable_cells": 243,
+        "standable_cells": 249,
         "metadata": {
           "id": "circus",
           "name": "level.circus",
@@ -139,6 +143,7 @@
         },
         "hazards": 4,
         "reachable_cells": 106,
+        "standable_cells": 106,
         "metadata": {
           "id": "trial",
           "name": "level.trial",
@@ -146,6 +151,36 @@
           "cameraSize": 7.2,
           "nextLevel": "foyer",
           "musicId": "music.trial",
+          "hub": false
+        }
+      },
+      "workshop": {
+        "size": [
+          150,
+          22
+        ],
+        "entities": {
+          "player_spawn": 1,
+          "checkpoint": 3,
+          "enemy": 11,
+          "boss": 1,
+          "playbill": 1,
+          "poster": 3,
+          "spotlight": 4,
+          "curtain": 2,
+          "door": 1,
+          "decor": 38
+        },
+        "hazards": 14,
+        "reachable_cells": 244,
+        "standable_cells": 273,
+        "metadata": {
+          "id": "workshop",
+          "name": "level.workshop",
+          "backgroundId": "painted_backstage",
+          "cameraSize": 7.4,
+          "nextLevel": "foyer",
+          "musicId": "music.workshop",
           "hub": false
         }
       }
@@ -172,6 +207,11 @@
         "similarity": 0.7726
       },
       {
+        "a": "tutorial",
+        "b": "workshop",
+        "similarity": 0.7963
+      },
+      {
         "a": "foyer",
         "b": "opera",
         "similarity": 0.7911
@@ -187,6 +227,11 @@
         "similarity": 0.8151
       },
       {
+        "a": "foyer",
+        "b": "workshop",
+        "similarity": 0.8054
+      },
+      {
         "a": "opera",
         "b": "circus",
         "similarity": 0.807
@@ -197,9 +242,24 @@
         "similarity": 0.7656
       },
       {
+        "a": "opera",
+        "b": "workshop",
+        "similarity": 0.736
+      },
+      {
         "a": "circus",
         "b": "trial",
         "similarity": 0.7248
+      },
+      {
+        "a": "circus",
+        "b": "workshop",
+        "similarity": 0.8097
+      },
+      {
+        "a": "trial",
+        "b": "workshop",
+        "similarity": 0.7687
       }
     ],
     "vs_old_ascii": [
@@ -222,6 +282,28 @@
       {
         "level": "trial",
         "similarity": 0.873
+      }
+    ],
+    "workshop_vs_old_ascii": [
+      {
+        "level": "circus",
+        "similarity": 0.7883
+      },
+      {
+        "level": "foyer",
+        "similarity": 0.8186
+      },
+      {
+        "level": "opera",
+        "similarity": 0.7633
+      },
+      {
+        "level": "trial",
+        "similarity": 0.75
+      },
+      {
+        "level": "tutorial",
+        "similarity": 0.7199
       }
     ],
     "ascii_legend": {
@@ -397,6 +479,41 @@
             "r",
             "z"
           ]
+        },
+        "workshop": {
+          "chars": [
+            "#",
+            "=",
+            "C",
+            "D",
+            "G",
+            "K",
+            "L",
+            "P",
+            "S",
+            "T",
+            "V",
+            "^",
+            "a",
+            "b",
+            "g",
+            "o",
+            "p",
+            "r",
+            "w",
+            "z"
+          ],
+          "rows": 22,
+          "width": 150,
+          "decor_chars": [
+            "C",
+            "T",
+            "o",
+            "p",
+            "r",
+            "w",
+            "z"
+          ]
         }
       },
       "used": [
@@ -543,6 +660,26 @@
         "poster",
         "spotlight",
         "trial_arena"
+      ]
+    },
+    "workshop": {
+      "size": [
+        150,
+        22
+      ],
+      "platform": 101,
+      "hazard": 14,
+      "entity_mix": [
+        "boss",
+        "checkpoint",
+        "curtain",
+        "decor",
+        "door",
+        "enemy",
+        "playbill",
+        "player_spawn",
+        "poster",
+        "spotlight"
       ]
     }
   }

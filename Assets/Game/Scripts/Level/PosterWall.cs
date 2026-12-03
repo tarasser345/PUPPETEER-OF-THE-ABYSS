@@ -77,7 +77,14 @@ namespace Puppeteers
                     continue;
                 }
 
+                if (spot.Id == "voice" && !GameSession.TrialCleared)
+                {
+                    // Афиша voice — по триггеру после испытания (И6.2).
+                    continue;
+                }
+
                 wall.PlacePoster(spot);
+                wall.PlaceStamps(spot);
 
                 // Точка чтения: герой подходит под афишей и по E узнаёт её историю.
                 float groundY = FindFloorY(rt, spot.X);
@@ -97,6 +104,35 @@ namespace Puppeteers
             }
 
             return 4f;
+        }
+
+        void PlaceStamps(Spot spot)
+        {
+            if (spot.Id == "box13" && GameSession.Box13Found)
+            {
+                AddStamp("stamp_occupied", spot, new Vector2(-0.42f, 0.08f), 0.52f, 12f);
+            }
+
+            if (spot.Id == "workshop" && GameSession.PuppeteerRevealed)
+            {
+                AddStamp("stamp_director", spot, new Vector2(0.1f, -0.22f), 0.58f, -7f);
+            }
+        }
+
+        void AddStamp(string stampId, Spot spot, Vector2 offset, float scale, float rotation)
+        {
+            Sprite sprite = Art.Get("trophies/" + stampId, P.Center);
+            if (sprite == Art.Missing)
+            {
+                return;
+            }
+
+            var sr = Util.NewRenderer("Stamp_" + stampId + "_" + spot.Id, transform, Sorting.BackdropMid + 8);
+            sr.sprite = sprite;
+            sr.color = new Color(1f, 1f, 1f, 0.92f);
+            sr.transform.position = new Vector3(spot.X + offset.x, spot.Y + offset.y, 0f);
+            sr.transform.localScale = new Vector3(scale, scale, 1f);
+            sr.transform.localRotation = Quaternion.Euler(0f, 0f, spot.Rotation * 0.4f + rotation);
         }
 
         void PlacePoster(Spot spot)
