@@ -169,9 +169,9 @@ namespace Puppeteers
         /// <summary>Настоящие афиши павших боссов в пустых рамах живописного фона.</summary>
         void BuildReceptionPosters()
         {
-            AddReceptionPoster(-0.99f, 3.65f, "posters/kris_torn", GameSession.BossDefeated);
-            AddReceptionPoster(0.54f, 3.65f, "posters/richter", GameSession.RichterDefeated);
-            AddReceptionPoster(1.92f, 3.65f, "posters/bonnie", GameSession.BonnieDefeated);
+            AddReceptionPoster(-0.99f, 3.55f, "posters/kris_torn", GameSession.BossDefeated);
+            AddReceptionPoster(0.54f, 3.55f, "posters/richter", GameSession.RichterDefeated);
+            AddReceptionPoster(1.92f, 3.55f, "posters/bonnie", GameSession.BonnieDefeated);
         }
 
         void AddReceptionPoster(float x, float y, string path, bool show)
@@ -191,7 +191,7 @@ namespace Puppeteers
             sr.sprite = poster;
             sr.color = new Color(0.92f, 0.88f, 0.8f, 0.98f);
             sr.transform.localPosition = new Vector3(x, y, 0f);
-            sr.transform.localScale = new Vector3(0.40f, 0.40f, 1f);
+            sr.transform.localScale = new Vector3(0.37f, 0.37f, 1f);
         }
 
         /// <summary>Старые процедурные диковинки — только пока нет живописного арта.</summary>
