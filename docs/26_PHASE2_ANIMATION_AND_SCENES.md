@@ -135,7 +135,8 @@ Gemini 4 Neon нарисовал лист **`Tools/art_redesign/source/hero_pose
 - `verify_play.ps1` — **PASS in 182.9 s** (196 s процесс, exit 0): весь маршрут — обучение → арена → Фойе/Кристиан →
   Опера/Рихтер → Цирк/Бонни → Испытание → Мастерская/Кукловод → Лёд/Блэк → Коридор → Кабинет/Истинный Кукловод →
   финальные карточки → карта/архив/достижения/демо-цикл. `trueEnding=False` (как и раньше, ожидаемо для маршрута смоука).
-- Windows build — **Succeeded, errors=0**, 441.x MB; zip и `%LOCALAPPDATA%\PuppeteersOfTheAbyss` обновлены.
+- Windows build — **Succeeded, errors=0**, `size=1058 MB` (23.1 s). `Builds/Windows` 1058.6 MB; zip 406.7 MB;
+  `%LOCALAPPDATA%\PuppeteersOfTheAbyss` обновлена (1058.6 MB).
 - Gemini-приёмка фазы 2: `PHASE2_ADVICE.md` (коллаж `user_feedback_board.jpg`) + финальные кадры `preview/final_board_phase2.jpg`.
   Бюджет генераций Neon закончился после листа героя (см. §7) — финальную приёмку новых кадров модель уже не могла сделать.
 
