@@ -16,6 +16,13 @@ namespace Puppeteers
         const float MaxDriftX = 0.85f;
         const float MaxDriftY = 0.30f;
 
+        // Фаза 2: приглушение живописи (~22%), лёгкая дымка и опциональный передний план.
+        const float ArtBrightness = 0.80f;          // 0.80 x лёгкая дымка ~= -25% яркости фона
+        const float HazeAlpha = 0.07f;
+        const float ForegroundOverscan = 1.10f;
+        const float ForegroundDriftMul = 1.20f;     // 1.15–1.25x к параллаксу фона
+        const int ForegroundOrder = Sorting.Hud - 10; // 90: поверх персонажей/эффектов, под HUD и виньеткой (99)
+
         Transform far;
         Transform mid;
         Camera cam;
@@ -30,6 +37,22 @@ namespace Puppeteers
         float anchorY;
         bool hasNeon;
         float baseCameraSize = 7.4f;
+
+        SpriteRenderer artHaze;
+        SpriteRenderer foreground;
+        float foregroundWidth = 1f;
+        float foregroundHeight = 1f;
+        string foregroundKey = "";
+        static Material unlitSpriteMaterial;
+
+        /// <summary>Активен ли новый живописный фон (иначе — legacy painted fallback).</summary>
+        public bool UsesNewArt { get { return hasNeon; } }
+
+        /// <summary>Найден ли передний план env/fg_*.png.</summary>
+        public bool HasForeground { get { return foreground != null; } }
+
+        /// <summary>Ключ загруженного переднего плана (для проверок/CDN).</summary>
+        public string ForegroundKey { get { return foregroundKey; } }
 
         public static ParallaxBackdrop Create(LevelRuntime rt)
         {
@@ -68,9 +91,11 @@ namespace Puppeteers
                 neonArt = Util.NewRenderer("PaintedBackdropNeon", transform, Sorting.BackdropFar);
                 neonArt.sprite = painted;
                 neonArt.drawMode = SpriteDrawMode.Simple;
-                neonArt.color = Color.white;
+                // Фон приглушён на ~20–25%: чуть холоднее и тише, чтобы персонажи и свет читались.
+                neonArt.color = new Color(ArtBrightness, ArtBrightness, Mathf.Min(1f, ArtBrightness * 1.04f), 1f);
                 neonWidth = Mathf.Max(0.01f, painted.bounds.size.x);
                 neonHeight = Mathf.Max(0.01f, painted.bounds.size.y);
+                BuildArtAtmosphere(rt);
                 cam = Camera.main;
                 if (cam != null)
                 {
@@ -92,8 +117,7 @@ namespace Puppeteers
         {
             float viewH = Mathf.Max(1f, orthoSize) * 2f;
             float viewW = viewH * TargetAspect;
-            float scale = Mathf.Max(viewW * Overscan / neonWidth, viewH * Overscan / neonHeight);
-            neonArt.transform.localScale = new Vector3(scale, scale, 1f);
+            ApplyNeonLayout(viewW, viewH, center.x, center.y, 0f, 0f);
         }
 
         void FitNeonToCamera(Camera c)
@@ -107,14 +131,122 @@ namespace Puppeteers
             // камера временно приблизилась, фон всё равно остаётся расчитанным на полный кадр.
             float viewH = Mathf.Max(1f, Mathf.Max(c.orthographicSize, baseCameraSize)) * 2f;
             float viewW = viewH * Mathf.Max(0.5f, c.aspect);
-            float scale = Mathf.Max(viewW * Overscan / neonWidth, viewH * Overscan / neonHeight);
-            neonArt.transform.localScale = new Vector3(scale, scale, 1f);
 
             // Очень мягкий bounded-параллакс: фон почти следует за камерой, но
             // отстаёт на доли юнита — глубина есть, стыков и повторов нет.
             float dx = Mathf.Clamp((c.transform.position.x - anchorX) * 0.025f, -MaxDriftX, MaxDriftX);
             float dy = Mathf.Clamp((c.transform.position.y - anchorY) * 0.020f, -MaxDriftY, MaxDriftY);
-            neonArt.transform.position = new Vector3(c.transform.position.x - dx, c.transform.position.y + dy, 0f);
+            ApplyNeonLayout(viewW, viewH, c.transform.position.x, c.transform.position.y, dx, dy);
+        }
+
+        /// <summary>Раскладывает фон, дымку и передний план под текущий кадр/камеру.</summary>
+        void ApplyNeonLayout(float viewW, float viewH, float camX, float camY, float dx, float dy)
+        {
+            float scale = Mathf.Max(viewW * Overscan / neonWidth, viewH * Overscan / neonHeight);
+            neonArt.transform.localScale = new Vector3(scale, scale, 1f);
+            neonArt.transform.position = new Vector3(camX - dx, camY + dy, 0f);
+
+            if (artHaze != null)
+            {
+                // Лёгкая холодная дымка поверх живописи, но под игровым слоем.
+                artHaze.transform.position = new Vector3(camX, camY, 0f);
+                artHaze.transform.localScale = new Vector3(viewW * 1.16f / 4f, viewH * 1.16f / 4f, 1f);
+            }
+
+            if (foreground != null)
+            {
+                // Передний план: чуть больше overscan и в 1.20x более сильный сдвиг.
+                // Сдвиг ограничен 85% запаса, поэтому края fg никогда не оголяются.
+                float fgScale = Mathf.Max(viewW * ForegroundOverscan / foregroundWidth,
+                                          viewH * ForegroundOverscan / foregroundHeight);
+                foreground.transform.localScale = new Vector3(fgScale, fgScale, 1f);
+                float fgW = foregroundWidth * fgScale;
+                float fgH = foregroundHeight * fgScale;
+                float fgMx = Mathf.Max(0f, (fgW - viewW) * 0.5f);
+                float fgMy = Mathf.Max(0f, (fgH - viewH) * 0.5f);
+                float fdx = Mathf.Clamp(dx * ForegroundDriftMul, -fgMx * 0.85f, fgMx * 0.85f);
+                float fdy = Mathf.Clamp(dy * ForegroundDriftMul, -fgMy * 0.85f, fgMy * 0.85f);
+                foreground.transform.position = new Vector3(camX - fdx, camY + fdy, 0f);
+            }
+        }
+
+        // ------------------------------------------------------------------ Фаза 2: дымка и передний план
+
+        void BuildArtAtmosphere(LevelRuntime rt)
+        {
+            // Лёгкая дымка/вуаль поверх живописи: глубина + мягче контраст с персонажами.
+            artHaze = Util.NewRenderer("BackdropHaze", transform, Sorting.BackdropFar + 4);
+            artHaze.sprite = Art.Solid;
+            artHaze.sharedMaterial = UnlitSpriteMaterial();
+            artHaze.color = new Color(0.020f, 0.028f, 0.055f, HazeAlpha);
+
+            BuildForeground(rt);
+        }
+
+        /// <summary>
+        /// Передний план env/fg_&lt;key&gt;.png: 2048×1152 RGBA, края/верх (тёмные силуэты).
+        /// Ищем по id уровня (fg_foyer, fg_tutorial, ...), затем по rt.Def.Background
+        /// (на случай алиасов hall/backstage), для arena — зеркально bg_tutorial.
+        /// </summary>
+        void BuildForeground(LevelRuntime rt)
+        {
+            if (rt == null || rt.Def == null)
+            {
+                return;
+            }
+
+            string id = rt.Def.Id ?? string.Empty;
+            string bgKey = rt.Def.Background ?? string.Empty;
+            string path = "env/fg_" + id;
+            Sprite fg = Art.Get(path, P.Center);
+            if (fg == Art.Missing && !string.IsNullOrEmpty(bgKey) && bgKey != id)
+            {
+                path = "env/fg_" + bgKey;
+                fg = Art.Get(path, P.Center);
+            }
+
+            if (fg == Art.Missing && id == "arena")
+            {
+                path = "env/fg_tutorial";
+                fg = Art.Get(path, P.Center);
+            }
+
+            if (fg == Art.Missing)
+            {
+                return;
+            }
+
+            foreground = Util.NewRenderer("BackdropForeground", transform, ForegroundOrder);
+            foreground.sprite = fg;
+            foreground.drawMode = SpriteDrawMode.Simple;
+            foreground.color = Color.white;
+            foreground.sharedMaterial = UnlitSpriteMaterial();
+            foregroundWidth = Mathf.Max(0.01f, fg.bounds.size.x);
+            foregroundHeight = Mathf.Max(0.01f, fg.bounds.size.y);
+            foregroundKey = path;
+        }
+
+        static Material UnlitSpriteMaterial()
+        {
+            if (unlitSpriteMaterial != null)
+            {
+                return unlitSpriteMaterial;
+            }
+
+            Shader shader = Shader.Find("Sprites/Default");
+            if (shader == null)
+            {
+                shader = Shader.Find("Unlit/Transparent");
+            }
+
+            if (shader == null)
+            {
+                return null;
+            }
+
+            unlitSpriteMaterial = new Material(shader);
+            unlitSpriteMaterial.name = "Puppeteers_BackdropHaze";
+            return unlitSpriteMaterial;
         }
 
         // ------------------------------------------------------------------ Legacy painted fallback

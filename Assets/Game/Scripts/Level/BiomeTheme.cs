@@ -33,10 +33,17 @@ namespace Puppeteers
             return Resources.Load<Texture2D>("Art/" + path) != null;
         }
 
+        /// <summary>Есть ли у биома свой полный набор wall+top (env/tiles/&lt;biome&gt;/...).</summary>
         public static bool HasTileSet(string levelId)
         {
             string b = BiomeFor(levelId);
             return HasSprite("env/tiles/" + b + "/wall") && HasSprite("env/tiles/" + b + "/top");
+        }
+
+        /// <summary>Есть ли у биома собственная текстура шипов (hazard.png).</summary>
+        public static bool HasHazard(string levelId)
+        {
+            return HasSprite("env/tiles/" + BiomeFor(levelId) + "/hazard");
         }
 
         public static string WallSprite(string levelId)
@@ -54,9 +61,13 @@ namespace Puppeteers
             return TopSprite(levelId);
         }
 
+        /// <summary>
+        /// Шипы локации: env/tiles/&lt;biome&gt;/hazard (крупные светлые шипы со свечением),
+        /// если файл есть; иначе прежний env/spikes (PPU 64, P.Base — оба варианта).
+        /// </summary>
         public static string HazardSprite(string levelId)
         {
-            return "env/spikes";
+            return HasHazard(levelId) ? "env/tiles/" + BiomeFor(levelId) + "/hazard" : "env/spikes";
         }
 
         public static Color WallTint(string levelId)
@@ -74,9 +85,36 @@ namespace Puppeteers
             return TopTint(levelId);
         }
 
+        /// <summary>Цвет уже запечён в hazard.png (светлые остриё/контур/glow) → белый тинт.</summary>
         public static Color HazardTint(string levelId)
         {
             return Color.white;
+        }
+
+        /// <summary>
+        /// Общая мягкая тень под верхней кромкой/платформой: env/tiles/shadow (256x64 RGBA).
+        /// Возвращает null, если файла нет — вызывающий код просто не рисует тень.
+        /// </summary>
+        public static string ShadowSprite(string levelId)
+        {
+            return HasSprite("env/tiles/shadow") ? "env/tiles/shadow" : null;
+        }
+
+        /// <summary>Тёмный полупрозрачный тинт тени (умножается на белый alpha-градиент shadow.png).</summary>
+        public static Color ShadowTint(string levelId)
+        {
+            switch (BiomeFor(levelId))
+            {
+                case "ice": return new Color(0.02f, 0.05f, 0.10f, 0.62f);
+                case "corridor": return new Color(0.04f, 0.03f, 0.08f, 0.62f);
+                case "cabinet": return new Color(0.06f, 0.03f, 0.02f, 0.62f);
+                case "theatre": return new Color(0.02f, 0.05f, 0.04f, 0.62f);
+                case "opera": return new Color(0.05f, 0.02f, 0.03f, 0.62f);
+                case "circus": return new Color(0.06f, 0.04f, 0.025f, 0.62f);
+                case "trial": return new Color(0.035f, 0.035f, 0.035f, 0.62f);
+                case "workshop": return new Color(0.05f, 0.035f, 0.02f, 0.62f);
+                default: return new Color(0f, 0f, 0f, 0.6f);
+            }
         }
 
         /// <summary>Старые тинты: используются только на fallback-тайлах без своего набора.</summary>

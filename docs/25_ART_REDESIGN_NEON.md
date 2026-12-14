@@ -1,3 +1,5 @@
+> Продолжение работы (анимации, foreground, шипы, финальная арена) — [26_PHASE2_ANIMATION_AND_SCENES.md](26_PHASE2_ANIMATION_AND_SCENES.md).
+
 # 25. ПОЛНЫЙ АРТ-РЕДИЗАЙН С GEMINI 4 NEON
 
 **Статус:** реализовано в рабочем дереве (14.12.2026). **Арт-директор/художник:** Gemini 4 Neon

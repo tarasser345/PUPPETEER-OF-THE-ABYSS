@@ -34,6 +34,16 @@ namespace Puppeteers
         const float LayerDistance = 0f;
         const int VignetteSize = 96;
 
+        // --- Финал: «Кукловод · Истинная форма» в Кабинете ---
+        // -25: выше всего старого декора (самый высокий — LevelBack+2 = -98), но ниже тайлов (-20)
+        // и персонажей — затемняется фон/декор, а пол, герой и босс остаются читаемыми.
+        const int DirectorShadeOrder = Sorting.Level - 25;
+        const int DirectorMistOrder = TintOrder - 100; // 30900: лёгкая холодная дымка над миром
+        const float DirectorShadeAlpha = 0.74f;
+        const float DirectorMistAlpha = 0.20f;
+        const float DirectorFadeInTime = 1.2f;
+        const float DirectorFadeOutTime = 1.8f;
+
         struct Particle
         {
             public SpriteRenderer Renderer;
@@ -79,6 +89,36 @@ namespace Puppeteers
         string levelId = "";
         float time;
         System.Random rng = new System.Random(1337);
+
+        // Финальный босс (Кабинет): затемнение фона + синее пламя и золото у босса.
+        SpriteRenderer directorShade;
+        SpriteRenderer directorMist;
+        SpriteRenderer[] directorFlames = new SpriteRenderer[0];
+        SpriteRenderer[] directorFlameCores = new SpriteRenderer[0];
+        SpriteRenderer directorBlueBed;
+        SpriteRenderer directorGoldHalo;
+        Light2D directorBlueLight;
+        Light2D directorGoldLight;
+        Vector2 directorFallbackPos;
+        Vector2 directorLastPos;
+        float directorWeight;
+        static Material unlitScreenMaterial;
+
+        static readonly Color DirectorTintColor = new Color(0.16f, 0.32f, 0.85f, 0.10f);
+        static readonly Color DirectorVignetteColor = new Color(0.012f, 0.018f, 0.045f, 0.60f);
+        static readonly Color DirectorFlameOuterColor = new Color(0.14f, 0.34f, 1f, 1f);
+        static readonly Color DirectorFlameCoreColor = new Color(0.62f, 0.84f, 1f, 1f);
+        static readonly Color DirectorGoldColor = new Color(1f, 0.78f, 0.42f, 1f);
+        static readonly Color DirectorEmberColor = new Color(0.55f, 0.78f, 1f, 1f);
+
+        /// <summary>0..1: насколько включено финальное затемнение Кабинета (для проверок/скриншотов).</summary>
+        public float DirectorWeight { get { return directorWeight; } }
+
+        /// <summary>Идёт ли сейчас бой с Истинным Кукловодом в Кабинете.</summary>
+        public bool DirectorFightActive
+        {
+            get { return levelId == "cabinet" && BossPuppet.Active != null && BossPuppet.Active.BossId == "boss.director"; }
+        }
 
         public static bool IsAct3Level(string id)
         {
@@ -128,6 +168,11 @@ namespace Puppeteers
             BuildParticles();
             BuildWorldGlow(rt);
             BuildWorldDecor(rt);
+
+            if (levelId == "cabinet")
+            {
+                BuildDirectorLayer(rt);
+            }
         }
 
         void BuildScreenLayer()
@@ -390,7 +435,7 @@ namespace Puppeteers
                 float x = column + rng.Next(-3, 4);
                 float y = rt.Height - 0.7f - rng.Next(0, 3) * 0.5f;
                 float scale = 0.55f + (float)rng.NextDouble() * 0.9f;
-                var shard = AddSprite("env/spikes", new Vector3(x, y, 0f),
+                var shard = AddSprite(BiomeTheme.HazardSprite(levelId), new Vector3(x, y, 0f),
                     new Vector2(scale, scale * (1.2f + (float)rng.NextDouble())),
                     WithAlpha(new Color(0.66f, 0.84f, 1f), 0.75f), Sorting.BackdropMid + 5);
                 shard.transform.localRotation = Quaternion.Euler(0f, 0f, 180f + rng.Next(-8, 9));
@@ -517,7 +562,7 @@ namespace Puppeteers
                 for (int i = -2; i <= 2; i++)
                 {
                     float scale = 0.8f + Mathf.Abs(i) * 0.25f;
-                    AddSprite("env/spikes", new Vector3(floor.x + i * 1.15f, floor.y, 0f),
+                    AddSprite(BiomeTheme.HazardSprite(levelId), new Vector3(floor.x + i * 1.15f, floor.y, 0f),
                         new Vector2(scale, scale * 1.6f), new Color(0.72f, 0.90f, 1f, 0.95f),
                         Sorting.DecorBack + 6).transform.localRotation =
                         Quaternion.Euler(0f, 0f, i * 11f);
@@ -532,7 +577,7 @@ namespace Puppeteers
             {
                 float offsetX = ((float)rng.NextDouble() - 0.5f) * 2.2f;
                 float scale = 0.55f + (float)rng.NextDouble() * 1.25f;
-                var shard = AddSprite("env/spikes",
+                var shard = AddSprite(BiomeTheme.HazardSprite(levelId),
                     new Vector3(floor.x + offsetX, floor.y, 0f),
                     new Vector2(scale, scale * (1.3f + (float)rng.NextDouble() * 1.1f)),
                     WithAlpha(new Color(0.74f, 0.90f, 1f), 0.85f + (float)rng.NextDouble() * 0.12f),
@@ -561,7 +606,7 @@ namespace Puppeteers
             var sr = Util.NewRenderer("Ambience_" + path, transform, order);
             // Шипы/кристаллы нарисованы на маленьком холсте (как в LevelBuilder.BuildHazards):
             // PPU 64 и пивот у основания дают клетку-кристалл высотой в юнит.
-            sr.sprite = path == "env/spikes" ? Art.Get(path, P.Base, 64f) : Art.Get(path, P.Center);
+            sr.sprite = (path == "env/spikes" || path.EndsWith("/hazard")) ? Art.Get(path, P.Base, 64f) : Art.Get(path, P.Center);
             sr.transform.position = position;
             sr.transform.localScale = new Vector3(scale.x, scale.y, 1f);
             sr.color = color;
@@ -629,6 +674,207 @@ namespace Puppeteers
             return color;
         }
 
+        // ------------------------------------------------------------------ финал: Истинный Кукловод
+
+        /// <summary>
+        /// Создаёт слои финального боя в Кабинете: затемняющую вуаль поверх фона/декора,
+        /// холодную дымку, синее пламя и золотой ореол у босса. Всё — из существующих
+        /// спрайтов (Art.Solid/Art.Glow) и Light2D, без новых ассетов.
+        /// </summary>
+        void BuildDirectorLayer(LevelRuntime rt)
+        {
+            float bossX = FindBossX(rt, 0.66f * rt.Width);
+            Vector2 floor;
+            if (!FindFloor(rt, Mathf.RoundToInt(bossX), out floor))
+            {
+                floor = new Vector2(bossX, rt.Height * 0.25f);
+            }
+
+            directorFallbackPos = floor;
+            directorLastPos = floor;
+
+            directorShade = Util.NewRenderer("DirectorShade", screenRoot, DirectorShadeOrder);
+            directorShade.sprite = Art.Solid;
+            directorShade.sharedMaterial = UnlitScreenMaterial();
+            directorShade.color = new Color(0.008f, 0.012f, 0.035f, 0f);
+            directorShade.transform.localPosition = new Vector3(0f, 0f, LayerDistance);
+            directorShade.gameObject.SetActive(false);
+
+            directorMist = Util.NewRenderer("DirectorMist", screenRoot, DirectorMistOrder);
+            directorMist.sprite = Art.Solid;
+            directorMist.sharedMaterial = UnlitScreenMaterial();
+            directorMist.color = new Color(0.03f, 0.05f, 0.11f, 0f);
+            directorMist.transform.localPosition = new Vector3(0f, 0f, 0.01f);
+            directorMist.gameObject.SetActive(false);
+
+            directorFlames = new SpriteRenderer[2];
+            directorFlameCores = new SpriteRenderer[2];
+            for (int i = 0; i < 2; i++)
+            {
+                var flame = Util.NewRenderer("DirectorBlueFlame" + i, transform, Sorting.Enemy - 4);
+                flame.sprite = Art.Glow;
+                flame.sharedMaterial = Art.AdditiveMaterial();
+                flame.color = WithAlpha(DirectorFlameOuterColor, 0f);
+                flame.gameObject.SetActive(false);
+                directorFlames[i] = flame;
+
+                var core = Util.NewRenderer("DirectorBlueFlameCore" + i, transform, Sorting.Enemy - 3);
+                core.sprite = Art.Glow;
+                core.sharedMaterial = Art.AdditiveMaterial();
+                core.color = WithAlpha(DirectorFlameCoreColor, 0f);
+                core.gameObject.SetActive(false);
+                directorFlameCores[i] = core;
+            }
+
+            directorBlueBed = Util.NewRenderer("DirectorBlueBed", transform, Sorting.Enemy - 5);
+            directorBlueBed.sprite = Art.Glow;
+            directorBlueBed.sharedMaterial = Art.AdditiveMaterial();
+            directorBlueBed.color = WithAlpha(new Color(0.20f, 0.40f, 1f), 0f);
+            directorBlueBed.gameObject.SetActive(false);
+
+            directorGoldHalo = Util.NewRenderer("DirectorGoldHalo", transform, Sorting.Lighting - 1);
+            directorGoldHalo.sprite = Art.Glow;
+            directorGoldHalo.sharedMaterial = Art.AdditiveMaterial();
+            directorGoldHalo.color = WithAlpha(DirectorGoldColor, 0f);
+            directorGoldHalo.gameObject.SetActive(false);
+
+            directorBlueLight = LightingRig.CreatePoint(transform, floor + new Vector2(0f, 1.3f),
+                new Color(0.32f, 0.55f, 1f), 14f, 0f);
+            directorGoldLight = LightingRig.CreatePoint(transform, floor + new Vector2(0f, 1.5f),
+                DirectorGoldColor, 7.5f, 0f);
+        }
+
+        /// <summary>Плавно включает затемнение при появлении Истинного Кукловода и снимает после смерти.</summary>
+        void UpdateDirectorState(float realDt)
+        {
+            bool fighting = DirectorFightActive;
+            if (BossPuppet.Active != null)
+            {
+                directorLastPos = BossPuppet.Active.Position;
+            }
+
+            float target = fighting ? 1f : 0f;
+            float speed = 1f / (fighting ? DirectorFadeInTime : DirectorFadeOutTime);
+            directorWeight = Mathf.MoveTowards(directorWeight, target, Mathf.Max(0f, realDt) * speed);
+        }
+
+        /// <summary>Применяет вес финального боя к затемнению, синему пламени, золоту и свету.</summary>
+        void ApplyDirectorAtmosphere()
+        {
+            float w = directorWeight;
+            bool on = w > 0.001f;
+
+            SetActiveIfNeeded(directorShade, on);
+            SetActiveIfNeeded(directorMist, on);
+            SetActiveIfNeeded(directorBlueBed, on);
+            SetActiveIfNeeded(directorGoldHalo, on);
+            for (int i = 0; i < directorFlames.Length; i++)
+            {
+                SetActiveIfNeeded(directorFlames[i], on);
+                SetActiveIfNeeded(directorFlameCores[i], on);
+            }
+
+            if (directorShade != null)
+            {
+                directorShade.color = new Color(0.008f, 0.012f, 0.035f, DirectorShadeAlpha * w);
+            }
+
+            if (directorMist != null)
+            {
+                directorMist.color = new Color(0.03f, 0.05f, 0.11f, DirectorMistAlpha * w);
+            }
+
+            Vector2 p = directorLastPos;
+
+            if (directorBlueBed != null)
+            {
+                float bedPulse = 0.85f + 0.15f * Mathf.Sin(time * 3.4f);
+                directorBlueBed.transform.position = new Vector3(p.x, p.y + 0.25f, 0f);
+                directorBlueBed.transform.localScale = new Vector3(7.2f, 1.9f * bedPulse, 1f);
+                directorBlueBed.color = WithAlpha(new Color(0.20f, 0.40f, 1f), 0.26f * w * bedPulse);
+            }
+
+            for (int i = 0; i < directorFlames.Length; i++)
+            {
+                SpriteRenderer flame = directorFlames[i];
+                SpriteRenderer core = directorFlameCores[i];
+                float side = i == 0 ? -1f : 1f;
+                float ph = i * 2.1f;
+                float pulse = 0.82f + 0.18f * Mathf.Sin(time * 6.4f + ph)
+                                     + 0.08f * Mathf.Sin(time * 13.1f + ph * 2.3f);
+                float sway = Mathf.Sin(time * 2.2f + ph) * 0.22f;
+
+                if (flame != null)
+                {
+                    flame.transform.position = new Vector3(
+                        p.x + side * 2.15f + sway,
+                        p.y + 1.45f + Mathf.Sin(time * 3.1f + ph) * 0.10f, 0f);
+                    flame.transform.localScale = new Vector3(2.5f * (0.90f + 0.10f * pulse), 4.8f * pulse, 1f);
+                    flame.color = WithAlpha(DirectorFlameOuterColor, 0.34f * w * pulse);
+                }
+
+                if (core != null)
+                {
+                    core.transform.position = new Vector3(
+                        p.x + side * 2.02f + sway * 0.6f,
+                        p.y + 1.20f + Mathf.Sin(time * 4.3f + ph) * 0.08f, 0f);
+                    core.transform.localScale = new Vector3(1.05f * pulse, 2.6f * (0.86f + 0.14f * pulse), 1f);
+                    core.color = WithAlpha(DirectorFlameCoreColor, 0.50f * w * pulse);
+                }
+            }
+
+            if (directorGoldHalo != null)
+            {
+                float haloPulse = 0.88f + 0.12f * Mathf.Sin(time * 3.7f + 0.7f);
+                directorGoldHalo.transform.position = new Vector3(p.x, p.y + 1.55f, 0f);
+                directorGoldHalo.transform.localScale = new Vector3(5.8f * haloPulse, 6.6f * haloPulse, 1f);
+                directorGoldHalo.color = WithAlpha(DirectorGoldColor, 0.22f * w * haloPulse);
+            }
+
+            if (directorBlueLight != null)
+            {
+                directorBlueLight.transform.position = new Vector3(p.x, p.y + 1.35f, 0f);
+                directorBlueLight.intensity = 2.4f * w * (0.82f + 0.18f * Mathf.Sin(time * 5.3f));
+            }
+
+            if (directorGoldLight != null)
+            {
+                directorGoldLight.transform.position = new Vector3(p.x, p.y + 1.55f, 0f);
+                directorGoldLight.intensity = 2.0f * w * (0.85f + 0.15f * Mathf.Sin(time * 3.1f + 1.1f));
+            }
+        }
+
+        static void SetActiveIfNeeded(SpriteRenderer renderer, bool on)
+        {
+            if (renderer != null && renderer.gameObject.activeSelf != on)
+            {
+                renderer.gameObject.SetActive(on);
+            }
+        }
+
+        static Material UnlitScreenMaterial()
+        {
+            if (unlitScreenMaterial != null)
+            {
+                return unlitScreenMaterial;
+            }
+
+            Shader shader = Shader.Find("Sprites/Default");
+            if (shader == null)
+            {
+                shader = Shader.Find("Unlit/Transparent");
+            }
+
+            if (shader == null)
+            {
+                return null;
+            }
+
+            unlitScreenMaterial = new Material(shader);
+            unlitScreenMaterial.name = "Puppeteers_DirectorShade";
+            return unlitScreenMaterial;
+        }
+
         /// <summary>Процедурная виньетка (без PNG-файла): прозрачный центр → тёмные края.</summary>
         static Sprite ProceduralVignette()
         {
@@ -694,6 +940,17 @@ namespace Puppeteers
                 // Процедурная виньетка — 1x1 юнит.
                 vignette.transform.localScale = new Vector3(halfWidth * 2.1f, halfHeight * 2.1f, 1f);
             }
+
+            if (directorShade != null)
+            {
+                // Art.Solid — 4x4 юнита: вуаль с запасом 15% на сдвиг/дрожание камеры.
+                directorShade.transform.localScale = new Vector3(halfWidth * 2.3f / 4f, halfHeight * 2.3f / 4f, 1f);
+            }
+
+            if (directorMist != null)
+            {
+                directorMist.transform.localScale = new Vector3(halfWidth * 2.2f / 4f, halfHeight * 2.2f / 4f, 1f);
+            }
         }
 
         void LateUpdate()
@@ -703,9 +960,22 @@ namespace Puppeteers
 
         void Update()
         {
+            // Вес финального боя считаем по unscaled-времени: затемнение должно
+            // появляться/сниматься даже во время паузы или слоу-мо.
+            float realDt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            if (levelId == "cabinet")
+            {
+                UpdateDirectorState(realDt);
+            }
+
             float dt = Time.deltaTime;
             if (dt <= 0f)
             {
+                if (levelId == "cabinet")
+                {
+                    ApplyDirectorAtmosphere();
+                }
+
                 return;
             }
 
@@ -764,7 +1034,16 @@ namespace Puppeteers
                 }
 
                 p.Renderer.transform.localPosition = new Vector3(p.X, p.Y, 0.05f);
-                p.Renderer.color = WithAlpha(p.Color, Mathf.Clamp01(alpha));
+                Color particleColor = p.Color;
+                float particleAlpha = Mathf.Clamp01(alpha);
+                if (levelId == "cabinet" && directorWeight > 0.001f)
+                {
+                    // Угли Кабинета в финальном бою становятся холодными синими искрами.
+                    particleColor = Color.Lerp(p.Color, DirectorEmberColor, directorWeight * 0.9f);
+                    particleAlpha = Mathf.Clamp01(particleAlpha * (1f + 0.8f * directorWeight));
+                }
+
+                p.Renderer.color = WithAlpha(particleColor, particleAlpha);
                 particles[i] = p;
             }
 
@@ -779,7 +1058,10 @@ namespace Puppeteers
 
                 float wave = Mathf.Sin(time * f.Speed + f.Phase) * 0.5f
                              + Mathf.Sin(time * f.Speed * 2.7f + f.Phase * 1.7f) * 0.25f;
-                f.Light.intensity = Mathf.Max(0.15f, f.Base * (0.84f + wave * 0.16f));
+                // В финальном бою приглушаем тёплые источники (свечи/канделябры), чтобы
+                // главным светом стали синее пламя и золото у Кукловода.
+                float ambient = levelId == "cabinet" ? Mathf.Lerp(1f, 0.28f, directorWeight) : 1f;
+                f.Light.intensity = Mathf.Max(0.12f, f.Base * ambient * (0.84f + wave * 0.16f));
             }
 
             // Лёгкое покачивание кукол/шестерен.
@@ -798,8 +1080,27 @@ namespace Puppeteers
             // Тихий пульс экранного тинта (дыхание локации).
             if (tint != null)
             {
+                Color baseTint = tintColor;
+                if (levelId == "cabinet" && directorWeight > 0.001f)
+                {
+                    baseTint = Color.Lerp(tintColor, DirectorTintColor, directorWeight);
+                }
+
                 float pulse = 0.90f + 0.10f * Mathf.Sin(time * 0.35f + 1.2f);
-                tint.color = WithAlpha(tintColor, tintColor.a * pulse);
+                tint.color = WithAlpha(baseTint, baseTint.a * pulse);
+            }
+
+            if (vignette != null && levelId == "cabinet")
+            {
+                // В финальном бою — глубокая холодная виньетка (фокус на Кукловоде).
+                vignette.color = directorWeight > 0.001f
+                    ? Color.Lerp(vignetteColor, DirectorVignetteColor, directorWeight)
+                    : vignetteColor;
+            }
+
+            if (levelId == "cabinet")
+            {
+                ApplyDirectorAtmosphere();
             }
         }
     }

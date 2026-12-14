@@ -245,6 +245,7 @@ namespace Puppeteers
                     float topY = h - y;
                     Art.Tiled(BiomeTheme.TopSprite(rt.Def.Id), tops.transform, new Vector2(run, 0.34f),
                         new Vector3(cx, topY - 0.17f, 0f), Sorting.Level - 10, StaticTint(rt.Def.Id, true));
+                    AddEdgeShadow(tops.transform, rt.Def.Id, cx, run, topY, 0.34f, Sorting.Level - 10);
 
                     x += run;
                 }
@@ -402,10 +403,31 @@ namespace Puppeteers
 
                     Art.Tiled(BiomeTheme.PlatformSprite(rt.Def.Id), tops.transform, new Vector2(run, 0.26f),
                         new Vector3(cx, topY - 0.13f, 0f), Sorting.Level - 5, StaticTint(rt.Def.Id, true));
+                    AddEdgeShadow(tops.transform, rt.Def.Id, cx, run, topY, 0.26f, Sorting.Level - 5);
 
                     x += run;
                 }
             }
+        }
+
+        /// <summary>
+        /// Мягкая тень под верхней кромкой/платформой: общий shadow.png (256x64, alpha-градиент),
+        /// тёмный полупрозрачный тинт по биому. Рисуется ниже кромки, коллайдеров не добавляет.
+        /// </summary>
+        static void AddEdgeShadow(Transform parent, string levelId, float cx, float run, float topY,
+            float stripHeight, int stripOrder)
+        {
+            string path = BiomeTheme.ShadowSprite(levelId);
+            if (path == null)
+            {
+                return;
+            }
+
+            const float shadowHeight = 0.25f; // нативная высота shadow.png при PPU 256
+            float top = topY - stripHeight + 0.09f;
+            SpriteRenderer sr = Art.Tiled(path, parent, new Vector2(run, shadowHeight),
+                new Vector3(cx, top - shadowHeight * 0.5f, 0f), stripOrder - 2, BiomeTheme.ShadowTint(levelId));
+            sr.name = "EdgeShadow";
         }
 
         // ------------------------------------------------------------------ Шипы
@@ -432,11 +454,14 @@ namespace Puppeteers
                     box.size = new Vector2(0.9f, 0.5f);
                     box.offset = floor + new Vector2(0f, 0.25f);
 
-                    SpriteRenderer spikes = Art.Place("env/spikes", visuals.transform,
-                        new Vector3(floor.x, floor.y, 0f), Sorting.Level - 4, Color.white);
-                    // Шипы нарисованы на маленьком холсте — берём PPU 64, чтобы клетка была 1 юнит.
-                    spikes.sprite = Art.Get("env/spikes", P.Base, 64f);
+                    // Биомные шипы (env/tiles/<biome>/hazard): крупные, со светлым контуром и
+                    // свечением; если файла нет — прежний env/spikes. Оба варианта 64x48, PPU 64, P.Base.
+                    string hazardPath = BiomeTheme.HazardSprite(rt.Def.Id);
+                    SpriteRenderer spikes = Util.NewRenderer("Spikes", visuals.transform, Sorting.Level - 4);
+                    spikes.transform.localPosition = new Vector3(floor.x, floor.y, 0f);
+                    spikes.sprite = Art.Get(hazardPath, P.Base, 64f);
                     spikes.drawMode = SpriteDrawMode.Simple;
+                    spikes.color = BiomeTheme.HazardTint(rt.Def.Id);
                 }
             }
         }
@@ -457,7 +482,10 @@ namespace Puppeteers
 
                     // Живописные 16:9-фоны (bg_*) уже содержат собственные портьеры и колонны;
                     // старые тайловые C/p перекрывали главную архитектуру и выбивались из палитры.
-                    if (c == 'C' || c == 'p')
+                    // Фаза 2: старые плоские портьеры/колонны/шкафы/столы/люстры/канаты
+                    // (C, p, w, T, z, r) полностью заменены живописью bg_* и новыми акцентами.
+                    // Игровые объекты (V, L, D, S, a/b/g, боссы) создаются в BuildEntities.
+                    if (c == 'C' || c == 'p' || c == 'w' || c == 'T' || c == 'z' || c == 'r')
                     {
                         continue;
                     }

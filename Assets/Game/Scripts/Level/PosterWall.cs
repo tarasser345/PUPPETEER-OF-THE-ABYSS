@@ -45,24 +45,22 @@ namespace Puppeteers
             new Spot { Id = "bow", X = 114f, Y = 9f, Scale = 0.6f, Rotation = 2.2f }
         };
 
-        // Акт III: новых афиш нет — переиспользуем существующие листы.
-        // Ледовый дворец: заказчик, тень, голос зала.
-        static readonly Spot[] IceSpots =
-        {
-            new Spot { Id = "workshop", X = 30f, Y = 9.4f, Scale = 0.62f, Rotation = 1.3f },
-            new Spot { Id = "shadow", X = 63f, Y = 9.1f, Scale = 0.6f, Rotation = -2.1f },
-            new Spot { Id = "voice", X = 121f, Y = 9.3f, Scale = 0.6f, Rotation = 2.4f }
-        };
-
-        // Кабинет: заказ на стене режиссёра и пустой зал.
-        static readonly Spot[] CabinetSpots =
-        {
-            new Spot { Id = "workshop", X = 20f, Y = 9.2f, Scale = 0.6f, Rotation = -1.4f },
-            new Spot { Id = "voice", X = 45f, Y = 8.9f, Scale = 0.58f, Rotation = 1.8f }
-        };
-
         public static void Create(LevelRuntime rt)
         {
+            if (rt == null || rt.Def == null)
+            {
+                return;
+            }
+
+            // Фаза 2: в Акт III (Ледовый дворец, Кабинет) старые афиши убраны —
+            // это чужие для новых сцен листы («Кукольная мастерская» и т.п.), да и
+            // интерактивные зоны «осмотреть старую афишу» там больше не нужны.
+            // Фойе, Опера и Цирк сохраняют старые афиши и PosterReader без изменений.
+            if (rt.Def.Id == "ice" || rt.Def.Id == "cabinet")
+            {
+                return;
+            }
+
             Spot[] spots;
             switch (rt.Def.Id)
             {
@@ -74,12 +72,6 @@ namespace Puppeteers
                     break;
                 case "circus":
                     spots = CircusSpots;
-                    break;
-                case "ice":
-                    spots = IceSpots;
-                    break;
-                case "cabinet":
-                    spots = CabinetSpots;
                     break;
                 default:
                     return;

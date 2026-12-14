@@ -54,22 +54,52 @@ namespace Puppeteers.EditorTools
             {
                 string id = LevelIds[i];
                 string biome = BiomeTheme.BiomeFor(id);
+
                 Sprite wallSprite = SpriteAsset("Art/env/tiles/" + biome + "/wall", biome + "WallSprite", P.Center);
-                if (wallSprite == null)
+                TileBase wallTile = wallSprite != null
+                    ? TileAsset(biome + "WallTile", wallSprite)
+                    : WallTileAsset();
+
+                Sprite topSprite = SpriteAsset("Art/env/tiles/" + biome + "/top", biome + "TopSprite", P.Center);
+                if (topSprite == null)
                 {
-                    wallSprite = SpriteAsset("Art/env/wall", "WallSprite", P.Center);
-                    biome = "legacy";
+                    topSprite = SpriteAsset("Art/env/plank", "PlankSprite", P.Center);
                 }
 
-                TileBase wallTile = TileAsset(biome + "WallTile", wallSprite);
-                Sprite plank = SpriteAsset("Art/env/tiles/" + BiomeTheme.BiomeFor(id) + "/top", biome + "TopSprite", P.Center);
-                if (plank == null)
+                // Платформа: свой env/tiles/<biome>/platform, если он есть (иначе — top, как в BiomeTheme).
+                Sprite platformSprite = topSprite;
+                string platformPath = BiomeTheme.PlatformSprite(id);
+                if (platformPath.StartsWith("env/tiles/") && platformPath != BiomeTheme.TopSprite(id))
                 {
-                    plank = SpriteAsset("Art/env/plank", "PlankSprite", P.Center);
+                    Sprite ownPlatform = SpriteAsset("Art/" + platformPath, biome + "PlatformSprite", P.Center);
+                    if (ownPlatform != null)
+                    {
+                        platformSprite = ownPlatform;
+                    }
                 }
 
-                BakeLevel(id, wallTile, lit, additive, plank, spikes, curtain, pillar, wardrobe, desk,
-                    chandelier, rope, glow);
+                // Биомные шипы: env/tiles/<biome>/hazard (PPU 64 / P.Base); fallback — общий env/spikes.
+                Sprite hazard = spikes;
+                string hazardPath = BiomeTheme.HazardSprite(id);
+                if (hazardPath.StartsWith("env/tiles/"))
+                {
+                    Sprite ownHazard = SpriteAsset("Art/" + hazardPath, biome + "HazardSprite", P.Base, 64f);
+                    if (ownHazard != null)
+                    {
+                        hazard = ownHazard;
+                    }
+                }
+
+                // Мягкая тень под кромкой и платформами: общая shadow.png, тёмный тинт по биому.
+                Sprite shadow = null;
+                string shadowPath = BiomeTheme.ShadowSprite(id);
+                if (shadowPath != null)
+                {
+                    shadow = SpriteAsset("Art/" + shadowPath, "ShadowSprite", P.Center);
+                }
+
+                BakeLevel(id, wallTile, lit, additive, topSprite, platformSprite, hazard, shadow,
+                    curtain, pillar, wardrobe, desk, chandelier, rope, glow);
             }
 
             AssetDatabase.SaveAssets();
@@ -78,9 +108,9 @@ namespace Puppeteers.EditorTools
         }
 
         // ------------------------------------------------------------------ Запекание уровня
-        static void BakeLevel(string id, TileBase wallTile, Material lit, Material additive, Sprite plank,
-            Sprite spikes, Sprite curtain, Sprite pillar, Sprite wardrobe, Sprite desk, Sprite chandelier,
-            Sprite rope, Sprite glow)
+        static void BakeLevel(string id, TileBase wallTile, Material lit, Material additive, Sprite topSprite,
+            Sprite platformSprite, Sprite hazard, Sprite shadow, Sprite curtain, Sprite pillar, Sprite wardrobe,
+            Sprite desk, Sprite chandelier, Sprite rope, Sprite glow)
         {
             LevelDef def = LevelCatalog.Get(id);
             if (def == null)
@@ -92,9 +122,9 @@ namespace Puppeteers.EditorTools
             LevelRuntime rt = LevelBuilder.CreateRuntime(def, null, "Baked_" + id);
 
             BuildSolidTilemap(rt, wallTile, lit);
-            BuildTops(rt, plank, lit);
-            BuildPlatforms(rt, plank, lit);
-            BuildHazards(rt, spikes, lit);
+            BuildTops(rt, topSprite, shadow, lit);
+            BuildPlatforms(rt, platformSprite, shadow, lit);
+            BuildHazards(rt, hazard, lit);
             BuildDecor(rt, lit, additive, curtain, pillar, wardrobe, desk, chandelier, rope, glow);
 
             string path = BakeFolder + "/" + id + ".prefab";
@@ -150,7 +180,7 @@ namespace Puppeteers.EditorTools
         }
 
         // ------------------------------------------------------------------ Доски по верхним кромкам
-        static void BuildTops(LevelRuntime rt, Sprite plank, Material lit)
+        static void BuildTops(LevelRuntime rt, Sprite topSprite, Sprite shadow, Material lit)
         {
             var tops = new GameObject("Tops");
             tops.transform.SetParent(rt.Root, false);
@@ -176,16 +206,17 @@ namespace Puppeteers.EditorTools
 
                     float cx = x + run * 0.5f;
                     float topY = rt.Height - y;
-                    MakeTiled(tops.transform, "Plank", plank, lit, new Vector2(run, 0.34f),
+                    MakeTiled(tops.transform, "Top", topSprite, lit, new Vector2(run, 0.34f),
                         new Vector3(cx, topY - 0.17f, 0f), Sorting.Level - 10,
-                        LevelBuilder.StaticTint(rt.Def.Id, true));
+                        BiomeTheme.TopTint(rt.Def.Id));
+                    AddShadow(tops.transform, shadow, lit, rt.Def.Id, cx, run, topY, 0.34f, Sorting.Level - 10);
                     x += run;
                 }
             }
         }
 
         // ------------------------------------------------------------------ Односторонние платформы
-        static void BuildPlatforms(LevelRuntime rt, Sprite plank, Material lit)
+        static void BuildPlatforms(LevelRuntime rt, Sprite platformSprite, Sprite shadow, Material lit)
         {
             var go = new GameObject("OneWay");
             go.layer = Layers.OneWay;
@@ -223,9 +254,10 @@ namespace Puppeteers.EditorTools
                     box.offset = new Vector2(cx, topY - 0.13f);
                     box.usedByEffector = true;
 
-                    MakeTiled(visuals.transform, "Platform", plank, lit, new Vector2(run, 0.26f),
+                    MakeTiled(visuals.transform, "Platform", platformSprite, lit, new Vector2(run, 0.26f),
                         new Vector3(cx, topY - 0.13f, 0f), Sorting.Level - 5,
-                        LevelBuilder.StaticTint(rt.Def.Id, true));
+                        BiomeTheme.PlatformTint(rt.Def.Id));
+                    AddShadow(visuals.transform, shadow, lit, rt.Def.Id, cx, run, topY, 0.26f, Sorting.Level - 5);
                     x += run;
                 }
             }
@@ -258,7 +290,8 @@ namespace Puppeteers.EditorTools
                     var sr = NewSprite(visuals.transform, "Spikes", spikesSprite, lit);
                     sr.transform.localPosition = new Vector3(floor.x, floor.y, 0f);
                     sr.sortingOrder = Sorting.Level - 4;
-                    sr.color = Color.white;
+                    // Светлые остриё/контур/glow уже в hazard.png → белый тинт (как в ASCII-fallback).
+                    sr.color = BiomeTheme.HazardTint(rt.Def.Id);
                 }
             }
         }
@@ -278,8 +311,10 @@ namespace Puppeteers.EditorTools
                     char c = rt.Cell(x, y);
                     Vector2 floor = rt.CellFloor(x, y);
 
-                    // Живописные 16:9-фоны уже содержат портьеры/колонны; старые C/p убираем.
-                    if (c == 'C' || c == 'p')
+                    // Фаза 2: старые плоские C/p/w/T/z/r заменены живописью bg_* и новыми акцентами.
+                    // (раньше бейкер оставлял Desk/Wardrobe/Chandelier/Rope в prefab'ах —
+                    //  именно они давали «оранжевые коробки» и повторы на фоне).
+                    if (c == 'C' || c == 'p' || c == 'w' || c == 'T' || c == 'z' || c == 'r')
                     {
                         continue;
                     }
@@ -366,6 +401,25 @@ namespace Puppeteers.EditorTools
                     }
                 }
             }
+        }
+
+        // ------------------------------------------------------------------ Тень под кромкой/платформой
+        /// <summary>
+        /// Мягкая тень под верхней кромкой/платформой: общий shadow.png (alpha-градиент),
+        /// тёмный полупрозрачный тинт по биому. Рисуется ниже кромки, коллайдеров не добавляет.
+        /// </summary>
+        static void AddShadow(Transform parent, Sprite shadow, Material lit, string levelId, float cx,
+            float run, float topY, float stripHeight, int stripOrder)
+        {
+            if (shadow == null)
+            {
+                return;
+            }
+
+            const float shadowHeight = 0.25f; // нативная высота shadow.png при PPU 256
+            float top = topY - stripHeight + 0.09f;
+            MakeTiled(parent, "EdgeShadow", shadow, lit, new Vector2(run, shadowHeight),
+                new Vector3(cx, top - shadowHeight * 0.5f, 0f), stripOrder - 2, BiomeTheme.ShadowTint(levelId));
         }
 
         // ------------------------------------------------------------------ Утилиты

@@ -79,6 +79,18 @@ namespace Puppeteers
         float curBodyLunge;
         float curBodyBob;
         float curBodyRoll;
+        Sprite bodySprite;
+        Sprite poseIdle, poseRun1, poseRun2, poseJump, poseAttackWindup, poseAttackStrike, poseHit, poseDeath;
+        bool hasBodyPoses;
+        RigAction bodyPrevAction = RigAction.None;
+        float bodyPrevPhase;
+        bool bodyPrevValid;
+
+        /// <summary>Есть ли у персонажа хотя бы одна поза из characters/&lt;id&gt;/poses/ (Фаза 2).</summary>
+        public bool HasBodyPoses { get { return hasBodyPoses; } }
+
+        /// <summary>Логическая поза последнего кадра: idle/run1/run2/jump/attack_windup/attack_strike/hit/death/body.</summary>
+        public string CurrentPose { get; private set; }
 
         public static PuppetRig Create(Transform parent, Vector3 localPos, Color tint, float scale, bool withWeapon,
             int sortingBase, string headSprite = "player/head", float headScale = 1f, bool withScarf = true,
@@ -185,6 +197,9 @@ namespace Puppeteers
             bodyRenderer.transform.localPosition = new Vector3(0f, -BodyHipHeight, 0f);
             bodyNorm = BodyHeightFor(CharacterId) / Mathf.Max(0.01f, body.bounds.size.y);
             bodyRenderer.transform.localScale = new Vector3(bodyNorm, bodyNorm, 1f);
+            bodySprite = body;
+            CurrentPose = "body";
+            LoadBodyPoses();
             HeadTransform = Util.NewChild("HeadAnchor", Pivot, new Vector3(0f, 1.2f, 0f)).transform;
             CacheRenderers();
             return true;
@@ -209,6 +224,175 @@ namespace Puppeteers
                 case "guard": return 2.45f;
                 case "judge": return 2.55f;
                 default: return BodyWorldHeight;
+            }
+        }
+
+        // ------------------------------------------------------------------ Фаза 2: позы
+
+        /// <summary>Логические позы body-режима (файлы characters/&lt;id&gt;/poses/&lt;key&gt;.png).</summary>
+        enum BodyPose
+        {
+            None,
+            Idle,
+            Run1,
+            Run2,
+            Jump,
+            AttackWindup,
+            AttackStrike,
+            Hit,
+            Death
+        }
+
+        /// <summary>
+        /// Загружает доступные позы персонажа. Отсутствующие файлы Art.Get вернёт как Art.Missing —
+        /// превращаем их в null и молча пропускаем: если поз нет вовсе, остаётся строго body.png.
+        /// </summary>
+        void LoadBodyPoses()
+        {
+            string prefix = "characters/" + CharacterId + "/poses/";
+            poseIdle = PoseOrNull(prefix + "idle");
+            poseRun1 = PoseOrNull(prefix + "run1");
+            poseRun2 = PoseOrNull(prefix + "run2");
+            poseJump = PoseOrNull(prefix + "jump");
+            poseAttackWindup = PoseOrNull(prefix + "attack_windup");
+            poseAttackStrike = PoseOrNull(prefix + "attack_strike");
+            poseHit = PoseOrNull(prefix + "hit");
+            poseDeath = PoseOrNull(prefix + "death");
+            hasBodyPoses = poseIdle != null || poseRun1 != null || poseRun2 != null || poseJump != null
+                || poseAttackWindup != null || poseAttackStrike != null || poseHit != null || poseDeath != null;
+        }
+
+        static Sprite PoseOrNull(string path)
+        {
+            Sprite s = Art.Get(path, P.BodyFoot);
+            return s == Art.Missing ? null : s;
+        }
+
+        /// <summary>
+        /// Выбор логической позы по состоянию и фазе действия. Тайминги согласованы с AnimateBody
+        /// и с тем, как PlayerController / PuppetEnemy / BossPuppet заполняют Action и ActionPhase.
+        /// </summary>
+        BodyPose SelectBodyPose(float p, bool sameAction, float prevPhase)
+        {
+            if (Dead)
+            {
+                return BodyPose.Death;
+            }
+
+            switch (Action)
+            {
+                case RigAction.Dodge:
+                    // Кувырок остаётся процедурным (вращение Pivot вокруг бёдер); под ним — idle-поза.
+                    return BodyPose.Idle;
+                case RigAction.Charge:
+                    // У врагов замах приходит как Charge с растущей фазой.
+                    return BodyPose.AttackWindup;
+                case RigAction.Light:
+                    // Игрок: ActionPhase = attackTime / Total. Активный кадр начинается ~0.19–0.24
+                    // и заканчивается ~0.46–0.49; затем recovery → idle.
+                    if (p < 0.21f) return BodyPose.AttackWindup;
+                    if (p < 0.49f) return BodyPose.AttackStrike;
+                    return BodyPose.Idle;
+                case RigAction.Heavy:
+                    return SelectHeavyPose(p, sameAction, prevPhase);
+                case RigAction.Parry:
+                    if (p < 0.30f) return BodyPose.AttackWindup;
+                    if (p < 0.70f) return BodyPose.AttackStrike;
+                    return BodyPose.Idle;
+                case RigAction.Ranged:
+                    if (p < 0.45f) return BodyPose.AttackWindup;
+                    if (p < 0.82f) return BodyPose.AttackStrike;
+                    return BodyPose.Idle;
+                case RigAction.Hurt:
+                case RigAction.Stagger:
+                    return BodyPose.Hit;
+                case RigAction.Dead:
+                    return BodyPose.Death;
+            }
+
+            if (WallSlide) return BodyPose.Jump;      // в воздухе у стены — прыжковая поза
+            if (!Grounded) return BodyPose.Jump;
+            if (Speed01 > 0.06f)
+            {
+                // Два беговых кадра: переключаем на каждой полуволне runPhase (контакт/перенос ноги).
+                return Mathf.Sin(runPhase) >= 0f ? BodyPose.Run1 : BodyPose.Run2;
+            }
+
+            return BodyPose.Idle;
+        }
+
+        /// <summary>
+        /// Heavy — многозначное действие: у игрока это DownAttack (ActionPhase всегда 0.5),
+        /// у врагов Strike (0.15) и Recover (0.75) — фиксированные метки, у босса Windup растёт 0→1,
+        /// а Strike равен 1. Поэтому различаем растущую фазу (замах) и статичную метку (удар/восстановление).
+        /// </summary>
+        BodyPose SelectHeavyPose(float p, bool sameAction, float prevPhase)
+        {
+            if (p >= 0.995f)
+            {
+                return BodyPose.AttackStrike; // босс: Strike (ActionPhase == 1)
+            }
+
+            float delta = p - prevPhase;
+            bool rising = sameAction && delta > 0f && delta < 0.45f;
+            if (rising)
+            {
+                return BodyPose.AttackWindup; // босс: замах, фаза растёт 0→1
+            }
+
+            if (!sameAction && bodyPrevAction != RigAction.Charge && p < 0.45f)
+            {
+                return BodyPose.AttackWindup; // первый кадр замаха босса (фаза ещё малая)
+            }
+
+            if (p >= 0.66f)
+            {
+                return BodyPose.Idle; // враг: Recover (0.75) — удар уже позади
+            }
+
+            return BodyPose.AttackStrike; // враг: Strike (0.15); игрок: DownAttack (0.5)
+        }
+
+        /// <summary>Спрайт логической позы с безопасной цепочкой fallback (null — остаётся body.png).</summary>
+        Sprite PoseFor(BodyPose pose)
+        {
+            switch (pose)
+            {
+                case BodyPose.Idle:
+                    return poseIdle;
+                case BodyPose.Run1:
+                    return poseRun1 != null ? poseRun1 : poseIdle;
+                case BodyPose.Run2:
+                    return poseRun2 != null ? poseRun2 : (poseRun1 != null ? poseRun1 : poseIdle);
+                case BodyPose.Jump:
+                    return poseJump != null ? poseJump : poseIdle;
+                case BodyPose.AttackWindup:
+                    return poseAttackWindup != null ? poseAttackWindup : poseIdle;
+                case BodyPose.AttackStrike:
+                    return poseAttackStrike != null ? poseAttackStrike
+                        : (poseAttackWindup != null ? poseAttackWindup : poseIdle);
+                case BodyPose.Hit:
+                    return poseHit != null ? poseHit : poseIdle;
+                case BodyPose.Death:
+                    return poseDeath != null ? poseDeath : (poseHit != null ? poseHit : poseIdle);
+                default:
+                    return poseIdle;
+            }
+        }
+
+        static string PoseKey(BodyPose pose)
+        {
+            switch (pose)
+            {
+                case BodyPose.Idle: return "idle";
+                case BodyPose.Run1: return "run1";
+                case BodyPose.Run2: return "run2";
+                case BodyPose.Jump: return "jump";
+                case BodyPose.AttackWindup: return "attack_windup";
+                case BodyPose.AttackStrike: return "attack_strike";
+                case BodyPose.Hit: return "hit";
+                case BodyPose.Death: return "death";
+                default: return "body";
             }
         }
 
@@ -623,6 +807,8 @@ namespace Puppeteers
         void AnimateBody(float dt)
         {
             float p = Mathf.Clamp01(ActionPhase);
+            bool sameAction = bodyPrevValid && Action == bodyPrevAction;
+            float prevBodyPhase = bodyPrevPhase;
             float targetTilt = 0f;
             float targetLunge = 0f;
             float targetBob = 0f;
@@ -636,10 +822,22 @@ namespace Puppeteers
 
             if (Dead)
             {
-                targetTilt = 78f;
-                targetLunge = -0.08f;
-                targetBob = -0.52f;
-                k = 10f;
+                if (poseDeath != null)
+                {
+                    // Поза смерти уже нарисована в финальной позе (ниже роста): старый процедурный
+                    // завал вокруг бёдер отключаем, иначе нарисованная поза уходит под пол.
+                    targetTilt = 0f;
+                    targetLunge = 0f;
+                    targetBob = 0f;
+                    k = 18f;
+                }
+                else
+                {
+                    targetTilt = 78f;
+                    targetLunge = -0.08f;
+                    targetBob = -0.52f;
+                    k = 10f;
+                }
             }
             else if (Action == RigAction.Dodge)
             {
@@ -730,6 +928,28 @@ namespace Puppeteers
                 targetBob = breath * 0.012f;
                 k = 8f;
             }
+
+            // --- Фаза 2: выбор позы по состоянию и фазе (только если позы реально есть) ---
+            if (hasBodyPoses)
+            {
+                BodyPose wantPose = SelectBodyPose(p, sameAction, prevBodyPhase);
+                Sprite nextSprite = PoseFor(wantPose);
+                if (nextSprite == null)
+                {
+                    nextSprite = bodySprite;
+                }
+
+                if (bodyRenderer.sprite != nextSprite)
+                {
+                    bodyRenderer.sprite = nextSprite;
+                }
+
+                CurrentPose = PoseKey(wantPose);
+            }
+
+            bodyPrevAction = Action;
+            bodyPrevPhase = p;
+            bodyPrevValid = true;
 
             float blend = 1f - Mathf.Exp(-k * dt);
             curBodyTilt = Mathf.LerpAngle(curBodyTilt, targetTilt, blend);

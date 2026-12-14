@@ -323,39 +323,50 @@ namespace Puppeteers
                 TextAlignmentOptions.Left);
             Place(detailLoreLabel.rectTransform, new Vector2(0f, 202f), new Vector2(960f, 26f));
 
-            detailLore = NewText("Lore", detailRoot, 19f, Palette.Bone.WithAlpha(0.88f),
+            // Фаза 2: описания справа увеличены 19 -> 22 pt (+3). Блоки ниже сдвинуты,
+            // чтобы длинные лор-тексты (5 строк + абзац) не наезжали на «Тактику»/«Слабости».
+            detailLore = NewText("Lore", detailRoot, 22f, Palette.Bone.WithAlpha(0.92f),
                 TextAlignmentOptions.TopLeft);
-            Place(detailLore.rectTransform, new Vector2(0f, 110f), new Vector2(960f, 152f));
+            Place(detailLore.rectTransform, new Vector2(0f, 91f), new Vector2(960f, 190f));
+            detailLore.enableAutoSizing = true;
+            detailLore.fontSizeMin = 19f;
+            detailLore.fontSizeMax = 22f;
 
             detailTacticLabel = NewText("TacticLabel", detailRoot, 18f, Palette.Amber.WithAlpha(0.85f),
                 TextAlignmentOptions.Left);
-            Place(detailTacticLabel.rectTransform, new Vector2(0f, 14f), new Vector2(960f, 24f));
+            Place(detailTacticLabel.rectTransform, new Vector2(0f, -24f), new Vector2(960f, 24f));
 
-            detailTactic = NewText("Tactic", detailRoot, 19f, Palette.Bone.WithAlpha(0.88f),
+            detailTactic = NewText("Tactic", detailRoot, 22f, Palette.Bone.WithAlpha(0.92f),
                 TextAlignmentOptions.TopLeft);
-            Place(detailTactic.rectTransform, new Vector2(0f, -22f), new Vector2(960f, 44f));
+            Place(detailTactic.rectTransform, new Vector2(0f, -66f), new Vector2(960f, 56f));
+            detailTactic.enableAutoSizing = true;
+            detailTactic.fontSizeMin = 19f;
+            detailTactic.fontSizeMax = 22f;
 
             detailWeakLabel = NewText("WeakLabel", detailRoot, 18f, Palette.Amber.WithAlpha(0.85f),
                 TextAlignmentOptions.Left);
-            Place(detailWeakLabel.rectTransform, new Vector2(0f, -60f), new Vector2(960f, 24f));
+            Place(detailWeakLabel.rectTransform, new Vector2(0f, -110f), new Vector2(960f, 24f));
 
-            detailWeak = NewText("Weak", detailRoot, 19f, Palette.Bone.WithAlpha(0.88f),
+            detailWeak = NewText("Weak", detailRoot, 22f, Palette.Bone.WithAlpha(0.92f),
                 TextAlignmentOptions.TopLeft);
-            Place(detailWeak.rectTransform, new Vector2(0f, -96f), new Vector2(960f, 44f));
+            Place(detailWeak.rectTransform, new Vector2(0f, -152f), new Vector2(960f, 56f));
+            detailWeak.enableAutoSizing = true;
+            detailWeak.fontSizeMin = 19f;
+            detailWeak.fontSizeMax = 22f;
 
             Image line2 = NewImage("DetailLine2", detailRoot);
-            Place(line2.rectTransform, new Vector2(0f, -138f), new Vector2(960f, 2f));
+            Place(line2.rectTransform, new Vector2(0f, -190f), new Vector2(960f, 2f));
             line2.color = Palette.Gold.WithAlpha(0.3f);
 
             detailFootLeft = NewText("FootLeft", detailRoot, 20f, Palette.Amber, TextAlignmentOptions.Left);
-            Place(detailFootLeft.rectTransform, new Vector2(-250f, -166f), new Vector2(460f, 30f));
+            Place(detailFootLeft.rectTransform, new Vector2(-250f, -213f), new Vector2(460f, 30f));
 
             detailFootRight = NewText("FootRight", detailRoot, 20f, Palette.Amber, TextAlignmentOptions.Right);
-            Place(detailFootRight.rectTransform, new Vector2(250f, -166f), new Vector2(460f, 30f));
+            Place(detailFootRight.rectTransform, new Vector2(250f, -213f), new Vector2(460f, 30f));
 
             detailNote = NewText("Note", detailRoot, 17f, Palette.Bone.WithAlpha(0.5f),
                 TextAlignmentOptions.Center);
-            Place(detailNote.rectTransform, new Vector2(0f, -204f), new Vector2(960f, 42f));
+            Place(detailNote.rectTransform, new Vector2(0f, -253f), new Vector2(960f, 42f));
 
             detailLoreLabel.text = L.T("bestiary.lore.label");
             detailTacticLabel.text = L.T("bestiary.tactic.label");
