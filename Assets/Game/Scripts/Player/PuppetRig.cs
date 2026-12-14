@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Puppeteers
@@ -86,10 +87,25 @@ namespace Puppeteers
         float bodyPrevPhase;
         bool bodyPrevValid;
 
+        const int MaxAnimFrames = 24; // скан <clip>_00 .. <clip>_23, стоп на первом пропуске
+        Sprite[] animIdle, animRun, animJump, animDash, animAttack, animHit, animDeath;
+        bool hasBodyAnim;
+        AnimClip animClip;
+        float animTime;
+
+        /// <summary>Есть ли у персонажа хотя бы один покадровый anim-клип (Batch 3).</summary>
+        public bool HasBodyAnim { get { return hasBodyAnim; } }
+
+        /// <summary>Играющий anim-клип (idle/run/jump/dash/attack/hit/death); "" — играет поза/body.</summary>
+        public string CurrentClip { get; private set; }
+
+        /// <summary>Индекс текущего кадра CurrentClip; -1 — кадр не из anim.</summary>
+        public int CurrentFrame { get; private set; }
+
         /// <summary>Есть ли у персонажа хотя бы одна поза из characters/&lt;id&gt;/poses/ (Фаза 2).</summary>
         public bool HasBodyPoses { get { return hasBodyPoses; } }
 
-        /// <summary>Логическая поза последнего кадра: idle/run1/run2/jump/attack_windup/attack_strike/hit/death/body.</summary>
+        /// <summary>Логическая поза последнего кадра: idle/run1/run2/jump/attack_windup/attack_strike/hit/death/body; пусто, когда играет anim-клип.</summary>
         public string CurrentPose { get; private set; }
 
         public static PuppetRig Create(Transform parent, Vector3 localPos, Color tint, float scale, bool withWeapon,
@@ -199,7 +215,10 @@ namespace Puppeteers
             bodyRenderer.transform.localScale = new Vector3(bodyNorm, bodyNorm, 1f);
             bodySprite = body;
             CurrentPose = "body";
+            CurrentClip = "";
+            CurrentFrame = -1;
             LoadBodyPoses();
+            LoadBodyAnimations();
             HeadTransform = Util.NewChild("HeadAnchor", Pivot, new Vector3(0f, 1.2f, 0f)).transform;
             CacheRenderers();
             return true;
@@ -394,6 +413,187 @@ namespace Puppeteers
                 case BodyPose.Death: return "death";
                 default: return "body";
             }
+        }
+
+        // ------------------------------------------------------------------ Batch 3: покадровые анимации
+
+        /// <summary>Клипы покадровых анимаций: characters/&lt;id&gt;/anim/&lt;clip&gt;_&lt;NN&gt;.png.</summary>
+        enum AnimClip
+        {
+            None,
+            Idle,
+            Run,
+            Jump,
+            Dash,
+            Attack,
+            Hit,
+            Death
+        }
+
+        /// <summary>Грузит доступные anim-клипы персонажа; отсутствующие остаются null (без ошибок).</summary>
+        void LoadBodyAnimations()
+        {
+            string prefix = "characters/" + CharacterId + "/anim/";
+            animIdle = LoadAnimClip(prefix + "idle");
+            animRun = LoadAnimClip(prefix + "run");
+            animJump = LoadAnimClip(prefix + "jump");
+            animDash = LoadAnimClip(prefix + "dash");
+            animAttack = LoadAnimClip(prefix + "attack");
+            animHit = LoadAnimClip(prefix + "hit");
+            animDeath = LoadAnimClip(prefix + "death");
+            hasBodyAnim = animIdle != null || animRun != null || animJump != null || animDash != null
+                || animAttack != null || animHit != null || animDeath != null;
+        }
+
+        /// <summary>Читает подряд идущие кадры &lt;prefix&gt;00, &lt;prefix&gt;01, ... до первого отсутствующего.</summary>
+        static Sprite[] LoadAnimClip(string prefix)
+        {
+            List<Sprite> frames = null;
+            for (int i = 0; i < MaxAnimFrames; i++)
+            {
+                Sprite s = Art.Get(prefix + i.ToString("00"), P.BodyFoot);
+                if (s == Art.Missing)
+                {
+                    break;
+                }
+
+                if (frames == null)
+                {
+                    frames = new List<Sprite>();
+                }
+
+                frames.Add(s);
+            }
+
+            return frames != null ? frames.ToArray() : null;
+        }
+
+        Sprite[] ClipFrames(AnimClip clip)
+        {
+            switch (clip)
+            {
+                case AnimClip.Idle: return animIdle;
+                case AnimClip.Run: return animRun;
+                case AnimClip.Jump: return animJump;
+                case AnimClip.Dash: return animDash;
+                case AnimClip.Attack: return animAttack;
+                case AnimClip.Hit: return animHit;
+                case AnimClip.Death: return animDeath;
+                default: return null;
+            }
+        }
+
+        static string ClipKey(AnimClip clip)
+        {
+            switch (clip)
+            {
+                case AnimClip.Idle: return "idle";
+                case AnimClip.Run: return "run";
+                case AnimClip.Jump: return "jump";
+                case AnimClip.Dash: return "dash";
+                case AnimClip.Attack: return "attack";
+                case AnimClip.Hit: return "hit";
+                case AnimClip.Death: return "death";
+                default: return "";
+            }
+        }
+
+        /// <summary>FPS таймерных клипов (12–15); attack синхронизируется по ActionPhase, а не по таймеру.</summary>
+        static float ClipFps(AnimClip clip)
+        {
+            switch (clip)
+            {
+                case AnimClip.Idle: return 12f;
+                case AnimClip.Run: return 12f;
+                case AnimClip.Jump: return 12f;
+                case AnimClip.Dash: return 15f;
+                case AnimClip.Hit: return 12f;
+                case AnimClip.Death: return 12f;
+                default: return 12f;
+            }
+        }
+
+        /// <summary>Какой anim-клип соответствует состоянию (те же правила, что у поз, но Dodge→dash, Charge→attack).</summary>
+        AnimClip SelectBodyClip()
+        {
+            if (Dead)
+            {
+                return AnimClip.Death;
+            }
+
+            switch (Action)
+            {
+                case RigAction.Dodge:
+                    return AnimClip.Dash;
+                case RigAction.Charge:
+                case RigAction.Light:
+                case RigAction.Heavy:
+                case RigAction.Parry:
+                case RigAction.Ranged:
+                    return AnimClip.Attack;
+                case RigAction.Hurt:
+                case RigAction.Stagger:
+                    return AnimClip.Hit;
+                case RigAction.Dead:
+                    return AnimClip.Death;
+            }
+
+            if (WallSlide) return AnimClip.Jump;
+            if (!Grounded) return AnimClip.Jump;
+            if (Speed01 > 0.06f) return AnimClip.Run;
+            return AnimClip.Idle;
+        }
+
+        /// <summary>
+        /// Прогресс клипа attack (0..1) по фазе действия. 5-кадровый контракт: 00–01 замах,
+        /// 02 — удар (активный кадр), 03 — проводка, 04 — возврат. Тот же разбор Heavy, что и у поз.
+        /// </summary>
+        float AttackStage(float p, RigAction action, bool sameAction, float prevPhase)
+        {
+            switch (action)
+            {
+                case RigAction.Light:
+                    // GameBalance: активный кадр ~0.19–0.24 .. 0.46–0.49 от Total.
+                    if (p < 0.21f) return 0.40f * (p / 0.21f);
+                    if (p < 0.47f) return 0.40f + 0.20f * ((p - 0.21f) / 0.26f);
+                    if (p < 0.68f) return 0.60f + 0.20f * ((p - 0.47f) / 0.21f);
+                    return 0.80f + 0.20f * Mathf.Clamp01((p - 0.68f) / 0.32f);
+                case RigAction.Ranged:
+                    // Выстрел на p = 0.55 (rangedTimer >= rangedCastTime * 0.55).
+                    if (p < 0.42f) return 0.40f * (p / 0.42f);
+                    if (p < 0.68f) return 0.40f + 0.20f * ((p - 0.42f) / 0.26f);
+                    if (p < 0.88f) return 0.60f + 0.20f * ((p - 0.68f) / 0.20f);
+                    return 0.80f + 0.20f * Mathf.Clamp01((p - 0.88f) / 0.12f);
+                case RigAction.Parry:
+                    // Парри-окно 0.02–0.21 c из 0.44 c → p 0.045–0.477: кадр 02 держим в окне.
+                    if (p < 0.05f) return 0.20f * (p / 0.05f);
+                    if (p < 0.20f) return 0.20f + 0.20f * ((p - 0.05f) / 0.15f);
+                    if (p < 0.50f) return 0.40f + 0.20f * ((p - 0.20f) / 0.30f);
+                    if (p < 0.72f) return 0.60f + 0.20f * ((p - 0.50f) / 0.22f);
+                    return 0.80f + 0.20f * Mathf.Clamp01((p - 0.72f) / 0.28f);
+                case RigAction.Charge:
+                    return 0.38f * p; // замах: только кадры 00–01
+                case RigAction.Heavy:
+                {
+                    if (p >= 0.995f) return 0.50f; // босс: Strike (ActionPhase == 1)
+                    float delta = p - prevPhase;
+                    if (sameAction && delta > 0f && delta < 0.45f) return 0.38f * p; // босс: Windup (0→1)
+                    if (!sameAction && bodyPrevAction != RigAction.Charge && p < 0.45f) return 0.38f * p;
+                    if (p >= 0.66f) return 0.90f; // враг: Recover (0.75)
+                    return 0.50f;                 // враг: Strike (0.15); игрок: DownAttack (0.5)
+                }
+                default:
+                    return 0.50f;
+            }
+        }
+
+        int AttackFrameIndex(int count, float p, RigAction action, bool sameAction, float prevPhase)
+        {
+            float stage = Mathf.Clamp01(AttackStage(p, action, sameAction, prevPhase));
+            int idx = Mathf.FloorToInt(stage * count);
+            if (idx < 0) idx = 0;
+            if (idx >= count) idx = count - 1;
+            return idx;
         }
 
         Transform Part(string name, Transform parent, Vector3 localPos, string part, Vector2 pivot, int order)
@@ -822,10 +1022,11 @@ namespace Puppeteers
 
             if (Dead)
             {
-                if (poseDeath != null)
+                // Финальная смерть уже нарисована (death-поза или death-анимация): старый
+                // процедурный завал вокруг бёдер отключаем, иначе арт уходит под пол.
+                bool hasDeathArt = poseDeath != null || (animDeath != null && animDeath.Length > 0);
+                if (hasDeathArt)
                 {
-                    // Поза смерти уже нарисована в финальной позе (ниже роста): старый процедурный
-                    // завал вокруг бёдер отключаем, иначе нарисованная поза уходит под пол.
                     targetTilt = 0f;
                     targetLunge = 0f;
                     targetBob = 0f;
@@ -841,8 +1042,13 @@ namespace Puppeteers
             }
             else if (Action == RigAction.Dodge)
             {
-                targetRoll = 360f * p * Facing;
-                targetBob = 0.05f * Mathf.Sin(Mathf.PI * p);
+                // Если есть dash-клип — кадры сами показывают уклонение, процедурный кувырок
+                // не накладываем. Без dash-клипа — прежний roll (pose idle + кувырок).
+                if (animDash == null)
+                {
+                    targetRoll = 360f * p * Facing;
+                    targetBob = 0.05f * Mathf.Sin(Mathf.PI * p);
+                }
                 k = 24f;
             }
             else if (Action == RigAction.Hurt)
@@ -929,22 +1135,88 @@ namespace Puppeteers
                 k = 8f;
             }
 
-            // --- Фаза 2: выбор позы по состоянию и фазе (только если позы реально есть) ---
-            if (hasBodyPoses)
+            // --- Batch 3: покадровая анимация (если для нужного клипа есть кадры) ---
+            bool animApplied = false;
+            if (hasBodyAnim)
             {
-                BodyPose wantPose = SelectBodyPose(p, sameAction, prevBodyPhase);
-                Sprite nextSprite = PoseFor(wantPose);
-                if (nextSprite == null)
+                AnimClip wantClip = SelectBodyClip();
+                Sprite[] frames = ClipFrames(wantClip);
+                if (frames != null && frames.Length > 0)
                 {
-                    nextSprite = bodySprite;
-                }
+                    if (wantClip != animClip)
+                    {
+                        animClip = wantClip;
+                        animTime = 0f;
+                    }
 
-                if (bodyRenderer.sprite != nextSprite)
+                    int count = frames.Length;
+                    int frame;
+                    if (wantClip == AnimClip.Attack)
+                    {
+                        // Удар синхронизирован с ActionPhase (активный кадр), а не с таймером.
+                        frame = AttackFrameIndex(count, p, Action, sameAction, prevBodyPhase);
+                    }
+                    else
+                    {
+                        float scaled = animTime * ClipFps(wantClip);
+                        if (wantClip == AnimClip.Idle || wantClip == AnimClip.Run)
+                        {
+                            frame = Mathf.FloorToInt(scaled) % count; // loop
+                        }
+                        else
+                        {
+                            frame = Mathf.Min(count - 1, Mathf.FloorToInt(scaled)); // one-shot + hold last
+                        }
+
+                        if (frame < 0) frame = 0;
+                    }
+
+                    frame = Mathf.Clamp(frame, 0, count - 1);
+                    bodyRenderer.sprite = frames[frame];
+                    CurrentClip = ClipKey(wantClip);
+                    CurrentFrame = frame;
+                    CurrentPose = "";
+                    animApplied = true;
+                    animTime += dt;
+                }
+                else
                 {
-                    bodyRenderer.sprite = nextSprite;
+                    animClip = AnimClip.None;
+                    animTime = 0f;
+                    CurrentClip = "";
+                    CurrentFrame = -1;
                 }
+            }
 
-                CurrentPose = PoseKey(wantPose);
+            // --- Фаза 2 (fallback): поза по состоянию, если anim-клипа для него нет ---
+            if (!animApplied)
+            {
+                if (hasBodyPoses)
+                {
+                    BodyPose wantPose = SelectBodyPose(p, sameAction, prevBodyPhase);
+                    Sprite nextSprite = PoseFor(wantPose);
+                    if (nextSprite == null)
+                    {
+                        nextSprite = bodySprite;
+                    }
+
+                    if (bodyRenderer.sprite != nextSprite)
+                    {
+                        bodyRenderer.sprite = nextSprite;
+                    }
+
+                    CurrentPose = PoseKey(wantPose);
+                }
+                else
+                {
+                    // Ни anim, ни poses: строго body.png + старая процедурная анимация.
+                    if (bodyRenderer.sprite != bodySprite)
+                    {
+                        bodyRenderer.sprite = bodySprite;
+                    }
+
+                    CurrentPose = "body";
+                }
             }
 
             bodyPrevAction = Action;

@@ -14,6 +14,8 @@
 фонов, новые читаемые шипы/кромки/тени, исправлен `IceWallTile`, тёмная арена Истинного Кукловода,
 убраны старые плоские пропсы. Подробности — [docs/26_PHASE2_ANIMATION_AND_SCENES.md](docs/26_PHASE2_ANIMATION_AND_SCENES.md).
 
+**Batch 3 — подготовлено, ждёт лимитов Gemini:** [пакет 48 промптов](docs/27_GEMINI_PROMPT_PACK.md) + [машинная очередь](Tools/art_redesign/gemini_queue.json) (6 листов боссов, 9 foreground, 7 листов анимаций героя, 15 листов врагов, арена/дверь/программки/афиши), 22 референс-карточки, [контракт покадровых анимаций](Tools/art_redesign/ANIMATION_FRAME_SPEC.md) и [план интеграции](Tools/art_redesign/BATCH3_INTEGRATION_PLAN.md). Отправка — только по команде пользователя.
+
 **Движок:** Unity 6000.3.26f1 LTS · **Платформа:** Windows · **Пайплайн:** URP 2D Renderer, Input System, uGUI + TextMeshPro
 **Репозиторий:** https://github.com/tarasser345/PUPPETEER-OF-THE-ABYSS (git + Git LFS)
 
@@ -28,7 +30,7 @@
 [локации-карты LDtk](docs/17_LEVELS.md) · [музыка](docs/14_MUSIC.md) ·
 [костюмы персонажей](docs/18_COSTUMES.md) ·
 [головы и оружие](docs/20_HEADS_WEAPONS.md) · [идеи следующего батча](docs/19_IDEAS_NEXT.md) ·
-[Акт II: Кукольная мастерская](docs/21_ACT2.md) · [Акт III + финал](docs/23_ACT3_FINALE.md) · [карта/архив/достижения](docs/24_IDEAS_ROUND2.md) · [редизайн ресепшна](docs/22_RECEPTION_REDESIGN.md) · [арт-редизайн Gemini Neon](docs/25_ART_REDESIGN_NEON.md) · [фаза 2: анимации и сцены](docs/26_PHASE2_ANIMATION_AND_SCENES.md)
+[Акт II: Кукольная мастерская](docs/21_ACT2.md) · [Акт III + финал](docs/23_ACT3_FINALE.md) · [карта/архив/достижения](docs/24_IDEAS_ROUND2.md) · [редизайн ресепшна](docs/22_RECEPTION_REDESIGN.md) · [арт-редизайн Gemini Neon](docs/25_ART_REDESIGN_NEON.md) · [фаза 2: анимации и сцены](docs/26_PHASE2_ANIMATION_AND_SCENES.md) · [Batch 3: промпт-пакет](docs/27_GEMINI_PROMPT_PACK.md)
 
 ---
 
