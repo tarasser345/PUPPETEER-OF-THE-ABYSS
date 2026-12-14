@@ -7,6 +7,7 @@ namespace Puppeteers
     public static class P
     {
         public static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
+        public static readonly Vector2 BodyFoot = new Vector2(0.5f, 0f);
         public static readonly Vector2 Head = new Vector2(0.5f, 0f);
         public static readonly Vector2 Torso = new Vector2(0.5f, 0f);
         public static readonly Vector2 Limb = new Vector2(0.5f, 1f);
@@ -74,7 +75,8 @@ namespace Puppeteers
             }
 
             tex.filterMode = FilterMode.Bilinear;
-            if ((TilingPaths.Contains(path) || path.StartsWith("env/painted_")) && tex.wrapMode != TextureWrapMode.Repeat)
+            if ((TilingPaths.Contains(path) || path.StartsWith("env/painted_") || path.StartsWith("env/tiles/"))
+                && tex.wrapMode != TextureWrapMode.Repeat)
             {
                 // wrapMode — состояние сэмплера, Apply() не нужен (и упал бы: текстура не readable).
                 tex.wrapMode = TextureWrapMode.Repeat;

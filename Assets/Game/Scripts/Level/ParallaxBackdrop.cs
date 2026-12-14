@@ -2,15 +2,34 @@ using UnityEngine;
 
 namespace Puppeteers
 {
-    /// <summary>Фон уровня: градиент, задник театра, редкие портьеры и лёгкий параллакс.</summary>
+    /// <summary>
+    /// Живописный фон локации. Основной режим — «циклорама»: уникальная картина 16:9
+    /// (env/bg_&lt;id&gt;) привязана к камере и закрывает весь кадр, без вертикальных и
+    /// горизонтальных повторов, с очень мягким ограниченным параллаксом. Старый
+    /// тайловый painted-фон сохранён как безопасный fallback, пока нового файла нет.
+    /// </summary>
+    [DefaultExecutionOrder(11000)]
     public class ParallaxBackdrop : MonoBehaviour
     {
+        const float TargetAspect = 16f / 9f;
+        const float Overscan = 1.10f;
+        const float MaxDriftX = 0.85f;
+        const float MaxDriftY = 0.30f;
+
         Transform far;
         Transform mid;
         Camera cam;
         Vector3 farBase;
         Vector3 midBase;
         Vector3 center;
+
+        SpriteRenderer neonArt;
+        float neonWidth = 1f;
+        float neonHeight = 1f;
+        float anchorX;
+        float anchorY;
+        bool hasNeon;
+        float baseCameraSize = 7.4f;
 
         public static ParallaxBackdrop Create(LevelRuntime rt)
         {
@@ -24,23 +43,89 @@ namespace Puppeteers
         void Build(LevelRuntime rt)
         {
             center = rt.Bounds.center;
-            float w = rt.Width + 12f;
-            float h = rt.Height + 8f;
+            anchorX = center.x;
+            anchorY = center.y;
+            baseCameraSize = rt.Def != null ? Mathf.Max(3f, rt.Def.CameraSize) : 7.4f;
 
             Sprite gradient = MakeGradient(GradientTop(rt.Def), GradientBottom(rt.Def), 64);
             var back = Util.NewRenderer("Gradient", transform, Sorting.BackdropFar - 10);
             back.sprite = gradient;
             back.drawMode = SpriteDrawMode.Simple;
             back.transform.position = new Vector3(center.x, center.y, 0f);
-            // Спрайт 1 x 16 юнитов — растягиваем только по X.
-            back.transform.localScale = new Vector3(w, h / 16f, 1f);
+            back.transform.localScale = new Vector3(rt.Width + 12f, (rt.Height + 8f) / 16f, 1f);
             back.color = new Color(0.9f, 0.9f, 1f, 1f);
+
+            string id = rt.Def != null ? rt.Def.Id : "";
+            Sprite painted = Art.Get("env/bg_" + id, P.Center);
+            if (painted == Art.Missing && id == "arena")
+            {
+                painted = Art.Get("env/bg_tutorial", P.Center);
+            }
+
+            if (painted != Art.Missing)
+            {
+                hasNeon = true;
+                neonArt = Util.NewRenderer("PaintedBackdropNeon", transform, Sorting.BackdropFar);
+                neonArt.sprite = painted;
+                neonArt.drawMode = SpriteDrawMode.Simple;
+                neonArt.color = Color.white;
+                neonWidth = Mathf.Max(0.01f, painted.bounds.size.x);
+                neonHeight = Mathf.Max(0.01f, painted.bounds.size.y);
+                cam = Camera.main;
+                if (cam != null)
+                {
+                    FitNeonToCamera(cam);
+                }
+                else
+                {
+                    FitNeonToSize(rt.Def != null ? rt.Def.CameraSize : 7.4f);
+                    neonArt.transform.position = new Vector3(center.x, center.y, 0f);
+                }
+
+                return;
+            }
+
+            BuildLegacy(rt);
+        }
+
+        void FitNeonToSize(float orthoSize)
+        {
+            float viewH = Mathf.Max(1f, orthoSize) * 2f;
+            float viewW = viewH * TargetAspect;
+            float scale = Mathf.Max(viewW * Overscan / neonWidth, viewH * Overscan / neonHeight);
+            neonArt.transform.localScale = new Vector3(scale, scale, 1f);
+        }
+
+        void FitNeonToCamera(Camera c)
+        {
+            if (neonArt == null || c == null)
+            {
+                return;
+            }
+
+            // Берём максимум из текущего и штатного размера камеры: если в кат-сцене/переходе
+            // камера временно приблизилась, фон всё равно остаётся расчитанным на полный кадр.
+            float viewH = Mathf.Max(1f, Mathf.Max(c.orthographicSize, baseCameraSize)) * 2f;
+            float viewW = viewH * Mathf.Max(0.5f, c.aspect);
+            float scale = Mathf.Max(viewW * Overscan / neonWidth, viewH * Overscan / neonHeight);
+            neonArt.transform.localScale = new Vector3(scale, scale, 1f);
+
+            // Очень мягкий bounded-параллакс: фон почти следует за камерой, но
+            // отстаёт на доли юнита — глубина есть, стыков и повторов нет.
+            float dx = Mathf.Clamp((c.transform.position.x - anchorX) * 0.025f, -MaxDriftX, MaxDriftX);
+            float dy = Mathf.Clamp((c.transform.position.y - anchorY) * 0.020f, -MaxDriftY, MaxDriftY);
+            neonArt.transform.position = new Vector3(c.transform.position.x - dx, c.transform.position.y + dy, 0f);
+        }
+
+        // ------------------------------------------------------------------ Legacy painted fallback
+        void BuildLegacy(LevelRuntime rt)
+        {
+            float w = rt.Width + 12f;
+            float h = rt.Height + 8f;
 
             Sprite painted = Art.Get(PaintedKey(rt.Def), P.Center, 64f);
             if (painted != Art.Missing)
             {
-                // Финальная живопись: painted-задник локации, бесшовный по горизонтали.
-                // Акт III не рисует новых PNG: тот же арт, но с холодным/золотым тинтом.
                 var sr = Util.NewRenderer("PaintedBackdrop", transform, Sorting.BackdropFar);
                 sr.sprite = painted;
                 Art.SetTiled(sr, new Vector2(w, h));
@@ -50,8 +135,6 @@ namespace Puppeteers
                 farBase = far.position;
                 mid = null;
 
-                // Дополнительный слой глубины: у дворца — синие арки-колоннада зала,
-                // у коридора/кабинета — низкая портьера-юбка сцены (всё из существующих текстур).
                 string layerPath = rt.Def.Id == "ice" ? "env/backdrop" : "env/curtain";
                 float layerHeight = rt.Def.Id == "ice" ? 9f : 2.4f;
                 Color layerColor;
@@ -80,7 +163,6 @@ namespace Puppeteers
             }
             else
             {
-                // Дальняя галерея театра: одна полоса арок, тайлится только по горизонтали.
                 var hall = Art.Tiled("env/backdrop", transform, new Vector2(w, 5f),
                     new Vector3(center.x, rt.Bounds.min.y + rt.Bounds.size.y * 0.58f, 0f),
                     Sorting.BackdropFar, new Color(0.8f, 0.79f, 0.86f, 0.85f));
@@ -94,7 +176,6 @@ namespace Puppeteers
                 midBase = mid.position;
             }
 
-            // Пятна света сверху — «софиты, которые ещё горят».
             for (int i = 0; i < 5; i++)
             {
                 float x = rt.Bounds.min.x + rt.Width * (0.12f + i * 0.19f);
@@ -108,7 +189,6 @@ namespace Puppeteers
             }
         }
 
-        /// <summary>Выбор финальной живописи задника по локации (Акт III переиспользует арт).</summary>
         static string PaintedKey(LevelDef def)
         {
             string id = def != null ? def.Id : "";
@@ -125,20 +205,16 @@ namespace Puppeteers
                 case "workshop":
                     return "env/painted_workshop";
                 case "ice":
-                    // Ледовый дворец: холодная палитра «Испытания» (тёмно-синий зал с кольцом).
                     return "env/painted_trial";
                 case "corridor":
-                    // Коридор Возвращения = закулисье/служебные переходы.
                     return "env/painted_backstage";
                 case "cabinet":
-                    // Кабинет режиссёра = золотая версия живописи Фойе.
                     return "env/painted_foyer";
                 default:
                     return "env/painted_backstage";
             }
         }
 
-        /// <summary>Тинт painted-фона: дворец — холодный, кабинет — золотой.</summary>
         static Color PaintedTint(LevelDef def)
         {
             string id = def != null ? def.Id : "";
@@ -218,6 +294,21 @@ namespace Puppeteers
 
         void LateUpdate()
         {
+            if (hasNeon)
+            {
+                if (cam == null)
+                {
+                    cam = Camera.main;
+                }
+
+                if (cam != null)
+                {
+                    FitNeonToCamera(cam);
+                }
+
+                return;
+            }
+
             if (far == null)
             {
                 return;

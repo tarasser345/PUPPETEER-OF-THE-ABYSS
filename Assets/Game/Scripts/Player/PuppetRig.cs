@@ -32,6 +32,8 @@ namespace Puppeteers
         const float ShoulderY = 0.64f;
         const float ShoulderX = 0.24f;
         const float NeckY = 0.74f;
+        const float BodyHipHeight = 0.95f;
+        const float BodyWorldHeight = 2.4f;
 
         // --- Что выставляет владелец (PlayerController / EnemyBase) ---
         public RigAction Action;
@@ -48,6 +50,8 @@ namespace Puppeteers
 
         public Transform Pivot { get; private set; }
         public Transform HeadTransform { get; private set; }
+        public bool BodyMode { get; private set; }
+        public string CharacterId { get; private set; }
 
         Transform torso;
         Transform head;
@@ -69,10 +73,16 @@ namespace Puppeteers
         float curTorsoLean;
         float curHeadTilt;
         float curScarf;
+        SpriteRenderer bodyRenderer;
+        float bodyNorm = 1f;
+        float curBodyTilt;
+        float curBodyLunge;
+        float curBodyBob;
+        float curBodyRoll;
 
         public static PuppetRig Create(Transform parent, Vector3 localPos, Color tint, float scale, bool withWeapon,
             int sortingBase, string headSprite = "player/head", float headScale = 1f, bool withScarf = true,
-            string weaponSprite = "player/blade", string costumeId = null)
+            string weaponSprite = "player/blade", string costumeId = null, string characterId = null)
         {
             var go = new GameObject("PuppetRig");
             go.transform.SetParent(parent, false);
@@ -82,9 +92,10 @@ namespace Puppeteers
             var rig = go.AddComponent<PuppetRig>();
             rig.SortingBase = sortingBase;
             rig.CostumeId = string.IsNullOrEmpty(costumeId) ? PuppetCostume.Player : costumeId;
+            rig.CharacterId = characterId;
             rig.Build(withWeapon, headSprite, headScale, withScarf, weaponSprite);
             bool costumed = PuppetCostume.Exists(rig.CostumeId);
-            if (costumed)
+            if (rig.BodyMode || costumed)
             {
                 rig.SetTint(Color.white);
             }
@@ -103,6 +114,11 @@ namespace Puppeteers
 
         void Build(bool withWeapon, string headSprite, float headScale, bool withScarf, string weaponSprite)
         {
+            if (TryBuildBody())
+            {
+                return;
+            }
+
             Pivot = Util.NewChild("Pivot", transform, new Vector3(0f, HipsHeight, 0f)).transform;
 
             // --- Ноги (позади торса) ---
@@ -141,6 +157,59 @@ namespace Puppeteers
             }
 
             CacheRenderers();
+        }
+
+        /// <summary>
+        /// Цельная иллюстрация персонажа (characters/&lt;id&gt;/body): если файл есть, старый
+        /// 11-частный риг не строится. Пивот внизу по центру; высота нормализуется к 2.4 юнита
+        /// (масштаб баланса применяется корнем, как и у старого рига).
+        /// </summary>
+        bool TryBuildBody()
+        {
+            if (string.IsNullOrEmpty(CharacterId))
+            {
+                return false;
+            }
+
+            Sprite body = Art.Get("characters/" + CharacterId + "/body", P.BodyFoot);
+            if (body == Art.Missing)
+            {
+                return false;
+            }
+
+            BodyMode = true;
+            Pivot = Util.NewChild("Pivot", transform, new Vector3(0f, BodyHipHeight, 0f)).transform;
+            bodyRenderer = Util.NewRenderer("Body", Pivot, SortingBase);
+            bodyRenderer.sprite = body;
+            bodyRenderer.sortingOrder = SortingBase;
+            bodyRenderer.transform.localPosition = new Vector3(0f, -BodyHipHeight, 0f);
+            bodyNorm = BodyHeightFor(CharacterId) / Mathf.Max(0.01f, body.bounds.size.y);
+            bodyRenderer.transform.localScale = new Vector3(bodyNorm, bodyNorm, 1f);
+            HeadTransform = Util.NewChild("HeadAnchor", Pivot, new Vector3(0f, 1.2f, 0f)).transform;
+            CacheRenderers();
+            return true;
+        }
+
+        /// <summary>Целевая высота тела в юнитах (до множителя scale из баланса): боссы заметно крупнее героя.</summary>
+        static float BodyHeightFor(string id)
+        {
+            switch (id)
+            {
+                case "boss_usher": return 3.05f;
+                case "boss_richter": return 3.75f;
+                case "boss_bonnie": return 3.45f;
+                case "boss_shadow": return 2.85f;
+                case "boss_puppeteer": return 3.45f;
+                case "boss_black": return 3.45f;
+                case "boss_director": return 4.30f;
+                case "warden": return 2.55f;
+                case "executioner": return 2.55f;
+                case "strongman": return 2.65f;
+                case "porter": return 2.50f;
+                case "guard": return 2.45f;
+                case "judge": return 2.55f;
+                default: return BodyWorldHeight;
+            }
         }
 
         Transform Part(string name, Transform parent, Vector3 localPos, string part, Vector2 pivot, int order)
@@ -235,7 +304,14 @@ namespace Puppeteers
                 CacheRenderers();
             }
 
-            Animate(dt);
+            if (BodyMode)
+            {
+                AnimateBody(dt);
+            }
+            else
+            {
+                Animate(dt);
+            }
 
             if (flashTimer > 0f)
             {
@@ -538,6 +614,142 @@ namespace Puppeteers
             transform.localScale = new Vector3(magnitude * sign, sc.y, sc.z);
 
             Pivot.localRotation = Quaternion.Euler(0f, 0f, rollAngle * Facing);
+        }
+
+        /// <summary>
+        /// Процедурная анимация цельного body-спрайта: наклон/выпад/покачивание/кувырок.
+        /// Боевая логика, тайминги и хитбоксы по-прежнему живут в контроллерах и не зависят от рига.
+        /// </summary>
+        void AnimateBody(float dt)
+        {
+            float p = Mathf.Clamp01(ActionPhase);
+            float targetTilt = 0f;
+            float targetLunge = 0f;
+            float targetBob = 0f;
+            float targetRoll = 0f;
+            float k = 14f;
+
+            if (Action == RigAction.None)
+            {
+                idlePhase += dt;
+            }
+
+            if (Dead)
+            {
+                targetTilt = 78f;
+                targetLunge = -0.08f;
+                targetBob = -0.52f;
+                k = 10f;
+            }
+            else if (Action == RigAction.Dodge)
+            {
+                targetRoll = 360f * p * Facing;
+                targetBob = 0.05f * Mathf.Sin(Mathf.PI * p);
+                k = 24f;
+            }
+            else if (Action == RigAction.Hurt)
+            {
+                float q = 1f - p;
+                targetTilt = 18f * q + 3f;
+                targetLunge = -0.12f * q;
+                k = 18f;
+            }
+            else if (Action == RigAction.Stagger)
+            {
+                targetTilt = Mathf.Sin(p * 18f) * 7f;
+                targetLunge = Mathf.Sin(p * 12f) * 0.045f;
+                k = 18f;
+            }
+            else if (Action == RigAction.Parry)
+            {
+                float strike = Mathf.Clamp01(p * 3.2f);
+                targetTilt = Mathf.Lerp(6f, -8f, strike);
+                targetLunge = Mathf.Lerp(-0.05f, 0.09f, strike);
+                k = 26f;
+            }
+            else if (Action == RigAction.Ranged)
+            {
+                float raise = Mathf.Clamp01(p * 3.6f);
+                targetTilt = 6f * raise;
+                targetLunge = -0.06f * raise;
+                k = 20f;
+            }
+            else if (Action == RigAction.Light)
+            {
+                float windup = Mathf.Clamp01(p / 0.35f);
+                float swing = Mathf.Clamp01((p - 0.30f) / 0.25f);
+                float recover = Mathf.Clamp01((p - 0.60f) / 0.40f);
+                float tilt = Mathf.Lerp(8f * windup, -18f, swing);
+                float lunge = Mathf.Lerp(-0.05f * windup, 0.16f, swing);
+                targetTilt = Mathf.Lerp(tilt, 0f, recover);
+                targetLunge = Mathf.Lerp(lunge, 0f, recover);
+                k = 26f;
+            }
+            else if (Action == RigAction.Charge)
+            {
+                targetTilt = 11f * p;
+                targetLunge = -0.09f * p;
+                targetBob = -0.03f * p;
+                k = 16f;
+            }
+            else if (Action == RigAction.Heavy)
+            {
+                float windup = Mathf.Clamp01(p / 0.40f);
+                float swing = Mathf.Clamp01((p - 0.32f) / 0.22f);
+                float recover = Mathf.Clamp01((p - 0.54f) / 0.46f);
+                float tilt = Mathf.Lerp(13f * windup, -25f, swing);
+                float lunge = Mathf.Lerp(-0.07f * windup, 0.22f, swing);
+                targetTilt = Mathf.Lerp(tilt, 0f, recover);
+                targetLunge = Mathf.Lerp(lunge, 0f, recover);
+                k = 26f;
+            }
+            else if (WallSlide)
+            {
+                targetTilt = 7f * WallDir;
+                targetLunge = 0.04f * WallDir;
+            }
+            else if (!Grounded)
+            {
+                float rising = Mathf.Clamp(VerticalSpeed * 0.06f, -1f, 1f);
+                targetTilt = -3f - rising * 4f;
+                targetBob = 0.02f;
+            }
+            else if (Speed01 > 0.06f)
+            {
+                runPhase += dt * (7f + 9f * Speed01);
+                float s = Mathf.Sin(runPhase);
+                targetTilt = -3f - 5f * Speed01 + s * 1.6f;
+                targetLunge = s * 0.035f * Speed01;
+                targetBob = Mathf.Abs(Mathf.Cos(runPhase)) * 0.05f * Speed01;
+                k = 18f;
+            }
+            else
+            {
+                float breath = Mathf.Sin(idlePhase * 1.25f);
+                targetTilt = breath * 1.5f;
+                targetBob = breath * 0.012f;
+                k = 8f;
+            }
+
+            float blend = 1f - Mathf.Exp(-k * dt);
+            curBodyTilt = Mathf.LerpAngle(curBodyTilt, targetTilt, blend);
+            curBodyLunge = Mathf.Lerp(curBodyLunge, targetLunge, blend);
+            curBodyBob = Mathf.Lerp(curBodyBob, targetBob, blend);
+            curBodyRoll = Mathf.LerpAngle(curBodyRoll, targetRoll, 1f - Mathf.Exp(-24f * dt));
+
+            squash = Mathf.MoveTowards(squash, 0f, dt * 4f);
+            // При кувырке тело вращается вокруг бёдер: на середине переворота приподнимаем
+            // Pivot, чтобы голова не уходила под пол (визуально — кувырок в воздухе).
+            float dodgeLift = Mathf.Max(0f, 0.52f * Mathf.Clamp01(-Mathf.Cos(curBodyRoll * Mathf.Deg2Rad)));
+            Pivot.localPosition = new Vector3(curBodyLunge, BodyHipHeight + curBodyBob + dodgeLift, 0f);
+            Pivot.localRotation = Quaternion.Euler(0f, 0f, curBodyTilt + curBodyRoll);
+            Pivot.localScale = Vector3.one;
+            bodyRenderer.transform.localScale = new Vector3(bodyNorm * (1f + squash * 0.35f), bodyNorm * (1f - squash * 0.35f), 1f);
+
+            float sign = Facing >= 0f ? 1f : -1f;
+            Vector3 sc = transform.localScale;
+            float magnitude = Mathf.Abs(sc.x);
+            transform.localScale = new Vector3(magnitude * sign, sc.y, sc.z);
         }
     }
 }

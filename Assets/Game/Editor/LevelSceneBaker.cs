@@ -40,9 +40,7 @@ namespace Puppeteers.EditorTools
 
             Material lit = LitMaterialAsset();
             Material additive = AdditiveMaterialAsset();
-            TileBase wallTile = WallTileAsset();
 
-            Sprite plank = SpriteAsset("Art/env/plank", "PlankSprite", P.Center);
             Sprite spikes = SpriteAsset("Art/env/spikes", "SpikesSprite", P.Base, 64f);
             Sprite curtain = SpriteAsset("Art/env/curtain", "CurtainSprite", P.Center);
             Sprite pillar = SpriteAsset("Art/env/pillar", "PillarSprite", P.Base);
@@ -54,7 +52,23 @@ namespace Puppeteers.EditorTools
 
             for (int i = 0; i < LevelIds.Length; i++)
             {
-                BakeLevel(LevelIds[i], wallTile, lit, additive, plank, spikes, curtain, pillar, wardrobe, desk,
+                string id = LevelIds[i];
+                string biome = BiomeTheme.BiomeFor(id);
+                Sprite wallSprite = SpriteAsset("Art/env/tiles/" + biome + "/wall", biome + "WallSprite", P.Center);
+                if (wallSprite == null)
+                {
+                    wallSprite = SpriteAsset("Art/env/wall", "WallSprite", P.Center);
+                    biome = "legacy";
+                }
+
+                TileBase wallTile = TileAsset(biome + "WallTile", wallSprite);
+                Sprite plank = SpriteAsset("Art/env/tiles/" + BiomeTheme.BiomeFor(id) + "/top", biome + "TopSprite", P.Center);
+                if (plank == null)
+                {
+                    plank = SpriteAsset("Art/env/plank", "PlankSprite", P.Center);
+                }
+
+                BakeLevel(id, wallTile, lit, additive, plank, spikes, curtain, pillar, wardrobe, desk,
                     chandelier, rope, glow);
             }
 
@@ -264,6 +278,12 @@ namespace Puppeteers.EditorTools
                     char c = rt.Cell(x, y);
                     Vector2 floor = rt.CellFloor(x, y);
 
+                    // Живописные 16:9-фоны уже содержат портьеры/колонны; старые C/p убираем.
+                    if (c == 'C' || c == 'p')
+                    {
+                        continue;
+                    }
+
                     switch (c)
                     {
                         case 'C':
@@ -411,6 +431,11 @@ namespace Puppeteers.EditorTools
             TileBase existing = AssetDatabase.LoadAssetAtPath<TileBase>(path);
             if (existing != null)
             {
+                Tile existingTile = existing as Tile;
+                if (existingTile != null)
+                {
+                    existingTile.flags = TileFlags.None;
+                }
                 return existing;
             }
 
@@ -423,6 +448,8 @@ namespace Puppeteers.EditorTools
             tile.sprite = sprite;
             tile.colliderType = Tile.ColliderType.Grid;
             tile.color = Color.white;
+            // Без этого Tilemap.SetColor игнорируется (LockColor) и биомные тинты не работают.
+            tile.flags = TileFlags.None;
             AssetDatabase.CreateAsset(tile, path);
             return tile;
         }

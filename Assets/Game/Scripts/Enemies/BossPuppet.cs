@@ -55,6 +55,7 @@ namespace Puppeteers
 
         string headSprite = "player/head_boss";
         string costumeId = "";
+        string characterId = "";
         string weaponSprite = "player/blade";
         int comboLeft;
 
@@ -176,6 +177,8 @@ namespace Puppeteers
                 costumeId = PuppetCostume.ForBoss(BossId);
             }
 
+            characterId = PuppetCostume.CharacterForBoss(BossId);
+
             Pips = MaxPips;
             BuildVisuals();
 
@@ -252,10 +255,10 @@ namespace Puppeteers
 
             bool withScarf = costumeId == PuppetCostume.Shadow || costumeId == PuppetCostume.BossPuppeteer;
             rig = PuppetRig.Create(transform, Vector3.zero, tint, scale, true, Sorting.Enemy,
-                headSprite, 1.15f, withScarf, weaponSprite, costumeId);
+                headSprite, 1.15f, withScarf, weaponSprite, costumeId, characterId);
             // У новых боссов Акта III костюмы переиспользованы: собственный тинт
             // (холодный у Блэка, золотой у Истинной формы) накладываем поверх костюма.
-            if (BossId == "boss.black" || BossId == "boss.director")
+            if (!rig.BodyMode && (BossId == "boss.black" || BossId == "boss.director"))
             {
                 rig.SetTint(tint);
             }

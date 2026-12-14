@@ -42,20 +42,24 @@ namespace Puppeteers
         {
             BuildReceptionCorner();
 
-            var sr = Util.NewRenderer("Sprite", transform, Sorting.Enemy);
-            sr.sprite = Art.Get("npc/christian_sitting", P.Base);
-            sr.color = new Color(0.98f, 0.95f, 0.92f);
-            sr.transform.localPosition = Vector3.zero;
-            if (paintedReceptionV2)
+            if (!fullReception)
             {
-                sr.transform.localScale = new Vector3(1.8f, 1.8f, 1f);
-                sr.transform.localPosition = new Vector3(0f, 0.05f, 0f);
+                var sr = Util.NewRenderer("Sprite", transform, Sorting.Enemy);
+                sr.sprite = Art.Get("npc/christian_sitting", P.Base);
+                sr.color = new Color(0.98f, 0.95f, 0.92f);
+                sr.transform.localPosition = Vector3.zero;
+                if (paintedReceptionV2)
+                {
+                    sr.transform.localScale = new Vector3(1.8f, 1.8f, 1f);
+                    sr.transform.localPosition = new Vector3(0f, 0.05f, 0f);
+                }
             }
 
             LightingRig.CreatePoint(transform, new Vector2(0f, 1.6f), new Color(1f, 0.86f, 0.6f), 5.5f, 1.2f);
         }
 
         bool paintedReceptionV2;
+        bool fullReception;
         const float ReceptionPpu = 170.6667f;
         const float ReceptionBgY = 0.5f;
 
@@ -65,6 +69,19 @@ namespace Puppeteers
         /// </summary>
         void BuildReceptionCorner()
         {
+            // Цельная живописная сцена ресепшна (Кристиан за стойкой, три пустые рамы, полки).
+            // Если файл есть — рисуем только её: старые билборды/стойка/портрет не нужны.
+            Sprite full = Art.Get("env/reception_full", P.Base, ReceptionPpu);
+            if (full != Art.Missing)
+            {
+                fullReception = true;
+                var fullSr = Util.NewRenderer("ReceptionFull", transform, Sorting.DecorBack);
+                fullSr.sprite = full;
+                fullSr.transform.localPosition = new Vector3(-0.1f, ReceptionBgY, 0f);
+                fullSr.color = Color.white;
+                return;
+            }
+
             // Новый живописный уголок: фон 12×6 юнитов + отдельная передняя стойка (И-редизайн).
             // Пока файлов нет — используется старая процедурная версия без изменений.
             Sprite receptionBack = Art.Get("env/reception_back", P.Base, ReceptionPpu);

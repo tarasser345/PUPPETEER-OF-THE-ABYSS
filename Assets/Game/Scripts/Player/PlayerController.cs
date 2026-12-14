@@ -267,7 +267,7 @@ namespace Puppeteers
             rb = GetComponent<Rigidbody2D>();
             col = GetComponent<BoxCollider2D>();
             Rig = PuppetRig.Create(transform, Vector3.zero, Color.white, 1f, true, Sorting.Player,
-                "player/head", 1.28f, true, "player/blade");
+                "player/head", 1.28f, true, "player/blade", null, "player");
             GameSession.MaxHearts = MaxHearts;
             stamina = MaxStamina;
             ammo = MaxAmmo;

@@ -70,6 +70,7 @@ namespace Puppeteers
         public string ShieldSprite = "";
         public string LocationId;
         public string CostumeId = PuppetCostume.Player;
+        public string CharacterId = "";
 
         // Дальний бой / дистанция — «отличительные черты» новых врагов по локациям.
         public bool RangedAttack;
@@ -174,6 +175,8 @@ namespace Puppeteers
             {
                 CostumeId = PuppetCostume.ForEnemy(kind, LocationId);
             }
+
+            CharacterId = PuppetCostume.CharacterForEnemy(kind, LocationId);
 
             // Уникальные голова/оружие новых видов (даже если в старом ассете легаси-пути).
             string uniqueHead = UniqueHead(kind);
@@ -306,7 +309,7 @@ namespace Puppeteers
             rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
 
             rig = PuppetRig.Create(transform, Vector3.zero, Tint, Scale, true, Sorting.Enemy,
-                HeadSprite, HeadScale, false, WeaponSprite, CostumeId);
+                HeadSprite, HeadScale, false, WeaponSprite, CostumeId, CharacterId);
             renderers = GetComponentsInChildren<SpriteRenderer>(true);
 
             // Тень под куклой для читаемости силуэта.
@@ -316,7 +319,8 @@ namespace Puppeteers
             shadow.transform.localScale = new Vector3(1.5f * Scale, 0.35f, 1f);
             shadow.color = new Color(0f, 0f, 0f, 0.45f);
 
-            if (Shield)
+            // В body-режиме щит уже нарисован на иллюстрации; старый отдельный рендерер не нужен.
+            if (Shield && !rig.BodyMode)
             {
                 shieldRenderer = Util.NewRenderer("Shield", transform, Sorting.Enemy + 2);
                 if (!string.IsNullOrEmpty(ShieldSprite))

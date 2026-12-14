@@ -55,6 +55,8 @@ namespace Puppeteers.EditorTools
         public static void RunFromCommandLine()
         {
             SessionState.SetBool(PendingKey, true);
+            // Детерминированный прогон: не подхватываем чекпоинт от прошлого запуска.
+            SaveManager.Clear();
             Directory.CreateDirectory(OutFolder);
             EditorSceneManager.OpenScene("Assets/Game/Scenes/01_Tutorial.unity");
             Debug.Log(Marker + " entering play mode");
@@ -310,7 +312,9 @@ namespace Puppeteers.EditorTools
                     PlayerController player = Game.Player;
                     if (player != null)
                     {
-                        player.transform.position = new Vector3(144f, 4.2f, 0f);
+                        BossPuppet boss = BossPuppet.Active;
+                        float bx = boss != null ? boss.Position.x : 139.5f;
+                        player.transform.position = new Vector3(bx + 3.8f, 4.2f, 0f);
                     }
 
                     if (Game.Camera != null)
@@ -347,7 +351,9 @@ namespace Puppeteers.EditorTools
                     PlayerController player = Game.Player;
                     if (player != null)
                     {
-                        player.transform.position = new Vector3(142f, 4.2f, 0f);
+                        BossPuppet boss = BossPuppet.Active;
+                        float bx = boss != null ? boss.Position.x : 131.5f;
+                        player.transform.position = new Vector3(bx + 3.8f, 4.2f, 0f);
                     }
 
                     if (Game.Camera != null)
@@ -719,4 +725,3 @@ namespace Puppeteers.EditorTools
         }
     }
 }
-

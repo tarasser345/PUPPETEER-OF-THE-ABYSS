@@ -128,6 +128,61 @@ namespace Puppeteers
             }
         }
 
+        /// <summary>
+        /// Уникальный characterId для цельного body-спрайта. Не совпадает с costumeId:
+        /// у Мистера Блэка и Истинного Кукловода свои тела, а не костюмы Рихтера/Кукловода.
+        /// </summary>
+        public static string CharacterForBoss(string bossId)
+        {
+            switch (bossId)
+            {
+                case "boss.usher": return "boss_usher";
+                case "boss.richter": return "boss_richter";
+                case "boss.bonnie": return "boss_bonnie";
+                case "boss.shadow": return "boss_shadow";
+                case "boss.puppeteer": return "boss_puppeteer";
+                case "boss.black": return "boss_black";
+                case "boss.director": return "boss_director";
+                default: return "boss_usher";
+            }
+        }
+
+        /// <summary>
+        /// Уникальный characterId врага. В Мастерской — свои куклы (ученик/фарфоровая кукла);
+        /// в остальных локациях вид врага определяет тело. При отсутствии body-спрайта
+        /// PuppetRig автоматически откатывается на старый part-риг.
+        /// </summary>
+        public static string CharacterForEnemy(EnemyKind kind, string levelId)
+        {
+            if (levelId == "workshop")
+            {
+                return kind == EnemyKind.Executioner || kind == EnemyKind.Guard
+                    ? WorkshopDoll
+                    : WorkshopApprentice;
+            }
+
+            switch (kind)
+            {
+                // Отдельного арта для массового Grunt нет: используем образ швейцара-ключника.
+                case EnemyKind.Grunt: return "usher";
+                case EnemyKind.Executioner: return "executioner";
+                case EnemyKind.Guard: return "guard";
+                case EnemyKind.Usher: return "usher";
+                case EnemyKind.Porter: return "porter";
+                case EnemyKind.Conductor: return "conductor";
+                case EnemyKind.Violinist: return "violinist";
+                case EnemyKind.Juggler: return "juggler";
+                case EnemyKind.Strongman: return "strongman";
+                case EnemyKind.Clown: return "clown";
+                case EnemyKind.Warden: return "warden";
+                case EnemyKind.Judge: return "judge";
+                case EnemyKind.Trainee: return "trainee";
+                case EnemyKind.Mirror: return "mirror";
+                case EnemyKind.Chandelier: return "chandelier";
+                default: return "";
+            }
+        }
+
         /// <summary>Путь к спрайту части костюма (без учёта fallback).</summary>
         public static string PartPath(string costumeId, string part)
         {

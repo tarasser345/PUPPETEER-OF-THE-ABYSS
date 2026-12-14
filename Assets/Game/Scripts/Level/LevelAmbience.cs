@@ -112,15 +112,15 @@ namespace Puppeteers
             {
                 case "ice":
                     tintColor = new Color(0.24f, 0.40f, 0.85f, 0.085f);
-                    vignetteColor = new Color(0.02f, 0.05f, 0.12f, 0.55f);
+                    vignetteColor = new Color(0.02f, 0.05f, 0.12f, 0.30f);
                     break;
                 case "corridor":
                     tintColor = new Color(0.60f, 0.40f, 0.20f, 0.055f);
-                    vignetteColor = new Color(0.03f, 0.02f, 0.01f, 0.66f);
+                    vignetteColor = new Color(0.03f, 0.02f, 0.01f, 0.34f);
                     break;
                 case "cabinet":
                     tintColor = new Color(0.85f, 0.52f, 0.18f, 0.070f);
-                    vignetteColor = new Color(0.07f, 0.04f, 0.02f, 0.52f);
+                    vignetteColor = new Color(0.07f, 0.04f, 0.02f, 0.28f);
                     break;
             }
 
@@ -437,15 +437,8 @@ namespace Puppeteers
         /// <summary>Портьеры, канделябры, шестерни и куклы кабинета режиссёра.</summary>
         void BuildCabinetDecor(LevelRuntime rt)
         {
-            // Занавесы в глубине кабинета (существующий env/curtain, тёплый тинт).
-            for (int i = 0; i < 4; i++)
-            {
-                float x = 16f + i * 11f;
-                var curtain = Art.Tiled("env/curtain", transform, new Vector2(3.4f, rt.Height * 0.8f),
-                    new Vector3(x, rt.Height * 0.42f, 0f), Sorting.BackdropMid + 1,
-                    new Color(0.72f, 0.52f, 0.46f, 0.75f));
-                curtain.name = "AmbienceCurtain";
-            }
+            // Старые тайловые занавесы убраны: живописный bg_cabinet уже содержит портьеры,
+            // а полупрозрачные полотна перекрывали стол и камин.
 
             int[] candleColumns = { 17, 29, 49 };
             for (int i = 0; i < candleColumns.Length; i++)
@@ -510,17 +503,8 @@ namespace Puppeteers
 
         void AddFrozenArch(float bossX, LevelRuntime rt)
         {
-            // Две ледяные колонны + морозная портьера за спиной босса.
-            for (int side = -1; side <= 1; side += 2)
-            {
-                AddSprite("env/pillar", new Vector3(bossX + side * 6.5f, 2.2f, 0f),
-                    new Vector2(1.15f, 1.35f), new Color(0.70f, 0.82f, 0.98f, 0.95f),
-                    Sorting.DecorBack + 5);
-            }
-
-            Art.Tiled("env/curtain", transform, new Vector2(9.5f, rt.Height * 0.72f),
-                new Vector3(bossX, rt.Height * 0.38f, 0f), Sorting.BackdropMid + 2,
-                new Color(0.46f, 0.62f, 0.86f, 0.8f));
+            // Старые колонны и морозная портьера убраны: живописный bg_ice уже содержит
+            // собственную ледяную арку; полупрозрачная портьера перекрывала трон и окно.
 
             // Кристаллы у трона.
             Vector2 floor;

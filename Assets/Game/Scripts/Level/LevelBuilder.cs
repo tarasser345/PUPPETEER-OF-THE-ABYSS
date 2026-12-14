@@ -134,12 +134,11 @@ namespace Puppeteers
 
         // ------------------------------------------------------------------ Твёрдые блоки
         /// <summary>
-        /// Текстура стен локации. Новых PNG нет: для Акта III отличается только тинт
-        /// (лёд/сумрак/золото) и архитектурные слои фона, а базовый камень — `env/wall`.
+        /// Текстура стен локации: биомный набор env/tiles/&lt;biome&gt;/wall или старый env/wall.
         /// </summary>
         public static string WallSpritePath(string levelId)
         {
-            return "env/wall";
+            return BiomeTheme.WallSprite(levelId);
         }
 
         public static void BuildSolids(LevelRuntime rt)
@@ -244,7 +243,7 @@ namespace Puppeteers
 
                     float cx = x + run * 0.5f;
                     float topY = h - y;
-                    Art.Tiled("env/plank", tops.transform, new Vector2(run, 0.34f),
+                    Art.Tiled(BiomeTheme.TopSprite(rt.Def.Id), tops.transform, new Vector2(run, 0.34f),
                         new Vector3(cx, topY - 0.17f, 0f), Sorting.Level - 10, StaticTint(rt.Def.Id, true));
 
                     x += run;
@@ -260,18 +259,7 @@ namespace Puppeteers
         /// </summary>
         public static Color StaticTint(string levelId, bool plank)
         {
-            switch (levelId)
-            {
-                case "ice":
-                    // Стены из холодного синего камня (тинт поверх env/wall).
-                    return plank ? new Color(0.82f, 0.90f, 1f) : new Color(0.62f, 0.80f, 1f);
-                case "corridor":
-                    return plank ? new Color(0.78f, 0.70f, 0.62f) : new Color(0.54f, 0.47f, 0.42f);
-                case "cabinet":
-                    return plank ? new Color(0.94f, 0.82f, 0.62f) : new Color(0.70f, 0.56f, 0.38f);
-                default:
-                    return plank ? new Color(0.86f, 0.82f, 0.78f) : new Color(0.48f, 0.50f, 0.56f);
-            }
+            return plank ? BiomeTheme.TopTint(levelId) : BiomeTheme.WallTint(levelId);
         }
 
         /// <summary>Тинт декора по локации (ASCII-fallback и LevelSceneBaker используют одно и то же).</summary>
@@ -412,7 +400,7 @@ namespace Puppeteers
                     box.usedByEffector = true;
                     rt.OneWay.Add(box);
 
-                    Art.Tiled("env/plank", tops.transform, new Vector2(run, 0.26f),
+                    Art.Tiled(BiomeTheme.PlatformSprite(rt.Def.Id), tops.transform, new Vector2(run, 0.26f),
                         new Vector3(cx, topY - 0.13f, 0f), Sorting.Level - 5, StaticTint(rt.Def.Id, true));
 
                     x += run;
@@ -466,6 +454,13 @@ namespace Puppeteers
                 {
                     char c = rt.Cell(x, y);
                     Vector2 floor = rt.CellFloor(x, y);
+
+                    // Живописные 16:9-фоны (bg_*) уже содержат собственные портьеры и колонны;
+                    // старые тайловые C/p перекрывали главную архитектуру и выбивались из палитры.
+                    if (c == 'C' || c == 'p')
+                    {
+                        continue;
+                    }
 
                     switch (c)
                     {
