@@ -1,5 +1,7 @@
 # 16. ДИАЛОГИ — полный пасс Акта I
 
+> **Phase 6 (16.12.2026): исторический документ.** Все сюжетные диалоги переписаны заново (198 ключей RU/EN: `cutscene.*`, `kris.*`, `voice.*`, `tut.*`, `intro.*`, `outro.*`, `playbill.*`). Актуальный состав и пайплайн — [docs/31_PHASE6_SEASON_AND_VOICES.md](31_PHASE6_SEASON_AND_VOICES.md); живые тексты — `LocalizationTable.cs`. Ниже — исходный пасс фазы 1.
+
 Создано агентом-сценаристом диалогов. Файлы не менялись; ниже — спецификация и регистр ключей.
 Интеграция выполняется в `LocalizationTable` и хуках `CutsceneDirector`, `BossPuppet`, `HallVoice`,
 `KrisMenu`, `Playbill`, `LevelBuilder`. Существующие ключи не переименовываются — только добавления

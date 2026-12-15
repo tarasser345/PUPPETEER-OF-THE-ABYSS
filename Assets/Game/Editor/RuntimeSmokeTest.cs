@@ -397,6 +397,11 @@ namespace Puppeteers.EditorTools
                         return;
                     }
 
+                    if (!ValidateOvation(ctx.Player))
+                    {
+                        return;
+                    }
+
                     if (!ValidateRangedAttack(ctx.Player))
                     {
                         return;
@@ -1403,6 +1408,24 @@ namespace Puppeteers.EditorTools
             }
 
             Debug.Log(Marker + " bow + playbill ok");
+            return true;
+        }
+
+        /// <summary>Phase 6: три парирования подряд → «Овация из темноты» (12 с ускоренной перезарядки).</summary>
+        static bool ValidateOvation(PlayerController player)
+        {
+            HallVoice.Reset();
+            HallVoice.OnParry();
+            HallVoice.OnParry();
+            HallVoice.OnParry();
+            if (!player.OvationActive || player.OvationTimeLeft < 11f)
+            {
+                Fail("ovation buff not granted after 3 parries: active=" + player.OvationActive +
+                     " left=" + player.OvationTimeLeft.ToString("0.0"));
+                return false;
+            }
+
+            Debug.Log(Marker + " ovation ok (3 parries -> quick reload " + player.OvationTimeLeft.ToString("0.0") + "s)");
             return true;
         }
 

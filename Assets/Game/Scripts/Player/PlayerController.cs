@@ -175,6 +175,11 @@ namespace Puppeteers
 
         float parryTimer;
 
+        // Phase 6: «Овация из темноты» — после трёх парирований подряд зал даёт 12 с ускоренной перезарядки.
+        float ovationTimer;
+        public bool OvationActive { get { return ovationTimer > 0f; } }
+        public float OvationTimeLeft { get { return ovationTimer; } }
+
         float slideTimer;
         float slideDir;
         float downAttackTimer;
@@ -375,6 +380,7 @@ namespace Puppeteers
             hazardCooldown -= dt;
             dodgeCooldown -= dt;
             controlLock -= dt;
+            ovationTimer = Mathf.Max(0f, ovationTimer - Time.unscaledDeltaTime);
             RegenStamina(dt);
 
             if (Game.Hud != null)
@@ -1152,7 +1158,8 @@ namespace Puppeteers
 
         void RangedMove(float dt)
         {
-            rangedTimer += dt;
+            // Овация из темноты: следующий выстрел заряжается быстрее (×1.25).
+            rangedTimer += dt * (ovationTimer > 0f ? 1.25f : 1f);
             velocity.x = Mathf.MoveTowards(velocity.x, 0f, 70f * dt);
 
             if (!rangedCastPlayed && rangedTimer >= P.rangedCastTime * 0.55f)
@@ -1196,6 +1203,19 @@ namespace Puppeteers
             }
         }
 
+        /// <summary>
+        /// Phase 6: «Овация из темноты» — 3 парирования подряд (HallVoice.OnParry).
+        /// 12 с ускоренной перезарядки: один удар возвращает патрон, выстрел заряжается ×1.25.
+        /// </summary>
+        public void GrantOvation(float seconds)
+        {
+            ovationTimer = Mathf.Max(ovationTimer, seconds);
+            if (Game.Hud != null)
+            {
+                Game.Hud.Popup("popup.ovation");
+            }
+        }
+
         /// <summary>Удар ближнего боя попал по цели: копим удары на восстановление патрона.</summary>
         void RegisterMeleeHit()
         {
@@ -1206,7 +1226,8 @@ namespace Puppeteers
             }
 
             meleeHitsToAmmo++;
-            if (meleeHitsToAmmo >= Mathf.Max(1, P.rangedRefillHits))
+            int refillHits = ovationTimer > 0f ? 1 : Mathf.Max(1, P.rangedRefillHits);
+            if (meleeHitsToAmmo >= refillHits)
             {
                 meleeHitsToAmmo = 0;
                 ammo++;

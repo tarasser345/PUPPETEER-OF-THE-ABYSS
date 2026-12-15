@@ -121,6 +121,16 @@ namespace Puppeteers
 
         void PlaceStamps(Spot spot)
         {
+            // Phase 6 «Режиссёрские правки»: победа над боссом → красный штамп «СНЯТО С РЕПЕРТУАРА».
+            bool felled = (spot.Id == "kris" && GameSession.BossDefeated)
+                          || (spot.Id == "richter" && GameSession.RichterDefeated)
+                          || (spot.Id == "bonnie" && GameSession.BonnieDefeated)
+                          || (spot.Id == "shadow" && GameSession.ShadowDefeated);
+            if (felled)
+            {
+                AddStamp("stamp_removed", spot, new Vector2(0.02f, 0.12f), 0.62f, -7f);
+            }
+
             if (spot.Id == "box13" && GameSession.Box13Found)
             {
                 AddStamp("stamp_occupied", spot, new Vector2(-0.42f, 0.08f), 0.52f, 12f);

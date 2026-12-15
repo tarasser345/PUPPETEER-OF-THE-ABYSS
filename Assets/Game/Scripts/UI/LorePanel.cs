@@ -63,9 +63,17 @@ namespace Puppeteers
 
             titleText = NewText("Title", paperRt, 38f, new Color(0.16f, 0.1f, 0.09f), TextAlignmentOptions.Center);
             Place(titleText.rectTransform, new Vector2(0f, 300f), new Vector2(880f, 80f));
+            // Phase 6: новые афишные заголовки длиннее прежних — авторазмер не даём вылезти за лист.
+            titleText.enableAutoSizing = true;
+            titleText.fontSizeMin = 24f;
+            titleText.fontSizeMax = 38f;
 
             bodyText = NewText("Body", paperRt, 25f, new Color(0.2f, 0.13f, 0.12f), TextAlignmentOptions.TopLeft);
             Place(bodyText.rectTransform, new Vector2(0f, 10f), new Vector2(860f, 480f));
+            // Переписанные программки стали чуть длиннее: если текст не влезает — мягко уменьшаем кегль.
+            bodyText.enableAutoSizing = true;
+            bodyText.fontSizeMin = 18f;
+            bodyText.fontSizeMax = 25f;
 
             hintText = NewText("Hint", paperRt, 21f, new Color(0.28f, 0.17f, 0.13f), TextAlignmentOptions.Center);
             Place(hintText.rectTransform, new Vector2(0f, -330f), new Vector2(880f, 40f));

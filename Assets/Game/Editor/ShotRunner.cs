@@ -251,6 +251,25 @@ namespace Puppeteers.EditorTools
                         Game.Camera.SnapToTarget();
                     }
 
+                    // Phase 6: новый LorePanel афиши + «Режиссёрская правка» (kris уже повален).
+                    LorePanel panel = LorePanel.Instance != null ? LorePanel.Instance : LorePanel.Create();
+                    panel.Open("poster.kris.title", "poster.kris.lore");
+                    if (GameSession.BossDefeated)
+                    {
+                        panel.SetBody(L.T("poster.kris.lore") + "\n\n" + L.T("poster.after.heading")
+                                      + "\n" + L.T("poster.kris.after"));
+                    }
+
+                    stage = 151;
+                }
+                else if (stage == 151 && elapsed >= 23.2)
+                {
+                    CaptureWithUI("09b_poster_lore");
+                    if (LorePanel.Instance != null)
+                    {
+                        LorePanel.Instance.Close();
+                    }
+
                     stage = 16;
                 }
                 else if (stage == 16 && elapsed >= 23.2)

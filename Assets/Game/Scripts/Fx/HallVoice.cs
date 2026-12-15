@@ -57,6 +57,11 @@ namespace Puppeteers
             {
                 parryStreak = 0;
                 PoolPopup(ParryPool);
+                // Phase 6: «Овация из темноты» — микро-бонус к перезарядке после трёх парирований подряд.
+                if (Game.Player != null)
+                {
+                    Game.Player.GrantOvation(12f);
+                }
             }
         }
 

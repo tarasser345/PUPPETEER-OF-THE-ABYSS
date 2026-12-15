@@ -9,6 +9,7 @@ namespace Puppeteers
     {
         string titleKey;
         string bodyKey;
+        string posterId;
 
         public string PromptKey
         {
@@ -32,6 +33,7 @@ namespace Puppeteers
             col.offset = new Vector2(0f, 1.5f);
 
             var reader = go.AddComponent<PosterReader>();
+            reader.posterId = id;
             reader.titleKey = "poster." + id + ".title";
             reader.bodyKey = "poster." + id + ".lore";
             return reader;
@@ -42,10 +44,39 @@ namespace Puppeteers
             return true;
         }
 
+        /// <summary>
+        /// Phase 6 «Режиссёрские правки»: после события (победа над боссом, тайник, испытание)
+        /// у афиши открывается скрытая строка на обороте. Логика повторяет флаги, по которым
+        /// PosterWall ставит красный штамп «СНЯТО С РЕПЕРТУАРА».
+        /// </summary>
+        public static bool HasAfter(string id)
+        {
+            switch (id)
+            {
+                case "kris": return GameSession.BossDefeated;
+                case "richter": return GameSession.RichterDefeated;
+                case "bonnie": return GameSession.BonnieDefeated;
+                case "workshop": return GameSession.PuppeteerRevealed;
+                case "box13": return GameSession.Box13Found;
+                case "shadow": return GameSession.ShadowDefeated;
+                case "voice": return GameSession.TrialCleared;
+                default: return false;
+            }
+        }
+
         public void Interact(PlayerController player)
         {
             LorePanel panel = LorePanel.Instance != null ? LorePanel.Instance : LorePanel.Create();
             panel.Open(titleKey, bodyKey);
+            if (HasAfter(posterId))
+            {
+                string after = L.T("poster." + posterId + ".after");
+                if (after != "poster." + posterId + ".after" && !string.IsNullOrEmpty(after))
+                {
+                    panel.SetBody(L.T(bodyKey) + "\n\n" + L.T("poster.after.heading") + "\n" + after);
+                }
+            }
+
             GameAudio.Play(Sfx.Door, 0.35f);
         }
     }

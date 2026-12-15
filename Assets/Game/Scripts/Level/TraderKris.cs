@@ -192,9 +192,27 @@ namespace Puppeteers
         /// <summary>Настоящие афиши павших боссов в пустых рамах живописного фона.</summary>
         void BuildReceptionPosters()
         {
+            // Phase 6 «Режиссёрские правки»: на ресепшне афиши павших боссов тоже получают
+            // красный штамп «СНЯТО С РЕПЕРТУАРА» (kris-афиша есть только здесь, не на PosterWall).
             AddReceptionPoster(-0.99f, 3.55f, "posters/kris_torn", GameSession.BossDefeated);
             AddReceptionPoster(0.54f, 3.55f, "posters/richter", GameSession.RichterDefeated);
             AddReceptionPoster(1.92f, 3.55f, "posters/bonnie", GameSession.BonnieDefeated);
+        }
+
+        void AddReceptionStamp(float x, float y)
+        {
+            Sprite stamp = Art.Get("trophies/stamp_removed", P.Center);
+            if (stamp == Art.Missing)
+            {
+                return;
+            }
+
+            var sr = Util.NewRenderer("PosterStamp", transform, Sorting.DecorBack + 3);
+            sr.sprite = stamp;
+            sr.color = new Color(1f, 1f, 1f, 0.93f);
+            sr.transform.localPosition = new Vector3(x + 0.04f, y + 0.08f, 0f);
+            sr.transform.localScale = new Vector3(0.46f, 0.46f, 1f);
+            sr.transform.localRotation = Quaternion.Euler(0f, 0f, -7f);
         }
 
         void AddReceptionPoster(float x, float y, string path, bool show)
@@ -215,6 +233,7 @@ namespace Puppeteers
             sr.color = new Color(0.92f, 0.88f, 0.8f, 0.98f);
             sr.transform.localPosition = new Vector3(x, y, 0f);
             sr.transform.localScale = new Vector3(0.37f, 0.37f, 1f);
+            AddReceptionStamp(x, y);
         }
 
         /// <summary>Старые процедурные диковинки — только пока нет живописного арта.</summary>
