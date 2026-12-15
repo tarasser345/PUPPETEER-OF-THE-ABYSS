@@ -75,3 +75,4 @@
 - Проверки: `Tools/verify_unity.ps1`, `verify_shots.ps1` (33 кадра → `Tools/shots/`), `verify_play.ps1`; логи `Tools/unity_*.log`.
 - Сводная доска: `Tools/art_redesign/preview/final_board_phase3.jpg` (`make_final_board_phase3.py`).
 - Бэкапы до `--apply`: `Tools/art_redesign/batch3_backup/apply_*` (не в git).
+- P0-ретро-приёмка (полный ответ Gemini): `Tools/art_redesign/FINAL_REVIEW_PHASE2_RETRO.md`.
