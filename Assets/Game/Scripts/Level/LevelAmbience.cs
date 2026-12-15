@@ -40,6 +40,9 @@ namespace Puppeteers
         const int DirectorShadeOrder = Sorting.Level - 25;
         const int DirectorMistOrder = TintOrder - 100; // 30900: лёгкая холодная дымка над миром
         const float DirectorShadeAlpha = 0.74f;
+        // W5: если есть отдельная живописная арена (bg_director_arena), вуаль только для глубины —
+        // арену должно быть видно (было 0.74 для старого bg_cabinet).
+        const float DirectorShadeAlphaWithArena = 0.26f;
         const float DirectorMistAlpha = 0.20f;
         const float DirectorFadeInTime = 1.2f;
         const float DirectorFadeOutTime = 1.8f;
@@ -102,6 +105,7 @@ namespace Puppeteers
         Vector2 directorFallbackPos;
         Vector2 directorLastPos;
         float directorWeight;
+        bool directorArenaPresent;
         static Material unlitScreenMaterial;
 
         static readonly Color DirectorTintColor = new Color(0.16f, 0.32f, 0.85f, 0.10f);
@@ -110,6 +114,9 @@ namespace Puppeteers
         static readonly Color DirectorFlameCoreColor = new Color(0.62f, 0.84f, 1f, 1f);
         static readonly Color DirectorGoldColor = new Color(1f, 0.78f, 0.42f, 1f);
         static readonly Color DirectorEmberColor = new Color(0.55f, 0.78f, 1f, 1f);
+
+        /// <summary>Текущий LevelAmbience уровня (для ParallaxBackdrop: вес кроссфейда арены).</summary>
+        public static LevelAmbience Active { get; private set; }
 
         /// <summary>0..1: насколько включено финальное затемнение Кабинета (для проверок/скриншотов).</summary>
         public float DirectorWeight { get { return directorWeight; } }
@@ -136,8 +143,17 @@ namespace Puppeteers
             var go = new GameObject("LevelAmbience");
             go.transform.SetParent(rt.Root, false);
             var ambience = go.AddComponent<LevelAmbience>();
+            Active = ambience;
             ambience.Build(rt, ctx);
             return ambience;
+        }
+
+        void OnDestroy()
+        {
+            if (Active == this)
+            {
+                Active = null;
+            }
         }
 
         // ------------------------------------------------------------------ setup
@@ -692,6 +708,7 @@ namespace Puppeteers
 
             directorFallbackPos = floor;
             directorLastPos = floor;
+            directorArenaPresent = Art.Get("env/bg_director_arena", P.Center) != Art.Missing;
 
             directorShade = Util.NewRenderer("DirectorShade", screenRoot, DirectorShadeOrder);
             directorShade.sprite = Art.Solid;
@@ -776,12 +793,16 @@ namespace Puppeteers
 
             if (directorShade != null)
             {
-                directorShade.color = new Color(0.008f, 0.012f, 0.035f, DirectorShadeAlpha * w);
+                // W5: с отдельной ареной вуаль ослаблена (0.36 вместо 0.74), чтобы арену было видно.
+                float shadeAlpha = directorArenaPresent ? DirectorShadeAlphaWithArena : DirectorShadeAlpha;
+                directorShade.color = new Color(0.008f, 0.012f, 0.035f, shadeAlpha * w);
             }
 
             if (directorMist != null)
             {
-                directorMist.color = new Color(0.03f, 0.05f, 0.11f, DirectorMistAlpha * w);
+                // W5: с живописной ареной дымка слабее, чтобы не заливать тёплый фон синим.
+                float mistAlpha = directorArenaPresent ? 0.10f : DirectorMistAlpha;
+                directorMist.color = new Color(0.03f, 0.05f, 0.11f, mistAlpha * w);
             }
 
             Vector2 p = directorLastPos;
@@ -834,7 +855,9 @@ namespace Puppeteers
             if (directorBlueLight != null)
             {
                 directorBlueLight.transform.position = new Vector3(p.x, p.y + 1.35f, 0f);
-                directorBlueLight.intensity = 2.4f * w * (0.82f + 0.18f * Mathf.Sin(time * 5.3f));
+                // W5: на отдельной арене синий Light2D приглушён (было 2.4), иначе золото фона тонет в синеве.
+                float blueIntensity = directorArenaPresent ? 0.9f : 2.4f;
+                directorBlueLight.intensity = blueIntensity * w * (0.82f + 0.18f * Mathf.Sin(time * 5.3f));
             }
 
             if (directorGoldLight != null)
@@ -1060,7 +1083,7 @@ namespace Puppeteers
                              + Mathf.Sin(time * f.Speed * 2.7f + f.Phase * 1.7f) * 0.25f;
                 // В финальном бою приглушаем тёплые источники (свечи/канделябры), чтобы
                 // главным светом стали синее пламя и золото у Кукловода.
-                float ambient = levelId == "cabinet" ? Mathf.Lerp(1f, 0.28f, directorWeight) : 1f;
+                float ambient = levelId == "cabinet" ? Mathf.Lerp(1f, directorArenaPresent ? 0.55f : 0.28f, directorWeight) : 1f;
                 f.Light.intensity = Mathf.Max(0.12f, f.Base * ambient * (0.84f + wave * 0.16f));
             }
 
@@ -1083,7 +1106,8 @@ namespace Puppeteers
                 Color baseTint = tintColor;
                 if (levelId == "cabinet" && directorWeight > 0.001f)
                 {
-                    baseTint = Color.Lerp(tintColor, DirectorTintColor, directorWeight);
+                    Color targetTint = directorArenaPresent ? new Color(0.16f, 0.32f, 0.85f, 0.04f) : DirectorTintColor;
+                    baseTint = Color.Lerp(tintColor, targetTint, directorWeight);
                 }
 
                 float pulse = 0.90f + 0.10f * Mathf.Sin(time * 0.35f + 1.2f);

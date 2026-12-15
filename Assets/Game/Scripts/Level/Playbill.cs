@@ -52,9 +52,20 @@ namespace Puppeteers
             baseFoot.transform.localScale = new Vector3(0.130f, 0.025f, 1f);
             baseFoot.color = new Color(0.24f, 0.18f, 0.13f);
 
-            // Сам лист программки — существующая афиша театра в тёплом тинте,
-            // а не белый прямоугольник-заглушка (это был видимый артефакт Акта III).
-            Sprite poster = Art.Get(PosterFor(titleKey), P.Center);
+            // Сам лист программки. W5: для ice/corridor/cabinet сначала отдельная живописная
+            // программка posters/playbill_<id>.png; если её ещё нет — прежняя афиша из PosterFor(titleKey).
+            Sprite poster = Art.Missing;
+            string paintedKey = PaintedPosterFor(titleKey);
+            if (!string.IsNullOrEmpty(paintedKey))
+            {
+                poster = Art.Get(paintedKey, P.Center);
+            }
+
+            if (poster == Art.Missing)
+            {
+                poster = Art.Get(PosterFor(titleKey), P.Center);
+            }
+
             if (poster != Art.Missing)
             {
                 float targetHeight = 1.12f;
@@ -92,6 +103,36 @@ namespace Puppeteers
             }
 
             LightingRig.CreatePoint(transform, new Vector2(0f, 1.2f), new Color(1f, 0.86f, 0.58f), 3.5f, 0.7f);
+        }
+
+        /// <summary>
+        /// W5: живописная программка posters/playbill_<id>.png для Акта III (ice/corridor/cabinet).
+        /// Возвращает "", если для ключа отдельной программки нет (тогда работает прежний PosterFor).
+        /// В cabinet.txt нет символа G (Playbill там не создаётся) — путь зарезервирован на будущее.
+        /// </summary>
+        static string PaintedPosterFor(string key)
+        {
+            if (string.IsNullOrEmpty(key))
+            {
+                return "";
+            }
+
+            if (key.Contains("ice"))
+            {
+                return "posters/playbill_ice";
+            }
+
+            if (key.Contains("corridor"))
+            {
+                return "posters/playbill_corridor";
+            }
+
+            if (key.Contains("cabinet"))
+            {
+                return "posters/playbill_cabinet";
+            }
+
+            return "";
         }
 
         /// <summary>Афиша-подложка программки по локации (все картинки уже есть в проекте).</summary>

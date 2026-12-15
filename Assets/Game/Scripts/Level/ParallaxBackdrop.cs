@@ -37,6 +37,13 @@ namespace Puppeteers
         float anchorY;
         bool hasNeon;
         float baseCameraSize = 7.4f;
+        string levelId = "";
+
+        // W5: живописная арена Истинного Кукловода (env/bg_director_arena.png), кроссфейд по весу финала.
+        SpriteRenderer arenaArt;
+        float arenaWidth = 1f;
+        float arenaHeight = 1f;
+        float directorArenaWeight;
 
         SpriteRenderer artHaze;
         SpriteRenderer foreground;
@@ -45,8 +52,16 @@ namespace Puppeteers
         string foregroundKey = "";
         static Material unlitSpriteMaterial;
 
+        public static ParallaxBackdrop Active { get; private set; }
+
         /// <summary>Активен ли новый живописный фон (иначе — legacy painted fallback).</summary>
         public bool UsesNewArt { get { return hasNeon; } }
+
+        /// <summary>Найден ли фон финальной арены env/bg_director_arena.png (W5).</summary>
+        public bool HasDirectorArena { get { return arenaArt != null; } }
+
+        /// <summary>0..1: текущий вес кроссфейда на bg_director_arena (из LevelAmbience.DirectorWeight).</summary>
+        public float DirectorArenaWeight { get { return directorArenaWeight; } }
 
         /// <summary>Найден ли передний план env/fg_*.png.</summary>
         public bool HasForeground { get { return foreground != null; } }
@@ -59,6 +74,7 @@ namespace Puppeteers
             var go = new GameObject("Backdrop");
             go.transform.SetParent(rt.Root, false);
             var backdrop = go.AddComponent<ParallaxBackdrop>();
+            Active = backdrop;
             backdrop.Build(rt);
             return backdrop;
         }
@@ -79,6 +95,7 @@ namespace Puppeteers
             back.color = new Color(0.9f, 0.9f, 1f, 1f);
 
             string id = rt.Def != null ? rt.Def.Id : "";
+            levelId = id;
             Sprite painted = Art.Get("env/bg_" + id, P.Center);
             if (painted == Art.Missing && id == "arena")
             {
@@ -95,6 +112,7 @@ namespace Puppeteers
                 neonArt.color = new Color(ArtBrightness, ArtBrightness, Mathf.Min(1f, ArtBrightness * 1.04f), 1f);
                 neonWidth = Mathf.Max(0.01f, painted.bounds.size.x);
                 neonHeight = Mathf.Max(0.01f, painted.bounds.size.y);
+                BuildDirectorArena(id);
                 BuildArtAtmosphere(rt);
                 cam = Camera.main;
                 if (cam != null)
@@ -146,6 +164,14 @@ namespace Puppeteers
             neonArt.transform.localScale = new Vector3(scale, scale, 1f);
             neonArt.transform.position = new Vector3(camX - dx, camY + dy, 0f);
 
+            if (arenaArt != null)
+            {
+                // Та же циклорама/дрейф, что у базового фона; вес кроссфейда — в UpdateDirectorArenaWeight.
+                float arenaScale = Mathf.Max(viewW * Overscan / arenaWidth, viewH * Overscan / arenaHeight);
+                arenaArt.transform.localScale = new Vector3(arenaScale, arenaScale, 1f);
+                arenaArt.transform.position = new Vector3(camX - dx, camY + dy, 0f);
+            }
+
             if (artHaze != null)
             {
                 // Лёгкая холодная дымка поверх живописи, но под игровым слоем.
@@ -167,6 +193,68 @@ namespace Puppeteers
                 float fdx = Mathf.Clamp(dx * ForegroundDriftMul, -fgMx * 0.85f, fgMx * 0.85f);
                 float fdy = Mathf.Clamp(dy * ForegroundDriftMul, -fgMy * 0.85f, fgMy * 0.85f);
                 foreground.transform.position = new Vector3(camX - fdx, camY + fdy, 0f);
+            }
+        }
+
+        // ------------------------------------------------------------------ W5: арена Истинного Кукловода
+
+        /// <summary>
+        /// Готовит опциональный фон финальной арены env/bg_director_arena.png (только Кабинет).
+        /// Пока файла нет — arenaArt == null, рисуется обычный bg_cabinet (поведение не меняется).
+        /// </summary>
+        void BuildDirectorArena(string id)
+        {
+            if (id != "cabinet")
+            {
+                return;
+            }
+
+            Sprite arena = Art.Get("env/bg_director_arena", P.Center);
+            if (arena == Art.Missing)
+            {
+                arenaArt = null;
+                return;
+            }
+
+            arenaWidth = Mathf.Max(0.01f, arena.bounds.size.x);
+            arenaHeight = Mathf.Max(0.01f, arena.bounds.size.y);
+            arenaArt = Util.NewRenderer("DirectorArenaBackdrop", transform, Sorting.BackdropFar + 1);
+            arenaArt.sprite = arena;
+            arenaArt.drawMode = SpriteDrawMode.Simple;
+            arenaArt.color = new Color(ArtBrightness, ArtBrightness, Mathf.Min(1f, ArtBrightness * 1.04f), 0f);
+            arenaArt.gameObject.SetActive(false);
+        }
+
+        /// <summary>
+        /// Кроссфейд bg_cabinet ↔ bg_director_arena по весу LevelAmbience.DirectorWeight.
+        /// Вес ведёт LevelAmbience (unscaled time) и плавно возвращает 0 после смерти boss.director.
+        /// </summary>
+        void UpdateDirectorArenaWeight()
+        {
+            if (arenaArt == null)
+            {
+                return;
+            }
+
+            float w = 0f;
+            if (levelId == "cabinet" && LevelAmbience.Active != null)
+            {
+                w = Mathf.Clamp01(LevelAmbience.Active.DirectorWeight);
+            }
+
+            directorArenaWeight = w;
+            bool showArena = w > 0.001f;
+            if (arenaArt.gameObject.activeSelf != showArena)
+            {
+                arenaArt.gameObject.SetActive(showArena);
+            }
+
+            arenaArt.color = new Color(ArtBrightness, ArtBrightness, Mathf.Min(1f, ArtBrightness * 1.04f), w);
+            if (neonArt != null)
+            {
+                Color baseColor = neonArt.color;
+                baseColor.a = 1f - w;
+                neonArt.color = baseColor;
             }
         }
 
@@ -436,6 +524,7 @@ namespace Puppeteers
                 if (cam != null)
                 {
                     FitNeonToCamera(cam);
+                    UpdateDirectorArenaWeight();
                 }
 
                 return;
@@ -460,6 +549,14 @@ namespace Puppeteers
             if (mid != null)
             {
                 mid.position = midBase + new Vector3(delta.x * 0.12f, delta.y * 0.05f, 0f);
+            }
+        }
+
+        void OnDestroy()
+        {
+            if (Active == this)
+            {
+                Active = null;
             }
         }
     }

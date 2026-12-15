@@ -43,9 +43,11 @@ namespace Puppeteers
         void Build()
         {
             var frame = Util.NewRenderer("Frame", transform, Sorting.LevelBack + 2);
-            frame.sprite = Art.Get("env/door", P.Base);
+            // W5: тот же резолвер, что у Door: env/door_portal.png при наличии, иначе env/door.png.
+            Sprite frameSprite = Door.ResolvePortalSprite();
+            frame.sprite = frameSprite;
             frame.transform.localPosition = Vector3.zero;
-            frame.transform.localScale = new Vector3(1.1f, 1.3f, 1f);
+            frame.transform.localScale = Door.PortalScale(frameSprite, 1.1f, 1.3f);
             frame.color = new Color(0.8f, 0.72f, 0.62f);
 
             glow = Util.NewRenderer("Glow", transform, Sorting.Lighting);

@@ -542,7 +542,8 @@ namespace Puppeteers.EditorTools
 
                     stage = 41;
                 }
-                else if (stage == 41 && elapsed >= 105.0)
+                else if (stage == 41 && elapsed >= 105.0
+                         && (elapsed >= 112.0 || (LevelAmbience.Active != null && LevelAmbience.Active.DirectorWeight >= 0.99f)))
                 {
                     Capture("28_director");
                     // Для демо-кадров финала выставляем условия истинной концовки.

@@ -773,6 +773,18 @@ namespace Puppeteers.EditorTools
                         return;
                     }
 
+                    ParallaxBackdrop backdrop = ParallaxBackdrop.Active;
+                    if (backdrop == null || !backdrop.HasDirectorArena)
+                    {
+                        Fail("Final arena backdrop env/bg_director_arena.png was not loaded in the Cabinet");
+                        return;
+                    }
+                    if (backdrop.DirectorArenaWeight < 0.98f)
+                    {
+                        Fail("Director arena crossfade did not reach 1.0: " + backdrop.DirectorArenaWeight.ToString("0.00"));
+                        return;
+                    }
+                    Debug.Log(Marker + " director arena backdrop active, weight=" + backdrop.DirectorArenaWeight.ToString("0.00"));
                     Debug.Log(Marker + " cabinet loaded, killing boss.director | " + GameSession.TrueEndingReport());
                     boss.TryTakeHit(HitInfo.Make(9999, boss.Position, Vector2.right, 0f, HitKind.Light));
                     phase = 24;
