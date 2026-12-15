@@ -21,6 +21,7 @@ namespace Puppeteers
             LevelRuntime rt = CreateRuntime(def, ctx.World);
 
             ParallaxBackdrop.Create(rt);
+            DepthWings.Create(rt);
             PosterWall.Create(rt);
             ShadowSecret.BeginLevel();
             // Атмосфера Акта III (тинт/частицы/кристаллы/свечи) — только визуал, без коллайдеров.
@@ -36,6 +37,9 @@ namespace Puppeteers
                 BuildDecor(rt);
             }
 
+            // Phase 4: тело платформ добавляется поверх любого пути (в т.ч. baked-префаба):
+            // не требует перезапекания и не меняет коллизии.
+            BuildPlatformBodies(rt);
             BuildEntities(rt, ctx);
 
             ShowLevelIntro(rt, ctx);
@@ -408,6 +412,60 @@ namespace Puppeteers
                     x += run;
                 }
             }
+        }
+
+        /// <summary>
+        /// Phase 4: плотное «тело» односторонних платформ под золотой кромкой.
+        /// Раньше были только тонкие 0.26 юнита — парящие золотые линии. Теперь под кромкой
+        /// лежит приглушённая биомная кладка (0.62 юнита), и уступы читаются как каменные/деревянные
+        /// полки локации, а не как разметка. Коллизия не меняется (верх остаётся на topY).
+        /// Работает поверх и ASCII-сборки, и baked-префабов (не требует перезапекания).
+        /// </summary>
+        static void BuildPlatformBodies(LevelRuntime rt)
+        {
+            var root = new GameObject("PlatformBodies");
+            root.transform.SetParent(rt.Root, false);
+
+            int w = rt.Width;
+            for (int y = 0; y < rt.Height; y++)
+            {
+                int x = 0;
+                while (x < w)
+                {
+                    if (rt.Cell(x, y) != '=')
+                    {
+                        x++;
+                        continue;
+                    }
+
+                    int run = 1;
+                    while (x + run < w && rt.Cell(x + run, y) == '=')
+                    {
+                        run++;
+                    }
+
+                    float cx = x + run * 0.5f;
+                    float topY = rt.Height - y;
+                    AddPlatformBody(root.transform, rt.Def.Id, cx, run, topY);
+                    x += run;
+                }
+            }
+        }
+
+        static void AddPlatformBody(Transform parent, string levelId, float cx, float run, float topY)
+        {
+            const float bodyHeight = 0.62f;
+            string path = BiomeTheme.WallSprite(levelId);
+            if (string.IsNullOrEmpty(path))
+            {
+                return;
+            }
+
+            Color tint = BiomeTheme.WallTint(levelId);
+            // Нижняя кладка темнее верхней кромки: она уходит в глубину, а не спорит с ней.
+            tint = new Color(tint.r * 0.80f, tint.g * 0.80f, tint.b * 0.82f, 1f);
+            Art.Tiled(path, parent, new Vector2(run, bodyHeight),
+                new Vector3(cx, topY - 0.26f - bodyHeight * 0.5f, 0f), Sorting.Level - 6, tint);
         }
 
         /// <summary>

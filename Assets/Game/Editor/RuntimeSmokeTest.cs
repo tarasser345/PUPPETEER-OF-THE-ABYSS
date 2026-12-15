@@ -784,6 +784,15 @@ namespace Puppeteers.EditorTools
                         Fail("Director arena crossfade did not reach 1.0: " + backdrop.DirectorArenaWeight.ToString("0.00"));
                         return;
                     }
+                    if (!ValidateWideBackdrop("cabinet"))
+                    {
+                        return;
+                    }
+
+                    if (!ValidateDepthWings("cabinet"))
+                    {
+                        return;
+                    }
                     Debug.Log(Marker + " director arena backdrop active, weight=" + backdrop.DirectorArenaWeight.ToString("0.00"));
                     Debug.Log(Marker + " cabinet loaded, killing boss.director | " + GameSession.TrueEndingReport());
                     boss.TryTakeHit(HitInfo.Make(9999, boss.Position, Vector2.right, 0f, HitKind.Light));
@@ -1045,6 +1054,16 @@ namespace Puppeteers.EditorTools
                 return false;
             }
 
+            if (!ValidateWideBackdrop("tutorial"))
+            {
+                return false;
+            }
+
+            if (!ValidateDepthWings("tutorial"))
+            {
+                return false;
+            }
+
             // Сквозной тест урона: 20 -> 17.
             int before = GameSession.Pips;
             HitInfo hit = HitInfo.Make(3, pos, Vector2.right, 3f, HitKind.Enemy);
@@ -1107,6 +1126,11 @@ namespace Puppeteers.EditorTools
             if (pos.y < 0.5f)
             {
                 Fail("player fell out of the arena (y=" + pos.y.ToString("0.00") + ")");
+                return;
+            }
+
+            if (!ValidateWideBackdrop("arena"))
+            {
                 return;
             }
 
@@ -1180,6 +1204,16 @@ namespace Puppeteers.EditorTools
             {
                 Fail("camera size wrong in foyer: " + (cam != null ? cam.orthographicSize.ToString("0.00") : "no camera") +
                      " expected " + ctx.Level.Def.CameraSize.ToString("0.00"));
+                return;
+            }
+
+            if (!ValidateWideBackdrop("foyer"))
+            {
+                return;
+            }
+
+            if (!ValidateDepthWings("foyer"))
+            {
                 return;
             }
 
@@ -1547,6 +1581,55 @@ namespace Puppeteers.EditorTools
             MethodInfo info = typeof(PlayerController).GetMethod(method,
                 BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
             return info != null ? info.Invoke(player, args) : null;
+        }
+
+        /// <summary>Phase 4A: QA широкой панорамы и безопасного сдвига фона (HasWideBackdrop/BackdropShift*).</summary>
+        static bool ValidateWideBackdrop(string where)
+        {
+            ParallaxBackdrop backdrop = ParallaxBackdrop.Active;
+            if (backdrop == null || !backdrop.UsesNewArt)
+            {
+                Fail("new-art backdrop missing in " + where);
+                return false;
+            }
+
+            if (!backdrop.HasWideBackdrop)
+            {
+                Fail("wide backdrop was not loaded in " + where + " (HasWideBackdrop=false)");
+                return false;
+            }
+
+            if (backdrop.BackdropShiftLimitX <= 2.0f)
+            {
+                Fail("wide backdrop margin missing in " + where + ": shiftLimit=" + backdrop.BackdropShiftLimitX.ToString("0.00"));
+                return false;
+            }
+
+            if (Mathf.Abs(backdrop.BackdropShiftX) > backdrop.BackdropShiftLimitX + 0.01f)
+            {
+                Fail("backdrop parallax shift exceeds safe margin in " + where + ": shift=" +
+                     backdrop.BackdropShiftX.ToString("0.00") + " limit=" + backdrop.BackdropShiftLimitX.ToString("0.00"));
+                return false;
+            }
+
+            Debug.Log(Marker + " wide backdrop in " + where + ": key=" + backdrop.BackdropKey +
+                      " shiftX=" + backdrop.BackdropShiftX.ToString("0.00") +
+                      " limit=" + backdrop.BackdropShiftLimitX.ToString("0.00"));
+            return true;
+        }
+
+        /// <summary>Phase 4: world-space foreground-крылья созданы и стоят на полу.</summary>
+        static bool ValidateDepthWings(string where)
+        {
+            DepthWings wings = DepthWings.Active;
+            if (wings == null || wings.Count < 2)
+            {
+                Fail("depth wings missing in " + where + " (count=" + (wings != null ? wings.Count : 0) + ")");
+                return false;
+            }
+
+            Debug.Log(Marker + " depth wings in " + where + ": count=" + wings.Count);
+            return true;
         }
 
         static bool NoExceptions(string where)

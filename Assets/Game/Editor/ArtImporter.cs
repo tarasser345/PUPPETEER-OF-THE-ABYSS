@@ -34,11 +34,22 @@ namespace Puppeteers.EditorTools
             importer.mipmapEnabled = false;
             importer.alphaIsTransparency = true;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
-            importer.maxTextureSize = 2048;
+
+            // Phase 4: широкие фоны 3072×1152 (оригинал 2048 + зеркальные поля) нельзя резать до 2048:
+            // при 2048×768 теряется треть горизонтальной детализации. Остальной арт — как раньше.
+            string fileName = System.IO.Path.GetFileNameWithoutExtension(assetPath);
+            importer.maxTextureSize = fileName.EndsWith("_wide") ? 4096 : 2048;
+            if (fileName.EndsWith("_wide"))
+            {
+                // Windows/Standalone — основной билд: не даём платформенному оверрайду урезать 3072→2048.
+                TextureImporterPlatformSettings standalone = importer.GetPlatformTextureSettings("Standalone");
+                standalone.overridden = true;
+                standalone.maxTextureSize = 4096;
+                importer.SetPlatformTextureSettings(standalone);
+            }
 
             // Wrap Mode = Repeat для тайлов выставляется в рантайме (Art.Get) — так меньше
             // зависимость от версии API импортёра.
-            string fileName = System.IO.Path.GetFileNameWithoutExtension(assetPath);
             bool tiling = false;
             for (int i = 0; i < TilingNames.Length; i++)
             {

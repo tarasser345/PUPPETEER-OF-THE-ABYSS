@@ -690,6 +690,38 @@ namespace Puppeteers.EditorTools
                       + " cam=" + cam.transform.position.ToString("F1"));
 
             cam.targetTexture = rt;
+            // Phase 4: aspect для layout'а должен совпадать с RenderTexture 1600×900, а не с
+            // GameView batchmode (4:3). Иначе wide-фон сдвинут по неверному margin и слева
+            // остаётся полоса градиента. После Render возвращаем обычный aspect.
+            cam.aspect = (float)Width / Height;
+
+            // CinemachineConfiner считал границы камеры под aspect 4:3 (GameView batchmode).
+            // После смены aspect на 1600×900 пере-ограничиваем камеру в границах уровня,
+            // как это сделал бы конфайнер в настоящем 16:9-окне. Иначе вид вылезает за
+            // границу комнаты и показывает служебную кирпичную стену/градиент.
+            if (Game.Ctx != null && Game.Ctx.Level != null)
+            {
+                Bounds b = Game.Ctx.Level.Bounds;
+                float halfH = cam.orthographicSize;
+                float halfW = halfH * cam.aspect;
+                Vector3 p = cam.transform.position;
+                float minX = b.min.x + halfW;
+                float maxX = b.max.x - halfW;
+                float minY = b.min.y + halfH;
+                float maxY = b.max.y - halfH;
+                p.x = minX <= maxX ? Mathf.Clamp(p.x, minX, maxX) : b.center.x;
+                p.y = minY <= maxY ? Mathf.Clamp(p.y, minY, maxY) : b.center.y;
+                cam.transform.position = p;
+            }
+
+            if (ParallaxBackdrop.Active != null)
+            {
+                ParallaxBackdrop.Active.ForceLayoutNow();
+            }
+            if (LevelAmbience.Active != null)
+            {
+                LevelAmbience.Active.ForceLayoutNow();
+            }
             // Гарантируем 2D-глубину камеры: иначе кадр может оказаться пустым/чёрным.
             Vector3 camPos = cam.transform.position;
             if (camPos.z > -1f)
@@ -707,6 +739,7 @@ namespace Puppeteers.EditorTools
 
             RenderTexture.active = previous;
             cam.targetTexture = null;
+            cam.ResetAspect();
 
             File.WriteAllBytes(Path.Combine(OutFolder, name + ".png"), tex.EncodeToPNG());
 

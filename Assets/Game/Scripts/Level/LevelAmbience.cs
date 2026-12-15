@@ -976,6 +976,12 @@ namespace Puppeteers
             }
         }
 
+        /// <summary>Phase 4: ShotRunner меняет aspect камеры под 1600×900 — сразу пересчитать экранные слои.</summary>
+        public void ForceLayoutNow()
+        {
+            FollowCamera();
+        }
+
         void LateUpdate()
         {
             FollowCamera();

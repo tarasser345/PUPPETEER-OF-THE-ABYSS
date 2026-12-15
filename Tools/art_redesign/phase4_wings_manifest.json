@@ -1,0 +1,738 @@
+{
+ "schema": "puppeteers.phase4.wings.v1",
+ "task": "task-16",
+ "source": "Assets/Game/Resources/Art/env/fg_<id>.png (2048x1152 RGBA), read-only",
+ "output_dir": "Assets/Game/Resources/Art/env/parts/",
+ "naming": "<id>_wing_l.png / <id>_wing_r.png",
+ "alpha": "straight alpha; inner edge smoothstep ramp to 0; outer edge = original fg edge",
+ "ppu": 256.0,
+ "fg_world_size_at_scale_1": [
+  8.0,
+  4.5
+ ],
+ "foreground_overscan": 1.1,
+ "fg_scale_formula": "fgScale = max(viewW*1.10/8, viewH*1.10/4.5); world W = w_px/256*fgScale; world H = 4.5*fgScale",
+ "sorting_order": "Sorting.Hud - 10 = 90 (как у текущего fg); ниже HUD overlay (100+)",
+ "levels": {
+  "tutorial": {
+   "fg": "env/fg_tutorial.png",
+   "fg_size": [
+    2048,
+    1152
+   ],
+   "fg_sha256": "a86def17f85ee2d576257e87d8fcc37887b43cc760e93088af6be88548efba14",
+   "left": {
+    "x0": 0,
+    "x1": 600,
+    "w": 600,
+    "h": 1152,
+    "fade": {
+     "width_px": 160,
+     "from_px": 440,
+     "to_px": 600
+    },
+    "center_px": [
+     300.0,
+     576.0
+    ],
+    "center_uv": [
+     0.14648,
+     0.5
+    ],
+    "outer_edge": "fg x=0 (left edge)",
+    "alpha_cover": 0.6263,
+    "file": "env/parts/tutorial_wing_l.png",
+    "side": "l",
+    "size": [
+     600,
+     1152
+    ],
+    "crop": [
+     0,
+     0,
+     600,
+     1152
+    ],
+    "edge_alpha_max": 0,
+    "world_w_at_ortho74": 8.48,
+    "world_h_at_ortho74": 16.28
+   },
+   "right": {
+    "x0": 1580,
+    "x1": 2048,
+    "w": 468,
+    "h": 1152,
+    "fade": {
+     "width_px": 200,
+     "from_px": 1580,
+     "to_px": 1780
+    },
+    "center_px": [
+     1814.0,
+     576.0
+    ],
+    "center_uv": [
+     0.88574,
+     0.5
+    ],
+    "outer_edge": "fg x=2048 (right edge)",
+    "alpha_cover": 0.7295,
+    "file": "env/parts/tutorial_wing_r.png",
+    "side": "r",
+    "size": [
+     468,
+     1152
+    ],
+    "crop": [
+     1580,
+     0,
+     2048,
+     1152
+    ],
+    "edge_alpha_max": 0,
+    "world_w_at_ortho74": 6.61,
+    "world_h_at_ortho74": 16.28
+   }
+  },
+  "foyer": {
+   "fg": "env/fg_foyer.png",
+   "fg_size": [
+    2048,
+    1152
+   ],
+   "fg_sha256": "a36d764ece5a84eb6c8821d9a60d737fc833753d0e00a617ad6ec707e21bf932",
+   "left": {
+    "x0": 0,
+    "x1": 480,
+    "w": 480,
+    "h": 1152,
+    "fade": {
+     "width_px": 160,
+     "from_px": 320,
+     "to_px": 480
+    },
+    "center_px": [
+     240.0,
+     576.0
+    ],
+    "center_uv": [
+     0.11719,
+     0.5
+    ],
+    "outer_edge": "fg x=0 (left edge)",
+    "alpha_cover": 0.5423,
+    "file": "env/parts/foyer_wing_l.png",
+    "side": "l",
+    "size": [
+     480,
+     1152
+    ],
+    "crop": [
+     0,
+     0,
+     480,
+     1152
+    ],
+    "edge_alpha_max": 0,
+    "world_w_at_ortho74": 6.78,
+    "world_h_at_ortho74": 16.28
+   },
+   "right": {
+    "x0": 1660,
+    "x1": 2048,
+    "w": 388,
+    "h": 1152,
+    "fade": {
+     "width_px": 200,
+     "from_px": 1660,
+     "to_px": 1860
+    },
+    "center_px": [
+     1854.0,
+     576.0
+    ],
+    "center_uv": [
+     0.90527,
+     0.5
+    ],
+    "outer_edge": "fg x=2048 (right edge)",
+    "alpha_cover": 0.627,
+    "file": "env/parts/foyer_wing_r.png",
+    "side": "r",
+    "size": [
+     388,
+     1152
+    ],
+    "crop": [
+     1660,
+     0,
+     2048,
+     1152
+    ],
+    "edge_alpha_max": 0,
+    "world_w_at_ortho74": 5.48,
+    "world_h_at_ortho74": 16.28
+   }
+  },
+  "opera": {
+   "fg": "env/fg_opera.png",
+   "fg_size": [
+    2048,
+    1152
+   ],
+   "fg_sha256": "8eebf6feb52acc0b165f95af80d5466bdbd4adf8ef0111899053bbfb305e6ff0",
+   "left": {
+    "x0": 0,
+    "x1": 600,
+    "w": 600,
+    "h": 1152,
+    "fade": {
+     "width_px": 220,
+     "from_px": 380,
+     "to_px": 600
+    },
+    "center_px": [
+     300.0,
+     576.0
+    ],
+    "center_uv": [
+     0.14648,
+     0.5
+    ],
+    "outer_edge": "fg x=0 (left edge)",
+    "alpha_cover": 0.6325,
+    "file": "env/parts/opera_wing_l.png",
+    "side": "l",
+    "size": [
+     600,
+     1152
+    ],
+    "crop": [
+     0,
+     0,
+     600,
+     1152
+    ],
+    "edge_alpha_max": 0,
+    "world_w_at_ortho74": 8.48,
+    "world_h_at_ortho74": 16.28
+   },
+   "right": {
+    "x0": 1500,
+    "x1": 2048,
+    "w": 548,
+    "h": 1152,
+    "fade": {
+     "width_px": 220,
+     "from_px": 1500,
+     "to_px": 1720
+    },
+    "center_px": [
+     1774.0,
+     576.0
+    ],
+    "center_uv": [
+     0.86621,
+     0.5
+    ],
+    "outer_edge": "fg x=2048 (right edge)",
+    "alpha_cover": 0.6805,
+    "file": "env/parts/opera_wing_r.png",
+    "side": "r",
+    "size": [
+     548,
+     1152
+    ],
+    "crop": [
+     1500,
+     0,
+     2048,
+     1152
+    ],
+    "edge_alpha_max": 0,
+    "world_w_at_ortho74": 7.74,
+    "world_h_at_ortho74": 16.28
+   }
+  },
+  "circus": {
+   "fg": "env/fg_circus.png",
+   "fg_size": [
+    2048,
+    1152
+   ],
+   "fg_sha256": "2a1a7f44a33607abb2a083670b5ab3f3f42fbb81a63c5aa79f95d2d5153e9d05",
+   "left": {
+    "x0": 0,
+    "x1": 700,
+    "w": 700,
+    "h": 1152,
+    "fade": {
+     "width_px": 220,
+     "from_px": 480,
+     "to_px": 700
+    },
+    "center_px": [
+     350.0,
+     576.0
+    ],
+    "center_uv": [
+     0.1709,
+     0.5
+    ],
+    "outer_edge": "fg x=0 (left edge)",
+    "alpha_cover": 0.5128,
+    "file": "env/parts/circus_wing_l.png",
+    "side": "l",
+    "size": [
+     700,
+     1152
+    ],
+    "crop": [
+     0,
+     0,
+     700,
+     1152
+    ],
+    "edge_alpha_max": 0,
+    "world_w_at_ortho74": 9.89,
+    "world_h_at_ortho74": 16.28
+   },
+   "right": {
+    "x0": 1540,
+    "x1": 2048,
+    "w": 508,
+    "h": 1152,
+    "fade": {
+     "width_px": 240,
+     "from_px": 1540,
+     "to_px": 1780
+    },
+    "center_px": [
+     1794.0,
+     576.0
+    ],
+    "center_uv": [
+     0.87598,
+     0.5
+    ],
+    "outer_edge": "fg x=2048 (right edge)",
+    "alpha_cover": 0.5965,
+    "file": "env/parts/circus_wing_r.png",
+    "side": "r",
+    "size": [
+     508,
+     1152
+    ],
+    "crop": [
+     1540,
+     0,
+     2048,
+     1152
+    ],
+    "edge_alpha_max": 0,
+    "world_w_at_ortho74": 7.18,
+    "world_h_at_ortho74": 16.28
+   }
+  },
+  "trial": {
+   "fg": "env/fg_trial.png",
+   "fg_size": [
+    2048,
+    1152
+   ],
+   "fg_sha256": "d99c2fffd27a0ea17c4fc888b2bdc76b74259a2fa061a9435b2c5c47dda8ada3",
+   "left": {
+    "x0": 0,
+    "x1": 540,
+    "w": 540,
+    "h": 1152,
+    "fade": {
+     "width_px": 180,
+     "from_px": 360,
+     "to_px": 540
+    },
+    "center_px": [
+     270.0,
+     576.0
+    ],
+    "center_uv": [
+     0.13184,
+     0.5
+    ],
+    "outer_edge": "fg x=0 (left edge)",
+    "alpha_cover": 0.5945,
+    "file": "env/parts/trial_wing_l.png",
+    "side": "l",
+    "size": [
+     540,
+     1152
+    ],
+    "crop": [
+     0,
+     0,
+     540,
+     1152
+    ],
+    "edge_alpha_max": 0,
+    "world_w_at_ortho74": 7.63,
+    "world_h_at_ortho74": 16.28
+   },
+   "right": {
+    "x0": 1580,
+    "x1": 2048,
+    "w": 468,
+    "h": 1152,
+    "fade": {
+     "width_px": 200,
+     "from_px": 1580,
+     "to_px": 1780
+    },
+    "center_px": [
+     1814.0,
+     576.0
+    ],
+    "center_uv": [
+     0.88574,
+     0.5
+    ],
+    "outer_edge": "fg x=2048 (right edge)",
+    "alpha_cover": 0.6496,
+    "file": "env/parts/trial_wing_r.png",
+    "side": "r",
+    "size": [
+     468,
+     1152
+    ],
+    "crop": [
+     1580,
+     0,
+     2048,
+     1152
+    ],
+    "edge_alpha_max": 0,
+    "world_w_at_ortho74": 6.61,
+    "world_h_at_ortho74": 16.28
+   }
+  },
+  "workshop": {
+   "fg": "env/fg_workshop.png",
+   "fg_size": [
+    2048,
+    1152
+   ],
+   "fg_sha256": "8b86e1dd09c318efb2c1f370ffc0edaaf51a8ce885fee591e1ee5074f887bfba",
+   "left": {
+    "x0": 0,
+    "x1": 560,
+    "w": 560,
+    "h": 1152,
+    "fade": {
+     "width_px": 200,
+     "from_px": 360,
+     "to_px": 560
+    },
+    "center_px": [
+     280.0,
+     576.0
+    ],
+    "center_uv": [
+     0.13672,
+     0.5
+    ],
+    "outer_edge": "fg x=0 (left edge)",
+    "alpha_cover": 0.5853,
+    "file": "env/parts/workshop_wing_l.png",
+    "side": "l",
+    "size": [
+     560,
+     1152
+    ],
+    "crop": [
+     0,
+     0,
+     560,
+     1152
+    ],
+    "edge_alpha_max": 0,
+    "world_w_at_ortho74": 7.91,
+    "world_h_at_ortho74": 16.28
+   },
+   "right": {
+    "x0": 1540,
+    "x1": 2048,
+    "w": 508,
+    "h": 1152,
+    "fade": {
+     "width_px": 220,
+     "from_px": 1540,
+     "to_px": 1760
+    },
+    "center_px": [
+     1794.0,
+     576.0
+    ],
+    "center_uv": [
+     0.87598,
+     0.5
+    ],
+    "outer_edge": "fg x=2048 (right edge)",
+    "alpha_cover": 0.6064,
+    "file": "env/parts/workshop_wing_r.png",
+    "side": "r",
+    "size": [
+     508,
+     1152
+    ],
+    "crop": [
+     1540,
+     0,
+     2048,
+     1152
+    ],
+    "edge_alpha_max": 0,
+    "world_w_at_ortho74": 7.18,
+    "world_h_at_ortho74": 16.28
+   }
+  },
+  "ice": {
+   "fg": "env/fg_ice.png",
+   "fg_size": [
+    2048,
+    1152
+   ],
+   "fg_sha256": "aa987680ab1ff43d7b3a75042fa788861d78d06495a2bba07730c96bc72c407d",
+   "left": {
+    "x0": 0,
+    "x1": 480,
+    "w": 480,
+    "h": 1152,
+    "fade": {
+     "width_px": 200,
+     "from_px": 280,
+     "to_px": 480
+    },
+    "center_px": [
+     240.0,
+     576.0
+    ],
+    "center_uv": [
+     0.11719,
+     0.5
+    ],
+    "outer_edge": "fg x=0 (left edge)",
+    "alpha_cover": 0.5699,
+    "file": "env/parts/ice_wing_l.png",
+    "side": "l",
+    "size": [
+     480,
+     1152
+    ],
+    "crop": [
+     0,
+     0,
+     480,
+     1152
+    ],
+    "edge_alpha_max": 0,
+    "world_w_at_ortho74": 6.78,
+    "world_h_at_ortho74": 16.28
+   },
+   "right": {
+    "x0": 1580,
+    "x1": 2048,
+    "w": 468,
+    "h": 1152,
+    "fade": {
+     "width_px": 220,
+     "from_px": 1580,
+     "to_px": 1800
+    },
+    "center_px": [
+     1814.0,
+     576.0
+    ],
+    "center_uv": [
+     0.88574,
+     0.5
+    ],
+    "outer_edge": "fg x=2048 (right edge)",
+    "alpha_cover": 0.5799,
+    "file": "env/parts/ice_wing_r.png",
+    "side": "r",
+    "size": [
+     468,
+     1152
+    ],
+    "crop": [
+     1580,
+     0,
+     2048,
+     1152
+    ],
+    "edge_alpha_max": 0,
+    "world_w_at_ortho74": 6.61,
+    "world_h_at_ortho74": 16.28
+   }
+  },
+  "corridor": {
+   "fg": "env/fg_corridor.png",
+   "fg_size": [
+    2048,
+    1152
+   ],
+   "fg_sha256": "0c667603b98f6e0681f010fa1f2ae67805c94cda5471039cb74959dd159d9116",
+   "left": {
+    "x0": 0,
+    "x1": 520,
+    "w": 520,
+    "h": 1152,
+    "fade": {
+     "width_px": 180,
+     "from_px": 340,
+     "to_px": 520
+    },
+    "center_px": [
+     260.0,
+     576.0
+    ],
+    "center_uv": [
+     0.12695,
+     0.5
+    ],
+    "outer_edge": "fg x=0 (left edge)",
+    "alpha_cover": 0.5613,
+    "file": "env/parts/corridor_wing_l.png",
+    "side": "l",
+    "size": [
+     520,
+     1152
+    ],
+    "crop": [
+     0,
+     0,
+     520,
+     1152
+    ],
+    "edge_alpha_max": 0,
+    "world_w_at_ortho74": 7.35,
+    "world_h_at_ortho74": 16.28
+   },
+   "right": {
+    "x0": 1500,
+    "x1": 2048,
+    "w": 548,
+    "h": 1152,
+    "fade": {
+     "width_px": 220,
+     "from_px": 1500,
+     "to_px": 1720
+    },
+    "center_px": [
+     1774.0,
+     576.0
+    ],
+    "center_uv": [
+     0.86621,
+     0.5
+    ],
+    "outer_edge": "fg x=2048 (right edge)",
+    "alpha_cover": 0.5397,
+    "file": "env/parts/corridor_wing_r.png",
+    "side": "r",
+    "size": [
+     548,
+     1152
+    ],
+    "crop": [
+     1500,
+     0,
+     2048,
+     1152
+    ],
+    "edge_alpha_max": 0,
+    "world_w_at_ortho74": 7.74,
+    "world_h_at_ortho74": 16.28
+   }
+  },
+  "cabinet": {
+   "fg": "env/fg_cabinet.png",
+   "fg_size": [
+    2048,
+    1152
+   ],
+   "fg_sha256": "d53c5b44d546644bfc90683dcee2e084c5e906bc101347947abac9047e15fcbd",
+   "left": {
+    "x0": 0,
+    "x1": 480,
+    "w": 480,
+    "h": 1152,
+    "fade": {
+     "width_px": 180,
+     "from_px": 300,
+     "to_px": 480
+    },
+    "center_px": [
+     240.0,
+     576.0
+    ],
+    "center_uv": [
+     0.11719,
+     0.5
+    ],
+    "outer_edge": "fg x=0 (left edge)",
+    "alpha_cover": 0.7078,
+    "file": "env/parts/cabinet_wing_l.png",
+    "side": "l",
+    "size": [
+     480,
+     1152
+    ],
+    "crop": [
+     0,
+     0,
+     480,
+     1152
+    ],
+    "edge_alpha_max": 0,
+    "world_w_at_ortho74": 6.78,
+    "world_h_at_ortho74": 16.28
+   },
+   "right": {
+    "x0": 1540,
+    "x1": 2048,
+    "w": 508,
+    "h": 1152,
+    "fade": {
+     "width_px": 240,
+     "from_px": 1540,
+     "to_px": 1780
+    },
+    "center_px": [
+     1794.0,
+     576.0
+    ],
+    "center_uv": [
+     0.87598,
+     0.5
+    ],
+    "outer_edge": "fg x=2048 (right edge)",
+    "alpha_cover": 0.6662,
+    "file": "env/parts/cabinet_wing_r.png",
+    "side": "r",
+    "size": [
+     508,
+     1152
+    ],
+    "crop": [
+     1540,
+     0,
+     2048,
+     1152
+    ],
+    "edge_alpha_max": 0,
+    "world_w_at_ortho74": 7.18,
+    "world_h_at_ortho74": 16.28
+   }
+  }
+ }
+}

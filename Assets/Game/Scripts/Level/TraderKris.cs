@@ -70,8 +70,14 @@ namespace Puppeteers
         void BuildReceptionCorner()
         {
             // Цельная живописная сцена ресепшна (Кристиан за стойкой, три пустые рамы, полки).
-            // Если файл есть — рисуем только её: старые билборды/стойка/портрет не нужны.
-            Sprite full = Art.Get("env/reception_full", P.Base, ReceptionPpu);
+            // Phase 4: сначала берём мягкую арочную «нишу» (reception_alcove) — она затемнена
+            // под Фойе, срезана аркой и утоплена тенью, чтобы не читаться вклеенным прямоугольником.
+            // Если файла нет — прежний reception_full (fallback без изменений).
+            Sprite full = Art.Get("env/reception_alcove", P.Base, ReceptionPpu);
+            if (full == Art.Missing)
+            {
+                full = Art.Get("env/reception_full", P.Base, ReceptionPpu);
+            }
             if (full != Art.Missing)
             {
                 fullReception = true;

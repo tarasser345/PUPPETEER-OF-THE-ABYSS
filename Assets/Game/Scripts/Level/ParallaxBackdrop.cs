@@ -5,22 +5,32 @@ namespace Puppeteers
     /// <summary>
     /// Живописный фон локации. Основной режим — «циклорама»: уникальная картина 16:9
     /// (env/bg_&lt;id&gt;) привязана к камере и закрывает весь кадр, без вертикальных и
-    /// горизонтальных повторов, с очень мягким ограниченным параллаксом. Старый
-    /// тайловый painted-фон сохранён как безопасный fallback, пока нового файла нет.
+    /// горизонтальных повторов. Phase 4A: при наличии берётся широкая панорама
+    /// env/bg_&lt;id&gt;_wide.png (3072×1152), а горизонтальный сдвиг усилен в пределах её запаса
+    /// (fallback — обычный bg/старый painted-фон; см. ResolveBackdrop/WideShiftFactor).
     /// </summary>
     [DefaultExecutionOrder(11000)]
     public class ParallaxBackdrop : MonoBehaviour
     {
         const float TargetAspect = 16f / 9f;
         const float Overscan = 1.10f;
-        const float MaxDriftX = 0.85f;
+        const float MaxDriftX = 0.85f;              // прежний bounded-дрейф (арена/legacy)
         const float MaxDriftY = 0.30f;
+
+        // Phase 4A: wide-панорама env/bg_<id>_wide.png (3072×1152 = оригинал 2048 в центре +
+        // зеркала по 512 px слева/справа). Горизонтальный сдвиг = 0.22 × смещение камеры от
+        // центра, но не дальше 96% запаса фона: margin = (bgW - viewW)/2, bgW = спрайт после
+        // масштаба. В центре (camX == anchorX) dx=0 — виден прежний оригинал 16:9.
+        // Вертикаль не меняется: dy ниже — старые 0.020 / ±0.30.
+        const float WideShiftFactor = 0.22f;
+        const float WideMarginUse = 0.96f;
 
         // Фаза 2: приглушение живописи (~22%), лёгкая дымка и опциональный передний план.
         const float ArtBrightness = 0.80f;          // 0.80 x лёгкая дымка ~= -25% яркости фона
         const float HazeAlpha = 0.07f;
-        const float ForegroundOverscan = 1.10f;
-        const float ForegroundDriftMul = 1.20f;     // 1.15–1.25x к параллаксу фона
+        const float ForegroundOverscan = 1.16f;     // Phase 4A: было 1.10 — запас под усиленный fg-сдвиг
+        const float ForegroundDriftMul = 1.20f;     // 1.20x к новому dx фона (усилен вместе с ним)
+        const float ForegroundMarginUse = 0.92f;    // Phase 4A: было 0.85; 8% запаса остаётся страховкой
         const int ForegroundOrder = Sorting.Hud - 10; // 90: поверх персонажей/эффектов, под HUD и виньеткой (99)
 
         Transform far;
@@ -39,6 +49,12 @@ namespace Puppeteers
         float baseCameraSize = 7.4f;
         string levelId = "";
 
+        // Phase 4A: wide-фон и QA-состояние его параллакса.
+        bool hasWideBackdrop;
+        string backdropKey = "";
+        float lastShiftX;
+        float lastShiftLimitX;
+
         // W5: живописная арена Истинного Кукловода (env/bg_director_arena.png), кроссфейд по весу финала.
         SpriteRenderer arenaArt;
         float arenaWidth = 1f;
@@ -56,6 +72,18 @@ namespace Puppeteers
 
         /// <summary>Активен ли новый живописный фон (иначе — legacy painted fallback).</summary>
         public bool UsesNewArt { get { return hasNeon; } }
+
+        /// <summary>Phase 4A: базовый фон загружен из wide-панорамы env/bg_&lt;id&gt;_wide.png.</summary>
+        public bool HasWideBackdrop { get { return hasWideBackdrop; } }
+
+        /// <summary>Ключ фактически загруженного базового фона (env/bg_...).</summary>
+        public string BackdropKey { get { return backdropKey; } }
+
+        /// <summary>Текущий горизонтальный сдвиг фона dx (QA формулы параллакса).</summary>
+        public float BackdropShiftX { get { return lastShiftX; } }
+
+        /// <summary>Предел |dx| = margin*0.96, margin=(bgW-viewW)/2 (QA «край не оголён»).</summary>
+        public float BackdropShiftLimitX { get { return lastShiftLimitX; } }
 
         /// <summary>Найден ли фон финальной арены env/bg_director_arena.png (W5).</summary>
         public bool HasDirectorArena { get { return arenaArt != null; } }
@@ -96,11 +124,7 @@ namespace Puppeteers
 
             string id = rt.Def != null ? rt.Def.Id : "";
             levelId = id;
-            Sprite painted = Art.Get("env/bg_" + id, P.Center);
-            if (painted == Art.Missing && id == "arena")
-            {
-                painted = Art.Get("env/bg_tutorial", P.Center);
-            }
+            Sprite painted = ResolveBackdrop(id);
 
             if (painted != Art.Missing)
             {
@@ -131,11 +155,59 @@ namespace Puppeteers
             BuildLegacy(rt);
         }
 
+        /// <summary>
+        /// Phase 4A: выбирает широкую панораму env/bg_&lt;id&gt;_wide.png (3072×1152), если она есть;
+        /// иначе — прежний env/bg_&lt;id&gt;.png. Для arena — wide/обычный tutorial (bg_arena не создан).
+        /// Заполняет backdropKey / hasWideBackdrop для QA (HasWideBackdrop).
+        /// </summary>
+        Sprite ResolveBackdrop(string id)
+        {
+            string widePath = "env/bg_" + id + "_wide";
+            Sprite sprite = Art.Get(widePath, P.Center);
+            if (sprite != Art.Missing)
+            {
+                backdropKey = widePath;
+                hasWideBackdrop = true;
+                return sprite;
+            }
+
+            string basePath = "env/bg_" + id;
+            sprite = Art.Get(basePath, P.Center);
+            if (sprite != Art.Missing)
+            {
+                backdropKey = basePath;
+                hasWideBackdrop = false;
+                return sprite;
+            }
+
+            if (id == "arena")
+            {
+                string tutorialWide = "env/bg_tutorial_wide";
+                sprite = Art.Get(tutorialWide, P.Center);
+                if (sprite != Art.Missing)
+                {
+                    backdropKey = tutorialWide;
+                    hasWideBackdrop = true;
+                    return sprite;
+                }
+
+                string tutorial = "env/bg_tutorial";
+                sprite = Art.Get(tutorial, P.Center);
+                backdropKey = sprite != Art.Missing ? tutorial : "";
+                hasWideBackdrop = false;
+                return sprite;
+            }
+
+            backdropKey = "";
+            hasWideBackdrop = false;
+            return Art.Missing;
+        }
+
         void FitNeonToSize(float orthoSize)
         {
             float viewH = Mathf.Max(1f, orthoSize) * 2f;
             float viewW = viewH * TargetAspect;
-            ApplyNeonLayout(viewW, viewH, center.x, center.y, 0f, 0f);
+            ApplyNeonLayout(viewW, viewH, center.x, center.y);
         }
 
         void FitNeonToCamera(Camera c)
@@ -150,26 +222,42 @@ namespace Puppeteers
             float viewH = Mathf.Max(1f, Mathf.Max(c.orthographicSize, baseCameraSize)) * 2f;
             float viewW = viewH * Mathf.Max(0.5f, c.aspect);
 
-            // Очень мягкий bounded-параллакс: фон почти следует за камерой, но
-            // отстаёт на доли юнита — глубина есть, стыков и повторов нет.
-            float dx = Mathf.Clamp((c.transform.position.x - anchorX) * 0.025f, -MaxDriftX, MaxDriftX);
-            float dy = Mathf.Clamp((c.transform.position.y - anchorY) * 0.020f, -MaxDriftY, MaxDriftY);
-            ApplyNeonLayout(viewW, viewH, c.transform.position.x, c.transform.position.y, dx, dy);
+            // Горизонтальный сдвиг Phase 4A считается в ApplyNeonLayout по фактическому
+            // margin фона; вертикаль (dy) — прежняя. См. WideShiftFactor/WideMarginUse.
+            ApplyNeonLayout(viewW, viewH, c.transform.position.x, c.transform.position.y);
         }
 
         /// <summary>Раскладывает фон, дымку и передний план под текущий кадр/камеру.</summary>
-        void ApplyNeonLayout(float viewW, float viewH, float camX, float camY, float dx, float dy)
+        void ApplyNeonLayout(float viewW, float viewH, float camX, float camY)
         {
             float scale = Mathf.Max(viewW * Overscan / neonWidth, viewH * Overscan / neonHeight);
+
+            // Phase 4A: усиленный горизонтальный параллакс в пределах запаса wide-панорамы.
+            // margin = (bgW - viewW)/2, bgW = neonWidth * scale; dx = clamp((camX-anchorX)*0.22, ±margin*0.96).
+            // При camX == anchorX dx = 0 → в центре показывается прежний оригинал 16:9.
+            float bgW = neonWidth * scale;
+            float marginX = Mathf.Max(0f, (bgW - viewW) * 0.5f);
+            float shiftLimit = marginX * WideMarginUse;
+            float dx = Mathf.Clamp((camX - anchorX) * WideShiftFactor, -shiftLimit, shiftLimit);
+            // Вертикаль как раньше: 0.020 и ±0.30 (не менять).
+            float dy = Mathf.Clamp((camY - anchorY) * 0.020f, -MaxDriftY, MaxDriftY);
+            lastShiftX = dx;
+            lastShiftLimitX = shiftLimit;
+
             neonArt.transform.localScale = new Vector3(scale, scale, 1f);
             neonArt.transform.position = new Vector3(camX - dx, camY + dy, 0f);
 
             if (arenaArt != null)
             {
-                // Та же циклорама/дрейф, что у базового фона; вес кроссфейда — в UpdateDirectorArenaWeight.
+                // bg_director_arena — обычная 2048×1152 (без wide-запаса). Оставляем её прежний
+                // bounded-дрейф (0.025 / ±MaxDriftX) + страховка своим margin, чтобы не оголить
+                // край при нестандартных аспектах. Кроссфейд/вес — в UpdateDirectorArenaWeight.
                 float arenaScale = Mathf.Max(viewW * Overscan / arenaWidth, viewH * Overscan / arenaHeight);
                 arenaArt.transform.localScale = new Vector3(arenaScale, arenaScale, 1f);
-                arenaArt.transform.position = new Vector3(camX - dx, camY + dy, 0f);
+                float arenaMarginX = Mathf.Max(0f, (arenaWidth * arenaScale - viewW) * 0.5f);
+                float arenaDx = Mathf.Clamp((camX - anchorX) * 0.025f, -MaxDriftX, MaxDriftX);
+                arenaDx = Mathf.Clamp(arenaDx, -arenaMarginX * WideMarginUse, arenaMarginX * WideMarginUse);
+                arenaArt.transform.position = new Vector3(camX - arenaDx, camY + dy, 0f);
             }
 
             if (artHaze != null)
@@ -181,8 +269,9 @@ namespace Puppeteers
 
             if (foreground != null)
             {
-                // Передний план: чуть больше overscan и в 1.20x более сильный сдвиг.
-                // Сдвиг ограничен 85% запаса, поэтому края fg никогда не оголяются.
+                // Phase 4A: fg движется от нового усиленного dx (×1.20), а увеличенный overscan 1.16
+                // даёт больший безопасный запас. Используем 92% margin (было 85%) — 8% остаётся
+                // страховкой, края fg не оголяются. fdy по вертикали не увеличиваем (dy прежний).
                 float fgScale = Mathf.Max(viewW * ForegroundOverscan / foregroundWidth,
                                           viewH * ForegroundOverscan / foregroundHeight);
                 foreground.transform.localScale = new Vector3(fgScale, fgScale, 1f);
@@ -190,8 +279,8 @@ namespace Puppeteers
                 float fgH = foregroundHeight * fgScale;
                 float fgMx = Mathf.Max(0f, (fgW - viewW) * 0.5f);
                 float fgMy = Mathf.Max(0f, (fgH - viewH) * 0.5f);
-                float fdx = Mathf.Clamp(dx * ForegroundDriftMul, -fgMx * 0.85f, fgMx * 0.85f);
-                float fdy = Mathf.Clamp(dy * ForegroundDriftMul, -fgMy * 0.85f, fgMy * 0.85f);
+                float fdx = Mathf.Clamp(dx * ForegroundDriftMul, -fgMx * ForegroundMarginUse, fgMx * ForegroundMarginUse);
+                float fdy = Mathf.Clamp(dy * ForegroundDriftMul, -fgMy * ForegroundMarginUse, fgMy * ForegroundMarginUse);
                 foreground.transform.position = new Vector3(camX - fdx, camY + fdy, 0f);
             }
         }
@@ -510,6 +599,30 @@ namespace Puppeteers
             tex.filterMode = FilterMode.Bilinear;
             tex.wrapMode = TextureWrapMode.Clamp;
             return Sprite.Create(tex, new Rect(0, 0, 4, size), P.Center, 4f, 0, SpriteMeshType.FullRect);
+        }
+
+        /// <summary>
+        /// Phase 4: ShotRunner рендерит в 1600×900 RenderTexture, а камера в batchmode до этого
+        /// имела aspect 4:3. После смены targetTexture/aspect нужно немедленно пересчитать
+        /// wide-параллакс под фактический кадр, иначе фон сдвинут по неверному margin (щель).
+        /// </summary>
+        public void ForceLayoutNow()
+        {
+            if (!hasNeon)
+            {
+                return;
+            }
+
+            if (cam == null)
+            {
+                cam = Camera.main;
+            }
+
+            if (cam != null)
+            {
+                FitNeonToCamera(cam);
+                UpdateDirectorArenaWeight();
+            }
         }
 
         void LateUpdate()
