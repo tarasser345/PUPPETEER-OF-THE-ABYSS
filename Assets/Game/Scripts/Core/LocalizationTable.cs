@@ -157,6 +157,7 @@ namespace Puppeteers
             // --- Попапы ---
             { "popup.parried", "ПАРИРОВАНО" },
             { "popup.riposte", "РАЗРЫВ НИТЕЙ" },
+            { "popup.airjump", "НИТЯНОЕ ДЫХАНИЕ" },
             { "popup.stagger", "СБИТ РИТМ" },
             { "popup.souls", "ДУШИ ВОЗВРАЩЕНЫ" },
             { "popup.boss_defeated", "НИТИ ОБРЕЗАНЫ" },
@@ -832,6 +833,7 @@ namespace Puppeteers
 
             { "popup.parried", "PARRIED" },
             { "popup.riposte", "STRINGS TORN" },
+            { "popup.airjump", "THREAD BREATH" },
             { "popup.stagger", "OFF BEAT" },
             { "popup.souls", "SOULS RECOVERED" },
             { "popup.boss_defeated", "STRINGS CUT" },

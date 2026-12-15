@@ -31,7 +31,10 @@ namespace Puppeteers
         const float ForegroundOverscan = 1.16f;     // Phase 4A: было 1.10 — запас под усиленный fg-сдвиг
         const float ForegroundDriftMul = 1.20f;     // 1.20x к новому dx фона (усилен вместе с ним)
         const float ForegroundMarginUse = 0.92f;    // Phase 4A: было 0.85; 8% запаса остаётся страховкой
-        const int ForegroundOrder = Sorting.Hud - 10; // 90: поверх персонажей/эффектов, под HUD и виньеткой (99)
+        // Phase 5: полная fg-рамка теперь ПОД героем (Player 40), но над врагами/фоном/светом.
+        // Так старт у левого края (tutorial/workshop/corridor) больше не прячет игрока под аркой;
+        // настоящую окклюзию «герой за колонной» дают world-space DepthWings (order 88).
+        const int ForegroundOrder = Sorting.Player - 5; // 35: над врагами/фоном, под героем и DepthWings
 
         Transform far;
         Transform mid;
@@ -298,7 +301,13 @@ namespace Puppeteers
                 return;
             }
 
-            Sprite arena = Art.Get("env/bg_director_arena", P.Center);
+            // Phase 5: P0-версия финальной арены — чёрный + золото на всю ширину.
+            // Если её ещё нет — старый bg_director_arena (fallback без изменений).
+            Sprite arena = Art.Get("env/bg_director_arena_gold", P.Center);
+            if (arena == Art.Missing)
+            {
+                arena = Art.Get("env/bg_director_arena", P.Center);
+            }
             if (arena == Art.Missing)
             {
                 arenaArt = null;

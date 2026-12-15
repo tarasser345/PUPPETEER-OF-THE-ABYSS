@@ -42,7 +42,7 @@ namespace Puppeteers
         const float DirectorShadeAlpha = 0.74f;
         // W5: если есть отдельная живописная арена (bg_director_arena), вуаль только для глубины —
         // арену должно быть видно (было 0.74 для старого bg_cabinet).
-        const float DirectorShadeAlphaWithArena = 0.26f;
+        const float DirectorShadeAlphaWithArena = 0.34f;
         const float DirectorMistAlpha = 0.20f;
         const float DirectorFadeInTime = 1.2f;
         const float DirectorFadeOutTime = 1.8f;
@@ -106,6 +106,7 @@ namespace Puppeteers
         Vector2 directorLastPos;
         float directorWeight;
         bool directorArenaPresent;
+        bool directorGoldArena;
         static Material unlitScreenMaterial;
 
         static readonly Color DirectorTintColor = new Color(0.16f, 0.32f, 0.85f, 0.10f);
@@ -114,6 +115,14 @@ namespace Puppeteers
         static readonly Color DirectorFlameCoreColor = new Color(0.62f, 0.84f, 1f, 1f);
         static readonly Color DirectorGoldColor = new Color(1f, 0.78f, 0.42f, 1f);
         static readonly Color DirectorEmberColor = new Color(0.55f, 0.78f, 1f, 1f);
+        // Phase 5 / P0: финальная арена — абсолютный чёрный + золотой контровой свет на всю ширину.
+        static readonly Color DirectorArenaShadeColor = new Color(0.004f, 0.003f, 0.002f, 1f);
+        static readonly Color DirectorArenaMistColor = new Color(0.05f, 0.032f, 0.014f, 1f);
+        static readonly Color DirectorArenaTintColor = new Color(0.58f, 0.36f, 0.12f, 0.055f);
+        static readonly Color DirectorArenaVignetteColor = new Color(0.012f, 0.007f, 0.003f, 0.64f);
+        static readonly Color DirectorArenaFlameOuterColor = new Color(1f, 0.62f, 0.22f, 1f);
+        static readonly Color DirectorArenaFlameCoreColor = new Color(1f, 0.94f, 0.72f, 1f);
+        static readonly Color DirectorArenaEmberColor = new Color(1f, 0.70f, 0.30f, 1f);
 
         /// <summary>Текущий LevelAmbience уровня (для ParallaxBackdrop: вес кроссфейда арены).</summary>
         public static LevelAmbience Active { get; private set; }
@@ -708,7 +717,10 @@ namespace Puppeteers
 
             directorFallbackPos = floor;
             directorLastPos = floor;
-            directorArenaPresent = Art.Get("env/bg_director_arena", P.Center) != Art.Missing;
+            // Phase 5: gold-арена включает новую чёрно-золотую палитру; старый bg_director_arena
+            // остаётся полностью на прежней синей палитре (fallback без изменений).
+            directorGoldArena = Art.Get("env/bg_director_arena_gold", P.Center) != Art.Missing;
+            directorArenaPresent = directorGoldArena || Art.Get("env/bg_director_arena", P.Center) != Art.Missing;
 
             directorShade = Util.NewRenderer("DirectorShade", screenRoot, DirectorShadeOrder);
             directorShade.sprite = Art.Solid;
@@ -793,16 +805,18 @@ namespace Puppeteers
 
             if (directorShade != null)
             {
-                // W5: с отдельной ареной вуаль ослаблена (0.36 вместо 0.74), чтобы арену было видно.
+                // Phase 5: с живописной ареной вуаль ослаблена (0.34 вместо 0.74), чтобы арену было видно.
                 float shadeAlpha = directorArenaPresent ? DirectorShadeAlphaWithArena : DirectorShadeAlpha;
-                directorShade.color = new Color(0.008f, 0.012f, 0.035f, shadeAlpha * w);
+                Color shadeColor = directorGoldArena ? DirectorArenaShadeColor : new Color(0.008f, 0.012f, 0.035f, 1f);
+                directorShade.color = new Color(shadeColor.r, shadeColor.g, shadeColor.b, shadeAlpha * w);
             }
 
             if (directorMist != null)
             {
-                // W5: с живописной ареной дымка слабее, чтобы не заливать тёплый фон синим.
-                float mistAlpha = directorArenaPresent ? 0.10f : DirectorMistAlpha;
-                directorMist.color = new Color(0.03f, 0.05f, 0.11f, mistAlpha * w);
+                // Phase 5: на чёрно-золотой арене — только тёплый дым-подсвет, без синевы.
+                float mistAlpha = directorGoldArena ? 0.035f : (directorArenaPresent ? 0.10f : DirectorMistAlpha);
+                Color mistColor = directorGoldArena ? DirectorArenaMistColor : new Color(0.03f, 0.05f, 0.11f, 1f);
+                directorMist.color = new Color(mistColor.r, mistColor.g, mistColor.b, mistAlpha * w);
             }
 
             Vector2 p = directorLastPos;
@@ -812,7 +826,8 @@ namespace Puppeteers
                 float bedPulse = 0.85f + 0.15f * Mathf.Sin(time * 3.4f);
                 directorBlueBed.transform.position = new Vector3(p.x, p.y + 0.25f, 0f);
                 directorBlueBed.transform.localScale = new Vector3(7.2f, 1.9f * bedPulse, 1f);
-                directorBlueBed.color = WithAlpha(new Color(0.20f, 0.40f, 1f), 0.26f * w * bedPulse);
+                Color bedColor = directorGoldArena ? new Color(1f, 0.62f, 0.22f, 1f) : new Color(0.20f, 0.40f, 1f, 1f);
+                directorBlueBed.color = WithAlpha(bedColor, (directorGoldArena ? 0.16f : 0.26f) * w * bedPulse);
             }
 
             for (int i = 0; i < directorFlames.Length; i++)
@@ -831,7 +846,8 @@ namespace Puppeteers
                         p.x + side * 2.15f + sway,
                         p.y + 1.45f + Mathf.Sin(time * 3.1f + ph) * 0.10f, 0f);
                     flame.transform.localScale = new Vector3(2.5f * (0.90f + 0.10f * pulse), 4.8f * pulse, 1f);
-                    flame.color = WithAlpha(DirectorFlameOuterColor, 0.34f * w * pulse);
+                    Color flameColor = directorGoldArena ? DirectorArenaFlameOuterColor : DirectorFlameOuterColor;
+                    flame.color = WithAlpha(flameColor, 0.34f * w * pulse);
                 }
 
                 if (core != null)
@@ -840,7 +856,8 @@ namespace Puppeteers
                         p.x + side * 2.02f + sway * 0.6f,
                         p.y + 1.20f + Mathf.Sin(time * 4.3f + ph) * 0.08f, 0f);
                     core.transform.localScale = new Vector3(1.05f * pulse, 2.6f * (0.86f + 0.14f * pulse), 1f);
-                    core.color = WithAlpha(DirectorFlameCoreColor, 0.50f * w * pulse);
+                    Color coreColor = directorGoldArena ? DirectorArenaFlameCoreColor : DirectorFlameCoreColor;
+                    core.color = WithAlpha(coreColor, 0.50f * w * pulse);
                 }
             }
 
@@ -849,21 +866,22 @@ namespace Puppeteers
                 float haloPulse = 0.88f + 0.12f * Mathf.Sin(time * 3.7f + 0.7f);
                 directorGoldHalo.transform.position = new Vector3(p.x, p.y + 1.55f, 0f);
                 directorGoldHalo.transform.localScale = new Vector3(5.8f * haloPulse, 6.6f * haloPulse, 1f);
-                directorGoldHalo.color = WithAlpha(DirectorGoldColor, 0.22f * w * haloPulse);
+                directorGoldHalo.color = WithAlpha(DirectorGoldColor, (directorGoldArena ? 0.27f : 0.22f) * w * haloPulse);
             }
 
             if (directorBlueLight != null)
             {
                 directorBlueLight.transform.position = new Vector3(p.x, p.y + 1.35f, 0f);
-                // W5: на отдельной арене синий Light2D приглушён (было 2.4), иначе золото фона тонет в синеве.
-                float blueIntensity = directorArenaPresent ? 0.9f : 2.4f;
+                // Phase 5: на золотой арене бывший синий свет становится тёплой контровой подсветкой.
+                directorBlueLight.color = directorGoldArena ? new Color(1f, 0.70f, 0.34f, 1f) : new Color(0.32f, 0.55f, 1f, 1f);
+                float blueIntensity = directorGoldArena ? 0.5f : (directorArenaPresent ? 0.9f : 2.4f);
                 directorBlueLight.intensity = blueIntensity * w * (0.82f + 0.18f * Mathf.Sin(time * 5.3f));
             }
 
             if (directorGoldLight != null)
             {
                 directorGoldLight.transform.position = new Vector3(p.x, p.y + 1.55f, 0f);
-                directorGoldLight.intensity = 2.0f * w * (0.85f + 0.15f * Mathf.Sin(time * 3.1f + 1.1f));
+                directorGoldLight.intensity = (directorGoldArena ? 2.8f : 2.0f) * w * (0.85f + 0.15f * Mathf.Sin(time * 3.1f + 1.1f));
             }
         }
 
@@ -1068,7 +1086,8 @@ namespace Puppeteers
                 if (levelId == "cabinet" && directorWeight > 0.001f)
                 {
                     // Угли Кабинета в финальном бою становятся холодными синими искрами.
-                    particleColor = Color.Lerp(p.Color, DirectorEmberColor, directorWeight * 0.9f);
+                    Color emberColor = directorGoldArena ? DirectorArenaEmberColor : DirectorEmberColor;
+                    particleColor = Color.Lerp(p.Color, emberColor, directorWeight * 0.9f);
                     particleAlpha = Mathf.Clamp01(particleAlpha * (1f + 0.8f * directorWeight));
                 }
 
@@ -1089,7 +1108,7 @@ namespace Puppeteers
                              + Mathf.Sin(time * f.Speed * 2.7f + f.Phase * 1.7f) * 0.25f;
                 // В финальном бою приглушаем тёплые источники (свечи/канделябры), чтобы
                 // главным светом стали синее пламя и золото у Кукловода.
-                float ambient = levelId == "cabinet" ? Mathf.Lerp(1f, directorArenaPresent ? 0.55f : 0.28f, directorWeight) : 1f;
+                float ambient = levelId == "cabinet" ? Mathf.Lerp(1f, directorGoldArena ? 0.72f : (directorArenaPresent ? 0.55f : 0.28f), directorWeight) : 1f;
                 f.Light.intensity = Mathf.Max(0.12f, f.Base * ambient * (0.84f + wave * 0.16f));
             }
 
@@ -1112,7 +1131,8 @@ namespace Puppeteers
                 Color baseTint = tintColor;
                 if (levelId == "cabinet" && directorWeight > 0.001f)
                 {
-                    Color targetTint = directorArenaPresent ? new Color(0.16f, 0.32f, 0.85f, 0.04f) : DirectorTintColor;
+                    Color targetTint = directorGoldArena ? DirectorArenaTintColor
+                        : (directorArenaPresent ? new Color(0.16f, 0.32f, 0.85f, 0.04f) : DirectorTintColor);
                     baseTint = Color.Lerp(tintColor, targetTint, directorWeight);
                 }
 
@@ -1123,8 +1143,9 @@ namespace Puppeteers
             if (vignette != null && levelId == "cabinet")
             {
                 // В финальном бою — глубокая холодная виньетка (фокус на Кукловоде).
+                Color fightVignette = directorGoldArena ? DirectorArenaVignetteColor : DirectorVignetteColor;
                 vignette.color = directorWeight > 0.001f
-                    ? Color.Lerp(vignetteColor, DirectorVignetteColor, directorWeight)
+                    ? Color.Lerp(vignetteColor, fightVignette, directorWeight)
                     : vignetteColor;
             }
 

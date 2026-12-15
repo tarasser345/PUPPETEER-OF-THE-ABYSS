@@ -1,0 +1,219 @@
+{
+ "schema": "puppeteers.phase5.lighting.v1",
+ "task": "task-18",
+ "backup_dir": "Tools/art_redesign/phase5_backup/",
+ "backup_files": [
+  "bg_ice.png",
+  "bg_ice_wide.png",
+  "reception_alcove.png",
+  "corridor_top.png"
+ ],
+ "arena": {
+  "output": "Assets/Game/Resources/Art/env/bg_director_arena_gold.png",
+  "source": "bg_director_arena.png",
+  "size": [
+   2048,
+   1152
+  ],
+  "mode": "RGBA",
+  "src_sha256": "3425d3830458fc7598334b5748fe3b4d113eb20f06c5959bdc6d9e53b863a3f1",
+  "out_sha256": "15eb04041c938903d0db9c87a68d1f9c2b03215a0244b63800694defa302384c",
+  "params": {
+   "tone_cutoff": 0.032,
+   "tone_top": 0.9,
+   "gamma": 1.02,
+   "saturation": 1.22,
+   "blue_to_ember": true,
+   "rim_top": 0.5,
+   "rim_bottom": 0.3,
+   "rim_side": 0.34,
+   "rim_power": 2.3,
+   "rim_gold": [
+    1.0,
+    0.800000011920929,
+    0.46000000834465027
+   ],
+   "edge_line": 0.55
+  },
+  "stats_before": {
+   "mean": 37.8,
+   "p10": 3.0,
+   "p50": 27.0,
+   "p90": 85.0,
+   "p99": 161.0,
+   "max": 253.0
+  },
+  "stats_after": {
+   "mean": 31.4,
+   "p10": 0.0,
+   "p50": 17.0,
+   "p90": 83.0,
+   "p99": 187.0,
+   "max": 254.0
+  },
+  "dark_share_before": 18.6,
+  "dark_share_after": 39.2
+ },
+ "ice": {
+  "core_area_pct": 8.1,
+  "core_mean_before": 159.9,
+  "core_mean_after": 110.8,
+  "core_delta_pct": -31.0,
+  "bright_hi_mean_before": 215.1,
+  "bright_hi_mean_after": 172.1,
+  "bright_hi_delta_pct": -20.0,
+  "hotspot_core_hi_delta_pct": -39.0,
+  "whole_mean_before": 85.8,
+  "whole_mean_after": 80.4,
+  "max_before": 255.0,
+  "max_after": 248.0,
+  "wide_center_vs_base_mad": 0.0,
+  "wide": {
+   "core_area_pct": 5.4,
+   "core_mean_before": 159.9,
+   "core_mean_after": 110.8,
+   "core_delta_pct": -31.0,
+   "bright_hi_mean_before": 213.8,
+   "bright_hi_mean_after": 177.0,
+   "bright_hi_delta_pct": -17.0,
+   "hotspot_core_hi_delta_pct": -39.0,
+   "whole_mean_before": 78.9,
+   "whole_mean_after": 75.3,
+   "max_before": 255.0,
+   "max_after": 248.0
+  },
+  "files": [
+   "Assets/Game/Resources/Art/env/bg_ice.png",
+   "Assets/Game/Resources/Art/env/bg_ice_wide.png"
+  ],
+  "params": {
+   "k": 0.5,
+   "cx": 1024,
+   "cy": 185,
+   "rx": 330,
+   "ry": 310,
+   "secondary_cx": 1024,
+   "secondary_cy": 560,
+   "secondary_w": 0.6,
+   "wl": [
+    0.28,
+    0.73
+   ]
+  }
+ },
+ "reception": {
+  "zone_area_pct": 12.6,
+  "zone_mean_before": 43.8,
+  "zone_mean_after": 38.5,
+  "zone_delta_pct": -12.0,
+  "bright_in_zone_delta_pct": -33.0,
+  "lamp_delta_pct": -19.0,
+  "max_before": 203.0,
+  "max_after": 158.0,
+  "face_mean_before": 65.3,
+  "face_mean_after": 65.3,
+  "face_delta_pct": -0.01,
+  "face_mask_max": 0.0061,
+  "alpha_unchanged": true,
+  "file": "Assets/Game/Resources/Art/env/reception_alcove.png",
+  "params": {
+   "k": 0.34,
+   "zone": "x 430..1700, y 730..1024",
+   "lamp": [
+    1405,
+    815,
+    155,
+    160
+   ],
+   "lamp_core": [
+    1398,
+    770,
+    66,
+    74
+   ],
+   "wl": [
+    0.12,
+    0.5
+   ]
+  }
+ },
+ "corridor_top": {
+  "size": [
+   256,
+   64
+  ],
+  "mode": "RGBA",
+  "alpha_unchanged": true,
+  "seam_lr_before": 10.48,
+  "seam_lr_after": 13.95,
+  "adjacent_lr_before": 6.61,
+  "adjacent_lr_after": 8.09,
+  "mean_lum_before": 44.9,
+  "mean_lum_after": 47.4,
+  "rim_band_rows_before": 5,
+  "rim_band_rows_after": 8,
+  "rim_peak_before": 255.0,
+  "rim_peak_after": 255.0,
+  "rim_mean_before": 213.4,
+  "rim_mean_after": 192.9,
+  "shadow_band_mean_before": 39.9,
+  "shadow_band_mean_after": 22.0,
+  "file": "Assets/Game/Resources/Art/env/tiles/corridor/top.png",
+  "params": {
+   "rim_rows": 8,
+   "rim_targets": [
+    [
+     255,
+     246,
+     224
+    ],
+    [
+     255,
+     238,
+     204
+    ],
+    [
+     255,
+     226,
+     172
+    ],
+    [
+     252,
+     217,
+     158
+    ],
+    [
+     246,
+     207,
+     146
+    ],
+    [
+     238,
+     192,
+     128
+    ],
+    [
+     206,
+     156,
+     98
+    ],
+    [
+     148,
+     106,
+     64
+    ]
+   ],
+   "shadow_band_mul": 0.55,
+   "frieze_rows": "12..31",
+   "frieze_contrast": 1.45,
+   "frieze_pivot": "row p65"
+  }
+ },
+ "originals_sha256": {
+  "bg_ice.png": "6fd899fdd4299e41216513a326493f29c540d944bd45545f13d39b9c081b4aec",
+  "bg_ice_wide.png": "ce5da6d04867da67a73aab794e96fc2f417c843ff21fb7bdbd85c43f7eeafdcb",
+  "reception_alcove.png": "1af5859e9bb961b8f0e50474d082efed32edddee2e1255178ff530328f071225",
+  "corridor_top.png": "d1dd1d7a793b482ebefd82442c8da98bcb0a81f85ab060e7495c310a514f3b23",
+  "bg_director_arena.png": "3425d3830458fc7598334b5748fe3b4d113eb20f06c5959bdc6d9e53b863a3f1"
+ }
+}

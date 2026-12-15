@@ -80,8 +80,8 @@ namespace Puppeteers
                 var sr = Util.NewRenderer("DepthWing_" + idx + "_" + side, transform, Order);
                 sr.sprite = sprite;
                 sr.transform.localScale = new Vector3(scale, scale, 1f);
-                // Чуть приглушаем: силуэт на переднем плане не должен спорить с героем/врагами.
-                sr.color = new Color(0.84f, 0.85f, 0.88f, 0.93f);
+                // P0: передний план — плотный тёмный силуэт, а не яркая вторая картина.
+                sr.color = new Color(0.44f, 0.45f, 0.50f, 0.96f);
                 // Низ колонны уходит на 0.45 юнита ниже пола, чтобы не было щели на стыке.
                 Vector3 pos = new Vector3(x, floorY - 0.45f + targetH * 0.5f, 0f);
                 sr.transform.localPosition = pos;

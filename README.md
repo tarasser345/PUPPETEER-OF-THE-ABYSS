@@ -18,6 +18,8 @@
 
 **15.12.2026 — Phase 4: глубина локаций.** Широкие панорамы фонов 3072×1152 с усиленным параллаксом, world-space foreground-силуэты (`DepthWings`), плотные платформы с кладкой и арочная ниша ресепшна Кристиана вместо прямоугольной вставки; `ShotRunner` снимает честный 16:9-кадр. Подробности — [docs/29_LOCATION_DEPTH_PHASE4.md](docs/29_LOCATION_DEPTH_PHASE4.md).
 
+**16.12.2026 — Phase 5: P0-правки Gemini + «Нитяное дыхание».** Финальная арена переведена в чёрный + золото на всю ширину, масштаб 29 кадров героя нормализован по голове, добавлены rim-light всем персонажам, тёмная подложка и +12% визуального масштаба героя, приглушены hotspot Льда и стол Кристиана, контрастнее кромка Коридора. Новая механика — второй прыжок в воздухе (`Space`). Подробности — [docs/30_PHASE5_P0_AND_AIRJUMP.md](docs/30_PHASE5_P0_AND_AIRJUMP.md).
+
 **Движок:** Unity 6000.3.26f1 LTS · **Платформа:** Windows · **Пайплайн:** URP 2D Renderer, Input System, uGUI + TextMeshPro
 **Репозиторий:** https://github.com/tarasser345/PUPPETEER-OF-THE-ABYSS (git + Git LFS)
 
@@ -32,7 +34,7 @@
 [локации-карты LDtk](docs/17_LEVELS.md) · [музыка](docs/14_MUSIC.md) ·
 [костюмы персонажей](docs/18_COSTUMES.md) ·
 [головы и оружие](docs/20_HEADS_WEAPONS.md) · [идеи следующего батча](docs/19_IDEAS_NEXT.md) ·
-[Акт II: Кукольная мастерская](docs/21_ACT2.md) · [Акт III + финал](docs/23_ACT3_FINALE.md) · [карта/архив/достижения](docs/24_IDEAS_ROUND2.md) · [редизайн ресепшна](docs/22_RECEPTION_REDESIGN.md) · [арт-редизайн Gemini Neon](docs/25_ART_REDESIGN_NEON.md) · [фаза 2: анимации и сцены](docs/26_PHASE2_ANIMATION_AND_SCENES.md) · [Batch 3: промпт-пакет](docs/27_GEMINI_PROMPT_PACK.md) · [Batch 3: результат](docs/28_BATCH3_GEMINI_ART.md) · [Phase 4: глубина локаций](docs/29_LOCATION_DEPTH_PHASE4.md)
+[Акт II: Кукольная мастерская](docs/21_ACT2.md) · [Акт III + финал](docs/23_ACT3_FINALE.md) · [карта/архив/достижения](docs/24_IDEAS_ROUND2.md) · [редизайн ресепшна](docs/22_RECEPTION_REDESIGN.md) · [арт-редизайн Gemini Neon](docs/25_ART_REDESIGN_NEON.md) · [фаза 2: анимации и сцены](docs/26_PHASE2_ANIMATION_AND_SCENES.md) · [Batch 3: промпт-пакет](docs/27_GEMINI_PROMPT_PACK.md) · [Batch 3: результат](docs/28_BATCH3_GEMINI_ART.md) · [Phase 4: глубина локаций](docs/29_LOCATION_DEPTH_PHASE4.md) · [Phase 5: P0-правки и Нитяное дыхание](docs/30_PHASE5_P0_AND_AIRJUMP.md)
 
 ---
 
@@ -125,6 +127,7 @@ Copy-Item "E:\PUPPETEERS OF THE ABYSS\Builds\Windows" "$env:LOCALAPPDATA\Puppete
 |---|---|
 | Идти | `A` / `D` или `←` / `→` |
 | Прыжок (чем дольше держать, тем выше) | `Space` |
+| «Нитяное дыхание» — второй прыжок в воздухе (кроме обучения) | `Space` в воздухе |
 | Спрыгнуть с односторонней платформы | `S` + `Space` |
 | Лёгкая атака / комбо | `ЛКМ` (или `J` / `Z`) |
 | Дальняя атака из-под плаща | `ПКМ` или `F` (или `K` / `X`) |

@@ -392,6 +392,11 @@ namespace Puppeteers.EditorTools
                         return;
                     }
 
+                    if (!ValidateAirJump(ctx.Player))
+                    {
+                        return;
+                    }
+
                     if (!ValidateRangedAttack(ctx.Player))
                     {
                         return;
@@ -1398,6 +1403,39 @@ namespace Puppeteers.EditorTools
             }
 
             Debug.Log(Marker + " bow + playbill ok");
+            return true;
+        }
+
+        /// <summary>Phase 5: «Нитяное дыхание» — второй прыжок в воздухе (не в обучении).</summary>
+        static bool ValidateAirJump(PlayerController player)
+        {
+            FieldInfo velField = typeof(PlayerController).GetField("velocity",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            FieldInfo airField = typeof(PlayerController).GetField("airJumpsLeft",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            if (velField == null || airField == null)
+            {
+                Fail("air jump fields not found (Phase 5 contract changed?)");
+                return false;
+            }
+
+            Vector2 oldVelocity = (Vector2)velField.GetValue(player);
+            int oldAir = (int)airField.GetValue(player);
+            airField.SetValue(player, 1);
+            Invoke(player, "DoAirJump");
+            float jumpY = player.Velocity.y;
+            bool ok = jumpY > 10f && player.AirJumpsLeft == 0;
+
+            velField.SetValue(player, oldVelocity);
+            airField.SetValue(player, oldAir);
+
+            if (!ok)
+            {
+                Fail("air jump did not launch: vy=" + jumpY.ToString("0.0") + " left=" + player.AirJumpsLeft);
+                return false;
+            }
+
+            Debug.Log(Marker + " air jump ok (vy=" + jumpY.ToString("0.0") + ", second jump in air)");
             return true;
         }
 

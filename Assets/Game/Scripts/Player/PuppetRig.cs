@@ -93,6 +93,37 @@ namespace Puppeteers
         AnimClip animClip;
         float animTime;
 
+        // ------------------------------------------------------------------ Phase 5A: масштаб кадров hero anim
+        // P0 Gemini: масштаб поз героя скачет (hit 1586px vs idle 900px). Нормализуем каждый кадр по
+        // landmark — площадь светлой маски-лица: k = sqrt(A(idle_00) / A(кадр)). 1.0 = idle-шкала.
+        // Таблица посчитана offline (Tools/art_redesign/phase5_hero_scale.py); индексация = (int)AnimClip.
+        // death НЕ нормализуем (1.0): там намеренное оседание/падение (398..863 px).
+        static readonly float[][] HeroAnimScale =
+        {
+            null,                                                                  // None
+            new float[] { 1.000f, 0.999f, 0.969f, 0.964f },                        // idle
+            new float[] { 0.928f, 0.944f, 0.928f, 0.899f, 0.937f, 0.950f },        // run
+            new float[] { 0.990f, 0.991f, 1.015f, 1.014f },                        // jump
+            new float[] { 0.715f, 0.710f, 0.702f },                                // dash
+            new float[] { 0.926f, 0.938f, 0.976f, 0.977f, 0.971f },                // attack
+            new float[] { 0.593f, 0.519f },                                        // hit
+            new float[] { 1.000f, 1.000f, 1.000f, 1.000f, 1.000f }                 // death (намеренно как есть)
+        };
+
+        // ------------------------------------------------------------------ Phase 5A: rim-light
+        // 4 смещённых аддитивных дубля bodyRenderer позади него (золотистый контур по силуэту).
+        // Создаются в body-режиме для всех персонажей (hero + enemies + bosses); частичный rig — без них.
+        const float RimLightOffset = 0.045f; // в локальных юнитах Pivot (масштабируется root-scale и размером тела)
+        static readonly Color RimLightColor = new Color(1.00f, 0.88f, 0.62f, 0.62f);
+        SpriteRenderer[] rimRenderers;
+        Vector3[] rimOffsets;
+
+        /// <summary>Множитель масштаба текущего кадра anim (1 — bodyNorm/pose). Phase 5A.</summary>
+        public float CurrentFrameScale { get; private set; }
+
+        /// <summary>Есть ли у рига rim-light (только body-режим).</summary>
+        public bool HasRimLight { get { return rimRenderers != null && rimRenderers.Length > 0; } }
+
         /// <summary>Есть ли у персонажа хотя бы один покадровый anim-клип (Batch 3).</summary>
         public bool HasBodyAnim { get { return hasBodyAnim; } }
 
@@ -219,6 +250,8 @@ namespace Puppeteers
             CurrentFrame = -1;
             LoadBodyPoses();
             LoadBodyAnimations();
+            CurrentFrameScale = 1f;
+            BuildRimLight();
             HeadTransform = Util.NewChild("HeadAnchor", Pivot, new Vector3(0f, 1.2f, 0f)).transform;
             CacheRenderers();
             return true;
@@ -596,6 +629,95 @@ namespace Puppeteers
             return idx;
         }
 
+        // ------------------------------------------------------------------ Phase 5A: helpers
+
+        /// <summary>
+        /// Коэффициент нормализации масштаба конкретного кадра hero anim (Phase 5A, таблица HeroAnimScale).
+        /// 1 — без изменений (idle-шкала, death, позы/body, другие персонажи).
+        /// </summary>
+        float AnimFrameScale(AnimClip clip, int frame)
+        {
+            if (CharacterId != "player" || clip == AnimClip.None || clip == AnimClip.Death)
+            {
+                return 1f;
+            }
+
+            int ci = (int)clip;
+            if (ci < 0 || ci >= HeroAnimScale.Length)
+            {
+                return 1f;
+            }
+
+            float[] arr = HeroAnimScale[ci];
+            if (arr == null || frame < 0 || frame >= arr.Length)
+            {
+                return 1f;
+            }
+
+            return arr[frame];
+        }
+
+        /// <summary>Создаёт 4 аддитивных дубля bodyRenderer позади него (только body-режим).</summary>
+        void BuildRimLight()
+        {
+            Material additive = Art.AdditiveMaterial();
+            float k = BodyHeightFor(CharacterId) / BodyWorldHeight; // пропорционально росту тела (боссы крупнее)
+            float dx = RimLightOffset * k;
+            float dy = RimLightOffset * k;
+            rimOffsets = new Vector3[]
+            {
+                new Vector3(-dx, dy, 0f),
+                new Vector3(dx, dy, 0f),
+                new Vector3(-dx, -dy, 0f),
+                new Vector3(dx, -dy, 0f)
+            };
+
+            rimRenderers = new SpriteRenderer[rimOffsets.Length];
+            for (int i = 0; i < rimRenderers.Length; i++)
+            {
+                SpriteRenderer r = Util.NewRenderer("RimLight" + i, Pivot, SortingBase - 1);
+                r.sprite = bodyRenderer.sprite;
+                if (additive != null)
+                {
+                    r.sharedMaterial = additive;
+                }
+
+                r.color = RimLightColor;
+                r.transform.localPosition = bodyRenderer.transform.localPosition + rimOffsets[i];
+                r.transform.localScale = bodyRenderer.transform.localScale;
+                rimRenderers[i] = r;
+            }
+        }
+
+        /// <summary>
+        /// Синхронизирует rim-light с текущим кадром/масштабом/позицией bodyRenderer и его альфой
+        /// (FadeOut врагов/боссов меняет alpha body-рендерера — контур гаснет вместе с телом).
+        /// </summary>
+        void SyncRimLight()
+        {
+            if (rimRenderers == null)
+            {
+                return;
+            }
+
+            float alpha = bodyRenderer.color.a;
+            for (int i = 0; i < rimRenderers.Length; i++)
+            {
+                SpriteRenderer r = rimRenderers[i];
+                if (r == null)
+                {
+                    continue;
+                }
+
+                r.sprite = bodyRenderer.sprite;
+                r.transform.localScale = bodyRenderer.transform.localScale;
+                r.transform.localPosition = bodyRenderer.transform.localPosition + rimOffsets[i];
+                Color c = RimLightColor;
+                c.a *= alpha;
+                r.color = c;
+            }
+        }
+
         Transform Part(string name, Transform parent, Vector3 localPos, string part, Vector2 pivot, int order)
         {
             var sr = Util.NewRenderer(name, parent, order);
@@ -637,7 +759,35 @@ namespace Puppeteers
 
         void CacheRenderers()
         {
-            renderers = GetComponentsInChildren<SpriteRenderer>(true);
+            SpriteRenderer[] all = GetComponentsInChildren<SpriteRenderer>(true);
+            if (rimRenderers == null || rimRenderers.Length == 0)
+            {
+                renderers = all;
+                return;
+            }
+
+            // rim-light дубли не входят в renderers: SetTint/Flash/ApplyColors их не перекрашивают
+            // (они всегда золотистые; альфу им выставляет SyncRimLight по bodyRenderer.color.a).
+            var kept = new List<SpriteRenderer>(all.Length);
+            for (int i = 0; i < all.Length; i++)
+            {
+                bool isRim = false;
+                for (int j = 0; j < rimRenderers.Length; j++)
+                {
+                    if (rimRenderers[j] == all[i])
+                    {
+                        isRim = true;
+                        break;
+                    }
+                }
+
+                if (!isRim)
+                {
+                    kept.Add(all[i]);
+                }
+            }
+
+            renderers = kept.ToArray();
         }
 
         public void SetTint(Color tint)
@@ -1014,6 +1164,8 @@ namespace Puppeteers
             float targetBob = 0f;
             float targetRoll = 0f;
             float k = 14f;
+            float frameScale = 1f;
+            CurrentFrameScale = 1f;
 
             if (Action == RigAction.None)
             {
@@ -1172,6 +1324,8 @@ namespace Puppeteers
                     }
 
                     frame = Mathf.Clamp(frame, 0, count - 1);
+                    frameScale = AnimFrameScale(wantClip, frame);
+                    CurrentFrameScale = frameScale;
                     bodyRenderer.sprite = frames[frame];
                     CurrentClip = ClipKey(wantClip);
                     CurrentFrame = frame;
@@ -1236,12 +1390,19 @@ namespace Puppeteers
             Pivot.localPosition = new Vector3(curBodyLunge, BodyHipHeight + curBodyBob + dodgeLift, 0f);
             Pivot.localRotation = Quaternion.Euler(0f, 0f, curBodyTilt + curBodyRoll);
             Pivot.localScale = Vector3.one;
-            bodyRenderer.transform.localScale = new Vector3(bodyNorm * (1f + squash * 0.35f), bodyNorm * (1f - squash * 0.35f), 1f);
+            // Phase 5A: покадровая нормализация масштаба (frameScale; для поз/body = 1) + squash.
+            bodyRenderer.transform.localScale = new Vector3(
+                bodyNorm * frameScale * (1f + squash * 0.35f),
+                bodyNorm * frameScale * (1f - squash * 0.35f),
+                1f);
 
             float sign = Facing >= 0f ? 1f : -1f;
             Vector3 sc = transform.localScale;
             float magnitude = Mathf.Abs(sc.x);
             transform.localScale = new Vector3(magnitude * sign, sc.y, sc.z);
+
+            // Phase 5A: rim-light дубли всегда совпадают с текущим кадром (anim или pose-fallback).
+            SyncRimLight();
         }
     }
 }

@@ -139,6 +139,13 @@ namespace Puppeteers
         int wallDir;
         float controlLock;
 
+        // Phase 5: «Нитяное дыхание» — второй прыжок в воздухе (кроме обучающего Закулисья,
+        // чтобы не обходить урок wall-jump). Один заряд, обновляется на земле и после отскока.
+        const float AirJumpSpeed = 12.8f;
+        const int MaxAirJumps = 1;
+        int airJumpsLeft = 1;
+        static bool airJumpHintShown;
+
         float jumpBuffer;
         float lightBuffer;
         float dodgeBuffer;
@@ -206,6 +213,12 @@ namespace Puppeteers
             get { return velocity; }
         }
 
+        /// <summary>Оставшиеся заряды «Нитяного дыхания» (0..1) — для подсказок/QA.</summary>
+        public int AirJumpsLeft
+        {
+            get { return airJumpsLeft; }
+        }
+
         public bool IsDead
         {
             get { return State == ActionState.Dead; }
@@ -266,8 +279,13 @@ namespace Puppeteers
         {
             rb = GetComponent<Rigidbody2D>();
             col = GetComponent<BoxCollider2D>();
-            Rig = PuppetRig.Create(transform, Vector3.zero, Color.white, 1f, true, Sorting.Player,
+            Rig = PuppetRig.Create(transform, Vector3.zero, Color.white, HeroReadability.VisualScale, true, Sorting.Player,
                 "player/head", 1.28f, true, "player/blade", null, "player");
+            HeroReadability.Attach(transform, GameSession.CurrentLevel);
+            if (GameSession.CurrentLevel == "tutorial")
+            {
+                airJumpHintShown = false;
+            }
             GameSession.MaxHearts = MaxHearts;
             stamina = MaxStamina;
             ammo = MaxAmmo;
@@ -474,6 +492,7 @@ namespace Puppeteers
             if (grounded)
             {
                 coyoteTimer = CoyoteTime;
+                airJumpsLeft = MaxAirJumps;
                 if (!wasGrounded)
                 {
                     OnLanded();
@@ -638,6 +657,10 @@ namespace Puppeteers
                 {
                     DoWallJump();
                 }
+                else if (GameSession.CurrentLevel != "tutorial" && airJumpsLeft > 0)
+                {
+                    DoAirJump();
+                }
             }
 
             if (IsWallSliding)
@@ -687,9 +710,37 @@ namespace Puppeteers
             coyoteTimer = 0f;
             jumpBuffer = 0f;
             grounded = false;
+            airJumpsLeft = MaxAirJumps;
             Rig.Squash(-0.3f);
             Vfx.Dust(new Vector2(transform.position.x - dir * 0.4f, transform.position.y + 1f), 6, new Vector2(-dir, 0.35f));
             GameAudio.Play(Sfx.WallJump, 0.55f);
+        }
+
+        /// <summary>Phase 5: «Нитяное дыхание» — второй прыжок в воздухе с золотым импульсом.</summary>
+        void DoAirJump()
+        {
+            StandNormal();
+            airJumpsLeft--;
+            grounded = false;
+            coyoteTimer = 0f;
+            jumpBuffer = 0f;
+            velocity.y = AirJumpSpeed;
+            Rig.Squash(-0.28f);
+
+            Vector2 p = new Vector2(transform.position.x, transform.position.y + 0.18f);
+            Vfx.Ring(p, 0.65f, Palette.Candle);
+            Vfx.Glow(p, 1.7f, Palette.Amber, 0.18f);
+            Vfx.Dust(p, 5, new Vector2(0f, -0.35f));
+            GameAudio.Play(Sfx.Jump, 0.48f);
+
+            if (!airJumpHintShown)
+            {
+                airJumpHintShown = true;
+                if (Game.Hud != null)
+                {
+                    Game.Hud.Popup("popup.airjump");
+                }
+            }
         }
 
         void TryDropThrough()
